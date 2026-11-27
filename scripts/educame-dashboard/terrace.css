@@ -388,3 +388,9 @@ dialog::backdrop { background: #1b2c25a3; }
 .order-images img { display:block; width:100px; height:76px; object-fit:cover; border:1px solid #d1d7c8; border-radius:8px; }
 /* Deployment is verified separately from GitHub publication. */
 .topline{flex-wrap:wrap}.topline>.actions{flex-wrap:wrap}.deployment-chip{background:#ece9df;color:#665e4d}.deployment-chip[data-state=pending]{background:#f5e8c8;color:#805c21}.deployment-chip[data-state=synced]{background:#e2ede1;color:#23523d}.deployment-summary{font-size:14px;line-height:1.6;margin:16px 0 8px}.deployment-summary[data-state=pending]{color:#805c21}.deployment-summary[data-state=synced]{color:#23523d}.deployment-versions{font-size:11px;line-height:1.6;overflow-wrap:anywhere}
+
+/* Pasada visual: marca, menú lateral y foco visible */
+.sidebar .nav-group { margin: 6px 10px 2px; font-size: .64rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #a9b8a6; line-height: 1.35; }
+.sidebar nav a[aria-current="page"] { box-shadow: inset 3px 0 0 #c9a46a; }
+:focus-visible { outline: 2px solid #6f8f5f; outline-offset: 2px; border-radius: 4px; }
+.sidebar :focus-visible { outline-color: #c9a46a; }
