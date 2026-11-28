@@ -400,3 +400,9 @@ dialog::backdrop { background: #1b2c25a3; }
 .button.primary:not(:disabled) { background: #2f5a48; border-color: #2f5a48; color: #fff; }
 .button.primary:not(:disabled):hover { background: #264a3b; }
 .page-heading h1, #chat > .page-heading h1, .work-heading h1 { font-size: clamp(1.55rem, 2.6vw, 2.05rem); line-height: 1.15; letter-spacing: -.02em; }
+
+/* Pasada de sistema: estado de acceso de las apps */
+.app-state-switch { background: #eef1e8; }
+.app-state-switch button { border: 1px solid transparent; font-weight: 650; }
+.app-state-switch button[aria-pressed="true"] { background: #2f5a48; color: #fff; border-color: #2f5a48; box-shadow: 0 1px 2px #22382f33; }
+.app-state-switch button:not([aria-pressed="true"]):hover { background: #fffefa; border-color: #cdd5c8; }
