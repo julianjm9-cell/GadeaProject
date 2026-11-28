@@ -406,3 +406,7 @@ dialog::backdrop { background: #1b2c25a3; }
 .app-state-switch button { border: 1px solid transparent; font-weight: 650; }
 .app-state-switch button[aria-pressed="true"] { background: #2f5a48; color: #fff; border-color: #2f5a48; box-shadow: 0 1px 2px #22382f33; }
 .app-state-switch button:not([aria-pressed="true"]):hover { background: #fffefa; border-color: #cdd5c8; }
+
+/* Pasada de sistema: alineación de grupos de campos */
+.compose-card fieldset { padding: 0; }
+.compose-card legend, fieldset > legend { padding: 0; margin-bottom: 6px; }
