@@ -392,6 +392,11 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
   api('/api/claude-code/estado').then(status => {
     claudeStatus.textContent = status.installed ? 'Instalado en este PC' : 'No encontrado en este PC';
     claudeStatus.classList.toggle('ready', Boolean(status.installed));
+    const headerClaude = document.querySelector('#claude-status');
+    if (headerClaude) {
+      headerClaude.textContent = status.installed ? 'Claude Code instalado' : 'Claude Code no encontrado';
+      headerClaude.classList.toggle('ready', Boolean(status.installed));
+    }
   }).catch(() => { claudeStatus.textContent = 'Sin comprobar'; });
   const handoff = $('#claude-handoff');
   const handoffCheck = $('#check-claude-handoff');
