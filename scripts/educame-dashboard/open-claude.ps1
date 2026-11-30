@@ -1,4 +1,4 @@
-param([switch]$CheckOnly, [switch]$InitialHandoff)
+param([switch]$CheckOnly, [switch]$InitialHandoff, [switch]$RunHere)
 
 $ErrorActionPreference = 'Stop'
 $command = Get-Command claude.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -23,10 +23,26 @@ if (Test-Path -LiteralPath (Join-Path $gitDirectory 'git.exe') -PathType Leaf) {
 if (-not (Get-Command git.exe -ErrorAction SilentlyContinue)) { exit 3 }
 if ($CheckOnly) { & $binary --version; exit $LASTEXITCODE }
 
-# The official client receives its own interactive console and login.
+$terminalArguments = @('-NoProfile', '-NoExit', '-ExecutionPolicy', 'RemoteSigned', '-File', ('"' + $PSCommandPath + '"'), '-RunHere')
+if ($InitialHandoff) { $terminalArguments += '-InitialHandoff' }
+if (-not $RunHere) {
+    Start-Process -FilePath (Join-Path $PSHOME 'powershell.exe') -ArgumentList $terminalArguments -WorkingDirectory (Get-Location).Path -WindowStyle Normal
+    return
+}
+
+# Authentication runs inside Anthropic's client in the visible terminal.
+$status = & $binary auth status --json | ConvertFrom-Json
+if (-not $status.loggedIn) {
+    & $binary auth login
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host 'Vuelve a abrir Claude Code desde LA TERRAZA para continuar cuando tengas la sesion lista.'
+        return
+    }
+}
+
 $arguments = @('--worktree')
 if ($InitialHandoff) {
     $arguments += 'educame-alta'
-    $arguments += '"Recoge el relevo alta-claude de Educame. Ejecuta git fetch origin y lee git show origin/main:docs/relevos/alta-claude.md. Sigue ese encargo y publica la respuesta en su rama de GitHub para que LA TERRAZA pueda recogerla."'
+    $arguments += 'Recoge el relevo alta-claude de Educame. Ejecuta git fetch origin y lee git show origin/main:docs/relevos/alta-claude.md. Sigue ese encargo y publica la respuesta en su rama de GitHub para que LA TERRAZA pueda recogerla.'
 }
-Start-Process -FilePath $binary -ArgumentList $arguments -WorkingDirectory (Get-Location).Path -WindowStyle Normal
+& $binary @arguments
