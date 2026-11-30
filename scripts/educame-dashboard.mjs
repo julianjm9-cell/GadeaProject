@@ -222,6 +222,16 @@ async function openLocalClaude(root, { handoff } = {}) {
   }
 }
 
+async function claudeCodeStatus() {
+  if (process.platform !== 'win32') return { installed: false, platform: process.platform };
+  try {
+    const { stdout } = await promisify(execFile)('where.exe', ['claude'], { windowsHide: true, timeout: 5000 });
+    return { installed: stdout.trim().length > 0 };
+  } catch {
+    return { installed: false };
+  }
+}
+
 export async function createDashboard({
   directory = outputDir,
   apiKey = process.env.EDUCAME_AGENTS_API_KEY?.trim(),
@@ -448,6 +458,9 @@ export async function createDashboard({
         }
         await openClaude(repositoryRoot, { handoff: payload.handoff });
         return json(200, { opened: true });
+      }
+      if (path === '/api/claude-code/estado' && request.method === 'GET') {
+        return json(200, await claudeCodeStatus());
       }
       if (path === '/api/claude-code/relevo' && request.method === 'GET') {
         return json(200, await changes.claudeHandoff());

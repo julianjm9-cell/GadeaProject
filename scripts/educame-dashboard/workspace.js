@@ -388,6 +388,11 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
     }
   }
   $('#open-claude-code').addEventListener('click', event => openClaude(event.currentTarget, {}));
+  const claudeStatus = $('#claude-code-status');
+  api('/api/claude-code/estado').then(status => {
+    claudeStatus.textContent = status.installed ? 'Instalado en este PC' : 'No encontrado en este PC';
+    claudeStatus.classList.toggle('ready', Boolean(status.installed));
+  }).catch(() => { claudeStatus.textContent = 'Sin comprobar'; });
   const handoff = $('#claude-handoff');
   const handoffCheck = $('#check-claude-handoff');
   const handoffStart = $('#start-claude-handoff');
