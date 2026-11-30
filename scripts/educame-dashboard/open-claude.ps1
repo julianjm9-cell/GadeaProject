@@ -10,6 +10,16 @@ $candidates = @(
 )
 $binary = $candidates | Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Leaf) } | Select-Object -First 1
 if (-not $binary) { exit 2 }
+
+# Prefer the system Git for Windows when the panel inherited Codex's bundled Git.
+$gitDirectory = Join-Path $env:ProgramFiles 'Git\cmd'
+$gitBash = Join-Path $env:ProgramFiles 'Git\bin\bash.exe'
+if (Test-Path -LiteralPath (Join-Path $gitDirectory 'git.exe') -PathType Leaf) {
+    $env:PATH = $gitDirectory + ';' + $env:PATH
+    if (-not $env:CLAUDE_CODE_GIT_BASH_PATH -and (Test-Path -LiteralPath $gitBash -PathType Leaf)) {
+        $env:CLAUDE_CODE_GIT_BASH_PATH = $gitBash
+    }
+}
 if (-not (Get-Command git.exe -ErrorAction SilentlyContinue)) { exit 3 }
 if ($CheckOnly) { & $binary --version; exit $LASTEXITCODE }
 
