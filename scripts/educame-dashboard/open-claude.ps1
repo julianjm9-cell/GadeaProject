@@ -1,4 +1,4 @@
-param([switch]$CheckOnly)
+param([switch]$CheckOnly, [switch]$InitialHandoff)
 
 $ErrorActionPreference = 'Stop'
 $command = Get-Command claude.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -14,4 +14,9 @@ if (-not (Get-Command git.exe -ErrorAction SilentlyContinue)) { exit 3 }
 if ($CheckOnly) { & $binary --version; exit $LASTEXITCODE }
 
 # The official client receives its own interactive console and login.
-Start-Process -FilePath $binary -ArgumentList '--worktree' -WorkingDirectory (Get-Location).Path -WindowStyle Normal
+$arguments = @('--worktree')
+if ($InitialHandoff) {
+    $arguments += 'educame-alta'
+    $arguments += '"Recoge el relevo alta-claude de Educame. Ejecuta git fetch origin y lee git show origin/main:docs/relevos/alta-claude.md. Sigue ese encargo y publica la respuesta en su rama de GitHub para que LA TERRAZA pueda recogerla."'
+}
+Start-Process -FilePath $binary -ArgumentList $arguments -WorkingDirectory (Get-Location).Path -WindowStyle Normal

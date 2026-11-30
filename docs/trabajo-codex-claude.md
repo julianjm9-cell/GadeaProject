@@ -4,7 +4,7 @@
 
 En Windows abre **LA TERRAZA → Conexiones → Agentes e IA → Abrir Claude Code**. Se abre el programa oficial en una terminal con su propia copia de trabajo Git. Inicia sesión en esa ventana con la cuenta a la que pertenece tu plan. Comprueba en `/status` qué cuenta y modalidad estás usando. Si trabajas directamente desde una terminal nueva, abre la raíz del repositorio y ejecuta `claude --worktree`. El primer acceso puede pedirte que confirmes que conoces el proyecto.
 
-El [primer relevo de Codex para Claude](relevos/alta-claude.md) está preparado para comprobar la comunicación en ambos sentidos. Si una sesión ya estaba abierta, ejecuta `git fetch origin main` y lee `git show origin/main:docs/relevos/alta-claude.md` desde su propia copia.
+En la tarjeta de **Claude Code**, abre **Relevo con Codex → Enviar primer encargo a Claude** para iniciar su sesión con el [encargo de alta](relevos/alta-claude.md) ya cargado. El mismo apartado consulta GitHub al abrirse y se actualiza mientras esté visible. La respuesta muestra el commit y si sigue en la rama de Claude o ya está integrada. Puedes abrirla en el panel o ir al archivo exacto en GitHub.
 
 | Qué quieres hacer | Dónde | Cómo llega el cambio a GitHub |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ El [primer relevo de Codex para Claude](relevos/alta-claude.md) está preparado 
 | Encargar un trabajo automático a Claude, con revisión, recuperación y subida de LA TERRAZA | Conexiones → Claude API. Guarda una clave de Claude Console vinculada a un espacio de trabajo. En Encargos → Motor y modelo elige Claude API. | La cola conserva encargo, modelo y recibos. La publicación automática confirma el commit en el remoto. |
 | Mantener tu flujo actual con Codex | Encargos → Codex local | La misma cola gestiona pruebas, publicación y última subida reversible. |
 
-La suscripción da acceso a Claude Code según el plan. El consumo de la API se gestiona en Claude Console. Algunos planes también ofrecen créditos API con condiciones propias. Comprueba los créditos de tu cuenta antes de activar la automatización. Puedes empezar con la primera opción sin configurar una clave en LA TERRAZA. [Uso de Claude Code con un plan](https://support.claude.com/en/articles/11145838-using-claude-code-with-your-pro-or-max-plan) · [Créditos API por plan](https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans)
+La suscripción da acceso a Claude Code según el plan. El consumo de la API se gestiona en Claude Console. Algunos planes también ofrecen créditos API con condiciones propias. En **Encargos** puedes alternar entre **Codex local** y **Claude API** desde **Motor y modelo**. Los dos usan la conversación reciente del mismo subchat, incluso tras recargar. Cada mensaje en curso conserva el motor que elegiste al enviarlo. [Uso de Claude Code con un plan](https://support.claude.com/en/articles/11145838-using-claude-code-with-your-pro-or-max-plan) · [Créditos API por plan](https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans)
 
 ## Qué comparten
 

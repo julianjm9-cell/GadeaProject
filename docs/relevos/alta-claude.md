@@ -17,6 +17,8 @@
 
 ## Cómo recoger la respuesta desde Codex
 
+En LA TERRAZA abre **Conexiones → Agentes e IA → Claude Code → Relevo con Codex**. Allí puedes consultar GitHub y leer la respuesta fijada a un commit. El mismo apartado envía el encargo a Claude Code cuando la respuesta sigue pendiente.
+
 ```powershell
 git fetch origin
 git ls-remote origin refs/heads/claude/acuse-alta

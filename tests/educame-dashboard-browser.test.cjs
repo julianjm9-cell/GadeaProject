@@ -135,11 +135,16 @@ for (const [name, engine, viewport] of [
 
   test(`Motores API se conectan, cambian de modelo y conservan el encargo en ${name}`, { timeout: 35000 }, async t => {
     const directory = await mkdtemp(join(tmpdir(), 'educame-browser-'));
-    let modelCalls = 0, messages = 0, nativeLaunches = 0;
-    const server = await listen(t, directory, { openClaude: async root => {
-      assert.equal(resolve(root), resolve(__dirname, '..')); nativeLaunches++;
+    let modelCalls = 0, messages = 0;
+    const nativeLaunches = [];
+    const server = await listen(t, directory, { openClaude: async (root, options) => {
+      assert.equal(resolve(root), resolve(__dirname, '..')); nativeLaunches.push(options.handoff);
     }, codex: { status: async () => ({ ready: true }),
-      models: async () => [{ id: 'codex-ensayo', label: 'Codex ensayo' }] }, fetchImpl: async (url, options) => {
+      models: async () => [{ id: 'codex-ensayo', label: 'Codex ensayo' }],
+      coordinate: async ({ history }) => {
+        assert.equal(history.at(-1).answer, 'Consulta respondida por Claude.');
+        return { plan: { action: 'answer', reply: 'Codex recibió el contexto de Claude.', tasks: [] } };
+      } }, fetchImpl: async (url, options) => {
       if (url === 'https://api.anthropic.com/v1/models') { modelCalls++; return new Response(JSON.stringify({ data: [{ id: 'claude-test', display_name: 'Claude ensayo' }] })); }
       if (url === 'https://api.anthropic.com/v1/messages') {
         messages++; const body = JSON.parse(options.body); assert.equal(body.model, 'claude-test');
@@ -167,9 +172,24 @@ for (const [name, engine, viewport] of [
     const nativeUrl = base + '/api/claude-code/abrir';
     assert.equal((await page.request.post(nativeUrl, { data: {} })).status(), 403);
     assert.equal((await page.request.post(nativeUrl, { headers: { Origin: base }, data: { command: 'extra' } })).status(), 400);
+    assert.equal((await page.request.post(nativeUrl, { headers: { Origin: base }, data: { handoff: 'otro' } })).status(), 400);
     await page.getByRole('button', { name: 'Abrir Claude Code', exact: true }).click();
     await page.getByText('Continúa en la ventana de Claude Code.', { exact: true }).waitFor();
-    assert.equal(nativeLaunches, 1);
+    let receipt = { state: 'waiting', branchReady: false };
+    await page.route('**/api/claude-code/relevo', route => route.fulfill({ json: receipt }));
+    await page.getByText('Relevo con Codex', { exact: true }).click();
+    await page.getByText('Claude aún no ha dejado una respuesta en GitHub.', { exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Enviar primer encargo a Claude' }).click();
+    await page.getByText('El encargo está abierto en Claude Code.', { exact: false }).waitFor();
+    assert.deepEqual(nativeLaunches, [undefined, 'alta-claude']);
+    receipt = { state: 'received', revision: 'a'.repeat(40), branch: 'claude/acuse-alta', url: 'https://github.com/educame/ensayo',
+      text: '<b>Acuse de ensayo terraza-relevo-01</b>' };
+    await page.locator('#check-claude-handoff').click();
+    await page.getByText('Respuesta disponible · aaaaaaa · En la rama de Claude', { exact: true }).waitFor();
+    await page.getByText('Respuesta del relevo', { exact: true }).click();
+    assert.equal(await page.locator('#claude-handoff-text').textContent(), receipt.text);
+    assert.equal(await page.locator('#claude-handoff-text b').count(), 0);
+    await page.locator('#claude-handoff > summary').click();
     assert.equal(messages, 0);
     await page.getByText('Primer acceso y guías', { exact: true }).click();
     const firstHandoff = page.getByRole('link', { name: /Primer encargo para Claude/ });
@@ -200,6 +220,12 @@ for (const [name, engine, viewport] of [
     await page.waitForFunction(() => document.querySelector('#chat-model').value === 'claude-test');
     assert.equal(await form.getByLabel('¿Qué quieres hacer?').inputValue(), 'Mejora las pistas sin borrar contenido.');
     assert.equal(messages, 1); assert.ok(modelCalls >= 1);
+    await page.locator('.order-settings').evaluate(node => { node.open = true; });
+    await page.locator('#chat-provider').selectOption('codex');
+    await page.waitForFunction(() => document.querySelector('#chat-model').value === 'codex-ensayo');
+    await form.getByLabel('¿Qué quieres hacer?').fill('Continúa con lo que acaba de explicar Claude.');
+    await page.getByRole('button', { name: 'Añadir a la cola', exact: true }).click();
+    await page.getByText('Codex recibió el contexto de Claude.', { exact: true }).waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
     assert.deepEqual(errors, []);
   });

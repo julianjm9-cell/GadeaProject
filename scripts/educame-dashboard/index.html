@@ -489,8 +489,19 @@
         <section class="card compose-card provider-card">
           <h2>Claude Code</h2><p>Trabaja con tu suscripción en una copia propia de Educame mientras Codex sigue con su encargo.</p>
           <div class="actions"><button class="button primary" id="open-claude-code" type="button">Abrir Claude Code</button></div>
+          <details class="setup-guide" id="claude-handoff"><summary>Relevo con Codex</summary>
+            <p id="claude-handoff-status" role="status">Abre el relevo para consultar GitHub.</p>
+            <div class="actions">
+              <button class="button primary" type="button" id="start-claude-handoff" hidden>Enviar primer encargo a Claude</button>
+              <button class="button secondary" type="button" id="check-claude-handoff">Consultar GitHub</button>
+            </div>
+            <details id="claude-handoff-result" hidden><summary>Respuesta del relevo</summary>
+              <pre id="claude-handoff-text"></pre>
+              <a id="claude-handoff-source" class="text-link" target="_blank" rel="noopener noreferrer">Ver revisión en GitHub ↗</a>
+            </details>
+          </details>
           <details class="setup-guide"><summary>Primer acceso y guías</summary>
-            <p>Inicia sesión en la ventana de Claude con tu cuenta personal. El primer encargo te permite comprobar que Codex puede recoger su respuesta en GitHub.</p>
+            <p>Inicia sesión en la ventana de Claude con tu cuenta personal. Para trabajar desde la cola de Encargos, conecta Claude API y elige el motor en el mismo chat.</p>
             <a href="/guias/relevos/alta-claude.md" target="_blank" rel="noreferrer">Primer encargo para Claude ↗</a> ·
             <a href="/guias/trabajo-codex-claude.md" target="_blank" rel="noreferrer">Cómo trabajar juntos ↗</a> ·
             <a href="/guias/auditoria-ecosistema.md" target="_blank" rel="noreferrer">Auditoría por aplicación ↗</a>
