@@ -326,3 +326,26 @@ h2 { font-size: 1.14rem; letter-spacing: -.022em; }
   overflow-wrap: anywhere;
   font-family: inherit;
 }
+
+[data-connection-panel="redes"] { align-items: start; }
+[aria-labelledby="direct-social-title"] { grid-column: 1 / -1; }
+#direct-social-providers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+}
+#direct-social-providers > .channel-option {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+}
+#direct-social-providers h3,
+#direct-social-providers p { margin: 0; }
+#direct-social-providers .setup-guide,
+#direct-social-providers form { width: 100%; min-width: 0; }
+#direct-social-providers form { display: grid; gap: 10px; }
+@media (max-width: 760px) {
+  #direct-social-providers { grid-template-columns: minmax(0, 1fr); }
+}
