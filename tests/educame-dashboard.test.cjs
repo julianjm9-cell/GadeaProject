@@ -460,10 +460,18 @@ test('redes valida formatos, registra resultados parciales y evita repetir tras 
   })).status, 403);
   const connected = await (await request(base, '/api/conexiones/buffer', { key: fakeKey })).json();
   assert.equal(connected.channels.length, 4);
+  assert.equal((await request(base, '/api/conexiones/asignaciones', { channel: 'youtube', apps: ['ingles'] })).status, 200);
+  assert.equal((await request(base, '/api/conexiones/asignaciones', { channel: 'facebook', apps: ['ingles'] })).status, 200);
+  const grouped = await (await fetch(base + '/api/conexiones/canales')).json();
+  assert.deepEqual(grouped.find(channel => channel.id === 'youtube').apps, ['ingles']);
+  assert.equal((await request(base, '/api/conexiones/asignaciones', { channel: 'unknown', apps: ['ingles'] })).status, 409);
+  assert.equal((await request(base, '/api/conexiones/asignaciones', { channel: 'youtube', apps: ['profesor'], expectedApps: [] })).status, 409);
   assert.doesNotMatch(await readFile(join(directory, 'connections-vault.json'), 'utf8'), /buffer-key-fixture/);
   const body = { id: randomUUID(), channels: ['youtube', 'facebook'], mediaType: 'video', mediaUrl: 'https://media.example.org/video.mp4',
     text: 'Publicación ficticia', title: 'Aprende con Educame', mode: 'shareNow', kids: 'no', app: 'Inglés' };
   assert.equal((await request(base, '/api/publicaciones', { ...body, mediaType: 'none' })).status, 400);
+  assert.equal(received.mutations.length, 0);
+  assert.equal((await request(base, '/api/publicaciones', { ...body, appId: 'profesor' })).status, 409);
   assert.equal(received.mutations.length, 0);
   const response = await request(base, '/api/publicaciones', body);
   assert.equal(response.status, 200);

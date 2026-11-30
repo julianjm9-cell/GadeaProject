@@ -4,7 +4,7 @@
 | --- | --- |
 | Emisor y destinatario | Codex → Claude Code → Codex |
 | Base inspeccionada | `69e05f953bc1759a8f6484fb67170f70d2cebb24`, 30 de noviembre de 2026 |
-| Estado de salida | Preparado por Codex. La respuesta real corresponde a la sesión de Claude del propietario. |
+| Estado de salida | Respuesta real de Claude recibida en `3c3457e`. [Cierre de Codex](alta-claude-cierre.md). |
 | Rama de respuesta | `claude/acuse-alta` |
 | Evidencia esperada | `docs/relevos/alta-claude-respuesta.md` en esa rama, con el identificador de lectura `terraza-relevo-01` |
 

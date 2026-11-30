@@ -58,7 +58,9 @@ export function renderQueue({ state, messages, host, element, button, respond, r
     card.dataset.orderId = row.id;
     const heading = element('div', 'order-heading'), copy = element('div');
     copy.append(element('small', 'order-meta', [state?.projectProfiles?.[row.app]?.name || row.app,
-      row.agent || ({ codex: 'Codex local', openai: 'OpenAI API', claude: 'Claude API' })[row.source?.provider || 'codex'], row.at && new Date(row.at).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })].filter(Boolean).join(' · ')),
+      row.agent, ({ codex: 'Codex local', 'claude-local': 'Claude Code', openai: 'OpenAI API', claude: 'Claude API' })[
+        row.batch?.engine || row.source?.provider || 'codex'],
+      row.at && new Date(row.at).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })].filter(Boolean).join(' · ')),
       element('h3', '', row.title));
     heading.append(copy, element('span', 'order-status', labels[row.status]));
     let detailText = row.detail;
@@ -66,6 +68,7 @@ export function renderQueue({ state, messages, host, element, button, respond, r
     else if (/^Falta la entrega de /.test(detailText || '')) detailText = 'Depende de otro encargo que todavía necesita una corrección.';
     else if (/La revisión conserva puntos pendientes/.test(detailText || '')) detailText = 'Quedan ajustes pendientes. Pide al agente que los resuelva desde esta tarjeta.';
     card.append(heading, element('p', 'order-detail', detailText));
+    if (row.source?.selection) card.append(element('p', 'muted', row.source.selection.reason));
     const references = row.attachmentPreviews || row.source?.attachmentPreviews || [];
     if (references.length) {
       const images = element('div', 'order-images');

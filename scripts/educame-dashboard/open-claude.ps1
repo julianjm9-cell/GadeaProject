@@ -41,6 +41,15 @@ if (-not $status.loggedIn) {
 }
 
 $arguments = @('--worktree')
+$settingsDirectory = Join-Path (Get-Location).Path '.educame-agents'
+New-Item -ItemType Directory -Force -Path $settingsDirectory | Out-Null
+$collector = Join-Path $PSScriptRoot 'claude-statusline.mjs'
+$usageFile = Join-Path $settingsDirectory 'claude-rate-limits.json'
+$settingsFile = Join-Path $settingsDirectory 'claude-session-settings.json'
+$nodePath = (Get-Command node.exe -CommandType Application | Select-Object -First 1).Source
+$commandLine = '"' + $nodePath.Replace('\', '/') + '" "' + $collector.Replace('\', '/') + '" "' + $usageFile.Replace('\', '/') + '"'
+@{statusLine=@{type='command';command=$commandLine}} | ConvertTo-Json -Depth 3 | Set-Content -LiteralPath $settingsFile -Encoding UTF8
+$arguments += @('--settings', $settingsFile)
 if ($InitialHandoff) {
     $arguments += 'educame-alta'
     $arguments += 'Recoge el relevo alta-claude de Educame. Ejecuta git fetch origin y lee git show origin/main:docs/relevos/alta-claude.md. Sigue ese encargo y publica la respuesta en su rama de GitHub para que LA TERRAZA pueda recogerla.'

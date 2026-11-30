@@ -1,0 +1,73 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { randomUUID } = require('node:crypto');
+const { mkdtemp, rm } = require('node:fs/promises');
+const { tmpdir } = require('node:os');
+const { join } = require('node:path');
+
+test('Claude local conserva uso real y límites, y rechaza una entrega incompleta', async () => {
+  const { createClaudeLocal } = await import('../scripts/educame-dashboard/claude-local.mjs');
+  const values = new Map(), calls = [];
+  let broken = false;
+  const store = { transaction: callback => callback(), operation: key => values.get(key),
+    writeOperation: (key, value) => values.set(key, value) };
+  const agent = createClaudeLocal({ root: process.cwd(), store, run: async (_executable, args) => {
+    calls.push(args);
+    if (args[0] === 'auth') return { code: 0, stdout: '{"loggedIn":true}' };
+    const schema = JSON.parse(args[args.indexOf('--json-schema') + 1]);
+    const value = schema.properties.resumen ? { resumen: 'Cambio', entrega: 'Cambio de ensayo', comprobaciones: [],
+      pendientes: [], aprendizaje: null } : { answer: 'Respuesta de prueba' };
+    return { code: broken ? 1 : 0, stdout: [
+      { type: 'assistant', message: { content: [{ type: 'tool_use', name: 'Bash', id: 'check', input: { command: 'npm.cmd test' } }] } },
+      { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 'check', content: 'passed' }] } },
+      { type: 'rate_limit_event', rate_limit_info: { unifiedWindows: { five_hour: { utilization: .25, resetsAt: 9999999999 } } } },
+      { type: 'result', is_error: broken, usage: { input_tokens: 10, output_tokens: 3, cache_read_input_tokens: 5 },
+        structured_output: broken ? undefined : value, session_id: 'session' },
+    ].map(row => JSON.stringify(row)).join('\n') };
+  } });
+  assert.equal((await agent.status()).ready, true);
+  assert.equal((await agent.ask({ model: 'sonnet', text: 'consulta', history: [] })).answer, 'Respuesta de prueba');
+  assert.equal(values.get('claude-local-usage').tokens, 18);
+  assert.equal(values.get('claude-local-limits').windows[0].usedPercent, 25);
+  assert.equal(calls[1][calls[1].indexOf('--tools') + 1], '');
+  const delivery = await agent.implement({ id: 'ensayo', agente: 'mantenimiento', app: 'profesor',
+    encargo: 'Cambio de ensayo', providerModel: 'sonnet' }, process.cwd(), ['apps/profesor/']);
+  assert.equal(delivery.error, undefined);
+  assert.deepEqual(delivery.checks, [{ command: 'npm.cmd test', passed: true }]);
+  broken = true;
+  await assert.rejects(agent.ask({ model: 'sonnet', text: 'consulta', history: [] }), /no completó/);
+  await assert.rejects(agent.ask({ model: 'sonnet', text: 'consulta', attachments: ['fake'] }), /referencias visuales/);
+});
+
+test('el reparto automático conserva el motor y el contexto al reabrir sin duplicar la ejecución', async t => {
+  const { createChat } = await import('../scripts/educame-dashboard/chat.mjs');
+  const { openPanelStore } = await import('../scripts/educame-dashboard/store.mjs');
+  const directory = await mkdtemp(join(tmpdir(), 'educame-auto-'));
+  let store, chat, choices = 0, calls = 0;
+  const adapter = { status: async () => ({ ready: true }), models: async () => [{ id: 'sonnet' }],
+    coordinate: async ({ history }) => {
+      calls++;
+      if (calls === 2) assert.equal(history[0].answer, 'Respuesta guardada');
+      return { plan: { action: 'answer', reply: 'Respuesta guardada', tasks: [] } };
+    } };
+  const providers = { get: provider => {
+    assert.equal(provider, 'claude-local'); return adapter;
+  }, choose: async () => { choices++; return { provider: 'claude-local', model: 'sonnet', reason: 'Prueba de reparto' }; } };
+  function open() {
+    store = openPanelStore(directory, { revision: 0, tasks: [], reviews: {}, pushes: {} });
+    chat = createChat({ store, providers, runner: {}, implementation: {}, readDelivery: async () => null,
+      assertIdle() {}, instance: 'test' });
+  }
+  t.after(async () => { chat.close(); await chat.wait(); store.close(); await rm(directory, { recursive: true, force: true }); });
+  open();
+  const body = { id: randomUUID(), provider: 'automatic', model: 'automatic', text: 'Analiza el contenido', mode: 'auto' };
+  await chat.send(body); await chat.wait();
+  chat.close(); store.close(); open();
+  await chat.send(body); await chat.wait();
+  assert.equal(choices, 1); assert.equal(calls, 1);
+  const message = (await chat.read()).messages[0];
+  assert.equal(message.provider, 'claude-local'); assert.equal(message.selection.reason, 'Prueba de reparto');
+  await chat.send({ ...body, id: randomUUID(), provider: 'claude-local', model: 'sonnet', text: 'Continúa' });
+  await chat.wait();
+  assert.equal(calls, 2);
+});

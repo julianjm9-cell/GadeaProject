@@ -7,6 +7,7 @@ import { draftRequest, parseDraft, parseResearch } from '../educame-agents.mjs';
 import { researchRole } from './research.mjs';
 import { createCodexUsage, readCodexAppServer } from './codex-usage.mjs';
 import { coordinationPrompt, coordinationSchema } from './coordinator.mjs';
+import { localExecutable } from './local-executables.mjs';
 import { imageInputs, imageReferenceInstruction } from './chat-images.mjs';
 
 const workspace = fileURLToPath(new URL('../../', import.meta.url));
@@ -57,7 +58,7 @@ function run(executable, args, input, timeout, cwd = workspace) {
   });
 }
 
-export function createCodex({ executable = process.env.EDUCAME_CODEX_EXECUTABLE || (process.platform === 'win32' ? 'codex.exe' : 'codex'), execute = run, images } = {}) {
+export function createCodex({ executable = localExecutable('codex'), execute = run, images } = {}) {
   let checked;
   let expires = 0;
   let catalog;

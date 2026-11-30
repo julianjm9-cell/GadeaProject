@@ -282,6 +282,7 @@ function render() {
   const apiStatus = document.querySelector('#api-status');
   apiStatus.textContent = !codex ? 'Comprobando Codex' : codex.ready ? 'Codex conectado' : 'Conectar Codex ↗';
   apiStatus.classList.toggle('ready', Boolean(codex?.ready));
+  apiStatus.hidden = Boolean(codex?.ready);
   document.querySelector('#run-status').textContent = running ? 'Los agentes están trabajando. Puedes añadir encargos para después.'
     : paused ? 'Un trabajo necesita atención. Puedes retomarlo o enviar otros encargos.'
       : tasks.length ? 'Pulsa Empezar cola para ejecutar los encargos preparados.' : 'Prepara un encargo para empezar.';

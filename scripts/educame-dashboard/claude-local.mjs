@@ -1,0 +1,109 @@
+import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { localExecutable } from './local-executables.mjs';
+import { draftRequest, parseDraft } from '../educame-agents.mjs';
+import { coordinationPrompt, coordinationSchema } from './coordinator.mjs';
+
+function execute(binary, args, input, cwd, timeout = 720000) {
+  return new Promise(resolve => {
+    const env = Object.fromEntries(Object.entries(process.env).filter(([key]) =>
+      /^(path|pathext|systemroot|windir|comspec|home|userprofile|appdata|localappdata|temp|tmp|programfiles(?:\(x86\))?|programdata)$/i.test(key)));
+    const git = join(env.ProgramFiles || 'C:/Program Files', 'Git');
+    if (process.platform === 'win32' && existsSync(join(git, 'bin/bash.exe'))) {
+      env.PATH = join(git, 'cmd') + ';' + (env.PATH || '');
+      env.CLAUDE_CODE_GIT_BASH_PATH = join(git, 'bin/bash.exe');
+    }
+    const child = spawn(binary, args, { cwd, env, windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] });
+    let stdout = '', error;
+    const timer = setTimeout(() => { error = 'Claude agotó el tiempo del encargo. Su copia queda guardada.'; child.kill(); }, timeout);
+    child.stdout.on('data', chunk => {
+      stdout += chunk;
+      if (stdout.length > 2000000) { error = 'La salida de Claude excede el límite.'; child.kill(); }
+    });
+    child.on('error', () => { error = 'No se pudo abrir Claude Code. Comprueba su instalación.'; });
+    child.on('close', code => { clearTimeout(timer); resolve({ code, stdout, error }); });
+    child.stdin.on('error', () => {});
+    child.stdin.end(input);
+  });
+}
+
+export function createClaudeLocal({ root, store, executable = localExecutable('claude'), run = execute } = {}) {
+  let cached, expires = 0, pending;
+  async function status(fresh = false) {
+    if (!fresh && cached && Date.now() < expires) return cached;
+    if (pending) return pending;
+    pending = run(executable, ['auth', 'status', '--json'], '', root, 10000).then(result => {
+      let auth;
+      try { auth = JSON.parse(result.stdout); } catch { /* The public state never contains auth details. */ }
+      cached = { installed: Boolean(auth), ready: result.code === 0 && auth?.loggedIn === true,
+        message: auth?.loggedIn ? 'Sesión de Claude activa' : 'Inicia sesión en Claude Code desde Conexiones.' };
+      expires = Date.now() + 30000;
+      return cached;
+    }).finally(() => { pending = null; });
+    return pending;
+  }
+  const models = async () => (await status()).ready ? [
+    { id: 'sonnet', label: 'Claude Sonnet · trabajo habitual', recommended: true },
+    { id: 'opus', label: 'Claude Opus · análisis complejo' },
+  ] : [];
+  async function invoke({ model, prompt, schema, cwd = root, allowed }) {
+    if (!(await models()).some(item => item.id === model)) throw new Error('Selecciona un modelo de tu sesión de Claude Code.');
+    const args = ['--print', '--output-format', 'stream-json', '--verbose', '--model', model,
+      '--json-schema', JSON.stringify(schema), '--max-turns', '30'];
+    const tools = allowed ? ['Read', 'Glob', 'Grep', 'Edit', 'Write', 'Bash'] : [];
+    args.push('--tools', tools.join(','));
+    if (allowed) args.push('--allowedTools', 'Read', 'Glob', 'Grep',
+      ...allowed.flatMap(path => ['Edit(' + path + '**)', 'Write(' + path + '**)']),
+      'Bash(node --test *)', 'Bash(npm test)', 'Bash(npm.cmd test)', 'Bash(python -m pytest *)');
+    const result = await run(executable, args, prompt, cwd);
+    const events = result.stdout.split(/\r?\n/).flatMap(line => { try { return [JSON.parse(line)]; } catch { return []; } });
+    const commands = new Map(), checks = [];
+    for (const event of events) for (const block of event.message?.content || []) {
+      if (block.type === 'tool_use' && block.name === 'Bash' &&
+          /^(?:node --test\b|npm(?:\.cmd)? test\b|python -m pytest\b)[^\r\n;&|<>]*$/.test(block.input?.command || '')) {
+        commands.set(block.id, block.input.command);
+      }
+      if (block.type === 'tool_result' && commands.has(block.tool_use_id)) {
+        checks.push({ command: commands.get(block.tool_use_id), passed: block.is_error !== true });
+      }
+    }
+    const limits = events.findLast(event => event.type === 'rate_limit_event')?.rate_limit_info?.unifiedWindows;
+    const final = events.findLast(event => event.type === 'result');
+    const usage = final?.usage && { ...final.usage, total_tokens: (final.usage.input_tokens || 0) +
+      (final.usage.output_tokens || 0) + (final.usage.cache_read_input_tokens || 0) + (final.usage.cache_creation_input_tokens || 0) };
+    if (store && final) store.transaction(() => {
+      const previous = store.operation('claude-local-usage') || { tokens: 0, calls: 0 };
+      store.writeOperation('claude-local-usage', { tokens: previous.tokens + (usage?.total_tokens || 0), calls: previous.calls + 1,
+        updatedAt: new Date().toISOString(), model: final.model || model });
+      if (limits) store.writeOperation('claude-local-limits', { checkedAt: new Date().toISOString(),
+        windows: Object.entries(limits).filter(([, value]) => Number.isFinite(value?.utilization) &&
+          value.utilization >= 0 && value.utilization <= 1).map(([name, value]) => ({
+          name, usedPercent: value.utilization * 100, resetsAt: value.resetsAt || null })) });
+    });
+    if (result.code !== 0 || result.error || final?.is_error || !final?.structured_output) {
+      throw new Error(result.error || 'Claude no completó la entrega estructurada. La copia se conserva para continuar.');
+    }
+    return { value: final.structured_output, usage, responseId: final.session_id, checks };
+  }
+  async function ask({ model, text, history, board, knowledge, attachments }) {
+    if (attachments?.length) throw new Error('Las referencias visuales requieren Codex o Claude API.');
+    const coordinated = Boolean(board);
+    const result = await invoke({ model, schema: coordinated ? coordinationSchema : {
+      type: 'object', properties: { answer: { type: 'string' } }, required: ['answer'], additionalProperties: false },
+      prompt: (coordinated ? coordinationPrompt(board) : 'Responde en español a la consulta usando el historial.') +
+        '\n' + JSON.stringify({ mensaje: text, historial: history, contexto_verificado: knowledge }) });
+    return { ...(coordinated ? { plan: result.value } : { answer: result.value.answer }), usage: result.usage, tokens: result.usage?.total_tokens };
+  }
+  async function generate(task, cwd = root, allowed) {
+    try {
+      const { instructions, input, schema } = await draftRequest(task, { repository: true, implement: Boolean(allowed) });
+      if (task.attachments?.length) throw new Error('Las referencias visuales de este encargo requieren Codex o Claude API.');
+      const result = await invoke({ model: task.providerModel, cwd, allowed, schema,
+        prompt: instructions + '\nTrabaja en esta copia aislada. Las rutas editables son ' + JSON.stringify(allowed || []) +
+          '. Conserva los datos privados. La cola hace commits, GitHub y despliegues. En Windows ejecuta npm.cmd test o node --test con los archivos pertinentes. Si no existen guías en esta copia de ensayo, usa los criterios incluidos en el encargo. Entrega el resultado estructurado.\n' + JSON.stringify(input) });
+      return { draft: parseDraft(JSON.stringify(result.value)), usage: result.usage, responseId: result.responseId, checks: result.checks };
+    } catch (error) { return { error: error.message, uncertain: Boolean(allowed) }; }
+  }
+  return { status, models, ask, coordinate: ask, generate, implement: generate };
+}

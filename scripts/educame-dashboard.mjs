@@ -222,16 +222,6 @@ async function openLocalClaude(root, { handoff } = {}) {
   }
 }
 
-async function claudeCodeStatus() {
-  if (process.platform !== 'win32') return { installed: false, platform: process.platform };
-  try {
-    const { stdout } = await promisify(execFile)('where.exe', ['claude'], { windowsHide: true, timeout: 5000 });
-    return { installed: stdout.trim().length > 0 };
-  } catch {
-    return { installed: false };
-  }
-}
-
 export async function createDashboard({
   directory = outputDir,
   apiKey = process.env.EDUCAME_AGENTS_API_KEY?.trim(),
@@ -460,7 +450,9 @@ export async function createDashboard({
         return json(200, { opened: true });
       }
       if (path === '/api/claude-code/estado' && request.method === 'GET') {
-        return json(200, await claudeCodeStatus());
+        return json(200, { ...await providers.get('claude-local').status(url.searchParams.has('actualizar')),
+          usage: store.operation('claude-local-usage') || null,
+          limits: store.operation('claude-local-limits') || await readJson(join(directory, 'claude-rate-limits.json'), null) });
       }
       if (path === '/api/claude-code/relevo' && request.method === 'GET') {
         return json(200, await changes.claudeHandoff());
@@ -529,6 +521,12 @@ export async function createDashboard({
       }
       if (request.method === 'GET' && path === '/api/chat/modelos') {
         const fresh = url.searchParams.has('actualizar');
+        if (url.searchParams.get('provider') === 'automatic') {
+          const accounts = await providers.list();
+          return json(200, { ready: accounts.some(item => ['codex', 'claude-local'].includes(item.id) && item.ready),
+            models: [{ id: 'automatic', label: 'Repartir entre Codex y Claude Code' }],
+            message: 'Conecta Codex o Claude Code para repartir encargos.' });
+        }
         const adapter = providers.get(url.searchParams.get('provider') || 'codex');
         const [models, account] = await Promise.all([adapter.models?.(fresh), adapter.status(fresh)]);
         return json(200, { models: models || [], ...account });

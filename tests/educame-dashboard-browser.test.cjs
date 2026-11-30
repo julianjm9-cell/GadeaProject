@@ -689,6 +689,12 @@ for (const [name, engine, viewport] of [
     const stats = [];
     await page.route('**/api/conexiones', route => route.fulfill({ json: { buffer: true, google: true, openai: false, runway: true, redirect: base + '/api/conexiones/google/volver' } }));
     await page.route('**/api/conexiones/canales', route => route.fulfill({ json: channels }));
+    await page.route('**/api/conexiones/asignaciones', route => {
+      const { channel, apps } = route.request().postDataJSON();
+      channels.find(item => item.id === channel).apps = apps;
+      channels.forEach(item => { item.assignmentRequired = true; });
+      return route.fulfill({ json: { saved: true } });
+    });
     await page.route('**/api/apps/estado', route => route.fulfill({ json: { paused: ['UNIVERSIDAD_ADULTOS'] } }));
     await page.route('**/api/conexiones/propiedades', route => route.fulfill({ json: ['sc-domain:educame.tech'] }));
     await page.route('**/api/estadisticas/busqueda', route => {
@@ -782,6 +788,12 @@ for (const [name, engine, viewport] of [
     await page.getByText('juegos de fracciones', { exact: true }).waitFor();
     assert.match(stats[0].pagePattern, /educame\\\.tech.*profesor/);
     await navigate('Conexiones');
+    await page.locator('#connected-channels .network-youtube').waitFor();
+    await page.getByLabel('App de Educame de ensayo', { exact: true }).selectOption('profesor');
+    await page.waitForFunction(() => document.querySelector('#connected-channels select')?.value === 'profesor');
+    await page.locator('#connections-app').selectOption('ingles');
+    assert.equal(await page.locator('#connected-channels .network-youtube').count(), 0);
+    await page.locator('#connections-app').selectOption('profesor');
     await page.locator('#connected-channels .network-youtube').waitFor();
     assert.equal(await page.locator('[data-network-icon] svg use').count(), 4);
     const sprite = await page.request.get(base + '/icons.svg');

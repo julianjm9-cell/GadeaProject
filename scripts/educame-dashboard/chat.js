@@ -110,7 +110,8 @@ export function setupChat({ api, element, button, feedback, formMessage, getStat
       'Pregunta o pide cambios en tus apps y en LA TERRAZA. Si falta algo, te preguntará aquí. El encargo se hace y se sube a GitHub automáticamente.' : change ?
       'Codex prepara el cambio. Si hay otro trabajo en marcha, lo guarda y continúa después.' :
       'Pregunta sobre LA TERRAZA o cualquier otro tema. El agente usa los mensajes recientes para seguir el hilo.';
-    if (provider.value !== 'codex') $('chat-mode-hint').textContent += ' API de pago. Hasta 24 pasos o 120.000 tokens por pasada, incluida una segunda pasada para revisar las implementaciones.';
+    if (['openai', 'claude'].includes(provider.value)) $('chat-mode-hint').textContent += ' API de pago. Hasta 24 pasos o 120.000 tokens por pasada, incluida una segunda pasada para revisar las implementaciones.';
+    if (provider.value === 'automatic') $('chat-mode-hint').textContent += ' Codex se ocupa del código y las comprobaciones. Claude Code recibe análisis, diseño y contenido. Cada tarea conserva el motor asignado.';
     input.placeholder = mode.value === 'auto' ? 'Ejemplo: mejora el juego de fracciones de Profesor Particular y simplifica las tarjetas de LA TERRAZA.' : change ? 'Ejemplo: haz más fácil encontrar las entregas pendientes.' :
       'Ejemplo: ¿cómo se diferencia un commit de una propuesta en GitHub?';
     const context = $('chat-reply-context');

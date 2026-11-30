@@ -148,6 +148,7 @@ export async function createConnections(directory, fetchImpl = fetch) {
   let videos = JSON.parse(await readLocal(videosPath) || '[]');
   let videoWrite = false;
   let publication = false;
+  let assignmentWrite = Promise.resolve();
   let authorization;
   let access;
 
@@ -267,6 +268,9 @@ export async function createConnections(directory, fetchImpl = fetch) {
       }`, { organizationId: id });
       return (channels || []).map(({ id: channelId, name, displayName, service, isLocked, isDisconnected, isQueuePaused, allowedActions }) => ({
         id: channelId, name: displayName || name, handle: name, service, organizationId: id, isQueuePaused,
+        apps: vault.get('channelApps')?.[channelId] || [],
+        assignmentRequired: Boolean(vault.get('channelApps')),
+        isDisconnected, isLocked,
         canPublish: !isLocked && !isDisconnected && publishServices.has(service) && allowedActions?.includes('scheduleUpdates'),
         insights: !isLocked && allowedActions?.includes('viewInsights'),
       }));
@@ -369,6 +373,10 @@ export async function createConnections(directory, fetchImpl = fetch) {
     try {
       const key = bufferKey();
       const { id, targets, text, mode, app } = publicationInput(body, await getChannels(key));
+      if (body.appId && targets.some(({ channel }) => channel.assignmentRequired &&
+          body.appId !== 'ecosistema' && !channel.apps.includes(body.appId))) {
+        throw new ConnectionError(409, 'Elige los perfiles asignados a esta app antes de publicar.');
+      }
       const entry = { id, text, mode, app, date: new Date().toISOString(), results: targets.map(({ channel }) => ({
         name: channel.name, service: channel.service, status: 'sin confirmar',
       })) };
@@ -465,6 +473,25 @@ export async function createConnections(directory, fetchImpl = fetch) {
       }
       if (path === '/api/conexiones/google' && method === 'POST') return googleStart(body, origin);
       if (path === '/api/conexiones/canales' && method === 'GET') return getChannels(bufferKey());
+      if (path === '/api/conexiones/asignaciones' && method === 'POST') {
+        if (typeof body.channel !== 'string' || !Array.isArray(body.apps) || body.apps.length > 30 ||
+            body.apps.some(app => typeof app !== 'string' || !/^[a-z][a-z0-9-]{0,63}$/.test(app))) {
+          throw new ConnectionError(400, 'Selecciona la app a la que pertenece el perfil.');
+        }
+        if (!(await getChannels(bufferKey())).some(channel => channel.id === body.channel)) {
+          throw new ConnectionError(409, 'El perfil ya no está disponible en Buffer. Actualiza los perfiles.');
+        }
+        const write = assignmentWrite.then(async () => {
+          const current = vault.get('channelApps') || {};
+          if (body.expectedApps !== undefined && JSON.stringify(body.expectedApps) !== JSON.stringify(current[body.channel] || [])) {
+            throw new ConnectionError(409, 'La asignación cambió en otra ventana. Actualiza los perfiles antes de editarla.');
+          }
+          await vault.set('channelApps', { ...current, [body.channel]: [...new Set(body.apps)] });
+        });
+        assignmentWrite = write.catch(() => {});
+        await write;
+        return { saved: true };
+      }
       if (path === '/api/conexiones/propiedades' && method === 'GET') {
         const { siteEntry } = await external(googleApi, { headers: { Authorization: `Bearer ${await googleAccess()}` } }, 'Search Console');
         return (siteEntry || []).filter(site => site.permissionLevel !== 'siteUnverifiedUser').map(site => site.siteUrl);

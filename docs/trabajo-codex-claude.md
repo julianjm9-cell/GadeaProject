@@ -16,6 +16,10 @@ La suscripción da acceso a Claude Code según el plan. El consumo de la API se 
 
 ## Qué comparten
 
+En **Encargos → Motor** puedes elegir **Reparto automático**, **Codex local** o **Claude Code · suscripción**. Los dos clientes locales usan sus sesiones autenticadas y reciben el historial reciente del mismo subchat. El reparto automático decide antes de arrancar y muestra el motivo en la tarjeta. La selección, el modelo y los recibos sobreviven al reinicio. Claude usa sus alias oficiales Sonnet y Opus. Las implementaciones pasan por la revisión y las pruebas de la cola antes de publicarse.
+
+La cabecera muestra los límites que informa cada cliente. Claude se actualiza al recibir sus eventos de uso o la línea de estado de una sesión abierta desde el panel. El detalle conserva fecha, ventanas y tokens registrados. Al vencer una ventana deja de mostrarse su porcentaje antiguo. Los servicios API conservan su propio contador.
+
 1. **Reglas del propietario.** Claude Code carga `CLAUDE.md`, que importa `AGENTS.md`. Codex parte de ese mismo `AGENTS.md`. Ambos consultan la [guía de desarrollo](guia-desarrollo-educame.md), las [fichas de producto](../scripts/educame-dashboard/project-context.mjs) y la [auditoría](auditoria-ecosistema.md).
 2. **Versión del código.** Antes de editar, comprueba `git status -sb`, `git rev-parse HEAD` y los archivos que vas a tocar. Al abrir una copia aislada, solo están disponibles los cambios ya versionados. Una edición que sigue abierta en la otra sesión aún no forma parte de esa base.
 3. **Criterios locales recientes.** La cola congela la memoria del encargo al empezar. En una sesión nativa, abre **Memoria**, elige la app y exporta su Markdown. También puedes pedir que lea la exportación local de esa app mientras LA TERRAZA está abierta. Por ejemplo, en PowerShell:

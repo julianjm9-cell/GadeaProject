@@ -211,10 +211,11 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
       'Escribe el encargo para usar Codex o elige un agente.';
     const availability = state?.providerAvailability || { openai: state?.apiReady };
     const ready = engine.value === 'codex' ? codex?.ready : availability[engine.value];
-    agentForm.querySelector('[value="implementacion"]').textContent = engine.value === 'codex' ? 'Implementar con Codex' : engine.value === 'claude' ? 'Implementar con Claude' : 'Implementar con OpenAI';
+    agentForm.querySelector('[value="implementacion"]').textContent = engine.value === 'codex' ? 'Implementar con Codex' : ['claude', 'claude-local'].includes(engine.value) ? 'Implementar con Claude' : 'Implementar con OpenAI';
     $('#agent-model-field').hidden = engine.value === 'codex';
     $('#agent-provider-hint').textContent = engine.value === 'codex' ? 'Codex usa la sesión de este equipo. Se revisan los cambios antes de darlos por completados.' :
-      agentModelError || (!ready ? 'Configura este motor en Conexiones → Agentes e IA.' : 'API de pago. Hasta 24 pasos o 120.000 tokens por pasada. Las implementaciones incluyen una segunda pasada de revisión.');
+      agentModelError || (!ready ? 'Configura este motor en Conexiones → Agentes e IA.' : engine.value === 'claude-local' ?
+        'Claude Code usa tu sesión de este equipo. La cola comprueba e integra la entrega.' : 'API de pago. Hasta 24 pasos o 120.000 tokens por pasada. Las implementaciones incluyen una segunda pasada de revisión.');
     $('#agent-sources').hidden = !research;
     agentForm.elements.sources.disabled = !research;
     agentForm.elements.sources.required = research;
@@ -389,15 +390,24 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
   }
   $('#open-claude-code').addEventListener('click', event => openClaude(event.currentTarget, {}));
   const claudeStatus = $('#claude-code-status');
-  api('/api/claude-code/estado').then(status => {
-    claudeStatus.textContent = status.installed ? 'Instalado en este PC' : 'No encontrado en este PC';
-    claudeStatus.classList.toggle('ready', Boolean(status.installed));
+  function checkClaude() { return api('/api/claude-code/estado').then(status => {
+    claudeStatus.textContent = status.ready ? 'Sesión activa' : status.message || 'Inicia sesión en Claude Code';
+    claudeStatus.classList.toggle('ready', Boolean(status.ready));
     const headerClaude = document.querySelector('#claude-code-header-status');
     if (headerClaude) {
-      headerClaude.textContent = status.installed ? 'Claude Code instalado' : 'Claude Code no encontrado';
-      headerClaude.classList.toggle('ready', Boolean(status.installed));
+      const windows = (status.limits?.windows || []).filter(item => !item.resetsAt || item.resetsAt * 1000 > Date.now());
+      const remaining = windows.length ? Math.min(...windows.map(item => 100 - item.usedPercent)) : null;
+      headerClaude.textContent = !status.ready ? 'Conectar Claude' : remaining !== null ?
+        'Claude · ' + Math.round(remaining) + ' % disponible' : 'Claude · conectado';
+      headerClaude.title = [status.message, windows.length ? 'Último dato · ' + status.limits.checkedAt :
+        'El uso disponible se actualizará al trabajar en una sesión abierta desde LA TERRAZA.',
+        status.usage ? status.usage.tokens.toLocaleString('es-ES') + ' tokens registrados en LA TERRAZA · ' + status.usage.calls + ' llamadas' : 'Sin consumo registrado en LA TERRAZA.'].join('\n');
+      headerClaude.classList.toggle('ready', Boolean(status.ready));
+      $('#claude-local-usage').textContent = headerClaude.title;
     }
-  }).catch(() => { claudeStatus.textContent = 'Sin comprobar'; });
+  }).catch(() => { claudeStatus.textContent = 'Sin comprobar'; }); }
+  checkClaude();
+  setInterval(() => { if (!document.hidden) checkClaude(); }, 60000);
   const handoff = $('#claude-handoff');
   const handoffCheck = $('#check-claude-handoff');
   const handoffStart = $('#start-claude-handoff');
@@ -489,9 +499,26 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
     $('[data-reload-connections]').hidden = !connections.buffer;
     $('#publish-from-connections').hidden = !channels.some(channel => channel.canPublish);
     const connected = $('#connected-channels');
-    const profiles = channels.map(channel => {
+    const appFilter = $('#connections-app').value;
+    const profiles = channels.filter(channel => appFilter === 'ecosistema' || channel.apps?.includes(appFilter)).map(channel => {
       const item = element('div', 'channel-option connected-channel');
-      item.append(channelIdentity(channel, channel.canPublish ? 'Disponible' : 'Sin permiso de publicación'));
+      item.append(channelIdentity(channel, channel.canPublish ? 'Disponible' : channel.isDisconnected ? 'Reconectar en Buffer' : 'Revisar permisos en Buffer'));
+      const label = element('label', '', 'App del perfil');
+      const select = element('select');
+      select.setAttribute('aria-label', 'App de ' + channel.name);
+      select.append(selectOption('', 'Sin asignar'), ...Object.entries(apps).filter(([id]) => !['ecosistema', 'control'].includes(id))
+        .map(([id, [name]]) => selectOption(id, name)));
+      select.value = channel.apps?.[0] || '';
+      select.addEventListener('change', async () => {
+        select.disabled = true;
+        try {
+          await api('/api/conexiones/asignaciones', 'POST', { channel: channel.id, apps: select.value ? [select.value] : [],
+            expectedApps: channel.apps || [] });
+          await loadConnections();
+        } catch (error) { select.value = channel.apps?.[0] || ''; feedback(error.message, true); }
+        finally { select.disabled = false; }
+      });
+      label.append(select); item.append(label);
       return item;
     });
     connected.replaceChildren(...(profiles.length ? profiles : [element('p', 'empty channel-empty', connections.buffer
@@ -508,6 +535,13 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
     const data = await api('/api/conexiones');
     if (version !== loadVersion) return;
     connections = data;
+    const catalogue = await api('/api/apps/catalogo').catch(() => null);
+    if (version !== loadVersion) return;
+    for (const app of catalogue?.apps || []) if (!app.personal && !Object.hasOwn(apps, app.id)) {
+      apps[app.id] = [app.name];
+      $('#connections-app').append(selectOption(app.id, app.name));
+      postForm.elements.app.append(selectOption(app.id, app.name));
+    }
     const [channelList, properties] = await Promise.allSettled([
       data.buffer ? api('/api/conexiones/canales') : [],
       data.google ? api('/api/conexiones/propiedades') : [],
@@ -520,6 +554,9 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
     if (channelList.status === 'rejected') $('#connected-channels').replaceChildren(element('p', 'form-message channel-empty', channelList.reason.message));
     if (properties.status === 'rejected') $('#search-setup').textContent = properties.reason.message;
   }
+  $('#connections-app').append(...Object.entries(apps).filter(([id]) => !['ecosistema', 'control'].includes(id))
+    .map(([id, [name]]) => selectOption(id, name)));
+  $('#connections-app').addEventListener('change', renderConnections);
 
   for (const id of ['buffer', 'google', 'openai', 'claude', 'runway']) {
     const form = $('#' + id + '-form');
@@ -668,7 +705,9 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
   function renderChannelPicker() {
     const picker = $('#publication-channels');
     const checked = new Set(selectedChannels);
-    const options = channels.filter(channel => channel.canPublish).map(channel => {
+    const targetApp = postForm.elements.app.value;
+    const options = channels.filter(channel => channel.canPublish &&
+      (!channel.assignmentRequired || targetApp === 'ecosistema' || channel.apps?.includes(targetApp))).map(channel => {
       const label = element('label', 'channel-option check-label');
       const input = element('input');
       input.type = 'checkbox';
@@ -715,6 +754,7 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
     postForm.querySelector('[type="submit"]').disabled = !services.length || posting;
   }
   postForm.addEventListener('input', event => {
+    if (event.target.name === 'app') { selectedChannels = []; renderChannelPicker(); }
     publicationId = crypto.randomUUID();
     const values = new FormData(postForm);
     if (event.target.name === 'channel') selectedChannels = values.getAll('channel');
@@ -738,7 +778,7 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
       : chosen.some(item => ['instagram', 'tiktok'].includes(item.service)) && mediaType === 'none' ? 'Instagram y TikTok necesitan una imagen o un vídeo.'
       : mode === 'addToQueue' && chosen.some(item => item.isQueuePaused) ? 'Alguno de los perfiles seleccionados tiene la cola pausada en Buffer.' : '';
     if (problem) return formMessage(postForm, problem);
-    pendingPost = { id: publicationId, ...data, app: (apps[data.app] || apps.ecosistema)[0], channels: chosen.map(item => item.id), ai: values.has('ai') };
+    pendingPost = { id: publicationId, ...data, appId: data.app, app: (apps[data.app] || apps.ecosistema)[0], channels: chosen.map(item => item.id), ai: values.has('ai') };
     $('#publish-confirm-copy').textContent = `${mode === 'shareNow' ? 'Solicitar publicación ahora' : 'Añadir a la cola de Buffer'} en ${chosen.map(item => `${item.name} (${networks[item.service] || item.service})`).join(', ')}.`;
     formMessage(confirmForm);
     $('#publish-dialog').showModal();

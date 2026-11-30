@@ -94,7 +94,8 @@ export function createChat({ store, codex, providers, runner, implementation, re
   }
 
   async function send(body) {
-    const { id, model, replyTo, provider = 'codex' } = body;
+    const { id, replyTo } = body;
+    let { model, provider = 'codex' } = body;
     // Una aclaración de consulta conserva su modo también fuera de la interfaz.
     const sourceMode = replyTo && entries().find(row => row.id === replyTo)?.mode;
     const requestedMode = body.mode || 'auto';
@@ -115,12 +116,18 @@ export function createChat({ store, codex, providers, runner, implementation, re
       if (!images) throw new OperationError(503, 'Reinicia LA TERRAZA para recibir imágenes.');
       await images.load(attachments);
     }
-    if (typeof id !== 'string' || !messageId.test(id) || !['auto', 'ask', 'change'].includes(mode) || !['codex', 'openai', 'claude'].includes(provider) ||
+    if (typeof id !== 'string' || !messageId.test(id) || !['auto', 'ask', 'change'].includes(mode) || !['codex', 'claude-local', 'automatic', 'openai', 'claude'].includes(provider) ||
         (replyTo !== undefined && (typeof replyTo !== 'string' || !messageId.test(replyTo))) ||
         typeof model !== 'string' || model.length > 100 || !text || text.length > 4000) {
       throw new OperationError(400, 'Elige un modelo y escribe un mensaje de hasta 4.000 caracteres.');
     }
     const duplicate = entries().find(row => row.id === id);
+    let selection;
+    if (provider === 'automatic') {
+      selection = duplicate?.selection || await providers.choose(text, attachments);
+      provider = selection.provider;
+      model = selection.model;
+    }
     if (duplicate) {
       if ((duplicate.scope || '') !== scope || duplicate.mode !== mode || duplicate.model !== model || duplicate.text !== text || duplicate.replyTo !== replyTo || (duplicate.provider || 'codex') !== provider || JSON.stringify(duplicate.attachments || []) !== JSON.stringify(attachments)) {
         throw new OperationError(409, 'Ese identificador ya pertenece a otro mensaje.');
@@ -154,6 +161,7 @@ export function createChat({ store, codex, providers, runner, implementation, re
       write([...rows.map(row => row.id === replyTo ? { ...row, answeredBy: id } : row),
         { id, text, mode, model, provider, ...(scope ? { scope, scopeContext: `Aplicación: ${scopedApp.name} (${scopeApp}). Sección: ${scopeArea}. Ruta de la app: ${scopedApp.path || '/a/' + scopeApp}. ${scopedApp.personal ? 'Es una aplicación personal privada, sin landing ni campañas públicas. No publiques datos personales ni cartas privadas en el repositorio.' : ''} ${scopedApp.existing ? '' : 'Si la app no figura entre los destinos del coordinador, usa ecosistema y limita el cambio a apps/custom/' + scopeApp + '/ y a su integración explícita. No inventes un destino desconocido.'}` } : {}), ...(replyTo ? { replyTo, context, continuations } : {}), state: 'queued', taskId, at: new Date().toISOString() }]);
       if (attachments.length) write(entries().map(row => row.id === id ? { ...row, attachments } : row));
+      if (selection) write(entries().map(row => row.id === id ? { ...row, selection } : row));
       return rows;
     });
     if (!previous) return read();

@@ -3,8 +3,9 @@ import { coordinationPrompt, coordinationSchema } from './coordinator.mjs';
 import { createProviderTools } from './provider-tools.mjs';
 import { OperationError } from './operations.mjs';
 import { imageInputs, imageReferenceInstruction } from './chat-images.mjs';
+import { createClaudeLocal } from './claude-local.mjs';
 
-export const providerLabels = { codex: 'Codex local', openai: 'OpenAI API', claude: 'Claude API' };
+export const providerLabels = { codex: 'Codex local', 'claude-local': 'Claude Code', openai: 'OpenAI API', claude: 'Claude API' };
 const endpoints = { openai: 'https://api.openai.com/v1', claude: 'https://api.anthropic.com/v1' };
 const readable = ['apps/', 'marketing/', 'backend/app/', 'backend/tests/', 'admin/', 'scripts/', 'docs/', 'tests/', 'infra/', 'package.json', 'package-lock.json'];
 const answerSchema = { type: 'object', properties: { answer: { type: 'string' } }, required: ['answer'], additionalProperties: false };
@@ -132,14 +133,31 @@ export function createProviders({ codex, connections, apiKey, root, fetchImpl, r
       calls: previous.calls + 1, lastModel: event.model, updatedAt: new Date().toISOString() };
     store.writeOperation(usageKey, usage);
   });
-  const adapters = { codex,
+  const adapters = { codex, 'claude-local': createClaudeLocal({ root, store }),
     openai: createApiAgent({ provider: 'openai', key: () => connections.openaiKey() || apiKey, root, fetchImpl, runChecks, onUsage, images }),
     claude: createApiAgent({ provider: 'claude', key: () => connections.claudeKey(), root, fetchImpl, runChecks, onUsage, images }) };
   function get(id = 'codex') {
     if (!Object.hasOwn(adapters, id)) throw new OperationError(400, 'Elige Codex, OpenAI API o Claude API.');
     return adapters[id];
   }
-  return { get, async list() { return Promise.all(Object.keys(adapters).map(async id => ({ id, label: providerLabels[id], ...await get(id).status() }))); },
+  async function choose(text, attachments = []) {
+    const [codexState, claudeState] = await Promise.all([codex.status(), adapters['claude-local'].status()]);
+    const creative = /diseño|visual|ux|ui|redact|texto|marketing|contenido|landing|analiza|auditor/i.test(text);
+    const quota = codexState.ready ? await codex.usage?.() : null;
+    const lowCodex = quota?.limitsFresh && quota.windows?.some(window => window.usedPercent >= 85);
+    const claudeLimits = store.operation('claude-local-limits');
+    const claudeExhausted = claudeLimits?.windows?.some(window => window.usedPercent >= 100 &&
+      window.resetsAt * 1000 > Date.now());
+    const provider = claudeState.ready && !claudeExhausted && !attachments.length && (creative || lowCodex || !codexState.ready) ? 'claude-local' : 'codex';
+    if (!(provider === 'codex' ? codexState : claudeState).ready) throw new OperationError(503, 'Conecta Codex o Claude Code para repartir encargos.');
+    const catalog = await get(provider).models();
+    const model = catalog.find(item => item.recommended)?.id || catalog[0]?.id;
+    if (!model) throw new OperationError(503, 'El motor elegido aún no devolvió su catálogo.');
+    return { provider, model, reason: provider === 'claude-local' ?
+      lowCodex ? 'Claude Code · reserva disponible de Codex reducida' : 'Claude Code · análisis y contenido' :
+      'Codex · implementación y comprobaciones' };
+  }
+  return { get, choose, async list() { return Promise.all(Object.keys(adapters).map(async id => ({ id, label: providerLabels[id], ...await get(id).status() }))); },
     usage: () => store.operation(usageKey) || {},
     implement: (task, cwd, allowed) => get(task.provider).implement(task, cwd, allowed) };
 }
