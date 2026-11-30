@@ -83,4 +83,39 @@ test('Cambios distingue el repositorio local de GitHub y fija la revisión de Ho
   assert.deepEqual(await fetch(origin + '/api/state').then(response => response.json()), { preview: true });
   await file('apps/cambridge/index.html', '<title>Segundo cambio sin commit</title>');
   assert.match(await fetch(preview.url).then(response => response.text()), /Segundo cambio sin commit/);
+
+  const github = 'https://github.com/educame/fixture.git';
+  const handoffPath = '/api/claude-code/relevo';
+  const answer = 'docs/relevos/alta-claude-respuesta.md';
+  git('remote', 'set-url', 'origin', github);
+  git('config', 'url.' + remote.replaceAll('\\', '/') + '.insteadOf', github);
+  assert.deepEqual(await get(handoffPath), { state: 'waiting', branchReady: false });
+  const author = join(directory, 'author');
+  git('clone', '-b', 'main', remote, author);
+  const publish = (...args) => execFileSync('git', ['-C', author, ...args], { stdio: ['ignore', 'pipe', 'pipe'] }).toString().trim();
+  publish('switch', '-c', 'claude/acuse-alta');
+  publish('push', 'origin', 'claude/acuse-alta');
+  assert.deepEqual(await get(handoffPath), { state: 'waiting', branchReady: true });
+  await mkdir(join(author, 'docs/relevos'), { recursive: true });
+  publish('config', 'user.name', 'Ensayo');
+  publish('config', 'user.email', 'ensayo@example.invalid');
+  publish('config', 'commit.gpgsign', 'false');
+  const saveAnswer = async text => {
+    await writeFile(join(author, answer), text);
+    publish('add', answer);
+    publish('commit', '-m', 'Actualiza el relevo de ensayo');
+    publish('push', 'origin', 'claude/acuse-alta');
+  };
+  await saveAnswer('Falta el identificador');
+  assert.equal((await get(handoffPath)).state, 'invalid');
+  const text = 'Acuse de ensayo terraza-relevo-01.';
+  await saveAnswer(text);
+  const revision = publish('rev-parse', 'HEAD');
+  const receipt = { state: 'received', branch: 'claude/acuse-alta', revision,
+    url: 'https://github.com/educame/fixture/blob/' + revision + '/' + answer, text };
+  assert.deepEqual(await get(handoffPath), receipt);
+  publish('push', 'origin', 'HEAD:main', ':claude/acuse-alta');
+  assert.deepEqual(await get(handoffPath), { ...receipt, branch: 'main' });
+  assert.equal(git('rev-parse', 'HEAD'), pending);
+  assert.equal(git('rev-parse', 'origin/main'), pending);
 });

@@ -16,7 +16,7 @@ const properties = {
 export async function createProviderTools({ cwd, allowed, writable = false, runChecks }) {
   const root = await realpath(cwd);
   const readScopes = [...allowed, 'AGENTS.md', 'CLAUDE.md', 'docs/trabajo-codex-claude.md',
-    'docs/auditoria-ecosistema.md', 'docs/guia-desarrollo-educame.md'];
+    'docs/auditoria-ecosistema.md', 'docs/guia-desarrollo-educame.md', 'docs/relevos/'];
   const checks = new Map();
   const revision = text => createHash('sha256').update(text).digest('hex');
   const permitted = (path, scopes) => !privatePath.test(path) && scopes.some(prefix => /\.[a-z0-9]+$/i.test(prefix) ? path === prefix : path.startsWith(prefix));

@@ -204,14 +204,16 @@ async function exampleDraft(task) {
   };
 }
 
-async function openLocalClaude(root) {
+async function openLocalClaude(root, { handoff } = {}) {
   if (process.platform !== 'win32') throw new PanelError(400, 'Desde la carpeta del proyecto, ejecuta claude --worktree en tu terminal.');
   const script = fileURLToPath(new URL('./educame-dashboard/open-claude.ps1', import.meta.url));
   // Keep provider and deployment credentials from the panel process out of the interactive client.
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) =>
     /^(path|pathext|systemroot|windir|comspec|home|userprofile|homedrive|homepath|appdata|localappdata|temp|tmp|programfiles(?:\(x86\))?|programdata|username|systemdrive)$/i.test(key)));
   try {
-    await promisify(execFile)('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'RemoteSigned', '-File', script],
+    const args = ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'RemoteSigned', '-File', script];
+    if (handoff) args.push('-InitialHandoff');
+    await promisify(execFile)('powershell.exe', args,
       { cwd: root, env, windowsHide: true, timeout: 15000 });
   } catch (error) {
     const message = error.code === 2 ? 'Instala Claude Code para Windows y vuelve a abrirlo desde aquí.' :
@@ -439,11 +441,18 @@ export async function createDashboard({
       if (path === '/api/claude-code/abrir' && request.method === 'POST') {
         if (request.headers.origin !== origin || request.headers['content-type']?.split(';')[0] !== 'application/json')
           throw new PanelError(403, 'Abre Claude Code desde Conexiones en este equipo.');
-        if (Object.keys(await bodyJson(request)).length) throw new PanelError(400, 'El acceso a Claude Code abre la copia del proyecto.');
-        await openClaude(repositoryRoot);
+        const payload = await bodyJson(request);
+        if (Object.keys(payload).some(key => key !== 'handoff') ||
+            (Object.hasOwn(payload, 'handoff') && payload.handoff !== 'alta-claude')) {
+          throw new PanelError(400, 'Elige el relevo disponible en LA TERRAZA.');
+        }
+        await openClaude(repositoryRoot, { handoff: payload.handoff });
         return json(200, { opened: true });
       }
-      if (request.method === 'GET' && ['/guias/trabajo-codex-claude.md', '/guias/auditoria-ecosistema.md'].includes(path)) {
+      if (path === '/api/claude-code/relevo' && request.method === 'GET') {
+        return json(200, await changes.claudeHandoff());
+      }
+      if (request.method === 'GET' && ['/guias/trabajo-codex-claude.md', '/guias/auditoria-ecosistema.md', '/guias/relevos/alta-claude.md'].includes(path)) {
         const document = await readFile(new URL('../docs/' + path.slice('/guias/'.length), import.meta.url));
         response.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff' });
         response.end(document);

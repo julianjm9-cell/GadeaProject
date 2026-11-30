@@ -140,5 +140,41 @@ export function createChanges(cwd) {
   };
   const remoteRevision = async () => (await git(['ls-remote', '--refs', 'origin', 'refs/heads/main'],
     'No se pudo verificar main en GitHub.')).trim().split(/\s+/)[0];
-  return { history, sync, deploy, repository, integrated, versions, remoteRevision };
+  async function claudeHandoff() {
+    const answer = 'docs/relevos/alta-claude-respuesta.md';
+    const refs = ['main', 'claude/acuse-alta'];
+    const upstream = githubUrl(await git(['config', '--get', 'remote.origin.url']));
+    if (!upstream) throw new ChangesError(409, 'Configura un remoto origin de GitHub para consultar el relevo.');
+    const heads = await git(['ls-remote', '--refs', 'origin', ...refs.map(branch => 'refs/heads/' + branch)],
+      'No se pudo consultar el relevo en GitHub. Comprueba la conexión y vuelve a intentarlo.');
+    const revisions = new Map(heads.trim().split('\n').map(line => {
+      const [revision, ref] = line.trim().split(/\s+/);
+      return [ref, revision];
+    }));
+    if (!/^[a-f0-9]{40}$/.test(revisions.get('refs/heads/main') || '')) {
+      throw new ChangesError(502, 'GitHub no devolvió la revisión de main.');
+    }
+    let invalid;
+    for (const branch of refs) {
+      const revision = revisions.get('refs/heads/' + branch);
+      if (!/^[a-f0-9]{40}$/.test(revision || '')) continue;
+      if (!await readRef(revision + '^{commit}')) {
+        await git(['fetch', '--no-write-fetch-head', '--no-tags', '--no-recurse-submodules', 'origin', revision],
+          'No se pudo descargar la revisión del relevo. Vuelve a consultar GitHub.');
+      }
+      const [metadata] = (await git(['ls-tree', revision, '--', answer])).trim().split('\t');
+      if (!metadata) continue;
+      const url = upstream + '/blob/' + revision + '/' + answer;
+      const [mode, type, blob] = metadata.split(' ');
+      const regular = ['100644', '100755'].includes(mode) && type === 'blob' && /^[a-f0-9]{40}$/.test(blob);
+      if (regular && Number(await git(['cat-file', '-s', blob])) <= 64 * 1024) {
+        const text = (await git(['cat-file', 'blob', blob])).trim();
+        const valid = !text.includes('\0') && /\bterraza-relevo-01\b/.test(text);
+        if (valid) return { state: 'received', branch, revision, url, text };
+      }
+      invalid ||= { state: 'invalid', branch, revision, url };
+    }
+    return invalid || { state: 'waiting', branchReady: revisions.has('refs/heads/claude/acuse-alta') };
+  }
+  return { history, sync, deploy, repository, integrated, versions, remoteRevision, claudeHandoff };
 }

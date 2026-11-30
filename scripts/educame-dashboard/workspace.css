@@ -321,3 +321,8 @@ h2 { font-size: 1.14rem; letter-spacing: -.022em; }
 @media (max-width: 760px) {
   .memory-layout { grid-template-columns: minmax(0, 1fr); }
 }
+#claude-handoff-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: inherit;
+}

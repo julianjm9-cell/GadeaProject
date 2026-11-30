@@ -8,6 +8,19 @@ Puedes asignar hoy un trabajo de Inglés a Claude Code y otro de Profesor Partic
 
 En la consulta de producción, la revisión en ejecución y la última verificada coincidían en `e6a4b78`. El servidor respondió a salud, el trabajador y las copias emitían señales recientes y quedaba un 64,6 % del disco libre. Operación informó de correo saliente pendiente y cuatro llamadas de IA de Profesor Particular sin tarifa calculable. Estas observaciones corresponden al momento de la consulta. [Estado de la versión publicada](https://educame.tech/api/public/release)
 
+## Comprobaciones del 30 de noviembre
+
+El 30 de noviembre `origin/main`, la imagen activa en Hostinger y la última revisión verificada por el servidor coincidían en `69e05f9`. La retirada pública de Universidad +25 y Facturas OCR ya estaba incorporada en esa revisión. Ambas siguen identificadas internamente y su pausa es fija en `backend/app/services/app_availability.py`. Las cifras de inventario y operación del comienzo del informe corresponden al corte del día 27.
+
+| Qué se comprobó | Resultado y alcance |
+| --- | --- |
+| Núcleo y backend del corte inicial | 212 pruebas unitarias aprobadas. Con las nuevas versiones de Pillow y pypdf, 537 pruebas de backend aprobadas y una omitida localmente por requerir PostgreSQL de ensayo. Apareció un aviso OpenAPI de identificador duplicado en la ruta antigua de Facturas. |
+| Juegos y audio | Se montaron los 61 juegos avanzados de Profesor Particular. Pasaron los ensayos de Listening de Inglés que reproducen y pausan los audios en Chromium y WebKit, y el recorrido EN/FR de Diplomator con datos de prueba. La corrección didáctica de cada partida requiere sus casos específicos. |
+| Navegación de LA TERRAZA | La prueba de Apps buscaba un enlace antiguo. Ahora abre **Gestionar usuarios** en la ficha y verifica el dashboard de respaldo en Gestión. Se reprodujo además una promesa sin gestionar al recargar el panel en WebKit. La carga inicial del estado de publicación ahora propaga el fallo al aviso del panel. El ensayo simula un 503 y continúa con un encargo. |
+| Claude y Codex | Cliente oficial 2.1.332 disponible en el equipo. El 30 de noviembre la consulta de estado devolvía sesión sin iniciar. Los adaptadores y la cola se verificaron con proveedores simulados. La primera lectura y respuesta de una sesión real de Claude se comprueban en el [relevo de alta](relevos/alta-claude.md). |
+| Verificación local del relevo | En una copia aislada pasaron las 212 unitarias y las 22 pruebas de navegador del archivo `tests/educame-dashboard-browser.test.cjs` en Chromium de escritorio y WebKit móvil. La prueba específica de los dos motores pasó también tras añadir el enlace al primer encargo. Se comprobó la versión del ejecutable instalado y la persistencia de los encargos con respuestas simuladas. |
+| Integración continua en GitHub | En la ejecución de `69e05f9` pasaron unitarias y el trabajo de backend, interfaz administrativa y dependencias. Falló la suite de gestión y la de estudio llegó al límite de 35 minutos. El resultado completo del navegador sigue pendiente de una ejecución remota satisfactoria. [Ejecución de referencia](https://github.com/julianjm9-cell/GadeaProject/actions/runs/46081359671) |
+
 ## Arquitectura y autoridad sobre los datos
 
 ```mermaid

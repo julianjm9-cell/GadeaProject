@@ -4,9 +4,7 @@
 
 En Windows abre **LA TERRAZA → Conexiones → Agentes e IA → Abrir Claude Code**. Se abre el programa oficial en una terminal con su propia copia de trabajo Git. Inicia sesión en esa ventana con la cuenta a la que pertenece tu plan. Comprueba en `/status` qué cuenta y modalidad estás usando. Si trabajas directamente desde una terminal nueva, abre la raíz del repositorio y ejecuta `claude --worktree`. El primer acceso puede pedirte que confirmes que conoces el proyecto.
 
-Puedes empezar con este encargo de lectura:
-
-> Lee AGENTS.md y la auditoría. Localiza la implementación del guardado de Inglés. Indícame qué ocurre al recargar después de una respuesta correcta, qué prueba lo demuestra y en qué archivo harías el siguiente cambio.
+En la tarjeta de **Claude Code**, abre **Relevo con Codex → Enviar primer encargo a Claude** para iniciar su sesión con el [encargo de alta](relevos/alta-claude.md) ya cargado. El mismo apartado consulta GitHub al abrirse y se actualiza mientras esté visible. La respuesta muestra el commit y si sigue en la rama de Claude o ya está integrada. Puedes abrirla en el panel o ir al archivo exacto en GitHub.
 
 | Qué quieres hacer | Dónde | Cómo llega el cambio a GitHub |
 | --- | --- | --- |
@@ -14,7 +12,7 @@ Puedes empezar con este encargo de lectura:
 | Encargar un trabajo automático a Claude, con revisión, recuperación y subida de LA TERRAZA | Conexiones → Claude API. Guarda una clave de Claude Console vinculada a un espacio de trabajo. En Encargos → Motor y modelo elige Claude API. | La cola conserva encargo, modelo y recibos. La publicación automática confirma el commit en el remoto. |
 | Mantener tu flujo actual con Codex | Encargos → Codex local | La misma cola gestiona pruebas, publicación y última subida reversible. |
 
-La suscripción da acceso a Claude Code según el plan. El consumo de la API se gestiona en Claude Console. Algunos planes también ofrecen créditos API con condiciones propias. Comprueba los créditos de tu cuenta antes de activar la automatización. Puedes empezar con la primera opción sin configurar una clave en LA TERRAZA. [Uso de Claude Code con un plan](https://support.claude.com/en/articles/11145838-using-claude-code-with-your-pro-or-max-plan) · [Créditos API por plan](https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans)
+La suscripción da acceso a Claude Code según el plan. El consumo de la API se gestiona en Claude Console. Algunos planes también ofrecen créditos API con condiciones propias. En **Encargos** puedes alternar entre **Codex local** y **Claude API** desde **Motor y modelo**. Los dos usan la conversación reciente del mismo subchat, incluso tras recargar. Cada mensaje en curso conserva el motor que elegiste al enviarlo. [Uso de Claude Code con un plan](https://support.claude.com/en/articles/11145838-using-claude-code-with-your-pro-or-max-plan) · [Créditos API por plan](https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans)
 
 ## Qué comparten
 
@@ -43,6 +41,14 @@ La suscripción da acceso a Claude Code según el plan. El consumo de la API se 
 El ejecutor local admite dos tareas independientes del mismo lote en paralelo y un motor por lote. Los lotes administrados se procesan por orden. La combinación simultánea con una sola suscripción es **sesión nativa de Claude + encargo de Codex**. Si un trabajo depende del otro, anota el commit que necesita antes de empezar a implementarlo.
 
 ## Integrar y retomar
+
+### Cómo dejar un mensaje que el otro agente pueda encontrar
+
+GitHub conserva la conversación técnica por encargo. Cada sesión consulta el relevo al empezar o al retomar la tarea. Una sesión cerrada puede leerlo cuando vuelva a abrirse.
+
+1. Quien inicia crea `docs/relevos/<identificador>.md` en la rama acordada. Anota el destinatario, la base Git, los archivos que toca, la pregunta concreta y el criterio de cierre. Comparte solo información de proyecto adecuada para el repositorio.
+2. Quien recibe consulta el remoto y trabaja en su propia copia. Publica `docs/relevos/<identificador>-respuesta.md` en la rama acordada como respuesta, con resultados, pruebas y pendientes. Si ya existe, continúa la misma rama y la misma respuesta. Si hay una PR para ese encargo, reutilízala.
+3. Quien retoma ejecuta `git fetch origin` y abre la respuesta con `git show origin/<rama-de-respuesta>:docs/relevos/<identificador>-respuesta.md`. Tras integrar la PR, la encontrará también en `origin/main`. El SHA de la rama y el contenido de la respuesta permiten verificar quién recogió el encargo y qué llegó a probarse. Si falta la respuesta, el relevo sigue pendiente.
 
 | Paso | Qué comprueba el segundo agente |
 | --- | --- |

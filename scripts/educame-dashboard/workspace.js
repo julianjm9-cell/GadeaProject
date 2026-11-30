@@ -375,18 +375,54 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
   for (const node of document.querySelectorAll('[data-connection], [data-open-connection]')) {
     node.addEventListener('click', () => connectionTab(node.dataset.connection || node.dataset.openConnection));
   }
-  $('#open-claude-code').addEventListener('click', async event => {
-    const button = event.currentTarget;
+  async function openClaude(button, payload) {
     button.disabled = true;
     try {
-      await api('/api/claude-code/abrir', 'POST', {});
-      feedback('Continúa en la ventana de Claude Code.');
+      await api('/api/claude-code/abrir', 'POST', payload);
+      feedback(payload.handoff ? 'El encargo está abierto en Claude Code. Su respuesta aparecerá aquí cuando llegue a GitHub.' :
+        'Continúa en la ventana de Claude Code.');
     } catch (error) {
       feedback(error.message, true);
     } finally {
       button.disabled = false;
     }
-  });
+  }
+  $('#open-claude-code').addEventListener('click', event => openClaude(event.currentTarget, {}));
+  const handoff = $('#claude-handoff');
+  const handoffCheck = $('#check-claude-handoff');
+  const handoffStart = $('#start-claude-handoff');
+  const handoffStatus = $('#claude-handoff-status');
+  const handoffResult = $('#claude-handoff-result');
+  async function checkHandoff() {
+    if (handoffCheck.disabled) return;
+    handoffCheck.disabled = true;
+    try {
+      const release = await api('/api/claude-code/relevo');
+      const received = release.state === 'received';
+      handoffStart.hidden = received;
+      handoffResult.hidden = !received;
+      if (received) {
+        $('#claude-handoff-text').textContent = release.text;
+        $('#claude-handoff-source').href = release.url;
+        handoffStatus.textContent = 'Respuesta disponible · ' + release.revision.slice(0, 7) +
+          (release.branch === 'main' ? ' · Integrada en GitHub' : ' · En la rama de Claude');
+      } else {
+        handoffStatus.textContent = release.state === 'invalid' ? 'Hay un archivo de respuesta, pero el relevo aún no se puede verificar.' :
+          release.branchReady ? 'La rama de Claude ya existe. La respuesta todavía está pendiente.' :
+            'Claude aún no ha dejado una respuesta en GitHub.';
+      }
+    } catch (error) {
+      handoffStatus.textContent = error.message;
+    } finally {
+      handoffCheck.disabled = false;
+    }
+  }
+  handoffStart.addEventListener('click', event => openClaude(event.currentTarget, { handoff: 'alta-claude' }));
+  handoffCheck.addEventListener('click', checkHandoff);
+  handoff.addEventListener('toggle', () => { if (handoff.open) checkHandoff(); });
+  setInterval(() => {
+    if (handoff.open && handoff.getClientRects().length && !document.hidden) checkHandoff();
+  }, 30000);
   $('#copy-google-redirect').addEventListener('click', async () => {
     const field = $('#google-redirect');
     if (!field.value) return;
