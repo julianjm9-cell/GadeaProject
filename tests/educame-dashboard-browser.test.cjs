@@ -25,6 +25,47 @@ for (const [name, engine, viewport] of [
   ['Chromium escritorio', chromium, { width: 1440, height: 950 }],
   ['WebKit móvil', webkit, { width: 390, height: 844 }],
 ]) {
+  test(`Conexiones directas se autorizan por app y sobreviven a la recarga en ${name}`, { timeout: 35000 }, async t => {
+    const directory = await mkdtemp(join(tmpdir(), 'educame-browser-'));
+    const server = await listen(t, directory, { codex: { status: async () => ({ ready: true }) },
+      fetchImpl: async url => {
+        const path = new URL(url).pathname;
+        if (url.startsWith('https://api.instagram.com/')) return Response.json({ data: [{ access_token: 'short',
+          user_id: 'instagram-test', permissions: 'instagram_business_basic,instagram_business_content_publish' }] });
+        if (path === '/access_token') return Response.json({ access_token: 'long', expires_in: 5184000 });
+        if (path.endsWith('/me')) return Response.json({ user_id: 'instagram-test', username: 'Instagram de prueba' });
+        return Response.json({});
+      } });
+    const browser = await engine.launch(name.startsWith('Chromium') ? { channel: 'msedge' } : {});
+    server.browserForTest = browser;
+    const page = await browser.newPage({ viewport });
+    page.setDefaultTimeout(8000);
+    const errors = []; page.on('pageerror', error => errors.push(error.message));
+    const base = 'http://127.0.0.1:' + server.address().port;
+    await page.goto(base + '/#conexiones');
+    const provider = page.locator('#direct-social-providers .channel-option').filter({ has: page.getByRole('heading', { name: 'Instagram', exact: true }) });
+    await provider.getByText('Configuración inicial', { exact: true }).click();
+    assert.equal(await provider.getByLabel('URL de retorno').inputValue(), 'https://educame.tech/api/social-oauth/instagram/callback');
+    await provider.getByLabel('Identificador de la aplicación').fill('client-test');
+    await provider.getByLabel('Secreto de la aplicación').fill('secret-test');
+    await provider.getByRole('button', { name: 'Guardar acceso', exact: true }).click();
+    await provider.getByText('Acceso de desarrollador configurado', { exact: true }).waitFor();
+    await page.locator('#direct-social-app').selectOption('profesor');
+    await page.route('https://www.instagram.com/**', route => route.fulfill({ contentType: 'text/html', body: 'Autorización de ensayo' }));
+    await provider.getByRole('button', { name: 'Conectar Instagram', exact: true }).click();
+    await page.waitForURL('https://www.instagram.com/**');
+    const nonce = new URL(page.url()).searchParams.get('state');
+    await page.goto(base + '/api/conexiones/directas/instagram/volver?' + new URLSearchParams({ state: nonce, code: 'fake-code' }));
+    await page.getByLabel('App de Instagram de prueba', { exact: true }).waitFor();
+    assert.equal(await page.getByLabel('App de Instagram de prueba', { exact: true }).inputValue(), 'profesor');
+    await page.reload();
+    await page.getByLabel('App de Instagram de prueba', { exact: true }).waitFor();
+    assert.equal(await page.locator('#direct-social-app').inputValue(), 'profesor');
+    await page.locator('#connections-app').selectOption('ingles');
+    assert.equal(await page.getByLabel('App de Instagram de prueba', { exact: true }).count(), 0);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    assert.deepEqual(errors, []);
+  });
   test(`Entregas muestran pruebas y permiten ajustar sin catálogo en ${name}`, { timeout: 30000 }, async t => {
     const directory = await mkdtemp(join(tmpdir(), 'educame-browser-'));
     const server = await listen(t, directory, { codex: { status: async () => ({ ready: false }) } });

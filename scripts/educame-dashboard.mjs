@@ -538,6 +538,7 @@ export async function createDashboard({
         if (path === '/api/chat') return json(202, await chat.send(body));
         if (path === '/api/chat/aplicar') return json(200, await chat.apply(body));
         if (!restartProcess || (!terraceNeedsRestart && !(await chat.read()).needsRestart)) throw new OperationError(409, 'El panel no tiene cambios pendientes de recargar.');
+        if (connections.isPublishing()) throw new OperationError(409, 'El envío a redes sigue en marcha. El panel se podrá recargar cuando termine.');
         chat.assertIdle();
         restarting = true;
         response.once('finish', () => server.close(restartProcess));
@@ -677,8 +678,24 @@ export async function createDashboard({
         return;
       }
       if (request.method === 'GET' && path === '/api/videos/descargar') return await connections.downloadVideo(url.searchParams.get('id'), response);
+      const socialReturn = /^\/api\/conexiones\/directas\/(instagram|facebook|tiktok|youtube)\/volver$/.exec(path);
+      if (request.method === 'GET' && socialReturn) {
+        let destination = '/?social=connected#conexiones';
+        try { await connections.directFinish(socialReturn[1], url.searchParams, origin); }
+        catch (error) { destination = '/?social_error=' + encodeURIComponent(error.status ? error.message : 'La autorización no se completó. Vuelve a conectar el perfil.') + '#conexiones'; }
+        response.writeHead(303, { Location: destination, 'Referrer-Policy': 'no-referrer' });
+        response.end();
+        return;
+      }
       if (/^\/api\/(conexiones|publicaciones|estadisticas|videos)(\/|$)/.test(path)) {
         const payload = request.method === 'POST' ? await bodyJson(request) : {};
+        if (request.method === 'POST' && path.startsWith('/api/conexiones/directas/') && path.endsWith('/autorizar') &&
+            !appCatalog.read().apps.some(app => app.id === payload.app && !app.personal)) {
+          throw new OperationError(400, 'Selecciona la app a la que pertenece este perfil.');
+        }
+        if (request.method === 'POST' && path.startsWith('/api/conexiones/directas/') && request.headers.origin !== origin) {
+          throw new OperationError(403, 'Conecta tus redes desde LA TERRAZA.');
+        }
         return json(200, await connections.handle(path, request.method, payload, origin));
       }
       if(request.method==='GET'&&path.startsWith('/gestion/')){
@@ -809,12 +826,16 @@ export async function createDashboard({
     }
   });
   let chatTimer;
+  let socialTimer;
   server.on('listening', () => {
+    socialTimer = setInterval(() => { connections.pumpDirectPublications().catch(() => {}); }, 15000);
+    socialTimer.unref();
     chatTimer = setInterval(() => { Promise.resolve(automatic?.pump()).then(() => publication.pump()).then(() => runner.pump()).then(() => chat.pump()).catch(() => {}); }, 1000);
     chatTimer.unref();
   });
   server.on('close', () => {
     clearInterval(chatTimer);
+    clearInterval(socialTimer);
     automatic?.close();
     chat.close();
     runner.close();

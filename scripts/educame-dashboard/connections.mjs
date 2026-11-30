@@ -3,6 +3,7 @@ import { readFile, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
+import { createDirectSocial } from './direct-social.mjs';
 
 export const googleCallback = '/api/conexiones/google/volver';
 const googleApi = 'https://www.googleapis.com/webmasters/v3/sites';
@@ -142,6 +143,7 @@ function publicationInput(body, channels) {
 
 export async function createConnections(directory, fetchImpl = fetch) {
   const vault = await openVault(directory);
+  const direct = createDirectSocial({ vault, fetchImpl });
   const historyPath = join(directory, boardFile);
   let history = JSON.parse(await readLocal(historyPath) || '[]');
   const videosPath = join(directory, 'video-history.json');
@@ -371,21 +373,34 @@ export async function createConnections(directory, fetchImpl = fetch) {
     if (existing) return existing;
     publication = true;
     try {
-      const key = bufferKey();
-      const { id, targets, text, mode, app } = publicationInput(body, await getChannels(key));
+      const needsBuffer = Array.isArray(body.channels) && body.channels.some(id => typeof id === 'string' && !id.startsWith('direct:'));
+      const key = needsBuffer ? bufferKey() : null;
+      const { id, targets, text, mode, app } = publicationInput(body, [
+        ...direct.channels(), ...(needsBuffer ? await getChannels(key) : []),
+      ]);
+      for (const { channel } of targets) if (channel.provider === 'direct') direct.validate(channel, body);
       if (body.appId && targets.some(({ channel }) => channel.assignmentRequired &&
           body.appId !== 'ecosistema' && !channel.apps.includes(body.appId))) {
         throw new ConnectionError(409, 'Elige los perfiles asignados a esta app antes de publicar.');
       }
       const entry = { id, text, mode, app, date: new Date().toISOString(), results: targets.map(({ channel }) => ({
         name: channel.name, service: channel.service, status: 'sin confirmar',
+        ...(channel.provider === 'direct' ? { provider: 'direct', channelId: channel.id } : {}),
       })) };
       const updated = [entry, ...history].slice(0, 200);
       await writeLocal(historyPath, updated);
       history = updated;
-      await Promise.all(targets.map(async ({ input }, index) => {
+      let downloaded, receiptWrite = Promise.resolve();
+      const loadVideo = () => downloaded ||= direct.downloadVideo(body.mediaUrl);
+      const persist = () => { receiptWrite = receiptWrite.then(() => writeLocal(historyPath, history)); return receiptWrite; };
+      await Promise.all(targets.map(async ({ input, channel }, index) => {
         const result = entry.results[index];
         try {
+          if (channel.provider === 'direct') {
+            Object.assign(result, await direct.publish(channel.id, body, loadVideo));
+            await persist();
+            return;
+          }
           const { createPost } = await graph(key, `mutation Publish($input: CreatePostInput!) {
             createPost(input: $input) { ... on PostActionSuccess { post { id status } } ... on MutationError { message } }
           }`, { input });
@@ -406,17 +421,34 @@ export async function createConnections(directory, fetchImpl = fetch) {
     if (publication) throw new ConnectionError(409, 'Hay un envío en marcha.');
     const entry = history.find(item => item.id === id);
     if (!entry) throw new ConnectionError(404, 'No se encuentra este envío.');
-    const key = bufferKey();
+    const key = entry.results.some(item => item.provider !== 'direct') ? bufferKey() : null;
     publication = true;
     try {
       const updated = structuredClone(entry);
+      let receiptWrite = Promise.resolve();
+      const checkpoint = async () => {
+        history = history.map(item => item.id === id ? updated : item);
+        receiptWrite = receiptWrite.then(() => writeLocal(historyPath, history));
+        await receiptWrite;
+      };
       const targets = updated.results.filter(item => item.id && !['sent', 'error'].includes(item.providerStatus));
       const responses = await Promise.allSettled(targets.map(async item => {
+        if (item.provider === 'direct') {
+          try { Object.assign(item, await direct.refresh(item, checkpoint)); }
+          catch (error) {
+            item.message = error.message;
+            if (error.status === 401) item.providerStatus = 'error';
+            await checkpoint();
+            throw error;
+          }
+          return;
+        }
         const { post } = await graph(key, 'query PostStatus($input: PostInput!) { post(input: $input) { id status } }', { input: { id: item.id } });
         if (post?.status) item.providerStatus = post.status;
       }));
       if (responses.length && responses.every(result => result.status === 'rejected')) throw responses[0].reason;
       const next = history.map(item => item.id === id ? updated : item);
+      updated.directCheckedAt = new Date().toISOString();
       await writeLocal(historyPath, next);
       history = next;
       return updated;
@@ -426,7 +458,15 @@ export async function createConnections(directory, fetchImpl = fetch) {
   }
 
   return {
-    googleFinish, downloadVideo,
+    googleFinish, downloadVideo, directFinish: direct.finish,
+    isPublishing: () => publication,
+    async pumpDirectPublications() {
+      if (publication) return;
+      const next = history.filter(entry => entry.results.some(item => item.provider === 'direct' && item.id &&
+        !['sent', 'error', 'draft'].includes(item.providerStatus))).sort((a, b) =>
+        (a.directCheckedAt || '').localeCompare(b.directCheckedAt || ''))[0];
+      if (next) await refreshPublication(next.id);
+    },
     openaiKey: () => vault.get('openai'),
     claudeKey: () => vault.get('claude'),
     githubToken: () => vault.get('github'),
@@ -434,6 +474,11 @@ export async function createConnections(directory, fetchImpl = fetch) {
     adminSessions: () => vault.get('adminSessions') || {},
     setAdminSessions: value => vault.set('adminSessions', value),
     async handle(path, method, body, origin) {
+      if (path === '/api/conexiones/directas' && method === 'GET') return direct.status();
+      const social = /^\/api\/conexiones\/directas\/(instagram|facebook|tiktok|youtube)\/(configurar|autorizar)$/.exec(path);
+      if (social && method === 'POST') return social[2] === 'configurar' ?
+        direct.configure(social[1], body) : direct.begin(social[1], body.app, origin);
+      if (path === '/api/conexiones/directas/desconectar' && method === 'POST') return direct.disconnect(body.channel);
       if (path === '/api/conexiones' && method === 'GET') return {
         buffer: Boolean(vault.get('buffer')), google: Boolean(vault.get('google')), openai: Boolean(vault.get('openai')), claude: Boolean(vault.get('claude')), runway: Boolean(vault.get('runway')),
         redirect: origin + googleCallback,
@@ -478,6 +523,7 @@ export async function createConnections(directory, fetchImpl = fetch) {
             body.apps.some(app => typeof app !== 'string' || !/^[a-z][a-z0-9-]{0,63}$/.test(app))) {
           throw new ConnectionError(400, 'Selecciona la app a la que pertenece el perfil.');
         }
+        if (body.channel.startsWith('direct:')) return direct.assign(body.channel, body.apps, body.expectedApps);
         if (!(await getChannels(bufferKey())).some(channel => channel.id === body.channel)) {
           throw new ConnectionError(409, 'El perfil ya no está disponible en Buffer. Actualiza los perfiles.');
         }

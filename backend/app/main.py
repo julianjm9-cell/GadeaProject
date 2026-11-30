@@ -14,6 +14,7 @@ from starlette.responses import HTMLResponse, JSONResponse
 from app.services.app_availability import PAUSE_MESSAGE
 from app.services.app_registry import enforce_managed_access
 from app.api import private_apps, chinchon, app_access
+from app.api import social_oauth
 
 
 settings = get_settings()
@@ -104,6 +105,7 @@ app.add_middleware(TrustedHostMiddleware, allowed_hosts=[host.strip() for host i
 
 app.include_router(auth.router)
 app.include_router(private_apps.router)
+app.include_router(social_oauth.router)
 app.include_router(app_access.router)
 app.include_router(chinchon.router)
 app.include_router(profesor_access.router)

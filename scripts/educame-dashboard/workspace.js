@@ -22,7 +22,7 @@ const networks = {
 };
 const publishStatus = {
   sent: 'Publicada', scheduled: 'En cola', sending: 'Enviándose',
-  error: 'Error de publicación', draft: 'Borrador en Buffer', needs_approval: 'Pendiente de aprobación',
+  error: 'Error de publicación', draft: 'Borrador', processing: 'Procesando en la red', needs_approval: 'Pendiente de aprobación',
 };
 const $ = selector => document.querySelector(selector);
 const number = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 });
@@ -58,6 +58,7 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
     try { previousRequests.set(key, JSON.parse(sessionStorage.getItem(key))); } catch {}
   }
   let connections;
+  let directSocial;
   let codex;
   let channels = [];
   let publicationHistory = [];
@@ -496,13 +497,15 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
     }).catch(() => {});
     $('#runway-form').hidden = connections.runway;
     $('#runway-actions').hidden = !connections.runway;
-    $('[data-reload-connections]').hidden = !connections.buffer;
+    $('[data-reload-connections]').hidden = !connections.buffer && !directSocial?.channels?.length;
     $('#publish-from-connections').hidden = !channels.some(channel => channel.canPublish);
     const connected = $('#connected-channels');
     const appFilter = $('#connections-app').value;
     const profiles = channels.filter(channel => appFilter === 'ecosistema' || channel.apps?.includes(appFilter)).map(channel => {
       const item = element('div', 'channel-option connected-channel');
-      item.append(channelIdentity(channel, channel.canPublish ? 'Disponible' : channel.isDisconnected ? 'Reconectar en Buffer' : 'Revisar permisos en Buffer'));
+      item.append(channelIdentity(channel, channel.provider === 'direct' ?
+        channel.canPublish ? 'Conexión directa' : 'Reconectar o revisar permisos' :
+        channel.canPublish ? 'Disponible en Buffer' : channel.isDisconnected ? 'Reconectar en Buffer' : 'Revisar permisos en Buffer'));
       const label = element('label', '', 'App del perfil');
       const select = element('select');
       select.setAttribute('aria-label', 'App de ' + channel.name);
@@ -519,11 +522,17 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
         finally { select.disabled = false; }
       });
       label.append(select); item.append(label);
+      if (channel.provider === 'direct') item.append(button('Desconectar ' + channel.name, async () => {
+        try {
+          await api('/api/conexiones/directas/desconectar', 'POST', { channel: channel.id });
+          await loadConnections();
+        } catch (error) { feedback(error.message, true); }
+      }));
       return item;
     });
-    connected.replaceChildren(...(profiles.length ? profiles : [element('p', 'empty channel-empty', connections.buffer
-      ? 'Todavía no hay perfiles vinculados en Buffer.'
-      : 'Conecta Buffer para ver aquí tus perfiles de redes.')]));
+    connected.replaceChildren(...(profiles.length ? profiles : [element('p', 'empty channel-empty',
+      'Autoriza un perfil para esta app o actualiza las conexiones existentes.')]));
+    renderDirectSocial();
     renderChannelPicker();
     renderStatsFilters();
     renderVideos();
@@ -542,21 +551,92 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
       $('#connections-app').append(selectOption(app.id, app.name));
       postForm.elements.app.append(selectOption(app.id, app.name));
     }
-    const [channelList, properties] = await Promise.allSettled([
+    const [channelList, properties, directList] = await Promise.allSettled([
       data.buffer ? api('/api/conexiones/canales') : [],
       data.google ? api('/api/conexiones/propiedades') : [],
+      api('/api/conexiones/directas'),
     ]);
     if (version !== loadVersion) return;
-    channels = channelList.status === 'fulfilled' ? channelList.value : [];
+    directSocial = directList.status === 'fulfilled' ? directList.value : null;
+    channels = [...(channelList.status === 'fulfilled' ? channelList.value : []), ...(directSocial?.channels || [])];
     fillSelect(searchForm.elements.property, (properties.status === 'fulfilled' ? properties.value : []).map(value => [value, value]), 'Elige una propiedad');
     if (searchForm.elements.property.options.length === 2 && !searchForm.elements.property.value) searchForm.elements.property.selectedIndex = 1;
     renderConnections();
-    if (channelList.status === 'rejected') $('#connected-channels').replaceChildren(element('p', 'form-message channel-empty', channelList.reason.message));
+    if (channelList.status === 'rejected') $('#connected-channels').append(element('p', 'form-message channel-empty', channelList.reason.message));
+    if (directList.status === 'rejected') $('#direct-social-providers').replaceChildren(element('p', 'form-message', directList.reason.message));
     if (properties.status === 'rejected') $('#search-setup').textContent = properties.reason.message;
   }
   $('#connections-app').append(...Object.entries(apps).filter(([id]) => !['ecosistema', 'control'].includes(id))
     .map(([id, [name]]) => selectOption(id, name)));
   $('#connections-app').addEventListener('change', renderConnections);
+
+  const socialApp = $('#direct-social-app');
+  function renderDirectSocial() {
+    fillSelect(socialApp, Object.entries(apps).filter(([id]) => !['ecosistema', 'control'].includes(id))
+      .map(([id, [name]]) => [id, name]), 'Elige una app');
+    if (!socialApp.value) {
+      try { socialApp.value = localStorage.getItem('terrace-social-app') || ''; } catch {}
+    }
+    const host = $('#direct-social-providers');
+    host.replaceChildren(...(directSocial?.providers || []).map(provider => {
+      const card = element('div', 'channel-option');
+      const heading = element('h3', 'icon-label', provider.name); heading.prepend(networkIcon(provider.id)); card.append(heading);
+      card.append(element('p', 'inline-hint', provider.configured ? 'Acceso de desarrollador configurado' : 'Configura el acceso una vez para tus apps.'));
+      const authorize = button('Conectar ' + provider.name, async () => {
+        authorize.disabled = true;
+        try {
+          const result = await api('/api/conexiones/directas/' + provider.id + '/autorizar', 'POST', { app: socialApp.value });
+          location.assign(result.url);
+        } catch (error) { feedback(error.message, true); authorize.disabled = false; }
+      });
+      authorize.className = 'button primary';
+      authorize.disabled = !provider.configured || !socialApp.value;
+      card.append(authorize);
+      const setup = element('details', 'setup-guide'); setup.append(element('summary', '', 'Configuración inicial'));
+      const portal = element('a', 'text-link', 'Abrir panel de desarrollador ↗');
+      portal.href = provider.portal; portal.target = '_blank'; portal.rel = 'noopener noreferrer'; setup.append(portal);
+      const instructions = {
+        instagram: 'En Meta añade Instagram API con Instagram Login. Usa una cuenta profesional y permite instagram_business_basic e instagram_business_content_publish. Copia el ID y el secreto de Instagram.',
+        facebook: 'En Meta configura Facebook Login para gestionar tus páginas. Habilita los permisos indicados y autoriza tu cuenta administradora.',
+        tiktok: 'En TikTok Developers añade Login Kit y Content Posting API con video.upload. Registra el retorno y solicita los permisos. El envío llegará a tu bandeja de TikTok.',
+        youtube: 'En Google Cloud activa YouTube Data API v3 y crea un cliente OAuth de tipo aplicación web. Registra el retorno y añade tus cuentas de prueba mientras esté en pruebas.',
+      };
+      setup.append(element('p', 'inline-hint', instructions[provider.id]), element('p', 'inline-hint', 'Permisos solicitados · ' + provider.scopes.join(', ')));
+      const callbackLabel = element('label', '', 'URL de retorno');
+      const callbackField = element('input'); callbackField.readOnly = true; callbackField.value = provider.callback;
+      callbackLabel.append(callbackField); setup.append(callbackLabel);
+      const copy = button('Copiar URL de retorno', async () => {
+        try { await navigator.clipboard.writeText(provider.callback); feedback('URL de retorno copiada.'); }
+        catch { callbackField.select(); feedback('URL seleccionada para copiar.'); }
+      });
+      setup.append(copy);
+      const form = element('form'); form.autocomplete = 'off';
+      for (const [name, title, type] of [['clientId', 'Identificador de la aplicación', 'text'], ['clientSecret', 'Secreto de la aplicación', 'password']]) {
+        const label = element('label', '', title); const input = element('input');
+        input.name = name; input.type = type; input.maxLength = name === 'clientId' ? 200 : 4000;
+        input.required = name === 'clientId' || !provider.configured;
+        if (name === 'clientId') input.value = provider.clientId;
+        label.append(input); form.append(label);
+      }
+      const save = element('button', 'button secondary', 'Guardar acceso'); save.type = 'submit'; form.append(save);
+      form.addEventListener('submit', async event => {
+        event.preventDefault(); save.disabled = true;
+        try {
+          await api('/api/conexiones/directas/' + provider.id + '/configurar', 'POST', Object.fromEntries(new FormData(form)));
+          form.reset(); await loadConnections(); feedback('Acceso guardado. Elige la app y conecta el perfil.');
+        } catch (error) { feedback(error.message, true); }
+        finally { save.disabled = false; }
+      });
+      setup.append(form); card.append(setup); return card;
+    }));
+  }
+  socialApp.addEventListener('change', () => {
+    try { localStorage.setItem('terrace-social-app', socialApp.value); } catch {}
+    renderDirectSocial();
+  });
+  const socialReturn = new URLSearchParams(location.search);
+  if (socialReturn.has('social_error')) feedback(socialReturn.get('social_error'), true);
+  else if (socialReturn.get('social') === 'connected') feedback('Acceso autorizado. Revisa los perfiles y su app en esta sección.');
 
   for (const id of ['buffer', 'google', 'openai', 'claude', 'runway']) {
     const form = $('#' + id + '-form');
@@ -727,14 +807,24 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
     const data = new FormData(postForm);
     const mediaType = data.get('mediaType');
     const selected = new Set(data.getAll('channel'));
-    const services = channels.filter(item => selected.has(item.id)).map(item => item.service);
+    const chosen = channels.filter(item => selected.has(item.id));
+    const services = chosen.map(item => item.service);
+    const direct = chosen.some(item => item.provider === 'direct');
+    const bufferQueue = postForm.elements.mode.querySelector('[value="addToQueue"]');
+    bufferQueue.disabled = direct;
+    if (direct && postForm.elements.mode.value === 'addToQueue') postForm.elements.mode.value = 'shareNow';
     const youtube = services.includes('youtube');
     const tiktokPhoto = mediaType === 'image' && services.includes('tiktok');
     const ai = (mediaType === 'video' && ['youtube', 'tiktok', 'instagram'].some(id => services.includes(id))) ||
       (mediaType === 'image' && services.includes('instagram'));
     $('#media-field').hidden = mediaType === 'none';
     postForm.elements.mediaUrl.required = mediaType !== 'none';
-    $('#network-options').hidden = !youtube && !tiktokPhoto && !ai;
+    const inbox = chosen.some(item => item.provider === 'direct' && item.service === 'tiktok');
+    const directYoutube = chosen.some(item => item.provider === 'direct' && item.service === 'youtube');
+    $('#network-options').hidden = !youtube && !tiktokPhoto && !ai && !inbox;
+    $('#direct-youtube-privacy').hidden = !directYoutube;
+    postForm.elements.privacy.required = directYoutube;
+    $('#direct-tiktok-note').hidden = !inbox;
     $('#publication-title-field').hidden = !youtube && !tiktokPhoto;
     postForm.elements.title.required = youtube || tiktokPhoto;
     $('#publication-kids-field').hidden = !youtube;
@@ -779,7 +869,8 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
       : mode === 'addToQueue' && chosen.some(item => item.isQueuePaused) ? 'Alguno de los perfiles seleccionados tiene la cola pausada en Buffer.' : '';
     if (problem) return formMessage(postForm, problem);
     pendingPost = { id: publicationId, ...data, appId: data.app, app: (apps[data.app] || apps.ecosistema)[0], channels: chosen.map(item => item.id), ai: values.has('ai') };
-    $('#publish-confirm-copy').textContent = `${mode === 'shareNow' ? 'Solicitar publicación ahora' : 'Añadir a la cola de Buffer'} en ${chosen.map(item => `${item.name} (${networks[item.service] || item.service})`).join(', ')}.`;
+    $('#publish-confirm-copy').textContent = `${mode === 'shareNow' ? 'Solicitar envío ahora' : 'Añadir a la cola de Buffer'} en ${chosen.map(item => `${item.name} (${networks[item.service] || item.service})`).join(', ')}.` +
+      (chosen.some(item => item.provider === 'direct' && item.service === 'tiktok') ? ' TikTok recibirá un borrador para terminar allí.' : '');
     formMessage(confirmForm);
     $('#publish-dialog').showModal();
   });
