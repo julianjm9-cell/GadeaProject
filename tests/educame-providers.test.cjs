@@ -30,10 +30,18 @@ test('las herramientas API aíslan ámbitos, secretos, enlaces, lectura y comand
   await writeFile(join(dir, 'apps/profesor/credentials.json'), 'PRIVATE_VALUE');
   await writeFile(join(dir, 'backups/private.txt'), 'PRIVATE_VALUE');
   await writeFile(join(dir, 'package.json.extra'), 'PRIVATE_VALUE');
+  await mkdir(join(dir, 'docs/relevos'), { recursive: true });
+  const handoff = 'docs/relevos/ensayo.md';
+  await writeFile(join(dir, handoff), 'Relevo de prueba\n');
   const implementation = createImplementation(dir, join(dir, 'data'), {});
   const tools = await createProviderTools({ cwd: dir, allowed: ['apps/profesor/', 'package.json'], writable: true,
     runChecks: implementation.runChecks });
-  assert.deepEqual((await tools.execute('list_files', { prefix: '', offset: 0 })).files, ['apps/profesor/demo.js']);
+  assert.deepEqual((await tools.execute('list_files', { prefix: '', offset: 0 })).files, ['apps/profesor/demo.js', handoff]);
+  const shared = await tools.execute('read_file', { path: handoff, start: 1, count: 1 });
+  assert.match(shared.text, /Relevo de prueba/);
+  assert.ok((await tools.execute('write_file', { path: handoff, content: 'otro' })).error);
+  assert.ok((await tools.execute('replace_text', { path: handoff, old_text: 'prueba', new_text: 'otro', expected_revision: shared.revision })).error);
+  assert.equal(await readFile(join(dir, handoff), 'utf8'), 'Relevo de prueba\n');
   await writeFile(join(dir, 'AGENTS.md'), 'Reglas comunes\n');
   const guide = await tools.execute('read_file', { path: 'AGENTS.md', start: 1, count: 5 });
   assert.match(guide.text, /Reglas comunes/);

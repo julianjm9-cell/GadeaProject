@@ -443,7 +443,7 @@ export async function createDashboard({
         await openClaude(repositoryRoot);
         return json(200, { opened: true });
       }
-      if (request.method === 'GET' && ['/guias/trabajo-codex-claude.md', '/guias/auditoria-ecosistema.md'].includes(path)) {
+      if (request.method === 'GET' && ['/guias/trabajo-codex-claude.md', '/guias/auditoria-ecosistema.md', '/guias/relevos/alta-claude.md'].includes(path)) {
         const document = await readFile(new URL('../docs/' + path.slice('/guias/'.length), import.meta.url));
         response.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff' });
         response.end(document);

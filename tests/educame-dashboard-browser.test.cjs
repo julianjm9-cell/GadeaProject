@@ -153,7 +153,11 @@ for (const [name, engine, viewport] of [
     page.setDefaultTimeout(8000);
     const errors = []; page.on('pageerror', error => errors.push(error.message));
     const base = 'http://127.0.0.1:' + server.address().port;
+    await page.route('**/api/publicacion', route => route.fulfill({
+      status: 503, json: { error: 'Estado de publicación temporalmente no disponible.' },
+    }), { times: 1 });
     await page.goto(base + '/#chat');
+    await page.getByText('Estado de publicación temporalmente no disponible.', { exact: true }).waitFor();
     await page.locator('.order-settings').evaluate(node => { node.open = true; });
     await page.locator('#chat-provider').selectOption('claude');
     await page.getByText('Configura Claude API en Conexiones.', { exact: true }).waitFor();
@@ -167,10 +171,13 @@ for (const [name, engine, viewport] of [
     await page.getByText('Continúa en la ventana de Claude Code.', { exact: true }).waitFor();
     assert.equal(nativeLaunches, 1);
     assert.equal(messages, 0);
-    for (const file of ['trabajo-codex-claude', 'auditoria-ecosistema']) {
+    await page.getByText('Primer acceso y guías', { exact: true }).click();
+    const firstHandoff = page.getByRole('link', { name: /Primer encargo para Claude/ });
+    assert.equal(await firstHandoff.getAttribute('href'), '/guias/relevos/alta-claude.md');
+    for (const file of ['trabajo-codex-claude', 'auditoria-ecosistema', 'relevos/alta-claude']) {
       const guide = await page.request.get(base + '/guias/' + file + '.md');
       assert.equal(guide.status(), 200);
-      assert.match(await guide.text(), /LA TERRAZA/);
+      assert.match(await guide.text(), file.startsWith('relevos/') ? /terraza-relevo-01/ : /LA TERRAZA/);
     }
     await page.getByLabel('Clave API de Claude').fill('sk-ant-ensayo-no-real');
     await page.getByRole('button', { name: 'Guardar clave de Claude', exact: true }).click();
@@ -767,7 +774,13 @@ for (const [name, engine, viewport] of [
     await navigate('Apps');
     await page.locator('[data-catalog-app="gadeos"]').getByRole('heading', { name: 'GADEOS', exact: true }).waitFor();
     assert.equal(await page.locator('[data-catalog-app]').count(), 8);
-    await page.getByRole('link', { name: 'Abrir dashboard online ↗' }).waitFor();
+    const manageUsers = page.locator('[data-catalog-app="gadeos"]').getByRole('link', { name: 'Gestionar usuarios' });
+    assert.equal(await manageUsers.getAttribute('href'), '#gestion/gadeos/usuarios');
+    await manageUsers.click();
+    const backup = page.locator('[data-page="gestion"]').getByRole('link', { name: /Dashboard de respaldo/ });
+    await backup.waitFor();
+    assert.equal(await backup.getAttribute('href'), 'https://educame.tech/admin-dashboard/');
+    await navigate('Apps');
     assert.equal(await page.getByRole('button', { name: 'Crear aplicación', exact: true }).isEnabled(), true);
     await page.getByRole('button', { name: 'Crear aplicación', exact: true }).click();
     await page.locator('#apps-admin-connect').getByLabel('Usuario o correo de administración').waitFor();

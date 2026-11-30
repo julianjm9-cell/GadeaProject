@@ -743,4 +743,7 @@ publicationClient = setupPublication({ api, element, button, feedback, getState:
   restart: () => chat.restart(), openCommand: changes.openCommand });
 showPage();
 operations.refreshQuota();
-refresh().then(() => { openLinkedDelivery(); publicationClient.load(); }).catch(error => feedback(error.message, true));
+refresh().then(() => {
+  openLinkedDelivery();
+  return publicationClient.load();
+}).catch(error => feedback(error.message, true));

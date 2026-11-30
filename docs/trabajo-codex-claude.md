@@ -4,9 +4,7 @@
 
 En Windows abre **LA TERRAZA → Conexiones → Agentes e IA → Abrir Claude Code**. Se abre el programa oficial en una terminal con su propia copia de trabajo Git. Inicia sesión en esa ventana con la cuenta a la que pertenece tu plan. Comprueba en `/status` qué cuenta y modalidad estás usando. Si trabajas directamente desde una terminal nueva, abre la raíz del repositorio y ejecuta `claude --worktree`. El primer acceso puede pedirte que confirmes que conoces el proyecto.
 
-Puedes empezar con este encargo de lectura:
-
-> Lee AGENTS.md y la auditoría. Localiza la implementación del guardado de Inglés. Indícame qué ocurre al recargar después de una respuesta correcta, qué prueba lo demuestra y en qué archivo harías el siguiente cambio.
+El [primer relevo de Codex para Claude](relevos/alta-claude.md) está preparado para comprobar la comunicación en ambos sentidos. Si una sesión ya estaba abierta, ejecuta `git fetch origin main` y lee `git show origin/main:docs/relevos/alta-claude.md` desde su propia copia.
 
 | Qué quieres hacer | Dónde | Cómo llega el cambio a GitHub |
 | --- | --- | --- |
@@ -43,6 +41,14 @@ La suscripción da acceso a Claude Code según el plan. El consumo de la API se 
 El ejecutor local admite dos tareas independientes del mismo lote en paralelo y un motor por lote. Los lotes administrados se procesan por orden. La combinación simultánea con una sola suscripción es **sesión nativa de Claude + encargo de Codex**. Si un trabajo depende del otro, anota el commit que necesita antes de empezar a implementarlo.
 
 ## Integrar y retomar
+
+### Cómo dejar un mensaje que el otro agente pueda encontrar
+
+GitHub conserva la conversación técnica por encargo. Cada sesión consulta el relevo al empezar o al retomar la tarea. Una sesión cerrada puede leerlo cuando vuelva a abrirse.
+
+1. Quien inicia crea `docs/relevos/<identificador>.md` en la rama acordada. Anota el destinatario, la base Git, los archivos que toca, la pregunta concreta y el criterio de cierre. Comparte solo información de proyecto adecuada para el repositorio.
+2. Quien recibe consulta el remoto y trabaja en su propia copia. Publica `docs/relevos/<identificador>-respuesta.md` en la rama acordada como respuesta, con resultados, pruebas y pendientes. Si ya existe, continúa la misma rama y la misma respuesta. Si hay una PR para ese encargo, reutilízala.
+3. Quien retoma ejecuta `git fetch origin` y abre la respuesta con `git show origin/<rama-de-respuesta>:docs/relevos/<identificador>-respuesta.md`. Tras integrar la PR, la encontrará también en `origin/main`. El SHA de la rama y el contenido de la respuesta permiten verificar quién recogió el encargo y qué llegó a probarse. Si falta la respuesta, el relevo sigue pendiente.
 
 | Paso | Qué comprueba el segundo agente |
 | --- | --- |
