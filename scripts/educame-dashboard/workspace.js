@@ -392,7 +392,7 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
   api('/api/claude-code/estado').then(status => {
     claudeStatus.textContent = status.installed ? 'Instalado en este PC' : 'No encontrado en este PC';
     claudeStatus.classList.toggle('ready', Boolean(status.installed));
-    const headerClaude = document.querySelector('#claude-status');
+    const headerClaude = document.querySelector('#claude-code-header-status');
     if (headerClaude) {
       headerClaude.textContent = status.installed ? 'Claude Code instalado' : 'Claude Code no encontrado';
       headerClaude.classList.toggle('ready', Boolean(status.installed));
