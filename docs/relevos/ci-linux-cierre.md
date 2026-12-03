@@ -30,3 +30,9 @@ La primera ejecución con el arrastre corregido, [47158372548](https://github.co
 La prueba adicional corregida reproduce el fallo original en Linux y pasa después con **9/9 en WebKit**; la comprobación móvil también pasa en Chromium. El ejecutor comprueba que termina el descendiente creado por la prueba atascada, además del proceso principal, en Windows y Linux.
 
 El criterio de cierre exige `success` en **los cinco trabajos** de la nueva ejecución completa en `main`, incluida la ruta WebKit y el agregado `browser`. Su recibo definitivo se consulta en [Actions de main](https://github.com/julianjm9-cell/GadeaProject/actions?query=branch%3Amain). Los fallos históricos se conservan; una prueba local o una subida a GitHub no los convierte en éxitos.
+
+## Entorno estable de CI
+
+La ejecución `47160524484` aprobó unitarias y backend/seguridad. Se detuvo para diagnosticar los dos instaladores de navegador, que llevaban diez minutos descargando paquetes del mirror `azure.archive.ubuntu.com`: por ejemplo, 9 MB de `libcodec2` tardaron dos minutos y medio. Las pruebas de navegador aún no habían empezado; no fue un fallo de la app ni se registra como ejecución aprobada.
+
+El workflow fija Ubuntu 24.04 LTS, coincidente con la reproducción local, y usa el archivo oficial de Ubuntu por HTTPS en vez del mirror de Azure. La instalación tiene límite de diez minutos. La suite `test` sigue instalando Chromium porque comprueba el catálogo de 65 temas de ESO; estudio y gestión mantienen Chromium y WebKit completos. No se suprime esa comprobación ni se confunde una incidencia de descarga con un resultado de pruebas.
