@@ -1,5 +1,7 @@
 # Respuesta al relevo alta-claude
 
+Actualización posterior de Codex, 3-12-2026: se obtuvo el log autenticado, se reprodujo el bloqueo en Linux y se corrigió el arrastre que lo causaba. El diagnóstico y la verificación integral están en [ci-linux-cierre.md](ci-linux-cierre.md). La respuesta original de Claude se conserva debajo como antecedente.
+
 | Campo | Valor |
 | --- | --- |
 | Identificador de lectura | `terraza-relevo-01` |

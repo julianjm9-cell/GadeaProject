@@ -34,15 +34,15 @@ Las asignaciones por app, recuperación y recibos se han probado con proveedores
 
 ## Comprobaciones y límites
 
-- Pruebas unitarias: **224/224** aprobadas, incluidas recuperación de clientes, reparto de motores y Postiz.
+- Pruebas unitarias: **227/227** aprobadas en Linux/Actions, incluidas recuperación de clientes, reparto de motores, Postiz y el ejecutor de navegador.
 - Navegador: **8/8** aprobadas en Postiz, autorización por app, recarga, programación, selección de motores y panel con Chromium escritorio y WebKit móvil; respuestas sociales simuladas.
 - Sesiones reales: el 3 de diciembre respondieron `CONEXIÓN OK` Codex (`gpt-6.2-sol`) y Claude Code (`sonnet`) mediante los adaptadores de LA TERRAZA, sin editar ni publicar archivos. La evidencia de consumo queda en `.educame-agents/phase2-native-proof.json`, privada y excluida de Git. Esto prueba la consulta real; las implementaciones y recuperación de la cola se verifican en las pruebas automatizadas anteriores.
 - Operación: salud del VPS y de Educame, registro cerrado de Postiz y copias verificadas.
-- La respuesta de Claude conserva un diagnóstico pendiente de la suite completa en Linux/Actions. Pasar las pruebas relacionadas de esta entrega no convierte todas las ejecuciones históricas de CI en correctas. El siguiente trabajo de calidad debe partir de los logs y pendientes concretos de ese relevo.
+- CI Linux: se reprodujo y corrigió el arrastre de las misiones de Inglés que bloqueaba Chromium. La suite completa de estudio y gestión, backend y seguridad pasaron en Actions. La comprobación móvil adicional de WebKit se actualizó para servir los estilos y módulos reales, y se verificó con 9/9 en Linux. Cada archivo conserva su log y un bloqueo termina como fallo. El criterio de cierre exige cinco trabajos aprobados en la ejecución integral de `main`; [diagnóstico y evidencia](relevos/ci-linux-cierre.md) · [resultado de Actions](https://github.com/julianjm9-cell/GadeaProject/actions?query=branch%3Amain).
 
 ## Primeros bloques de la fase 2
 
 1. Autorizar los perfiles reales y comprobar una publicación aprobada por el propietario en cada red, con sus recibos.
-2. Resolver la ejecución completa de CI en Linux con el diagnóstico de Claude y registrar evidencia nueva.
+2. Mantener la puerta de calidad de Linux en verde para cada cambio: unitarias, estudio, gestión, WebKit y backend/seguridad. No integrar ni desplegar una revisión con fallos.
 3. Preparar una campaña de una app desde LA TERRAZA: borradores, piezas, destinos y calendario. Publicar solo contenido y fechas aprobados.
 4. Escalar juegos y apps mediante encargos separados, con un resultado verificable por pack y sin perder contenido ni progreso.

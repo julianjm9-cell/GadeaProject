@@ -391,23 +391,28 @@ test('las diecinueve misiones y treinta lecciones terminan y se reanudan por niv
   }
 });
 
-test('un juego se puede iniciar y avanzar con tacto y teclado en móvil', async () => {
+test('un juego se puede iniciar y avanzar con tacto y teclado en móvil', {timeout:30000}, async t => {
   const browser = await browserType.launch(launchOptions);
+  t.after(()=>browser.close());
   try {
     const page = await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.goto(pathToFileURL(resolve(__dirname,'../apps/cambridge/index.html')).href);
-    await page.waitForFunction(() => typeof showTab === 'function');
+    await fixture(page);
+    await page.goto('http://studio.test/cambridge');
+    await page.waitForFunction(() => cambridgeStateETag!==null && window.EnglishMissionBoards);
     await page.evaluate(() => { setExamLevel('B2 First'); showTab('juegos'); });
     await page.locator('.english-journey-stop[aria-current="step"]').getByRole('button',{name:'Jugar'}).tap();
-    await page.locator('#b2GameBoard [data-answer-index="0"]').tap();
+    const correct=await page.evaluate(()=>englishRouteGames().find(game=>game.id===activeB2Game).stages[0].correct);
+    await page.locator(`[data-mission-choice="${correct}"]`).tap();
+    await page.locator('[data-mission-place]').first().tap();
     assert.match(await page.locator('#b2GameFeedback').innerText(),/Correcto/);
-    await page.getByRole('button',{name:'Siguiente etapa →'}).focus();
+    await page.locator('#b2GameNext button').focus();
     await page.keyboard.press('Enter');
-    assert.match(await page.locator('#b2GameBoard').innerText(),/etapa 2\/3/i);
+    assert.equal(await page.evaluate(()=>activeB2Stage),1);
+    assert.equal(await page.locator('.mission-route li[aria-current="step"] span').innerText(),'2');
     await page.evaluate(() => { setExamLevel('C2 Proficiency'); openB2Game('c2-press'); });
-    assert.equal(await page.locator('#b2GameBoard .b2-scene-option').count(),3);
+    assert.equal(await page.locator('#b2GameBoard [data-mission-choice]').count(),3);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),true);
     assert.deepEqual(errors,[]);
   } finally {

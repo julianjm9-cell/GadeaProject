@@ -7,6 +7,7 @@ const suites = {
     'cambridge-missions', 'eso-game-save', 'eso-library-layout', 'eso-recovery', 'lighthouse', 'study-appearance', 'gadeos'],
   gestion: ['educame-dashboard', 'educame-queue', 'educame-app-catalog', 'admin-private-apps', 'deployment-status',
     'chat-images', 'educame-content', 'educame-management'],
+  'ruta-webkit': ['cambridge-route-progress'],
 };
 
 // Cada archivo tiene un proceso propio y un límite que también incluye su limpieza.
@@ -23,7 +24,7 @@ function runFile(file, { cwd = resolve(__dirname, '..'), timeoutMs = 600000, log
     const copy = bytes => { output?.write(bytes); log?.write(bytes); };
     child.stdout.on('data', copy); child.stderr.on('data', copy);
     function stop(signal) {
-      if (!child.pid || child.exitCode !== null || child.signalCode !== null) return;
+      if (!child.pid) return;
       if (process.platform === 'win32') {
         spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { windowsHide: true, timeout: 5000, stdio: 'ignore' });
       } else {
@@ -35,10 +36,11 @@ function runFile(file, { cwd = resolve(__dirname, '..'), timeoutMs = 600000, log
       copy(Buffer.from(`\nLÍMITE SUPERADO: ${basename(file)} (${timeoutMs} ms). Se detiene su árbol de procesos.\n`));
       stop('SIGTERM'); force = setTimeout(() => stop('SIGKILL'), 3000);
     }, timeoutMs);
-    const interrupt = () => { timedOut = true; stop('SIGTERM'); };
+    const interrupt = () => { timedOut = true; stop('SIGTERM'); force = setTimeout(() => stop('SIGKILL'), 3000); };
     process.once('SIGINT', interrupt); process.once('SIGTERM', interrupt);
     child.on('error', error => { launchError = error.message; });
     child.on('close', (code, signal) => {
+      if (timedOut) stop('SIGKILL');
       clearTimeout(timer); clearTimeout(force);
       process.removeListener('SIGINT', interrupt); process.removeListener('SIGTERM', interrupt);
       const result = { file, passed: code === 0 && !timedOut && !launchError, code, signal, timedOut, ...(launchError ? { error: launchError } : {}) };
@@ -49,7 +51,7 @@ function runFile(file, { cwd = resolve(__dirname, '..'), timeoutMs = 600000, log
 
 async function main() {
   const suite = process.argv[2];
-  if (!Object.hasOwn(suites, suite)) throw new Error('Elige estudio o gestion.');
+  if (!Object.hasOwn(suites, suite)) throw new Error('Elige estudio, gestion o ruta-webkit.');
   for (const name of suites[suite]) {
     const file = 'tests/' + name + '-browser.test.cjs';
     console.log(`\n=== ${suite}: ${file} ===`);

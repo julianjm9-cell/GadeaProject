@@ -15,6 +15,7 @@ Se reprodujo con Node 24, Playwright 1.62.1 y sus navegadores Linux en `mcr.micr
 - `tests/run-browser.cjs` ejecuta cada archivo en su proceso y conserva su log. Un archivo bloqueado falla y detiene su propio árbol de procesos a los diez minutos; no fuerza una salida correcta, no omite pruebas ni reintenta errores para esconderlos.
 - La regresión del ejecutor comprueba éxito, fallo real y proceso atascado en Windows y Linux. El hijo no hereda `NODE_TEST_CONTEXT`: Node podría tratarlo como un proceso de prueba interno y anunciar un éxito falso.
 - Actions conserva logs y capturas siete días incluso cuando falla una suite. Se mantienen los tres grupos de suites, Chromium, WebKit y backend/seguridad.
+- Al desbloquear la suite apareció otro fallo antes oculto: la comprobación móvil adicional de WebKit abría el HTML con `file://`, sin los estilos y módulos de las rutas públicas. Ahora utiliza el mismo servidor de ensayo que las misiones, comprueba los controles actuales, teclado, cambio de etapa y el ancho completo. La validación de desbordamiento se conserva. La ruta adicional también usa el ejecutor con límite y log.
 
 ## Evidencia inicial
 
@@ -22,4 +23,10 @@ Se reprodujo con Node 24, Playwright 1.62.1 y sus navegadores Linux en `mcr.micr
 - Archivo completo de misiones en Linux: **5/5**, con Chromium y WebKit, escritorio y móvil; sin cancelaciones ni omisiones.
 - Regresión del ejecutor: aprobada en Windows y Linux, incluido el corte del proceso bloqueado.
 
-La ejecución completa de Actions debe estar aprobada antes de dar este bloque por cerrado. La evidencia definitiva y su revisión se añaden tras comprobarla.
+## Verificación integral
+
+La primera ejecución con el arrastre corregido, [47158372548](https://github.com/julianjm9-cell/GadeaProject/actions/runs/47158372548), aprobó las 227 unitarias, los 11 archivos de estudio (39 pruebas), los 8 de gestión (40 pruebas), contactos en Chromium/WebKit, 539 pruebas de backend, 55 de interfaces y la auditoría sin vulnerabilidades conocidas. Detectó el fallo de la antigua prueba móvil adicional descrito arriba: **esa ejecución no está aprobada**.
+
+La prueba adicional corregida reproduce el fallo original en Linux y pasa después con **9/9 en WebKit**; la comprobación móvil también pasa en Chromium. El ejecutor comprueba que termina el descendiente creado por la prueba atascada, además del proceso principal, en Windows y Linux.
+
+El criterio de cierre exige `success` en **los cinco trabajos** de la nueva ejecución completa en `main`, incluida la ruta WebKit y el agregado `browser`. Su recibo definitivo se consulta en [Actions de main](https://github.com/julianjm9-cell/GadeaProject/actions?query=branch%3Amain). Los fallos históricos se conservan; una prueba local o una subida a GitHub no los convierte en éxitos.

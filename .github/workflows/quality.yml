@@ -32,7 +32,7 @@ jobs:
       - run: npm run ${{ matrix.suite }}
       - run: node tests/profesor-ads-contact-browser.cjs
         if: matrix.suite == 'test:browser:gestion'
-      - run: CAMBRIDGE_BROWSER=webkit node --test tests/cambridge-route-progress-browser.test.cjs
+      - run: CAMBRIDGE_BROWSER=webkit node tests/run-browser.cjs ruta-webkit
         if: matrix.suite == 'test:browser:estudio'
       - name: Preserve browser diagnostics
         if: always() && matrix.suite != 'test'
