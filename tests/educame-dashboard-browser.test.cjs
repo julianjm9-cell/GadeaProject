@@ -25,6 +25,55 @@ for (const [name, engine, viewport] of [
   ['Chromium escritorio', chromium, { width: 1440, height: 950 }],
   ['WebKit móvil', webkit, { width: 390, height: 844 }],
 ]) {
+  test(`Postiz conecta perfiles por app y programa desde LA TERRAZA en ${name}`, { timeout: 40000 }, async t => {
+    const directory = await mkdtemp(join(tmpdir(), 'educame-browser-'));
+    const rows = [], posts = []; let returnUrl;
+    const server = await listen(t, directory, { codex: { status: async () => ({ ready: true }) }, fetchImpl: async (value, options = {}) => {
+      const url = new URL(value);
+      if (url.origin !== 'https://redes.example.org') return Response.json({});
+      if (url.pathname.endsWith('/me')) return Response.json({ organization: { id: 'educame' } });
+      if (url.pathname.endsWith('/integrations/connect')) { returnUrl = JSON.parse(options.body).redirectUrl; return Response.json({ url: 'https://redes.example.org/integrations/connect/demo' }); }
+      if (url.pathname.endsWith('/integrations')) return Response.json(rows);
+      if (url.pathname.endsWith('/posts')) { posts.push(JSON.parse(options.body)); return Response.json([{ postId: 'demo-post', integration: 'facebook-demo' }]); }
+      return Response.json({});
+    } });
+    const browser = await engine.launch(name.startsWith('Chromium') ? { channel: 'msedge' } : {}); server.browserForTest = browser;
+    const page = await browser.newPage({ viewport }); page.setDefaultTimeout(8000);
+    const errors = []; page.on('pageerror', error => errors.push(error.message));
+    const base = 'http://127.0.0.1:' + server.address().port;
+    await page.goto(base + '/#conexiones');
+    await page.getByText('Usar otra instancia de Postiz', { exact: true }).click();
+    await page.getByLabel('Dirección HTTPS de Postiz', { exact: true }).fill('https://redes.example.org');
+    await page.getByLabel('Clave API de Postiz', { exact: true }).fill('postiz-key');
+    await page.locator('#postiz-form').getByRole('button', { name: 'Guardar conexión', exact: true }).click();
+    await page.getByRole('heading', { name: 'Conectar perfiles por app', exact: true }).waitFor();
+    await page.locator('#direct-social-app').selectOption('profesor');
+    await page.route('https://redes.example.org/**', route => route.fulfill({ contentType: 'text/html', body: 'Autorización oficial de ensayo' }));
+    await page.getByRole('button', { name: 'Conectar Facebook', exact: true }).click();
+    await page.waitForURL('https://redes.example.org/**');
+    rows.push({ id: 'facebook-demo', name: 'Página de ensayo', identifier: 'facebook' });
+    await page.goto(returnUrl);
+    await page.getByLabel('App de Página de ensayo', { exact: true }).waitFor();
+    assert.equal(await page.getByLabel('App de Página de ensayo', { exact: true }).inputValue(), 'profesor');
+    await page.reload();
+    await page.getByLabel('App de Página de ensayo', { exact: true }).waitFor();
+    if (process.env.EDUCAME_SCREENSHOT_DIR) await page.screenshot({ path: join(process.env.EDUCAME_SCREENSHOT_DIR, `postiz-${name.split(' ')[0]}.png`) });
+    await page.locator('#connections-app').selectOption('ingles');
+    assert.equal(await page.getByLabel('App de Página de ensayo', { exact: true }).count(), 0);
+    await page.goto(base + '/#publicar');
+    const form = page.locator('#publish-form');
+    await form.locator('select[name="app"]').selectOption('profesor');
+    await form.locator('input[name="channel"]').check();
+    await form.locator('textarea[name="text"]').fill('Una publicación de ensayo');
+    await form.locator('select[name="mode"]').selectOption('scheduled');
+    await form.locator('input[name="scheduledAt"]').fill('2027-01-15T10:00');
+    await form.getByRole('button', { name: 'Revisar envío', exact: true }).click();
+    await page.getByRole('button', { name: 'Confirmar envío', exact: true }).click();
+    await page.getByText('Programada en Postiz', { exact: true }).waitFor();
+    assert.equal(posts.length, 1); assert.equal(posts[0].type, 'schedule');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    assert.deepEqual(errors, []);
+  });
   test(`Conexiones directas se autorizan por app y sobreviven a la recarga en ${name}`, { timeout: 35000 }, async t => {
     const directory = await mkdtemp(join(tmpdir(), 'educame-browser-'));
     const server = await listen(t, directory, { codex: { status: async () => ({ ready: true }) },

@@ -24,7 +24,7 @@ export const projectProfiles = {
   control: {
     name: 'LA TERRAZA',
     audience: 'La persona responsable de Educame trabaja desde el panel local.',
-    priorities: 'Mantener claros los encargos, las entregas, las conexiones y las confirmaciones.',
+    priorities: 'Una cola duradera de encargos para Codex y Claude, publicación verificada en GitHub y despliegue confirmado en Hostinger. Redes por app mediante Postiz propio, con autorización explícita, programación en el servidor y recibos sin duplicados. Conservar conversaciones, criterios y accesos de cada producto.',
     pitfalls: 'Evitar acceder al almacén local de credenciales o mezclar una aplicación local con un despliegue.',
     style: 'Marfil, verde oliva, navegación agrupada, controles claros y lectura cómoda en móvil.',
     flows: 'Encargos es la única entrada para preguntas y cambios en apps o en el panel. Muestra cada tarea en cola, en curso, subiendo a GitHub, completada o con necesidad de atención. Implementación, revisión, comprobaciones y subida son automáticas. El borrador se conserva y se pueden añadir tareas mientras otras trabajan. Deshacer última subida conserva el historial. Gestionar agentes edita perfiles; motor y modelo están en opciones.',

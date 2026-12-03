@@ -678,6 +678,12 @@ export async function createDashboard({
         return;
       }
       if (request.method === 'GET' && path === '/api/videos/descargar') return await connections.downloadVideo(url.searchParams.get('id'), response);
+      if (request.method === 'GET' && path === '/api/conexiones/postiz/volver') {
+        let destination = '/?social=connected#conexiones';
+        try { await connections.postizFinish(url.searchParams.get('state'), origin); }
+        catch (error) { destination = '/?social_error=' + encodeURIComponent(error.status ? error.message : 'Postiz no confirmó la conexión.') + '#conexiones'; }
+        response.writeHead(303, { Location: destination, 'Referrer-Policy': 'no-referrer' }); response.end(); return;
+      }
       const socialReturn = /^\/api\/conexiones\/directas\/(instagram|facebook|tiktok|youtube)\/volver$/.exec(path);
       if (request.method === 'GET' && socialReturn) {
         let destination = '/?social=connected#conexiones';
@@ -689,11 +695,11 @@ export async function createDashboard({
       }
       if (/^\/api\/(conexiones|publicaciones|estadisticas|videos)(\/|$)/.test(path)) {
         const payload = request.method === 'POST' ? await bodyJson(request) : {};
-        if (request.method === 'POST' && path.startsWith('/api/conexiones/directas/') && path.endsWith('/autorizar') &&
+        if (request.method === 'POST' && /^\/api\/conexiones\/(directas|postiz)\//.test(path) && path.endsWith('/autorizar') &&
             !appCatalog.read().apps.some(app => app.id === payload.app && !app.personal)) {
           throw new OperationError(400, 'Selecciona la app a la que pertenece este perfil.');
         }
-        if (request.method === 'POST' && path.startsWith('/api/conexiones/directas/') && request.headers.origin !== origin) {
+        if (request.method === 'POST' && /^\/api\/conexiones\/(directas|postiz)(\/|$)/.test(path) && request.headers.origin !== origin) {
           throw new OperationError(403, 'Conecta tus redes desde LA TERRAZA.');
         }
         return json(200, await connections.handle(path, request.method, payload, origin));

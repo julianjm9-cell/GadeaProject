@@ -53,7 +53,7 @@ export function createCodexUsage(executable, query = readAccount) {
   return function usage(refresh = false) {
     if (pending) return pending;
     if (!refresh && Date.now() < nextCheck) return Promise.resolve(cached);
-    pending = query(executable).catch(() => ({})).then(replies => {
+    pending = query(typeof executable === 'function' ? executable() : executable).catch(() => ({})).then(replies => {
       const limits = replies[2]?.rateLimits;
       const windows = [limits?.primary, limits?.secondary].filter(window => validCount(window?.usedPercent))
         .map(window => ({ usedPercent: Math.min(100, window.usedPercent),

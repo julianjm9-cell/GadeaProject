@@ -1,0 +1,42 @@
+# LA TERRAZA · punto de partida de la fase 2
+
+Fecha de cierre: 3 de diciembre de 2026. Esta página reúne el estado comprobado para Codex y Claude; las claves y los datos privados permanecen fuera de Git.
+
+## Dónde trabajar
+
+- Panel del propietario: acceso directo **LA TERRAZA**, `http://127.0.0.1:4317`. La instalación local principal es `C:/Users/julia/Desktop/BUILD`.
+- Código común: `julianjm9-cell/GadeaProject`, rama `main`. Cada motor implementa en su copia Git aislada; la cola reúne, comprueba y publica. Desplegar en Hostinger es una operación distinta.
+- Reglas: `AGENTS.md`, `CLAUDE.md`, `docs/guia-desarrollo-educame.md` y `docs/trabajo-codex-claude.md`.
+- El relevo `terraza-relevo-01` ya tiene respuesta real de Claude en `docs/relevos/alta-claude-respuesta.md`, integrada en `main`. No hace falta copiar mensajes entre asistentes para leer un relevo versionado.
+
+## Recorrido habitual
+
+1. Abrir **Encargos**, escribir la petición y, si conviene, adjuntar referencias.
+2. Dejar **Reparto automático** o elegir explícitamente Codex/Claude en Motor y modelo. Cada mensaje conserva su motor, modelo y contexto al retomar. Una consulta no modifica el código.
+3. La cola hace implementación, revisión y pruebas, publica en GitHub y conserva el recibo. Un error muestra Necesita atención y conserva la copia; no anuncia una subida inexistente.
+4. **Operación → Hostinger** permite desplegar con confirmación y comprobar el recibo final. Sincronizado exige que coincidan revisión local, `main` real y revisión verificada del VPS.
+
+La detección de los clientes vuelve a localizar sus ejecutables al invocarlos. Una ruta antigua eliminada por una actualización de Windows no debe dejar desconectado Codex o Claude. Los porcentajes de uso solo representan las ventanas informadas por el proveedor; no se inventa saldo cuando no hay información reciente.
+
+## Marketing y redes
+
+Postiz propio está instalado en `https://srv1966580.hstgr.cloud`, separado de las apps, con HTTPS, registro público cerrado, tokens cifrados y copias diarias. **Conexiones → Redes sociales** reúne los accesos por app y **Publicar** permite enviar ahora o programar en el VPS, incluso con el ordenador apagado. Se conserva Buffer para los perfiles antiguos; no es necesario para Postiz.
+
+Falta la actuación del propietario en las plataformas: registrar sus clientes de desarrollador, guardar identificador/secreto en Configuración inicial y aceptar los permisos de cada cuenta. Instagram requiere cuenta profesional y Facebook una página administrada. TikTok recibe el vídeo en su bandeja para que el propietario termine la publicación allí. La instalación no concede revisiones ni permisos de las redes.
+
+Las asignaciones por app, recuperación y recibos se han probado con proveedores simulados; la conexión y la organización de Postiz se verifican contra el VPS real. Hasta autorizar los perfiles no se afirma haber publicado realmente en Instagram, Facebook, TikTok o YouTube.
+
+## Comprobaciones y límites
+
+- Pruebas unitarias: **224/224** aprobadas, incluidas recuperación de clientes, reparto de motores y Postiz.
+- Navegador: **8/8** aprobadas en Postiz, autorización por app, recarga, programación, selección de motores y panel con Chromium escritorio y WebKit móvil; respuestas sociales simuladas.
+- Sesiones reales: el 3 de diciembre respondieron `CONEXIÓN OK` Codex (`gpt-6.2-sol`) y Claude Code (`sonnet`) mediante los adaptadores de LA TERRAZA, sin editar ni publicar archivos. La evidencia de consumo queda en `.educame-agents/phase2-native-proof.json`, privada y excluida de Git. Esto prueba la consulta real; las implementaciones y recuperación de la cola se verifican en las pruebas automatizadas anteriores.
+- Operación: salud del VPS y de Educame, registro cerrado de Postiz y copias verificadas.
+- La respuesta de Claude conserva un diagnóstico pendiente de la suite completa en Linux/Actions. Pasar las pruebas relacionadas de esta entrega no convierte todas las ejecuciones históricas de CI en correctas. El siguiente trabajo de calidad debe partir de los logs y pendientes concretos de ese relevo.
+
+## Primeros bloques de la fase 2
+
+1. Autorizar los perfiles reales y comprobar una publicación aprobada por el propietario en cada red, con sus recibos.
+2. Resolver la ejecución completa de CI en Linux con el diagnóstico de Claude y registrar evidencia nueva.
+3. Preparar una campaña de una app desde LA TERRAZA: borradores, piezas, destinos y calendario. Publicar solo contenido y fechas aprobados.
+4. Escalar juegos y apps mediante encargos separados, con un resultado verificable por pack y sin perder contenido ni progreso.

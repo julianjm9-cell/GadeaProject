@@ -28,12 +28,13 @@ function execute(binary, args, input, cwd, timeout = 720000) {
   });
 }
 
-export function createClaudeLocal({ root, store, executable = localExecutable('claude'), run = execute } = {}) {
+export function createClaudeLocal({ root, store, executable = () => localExecutable('claude'), run = execute } = {}) {
+  const program = () => typeof executable === 'function' ? executable() : executable;
   let cached, expires = 0, pending;
   async function status(fresh = false) {
     if (!fresh && cached && Date.now() < expires) return cached;
     if (pending) return pending;
-    pending = run(executable, ['auth', 'status', '--json'], '', root, 10000).then(result => {
+    pending = run(program(), ['auth', 'status', '--json'], '', root, 10000).then(result => {
       let auth;
       try { auth = JSON.parse(result.stdout); } catch { /* The public state never contains auth details. */ }
       cached = { installed: Boolean(auth), ready: result.code === 0 && auth?.loggedIn === true,
@@ -56,7 +57,7 @@ export function createClaudeLocal({ root, store, executable = localExecutable('c
     if (allowed) args.push('--allowedTools', 'Read', 'Glob', 'Grep',
       ...allowed.flatMap(path => ['Edit(' + path + '**)', 'Write(' + path + '**)']),
       'Bash(node --test *)', 'Bash(npm test)', 'Bash(npm.cmd test)', 'Bash(python -m pytest *)');
-    const result = await run(executable, args, prompt, cwd);
+    const result = await run(program(), args, prompt, cwd);
     const events = result.stdout.split(/\r?\n/).flatMap(line => { try { return [JSON.parse(line)]; } catch { return []; } });
     const commands = new Map(), checks = [];
     for (const event of events) for (const block of event.message?.content || []) {

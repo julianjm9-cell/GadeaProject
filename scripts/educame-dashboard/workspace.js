@@ -21,7 +21,7 @@ const networks = {
   threads: 'Threads', twitter: 'X', bluesky: 'Bluesky', mastodon: 'Mastodon',
 };
 const publishStatus = {
-  sent: 'Publicada', scheduled: 'En cola', sending: 'Enviándose',
+  sent: 'Publicada', scheduled: 'En cola', queued: 'Programada en Postiz', sending: 'Enviándose',
   error: 'Error de publicación', draft: 'Borrador', processing: 'Procesando en la red', needs_approval: 'Pendiente de aprobación',
 };
 const $ = selector => document.querySelector(selector);
@@ -59,6 +59,7 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
   }
   let connections;
   let directSocial;
+  let postizSocial;
   let codex;
   let channels = [];
   let publicationHistory = [];
@@ -497,13 +498,19 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
     }).catch(() => {});
     $('#runway-form').hidden = connections.runway;
     $('#runway-actions').hidden = !connections.runway;
-    $('[data-reload-connections]').hidden = !connections.buffer && !directSocial?.channels?.length;
+    $('[data-reload-connections]').hidden = !connections.buffer && !directSocial?.channels?.length && !postizSocial?.connected;
+    $('#postiz-status').textContent = postizSocial?.connected ? postizSocial.reachable ? 'Conectado' : 'Revisar conexión' : 'Por conectar';
+    $('#postiz-status').className = 'badge ' + (postizSocial?.connected ? 'ready' : 'pending');
+    $('#postiz-managed').hidden = Boolean(postizSocial?.connected);
+    $('#postiz-cancel').hidden = !postizSocial?.authorizing;
+    $('#postiz-message').textContent = postizSocial?.problem || (postizSocial?.connected ? 'Elige la app y autoriza sus perfiles debajo. La programación continúa aunque cierres LA TERRAZA.' : 'La conexión usa el acceso SSH de este equipo.');
+    $('#buffer-card').hidden = Boolean(postizSocial?.connected);
     $('#publish-from-connections').hidden = !channels.some(channel => channel.canPublish);
     const connected = $('#connected-channels');
     const appFilter = $('#connections-app').value;
     const profiles = channels.filter(channel => appFilter === 'ecosistema' || channel.apps?.includes(appFilter)).map(channel => {
       const item = element('div', 'channel-option connected-channel');
-      item.append(channelIdentity(channel, channel.provider === 'direct' ?
+      item.append(channelIdentity(channel, channel.provider === 'postiz' ? 'Postiz · ' + (channel.canPublish ? 'Conectado' : 'Revisar autorización') : channel.provider === 'direct' ?
         channel.canPublish ? 'Conexión directa' : 'Reconectar o revisar permisos' :
         channel.canPublish ? 'Disponible en Buffer' : channel.isDisconnected ? 'Reconectar en Buffer' : 'Revisar permisos en Buffer'));
       const label = element('label', '', 'App del perfil');
@@ -551,19 +558,22 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
       $('#connections-app').append(selectOption(app.id, app.name));
       postForm.elements.app.append(selectOption(app.id, app.name));
     }
-    const [channelList, properties, directList] = await Promise.allSettled([
+    const [channelList, properties, directList, postizList] = await Promise.allSettled([
       data.buffer ? api('/api/conexiones/canales') : [],
       data.google ? api('/api/conexiones/propiedades') : [],
       api('/api/conexiones/directas'),
+      api('/api/conexiones/postiz'),
     ]);
     if (version !== loadVersion) return;
     directSocial = directList.status === 'fulfilled' ? directList.value : null;
-    channels = [...(channelList.status === 'fulfilled' ? channelList.value : []), ...(directSocial?.channels || [])];
+    postizSocial = postizList.status === 'fulfilled' ? postizList.value : null;
+    channels = [...(postizSocial?.channels || []), ...(channelList.status === 'fulfilled' ? channelList.value : []), ...(directSocial?.channels || [])];
     fillSelect(searchForm.elements.property, (properties.status === 'fulfilled' ? properties.value : []).map(value => [value, value]), 'Elige una propiedad');
     if (searchForm.elements.property.options.length === 2 && !searchForm.elements.property.value) searchForm.elements.property.selectedIndex = 1;
     renderConnections();
     if (channelList.status === 'rejected') $('#connected-channels').append(element('p', 'form-message channel-empty', channelList.reason.message));
     if (directList.status === 'rejected') $('#direct-social-providers').replaceChildren(element('p', 'form-message', directList.reason.message));
+    if (postizList.status === 'rejected') $('#postiz-message').textContent = postizList.reason.message;
     if (properties.status === 'rejected') $('#search-setup').textContent = properties.reason.message;
   }
   $('#connections-app').append(...Object.entries(apps).filter(([id]) => !['ecosistema', 'control'].includes(id))
@@ -571,21 +581,40 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
   $('#connections-app').addEventListener('change', renderConnections);
 
   const socialApp = $('#direct-social-app');
+  $('#postiz-managed').addEventListener('click', async event => {
+    const node = event.currentTarget; node.disabled = true;
+    try { await api('/api/conexiones/postiz', 'POST', { managed: true }); await loadConnections(); feedback('Postiz conectado. Ya puedes autorizar los perfiles.'); }
+    catch (error) { feedback(error.message, true); } finally { node.disabled = false; }
+  });
+  $('#postiz-cancel').addEventListener('click', async () => {
+    try { await api('/api/conexiones/postiz/cancelar', 'POST', {}); feedback('Puedes iniciar otra autorización.'); }
+    catch (error) { feedback(error.message, true); }
+  });
+  $('#postiz-form').addEventListener('submit', async event => {
+    event.preventDefault(); const form = event.currentTarget; const node = form.querySelector('button'); node.disabled = true;
+    try { await api('/api/conexiones/postiz', 'POST', Object.fromEntries(new FormData(form))); form.reset(); await loadConnections(); }
+    catch (error) { feedback(error.message, true); } finally { node.disabled = false; }
+  });
   function renderDirectSocial() {
+    const usePostiz = postizSocial?.connected;
+    const prefix = usePostiz ? '/api/conexiones/postiz/' : '/api/conexiones/directas/';
+    $('#direct-social-title').textContent = usePostiz ? 'Conectar perfiles por app' : 'Conexiones directas';
     fillSelect(socialApp, Object.entries(apps).filter(([id]) => !['ecosistema', 'control'].includes(id))
       .map(([id, [name]]) => [id, name]), 'Elige una app');
     if (!socialApp.value) {
       try { socialApp.value = localStorage.getItem('terrace-social-app') || ''; } catch {}
     }
     const host = $('#direct-social-providers');
-    host.replaceChildren(...(directSocial?.providers || []).map(provider => {
+    host.replaceChildren(...((usePostiz ? postizSocial : directSocial)?.providers || []).map(provider => {
+      const meta = directSocial?.providers?.find(item => item.id === provider.id);
+      provider = { ...meta, ...provider, name: meta?.name || networks[provider.id] || provider.id };
       const card = element('div', 'channel-option');
       const heading = element('h3', 'icon-label', provider.name); heading.prepend(networkIcon(provider.id)); card.append(heading);
       card.append(element('p', 'inline-hint', provider.configured ? 'Acceso de desarrollador configurado' : 'Configura el acceso una vez para tus apps.'));
       const authorize = button('Conectar ' + provider.name, async () => {
         authorize.disabled = true;
         try {
-          const result = await api('/api/conexiones/directas/' + provider.id + '/autorizar', 'POST', { app: socialApp.value });
+          const result = await api(prefix + provider.id + '/autorizar', 'POST', { app: socialApp.value });
           location.assign(result.url);
         } catch (error) { feedback(error.message, true); authorize.disabled = false; }
       });
@@ -596,12 +625,13 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
       const portal = element('a', 'text-link', 'Abrir panel de desarrollador ↗');
       portal.href = provider.portal; portal.target = '_blank'; portal.rel = 'noopener noreferrer'; setup.append(portal);
       const instructions = {
-        instagram: 'En Meta añade Instagram API con Instagram Login. Usa una cuenta profesional y permite instagram_business_basic e instagram_business_content_publish. Copia el ID y el secreto de Instagram.',
-        facebook: 'En Meta configura Facebook Login para gestionar tus páginas. Habilita los permisos indicados y autoriza tu cuenta administradora.',
-        tiktok: 'En TikTok Developers añade Login Kit y Content Posting API con video.upload. Registra el retorno y solicita los permisos. El envío llegará a tu bandeja de TikTok.',
-        youtube: 'En Google Cloud activa YouTube Data API v3 y crea un cliente OAuth de tipo aplicación web. Registra el retorno y añade tus cuentas de prueba mientras esté en pruebas.',
+        instagram: 'En Meta añade Instagram API con Instagram Login. Usa una cuenta profesional. Postiz solicita instagram_business_basic, instagram_business_content_publish, instagram_business_manage_comments e instagram_business_manage_insights. Copia el ID y el secreto de Instagram.',
+        facebook: 'En Meta configura Facebook Login para tus páginas. Postiz solicita pages_show_list, business_management, pages_manage_posts, pages_manage_engagement, pages_read_engagement y read_insights. Autoriza tu cuenta administradora.',
+        tiktok: 'En TikTok Developers añade Login Kit y Content Posting API. Postiz solicita user.info.basic, user.info.profile, user.info.stats, video.list, video.upload y video.publish. Registra el retorno. Los vídeos llegarán a tu bandeja para terminar la publicación en TikTok.',
+        youtube: 'En Google Cloud activa YouTube Data API v3 y YouTube Analytics API. Crea un cliente OAuth de tipo aplicación web. Registra el retorno y añade tus cuentas como usuarios de prueba mientras esté en pruebas.',
       };
-      setup.append(element('p', 'inline-hint', instructions[provider.id]), element('p', 'inline-hint', 'Permisos solicitados · ' + provider.scopes.join(', ')));
+      setup.append(element('p', 'inline-hint', instructions[provider.id]));
+      if (!usePostiz) setup.append(element('p', 'inline-hint', 'Permisos solicitados · ' + provider.scopes.join(', ')));
       const callbackLabel = element('label', '', 'URL de retorno');
       const callbackField = element('input'); callbackField.readOnly = true; callbackField.value = provider.callback;
       callbackLabel.append(callbackField); setup.append(callbackLabel);
@@ -622,7 +652,7 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
       form.addEventListener('submit', async event => {
         event.preventDefault(); save.disabled = true;
         try {
-          await api('/api/conexiones/directas/' + provider.id + '/configurar', 'POST', Object.fromEntries(new FormData(form)));
+          await api(prefix + provider.id + '/configurar', 'POST', Object.fromEntries(new FormData(form)));
           form.reset(); await loadConnections(); feedback('Acceso guardado. Elige la app y conecta el perfil.');
         } catch (error) { feedback(error.message, true); }
         finally { save.disabled = false; }
@@ -799,7 +829,7 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
     });
     picker.replaceChildren(...(options.length ? options : [element('p', 'empty', connections?.buffer
       ? 'No hay perfiles habilitados. Vincúlalos o revisa sus permisos en Buffer y pulsa Actualizar perfiles.'
-      : 'Conecta Buffer desde Conexiones para elegir dónde publicar.')]));
+      : 'Autoriza los perfiles de esta app desde Conexiones.')]));
     renderPreview();
   }
 
@@ -810,17 +840,21 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
     const chosen = channels.filter(item => selected.has(item.id));
     const services = chosen.map(item => item.service);
     const direct = chosen.some(item => item.provider === 'direct');
+    const allPostiz = chosen.length > 0 && chosen.every(item => item.provider === 'postiz');
     const bufferQueue = postForm.elements.mode.querySelector('[value="addToQueue"]');
-    bufferQueue.disabled = direct;
-    if (direct && postForm.elements.mode.value === 'addToQueue') postForm.elements.mode.value = 'shareNow';
+    bufferQueue.disabled = direct || chosen.some(item => item.provider === 'postiz');
+    postForm.elements.mode.querySelector('[value="scheduled"]').disabled = !allPostiz;
+    if ((bufferQueue.disabled && postForm.elements.mode.value === 'addToQueue') || (!allPostiz && postForm.elements.mode.value === 'scheduled')) postForm.elements.mode.value = 'shareNow';
+    $('#publication-schedule').hidden = postForm.elements.mode.value !== 'scheduled';
+    postForm.elements.scheduledAt.required = postForm.elements.mode.value === 'scheduled';
     const youtube = services.includes('youtube');
     const tiktokPhoto = mediaType === 'image' && services.includes('tiktok');
     const ai = (mediaType === 'video' && ['youtube', 'tiktok', 'instagram'].some(id => services.includes(id))) ||
       (mediaType === 'image' && services.includes('instagram'));
     $('#media-field').hidden = mediaType === 'none';
     postForm.elements.mediaUrl.required = mediaType !== 'none';
-    const inbox = chosen.some(item => item.provider === 'direct' && item.service === 'tiktok');
-    const directYoutube = chosen.some(item => item.provider === 'direct' && item.service === 'youtube');
+    const inbox = chosen.some(item => ['direct', 'postiz'].includes(item.provider) && item.service === 'tiktok');
+    const directYoutube = chosen.some(item => ['direct', 'postiz'].includes(item.provider) && item.service === 'youtube');
     $('#network-options').hidden = !youtube && !tiktokPhoto && !ai && !inbox;
     $('#direct-youtube-privacy').hidden = !directYoutube;
     postForm.elements.privacy.required = directYoutube;
@@ -861,6 +895,7 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
     const values = new FormData(postForm);
     const chosen = channels.filter(channel => values.getAll('channel').includes(channel.id));
     const data = Object.fromEntries(values);
+    if (data.mode === 'scheduled' && data.scheduledAt) data.scheduledAt = new Date(data.scheduledAt).toISOString();
     const { mediaType, text, mode } = data;
     const problem = !chosen.length ? 'Elige al menos un perfil.'
       : !text.trim() && mediaType === 'none' ? 'Escribe el texto o añade un archivo.'
@@ -869,8 +904,8 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
       : mode === 'addToQueue' && chosen.some(item => item.isQueuePaused) ? 'Alguno de los perfiles seleccionados tiene la cola pausada en Buffer.' : '';
     if (problem) return formMessage(postForm, problem);
     pendingPost = { id: publicationId, ...data, appId: data.app, app: (apps[data.app] || apps.ecosistema)[0], channels: chosen.map(item => item.id), ai: values.has('ai') };
-    $('#publish-confirm-copy').textContent = `${mode === 'shareNow' ? 'Solicitar envío ahora' : 'Añadir a la cola de Buffer'} en ${chosen.map(item => `${item.name} (${networks[item.service] || item.service})`).join(', ')}.` +
-      (chosen.some(item => item.provider === 'direct' && item.service === 'tiktok') ? ' TikTok recibirá un borrador para terminar allí.' : '');
+    $('#publish-confirm-copy').textContent = `${mode === 'shareNow' ? 'Solicitar envío ahora' : mode === 'scheduled' ? 'Programar para ' + new Date(data.scheduledAt).toLocaleString('es-ES') : 'Añadir a la cola de Buffer'} en ${chosen.map(item => `${item.name} (${networks[item.service] || item.service})`).join(', ')}.` +
+      (chosen.some(item => ['direct', 'postiz'].includes(item.provider) && item.service === 'tiktok') ? ' TikTok recibirá un borrador para terminar allí.' : '');
     formMessage(confirmForm);
     $('#publish-dialog').showModal();
   });
@@ -882,11 +917,11 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
         element('p', 'item-meta', `${dates.format(new Date(post.date))} · ${post.app || 'Educame'}`));
       for (const result of post.results) {
         const row = element('p', 'publication-result');
-        const label = publishStatus[result.providerStatus] || (result.status === 'recibida' ? 'Recibida por Buffer' : result.status === 'rechazada' ? 'Rechazada' : 'Estado sin confirmar');
+        const label = publishStatus[result.providerStatus] || (result.status === 'recibida' ? 'Envío recibido' : result.status === 'rechazada' ? 'Rechazada' : 'Estado sin confirmar');
         row.append(channelIdentity(result),
           element('span', `badge ${result.providerStatus === 'error' || result.status === 'rechazada' ? 'error' : result.status === 'recibida' ? 'ready' : 'pending'}`, label));
         if (result.message) row.append(element('small', 'inline-hint', result.message));
-        if (result.status === 'sin confirmar') row.append(element('small', 'inline-hint', 'Comprueba el envío en Buffer antes de repetirlo.'));
+        if (result.status === 'sin confirmar') row.append(element('small', 'inline-hint', 'Comprueba el envío en su proveedor antes de repetirlo.'));
         item.append(row);
       }
       if (post.results.some(result => result.id && !['sent', 'error'].includes(result.providerStatus))) {
@@ -933,7 +968,7 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
         publicationId = crypto.randomUUID();
         try { sessionStorage.removeItem(draftKey); } catch {}
       }
-      feedback(`Buffer aceptó ${accepted} de ${result.results.length} destinos. Consulta el estado de cada perfil en el historial.`, accepted < result.results.length);
+      feedback(`Envío recibido en ${accepted} de ${result.results.length} destinos. Consulta el estado de cada perfil en el historial.`, accepted < result.results.length);
     } catch (error) {
       formMessage(confirmForm, error.message);
     } finally {
@@ -952,13 +987,13 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
       const provider = form === searchForm ? 'google' : 'buffer';
       form.querySelector('[type="submit"]').disabled = form.elements[field].options.length < 2 || form.dataset.loading === 'true';
       hint.replaceChildren();
-      if (!connections?.[provider]) {
+      if (!connections?.[provider] && !(form === socialForm && postizSocial?.connected)) {
         const link = element('a', 'text-link', 'Configurar en Conexiones →');
         link.href = '#conexiones';
         link.addEventListener('click', () => connectionTab(provider === 'google' ? 'stats' : 'redes'));
         hint.append(link);
       } else if (form.elements[field].options.length < 2) {
-        hint.textContent = form === searchForm ? 'La cuenta no tiene propiedades verificadas.' : 'Buffer no ha devuelto perfiles con acceso a estadísticas.';
+        hint.textContent = form === searchForm ? 'La cuenta no tiene propiedades verificadas.' : 'No hay perfiles con acceso a estadísticas.';
       }
     }
   }
@@ -1037,6 +1072,18 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
 
   function renderSocial(result) {
     const panel = $('#social-results');
+    if (result.provider === 'postiz') {
+      panel.replaceChildren();
+      for (const series of result.series || []) {
+        const block = element('section', 'search-table'); block.append(element('h3', '', series.label));
+        const table = element('table'); const header = table.createTHead().insertRow();
+        for (const name of ['Fecha', 'Valor']) header.append(element('th', '', name));
+        for (const row of series.data || []) { const tr = table.insertRow(); tr.insertCell().textContent = row.date; tr.insertCell().textContent = row.total; }
+        block.append(table); panel.append(block);
+      }
+      if (!panel.childNodes.length) panel.append(element('p', 'empty', 'Esta red todavía no ha devuelto métricas para el periodo.'));
+      return;
+    }
     panel.replaceChildren(element('p', 'inline-hint', `${result.startDate} a ${result.endDate} · ${result.metricsUpdatedAt
       ? 'Actualizado el ' + dates.format(new Date(result.metricsUpdatedAt))
       : 'Sin publicaciones con métricas en este periodo'}`));
@@ -1084,7 +1131,7 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
     $('#local-metrics').replaceChildren(
       metric('Entregas de agentes', number.format(real.filter(item => item.status === 'borrador').length)),
       metric('Simulaciones', number.format(state.history.filter(item => item.mode === 'prueba').length)),
-      metric('Envíos a Buffer', number.format(publicationHistory.length)),
+      metric('Envíos a redes', number.format(publicationHistory.length)),
     );
   }
 

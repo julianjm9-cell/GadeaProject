@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { createDirectSocial } from './direct-social.mjs';
+import { createPostiz } from './postiz.mjs';
 
 export const googleCallback = '/api/conexiones/google/volver';
 const googleApi = 'https://www.googleapis.com/webmasters/v3/sites';
@@ -106,7 +107,7 @@ function publicationInput(body, channels) {
   if (!/^[a-f0-9-]{36}$/.test(id)) throw new ConnectionError(400, 'El identificador de publicación no es válido.');
   if (!Array.isArray(body.channels) || !body.channels.length || body.channels.length > 10 ||
       new Set(body.channels).size !== body.channels.length) throw new ConnectionError(400, 'Elige de uno a diez perfiles.');
-  if (!['shareNow', 'addToQueue'].includes(body.mode)) throw new ConnectionError(400, 'Elige cuándo publicar.');
+  if (!['shareNow', 'addToQueue', 'scheduled'].includes(body.mode)) throw new ConnectionError(400, 'Elige cuándo publicar.');
   if (!['none', 'image', 'video'].includes(body.mediaType)) throw new ConnectionError(400, 'Elige el formato.');
   if (typeof body.text !== 'string' || body.text.length > 5000) throw new ConnectionError(400, 'El texto admite hasta 5.000 caracteres.');
   const text = inputText(body.text, 5000);
@@ -144,6 +145,7 @@ function publicationInput(body, channels) {
 export async function createConnections(directory, fetchImpl = fetch) {
   const vault = await openVault(directory);
   const direct = createDirectSocial({ vault, fetchImpl });
+  const postiz = createPostiz({ vault, fetchImpl });
   const historyPath = join(directory, boardFile);
   let history = JSON.parse(await readLocal(historyPath) || '[]');
   const videosPath = join(directory, 'video-history.json');
@@ -355,6 +357,7 @@ export async function createConnections(directory, fetchImpl = fetch) {
   }
 
   async function socialStats(body) {
+    if (body.channel?.startsWith('postiz:')) return postiz.stats(body.channel, [7, 28, 90].includes(Number(body.days)) ? Number(body.days) : 28);
     const key = bufferKey();
     const channel = (await getChannels(key)).find(item => item.id === body.channel && item.insights);
     if (!channel) throw new ConnectionError(400, 'Elige un canal con acceso a estadísticas de Buffer.');
@@ -373,12 +376,15 @@ export async function createConnections(directory, fetchImpl = fetch) {
     if (existing) return existing;
     publication = true;
     try {
-      const needsBuffer = Array.isArray(body.channels) && body.channels.some(id => typeof id === 'string' && !id.startsWith('direct:'));
+      const needsPostiz = Array.isArray(body.channels) && body.channels.some(id => typeof id === 'string' && id.startsWith('postiz:'));
+      const needsBuffer = Array.isArray(body.channels) && body.channels.some(id => typeof id === 'string' && !id.startsWith('direct:') && !id.startsWith('postiz:'));
+      if (body.mode === 'scheduled' && (!needsPostiz || body.channels.some(id => !id.startsWith('postiz:')))) throw new ConnectionError(400, 'Programa únicamente perfiles conectados a Postiz.');
       const key = needsBuffer ? bufferKey() : null;
       const { id, targets, text, mode, app } = publicationInput(body, [
-        ...direct.channels(), ...(needsBuffer ? await getChannels(key) : []),
+        ...direct.channels(), ...(needsPostiz ? await postiz.channels() : []), ...(needsBuffer ? await getChannels(key) : []),
       ]);
       for (const { channel } of targets) if (channel.provider === 'direct') direct.validate(channel, body);
+      for (const { channel } of targets) if (channel.provider === 'postiz') postiz.validate(channel, body);
       if (body.appId && targets.some(({ channel }) => channel.assignmentRequired &&
           body.appId !== 'ecosistema' && !channel.apps.includes(body.appId))) {
         throw new ConnectionError(409, 'Elige los perfiles asignados a esta app antes de publicar.');
@@ -386,6 +392,7 @@ export async function createConnections(directory, fetchImpl = fetch) {
       const entry = { id, text, mode, app, date: new Date().toISOString(), results: targets.map(({ channel }) => ({
         name: channel.name, service: channel.service, status: 'sin confirmar',
         ...(channel.provider === 'direct' ? { provider: 'direct', channelId: channel.id } : {}),
+        ...(channel.provider === 'postiz' ? { provider: 'postiz', channelId: channel.id, scheduledAt: body.scheduledAt } : {}),
       })) };
       const updated = [entry, ...history].slice(0, 200);
       await writeLocal(historyPath, updated);
@@ -396,6 +403,11 @@ export async function createConnections(directory, fetchImpl = fetch) {
       await Promise.all(targets.map(async ({ input, channel }, index) => {
         const result = entry.results[index];
         try {
+          if (channel.provider === 'postiz') {
+            Object.assign(result, await postiz.publish(channel, body));
+            await persist();
+            return;
+          }
           if (channel.provider === 'direct') {
             Object.assign(result, await direct.publish(channel.id, body, loadVideo));
             await persist();
@@ -421,7 +433,7 @@ export async function createConnections(directory, fetchImpl = fetch) {
     if (publication) throw new ConnectionError(409, 'Hay un envío en marcha.');
     const entry = history.find(item => item.id === id);
     if (!entry) throw new ConnectionError(404, 'No se encuentra este envío.');
-    const key = entry.results.some(item => item.provider !== 'direct') ? bufferKey() : null;
+    const key = entry.results.some(item => !['direct', 'postiz'].includes(item.provider)) ? bufferKey() : null;
     publication = true;
     try {
       const updated = structuredClone(entry);
@@ -433,6 +445,11 @@ export async function createConnections(directory, fetchImpl = fetch) {
       };
       const targets = updated.results.filter(item => item.id && !['sent', 'error'].includes(item.providerStatus));
       const responses = await Promise.allSettled(targets.map(async item => {
+        if (item.provider === 'postiz') {
+          Object.assign(item, await postiz.refresh(item, updated.date));
+          await checkpoint();
+          return;
+        }
         if (item.provider === 'direct') {
           try { Object.assign(item, await direct.refresh(item, checkpoint)); }
           catch (error) {
@@ -458,7 +475,7 @@ export async function createConnections(directory, fetchImpl = fetch) {
   }
 
   return {
-    googleFinish, downloadVideo, directFinish: direct.finish,
+    googleFinish, downloadVideo, directFinish: direct.finish, postizFinish: postiz.finish,
     isPublishing: () => publication,
     async pumpDirectPublications() {
       if (publication) return;
@@ -474,6 +491,11 @@ export async function createConnections(directory, fetchImpl = fetch) {
     adminSessions: () => vault.get('adminSessions') || {},
     setAdminSessions: value => vault.set('adminSessions', value),
     async handle(path, method, body, origin) {
+      if (path === '/api/conexiones/postiz' && method === 'GET') return postiz.status();
+      if (path === '/api/conexiones/postiz' && method === 'POST') return postiz.connect(body);
+      if (path === '/api/conexiones/postiz/cancelar' && method === 'POST') return postiz.cancel();
+      const postizAction = /^\/api\/conexiones\/postiz\/(instagram|facebook|tiktok|youtube)\/(configurar|autorizar)$/.exec(path);
+      if (postizAction && method === 'POST') return postizAction[2] === 'configurar' ? postiz.configure(postizAction[1], body) : postiz.begin(postizAction[1], body.app, origin);
       if (path === '/api/conexiones/directas' && method === 'GET') return direct.status();
       const social = /^\/api\/conexiones\/directas\/(instagram|facebook|tiktok|youtube)\/(configurar|autorizar)$/.exec(path);
       if (social && method === 'POST') return social[2] === 'configurar' ?
@@ -481,6 +503,7 @@ export async function createConnections(directory, fetchImpl = fetch) {
       if (path === '/api/conexiones/directas/desconectar' && method === 'POST') return direct.disconnect(body.channel);
       if (path === '/api/conexiones' && method === 'GET') return {
         buffer: Boolean(vault.get('buffer')), google: Boolean(vault.get('google')), openai: Boolean(vault.get('openai')), claude: Boolean(vault.get('claude')), runway: Boolean(vault.get('runway')),
+        postiz: Boolean(vault.get('postiz')?.key),
         redirect: origin + googleCallback,
       };
       if (path === '/api/conexiones/buffer' && method === 'POST') {
@@ -524,6 +547,7 @@ export async function createConnections(directory, fetchImpl = fetch) {
           throw new ConnectionError(400, 'Selecciona la app a la que pertenece el perfil.');
         }
         if (body.channel.startsWith('direct:')) return direct.assign(body.channel, body.apps, body.expectedApps);
+        if (body.channel.startsWith('postiz:')) return postiz.assign(body.channel, body.apps, body.expectedApps);
         if (!(await getChannels(bufferKey())).some(channel => channel.id === body.channel)) {
           throw new ConnectionError(409, 'El perfil ya no está disponible en Buffer. Actualiza los perfiles.');
         }

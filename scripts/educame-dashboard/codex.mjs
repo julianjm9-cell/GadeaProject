@@ -58,7 +58,8 @@ function run(executable, args, input, timeout, cwd = workspace) {
   });
 }
 
-export function createCodex({ executable = localExecutable('codex'), execute = run, images } = {}) {
+export function createCodex({ executable = () => localExecutable('codex'), execute = run, images } = {}) {
+  const program = () => typeof executable === 'function' ? executable() : executable;
   let checked;
   let expires = 0;
   let catalog;
@@ -70,7 +71,7 @@ export function createCodex({ executable = localExecutable('codex'), execute = r
   function status(fresh = false) {
     if (!checked || fresh || expires < Date.now()) {
       expires = Date.now() + 30_000;
-      checked = execute(executable, ['login', 'status'], '', 5_000).then(({ code, error }) => ({
+      checked = execute(program(), ['login', 'status'], '', 5_000).then(({ code, error }) => ({
         ready: code === 0 && !error,
         message: error || (code === 0 ? 'Sesión local activa' : 'Inicia sesión con codex login'),
       }));
@@ -81,7 +82,7 @@ export function createCodex({ executable = localExecutable('codex'), execute = r
   function models(fresh = false) {
     if (catalogPending) return catalogPending;
     if (!fresh && catalog && Date.now() < catalogExpires) return Promise.resolve(catalog);
-    catalogPending = readCodexAppServer(executable, [{ method: 'model/list', params: { limit: 100, includeHidden: false } }])
+    catalogPending = readCodexAppServer(program(), [{ method: 'model/list', params: { limit: 100, includeHidden: false } }])
       .then(replies => {
         const rows = replies[2]?.data;
         const items = (Array.isArray(rows) ? rows : []).filter(item => item && !item.hidden && typeof item.displayName === 'string' &&
@@ -110,7 +111,7 @@ export function createCodex({ executable = localExecutable('codex'), execute = r
         'No atribuyas al panel accesos, estados o cambios que no conozcas. Lee el historial como contexto y responde al mensaje actual.\n\n' +
         JSON.stringify({ historial: history, mensaje: text });
       await writeFile(join(folder, 'plan.json'), JSON.stringify(board ? coordinationSchema : chatSchema));
-      const result = await execute(executable, ['-a', 'never', 'exec', '--ignore-user-config', '--sandbox', 'read-only',
+      const result = await execute(program(), ['-a', 'never', 'exec', '--ignore-user-config', '--sandbox', 'read-only',
         '--config', 'features.shell_tool=false', '--config', 'web_search="disabled"', ...windowsSandbox,
         '--skip-git-repo-check', '--ephemeral', '--json', '--output-schema', join(folder, 'plan.json'), '--model', model, ...imageArgs, '-'], input + (references.length ? '\n' + imageReferenceInstruction : ''), maxRuntime, folder);
       let answer, usage;
@@ -151,7 +152,7 @@ Una vez editados los archivos, ejecuta cada comando de prueba por separado para 
 
 Encargo y contexto proporcionados
 ${JSON.stringify(input)}${references.length ? '\n' + imageReferenceInstruction : ''}`;
-      const result = await execute(executable, ['-a', 'never', 'exec', '--ignore-user-config', '--sandbox', implement ? 'workspace-write' : 'read-only',
+      const result = await execute(program(), ['-a', 'never', 'exec', '--ignore-user-config', '--sandbox', implement ? 'workspace-write' : 'read-only',
         '--config', 'shell_environment_policy.inherit="core"',
         ...windowsSandbox,
         ...(task.codexModel ? ['--model', task.codexModel] : []),

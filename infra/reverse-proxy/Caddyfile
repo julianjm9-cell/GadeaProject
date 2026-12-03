@@ -2,6 +2,14 @@
 	email {$ACME_EMAIL:admin@example.com}
 }
 
+# Postiz aislado. Usa el nombre técnico ya asignado al VPS de Hostinger.
+srv1966580.hstgr.cloud {
+	encode zstd gzip
+	header Referrer-Policy "no-referrer"
+	header X-Robots-Tag "noindex, nofollow"
+	reverse_proxy postiz:5000
+}
+
 {$SITE_ADDRESS::80} {
 	encode zstd gzip
 	redir /admin-dashboard /admin-dashboard/
