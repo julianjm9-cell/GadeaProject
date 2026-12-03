@@ -17,6 +17,8 @@ Lee la sección pertinente de la [guía de desarrollo](docs/guia-desarrollo-educ
 
 Si Codex y Claude colaboran, aplica el [protocolo de trabajo simultáneo](docs/trabajo-codex-claude.md). Para elegir el punto de entrada y las pruebas de cada app consulta el [informe del ecosistema](docs/auditoria-ecosistema.md).
 
+Al empezar una sesión, ejecuta `git fetch origin` y `npm run bitacora` para ver qué ha hecho el otro agente, y lee el [punto de partida de la fase 2](docs/FASE2-PUNTO-PARTIDA.md). Firma tus commits con el trailer `Agente: Codex` o `Agente: Claude`.
+
 Al recibir un encargo compartido, busca su identificador en `docs/relevos/` de la rama indicada y consulta si ya existe una respuesta en GitHub. Al entregar, deja la evidencia y el siguiente paso bajo ese mismo identificador. El [primer relevo](docs/relevos/alta-claude.md) permite ensayar el proceso.
 
 - Comprueba el estado de Git y conserva cambios ajenos al encargo. Parte de las rutas, componentes y datos que usan las personas. Si colaboran varios agentes, delimita los archivos de cada tarea y reúne las propuestas antes de integrar.

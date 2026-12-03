@@ -24,6 +24,7 @@ import { createContentCatalog } from './educame-dashboard/content-catalog.mjs';
 import { createPrivateMaterials } from './educame-dashboard/private-materials.mjs';
 import { createKnowledge } from './educame-dashboard/knowledge.mjs';
 import { createProviders } from './educame-dashboard/api-agent.mjs';
+import { createClaudeLogs } from './educame-dashboard/claude-logs.mjs';
 import { researchRole } from './educame-dashboard/research.mjs';
 import { OperationError } from './educame-dashboard/operations.mjs';
 import { githubOperations } from './educame-dashboard/github-operations.mjs';
@@ -234,6 +235,7 @@ export async function createDashboard({
   ssh,
   restartProcess,
   openClaude = openLocalClaude,
+  claudeLogs = createClaudeLogs(),
   automaticPublication = false,
 } = {}) {
   await mkdir(directory, { recursive: true });
@@ -452,7 +454,8 @@ export async function createDashboard({
       if (path === '/api/claude-code/estado' && request.method === 'GET') {
         return json(200, { ...await providers.get('claude-local').status(url.searchParams.has('actualizar')),
           usage: store.operation('claude-local-usage') || null,
-          limits: store.operation('claude-local-limits') || await readJson(join(directory, 'claude-rate-limits.json'), null) });
+          limits: store.operation('claude-local-limits') || await readJson(join(directory, 'claude-rate-limits.json'), null),
+          sessions: await claudeLogs() });
       }
       if (path === '/api/claude-code/relevo' && request.method === 'GET') {
         return json(200, await changes.claudeHandoff());

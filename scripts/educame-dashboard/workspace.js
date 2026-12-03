@@ -399,11 +399,17 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
     if (headerClaude) {
       const windows = (status.limits?.windows || []).filter(item => !item.resetsAt || item.resetsAt * 1000 > Date.now());
       const remaining = windows.length ? Math.min(...windows.map(item => 100 - item.usedPercent)) : null;
+      const sessions = status.sessions;
+      const compact = value => new Intl.NumberFormat('es-ES', { notation: 'compact', maximumFractionDigits: 1 }).format(value);
       headerClaude.textContent = !status.ready ? 'Conectar Claude' : remaining !== null ?
-        'Claude · ' + Math.round(remaining) + ' % disponible' : 'Claude · conectado';
+        'Claude · ' + Math.round(remaining) + ' % disponible' :
+        sessions?.today.tokens ? 'Claude · ' + compact(sessions.today.tokens) + ' tokens hoy' : 'Claude · conectado';
       headerClaude.title = [status.message, windows.length ? 'Último dato · ' + status.limits.checkedAt :
         'El uso disponible se actualizará al trabajar en una sesión abierta desde LA TERRAZA.',
-        status.usage ? status.usage.tokens.toLocaleString('es-ES') + ' tokens registrados en LA TERRAZA · ' + status.usage.calls + ' llamadas' : 'Sin consumo registrado en LA TERRAZA.'].join('\n');
+        sessions ? 'Todas las sesiones del equipo · hoy ' + compact(sessions.today.tokens) + ' tokens (' + sessions.today.messages +
+          ' respuestas) · 7 días ' + compact(sessions.week.tokens) + ' tokens' +
+          (sessions.models.length ? ' · ' + sessions.models.slice(0, 3).map(item => item.model.replace(/^claude-/, '') + ' ' + compact(item.tokens)).join(', ') : '') : '',
+        status.usage ? status.usage.tokens.toLocaleString('es-ES') + ' tokens registrados en LA TERRAZA · ' + status.usage.calls + ' llamadas' : 'Sin consumo registrado en LA TERRAZA.'].filter(Boolean).join('\n');
       headerClaude.classList.toggle('ready', Boolean(status.ready));
       $('#claude-local-usage').textContent = headerClaude.title;
     }

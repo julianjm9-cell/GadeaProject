@@ -9,6 +9,12 @@ Fecha de cierre: 3 de diciembre de 2026. Esta página reúne el estado comprobad
 - Reglas: `AGENTS.md`, `CLAUDE.md`, `docs/guia-desarrollo-educame.md` y `docs/trabajo-codex-claude.md`.
 - El relevo `terraza-relevo-01` ya tiene respuesta real de Claude en `docs/relevos/alta-claude-respuesta.md`, integrada en `main`. No hace falta copiar mensajes entre asistentes para leer un relevo versionado.
 
+## Al empezar y al entregar (Codex y Claude)
+
+1. **Al empezar**, ejecuta `git fetch origin` y `npm run bitacora`. Muestra la rama, lo que falta por traer de `origin/main`, los últimos commits con su agente y zona, y los relevos abiertos. Si otro agente ha subido algo que toca tus archivos, intégralo antes de editar.
+2. **Firma cada commit** con un trailer `Agente: Codex` o `Agente: Claude` (Claude añade además su `Co-Authored-By`). Así la bitácora distingue quién hizo cada cambio. Los commits antiguos sin firma aparecen como «Sin firmar».
+3. **Al entregar**, actualiza esta página si cambia el estado (qué está instalado, qué falta, próximos bloques) y deja el relevo en `docs/relevos/` cuando el trabajo pase al otro agente.
+
 ## Recorrido habitual
 
 1. Abrir **Encargos**, escribir la petición y, si conviene, adjuntar referencias.
