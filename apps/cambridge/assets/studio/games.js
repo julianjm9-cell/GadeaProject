@@ -163,7 +163,9 @@
   document.addEventListener('keydown',event=>{if(event.key==='Enter'&&event.target.id==='b2TypedAnswer'){event.preventDefault();window.answerB2Game();}});
   document.addEventListener('dragstart',event=>{
     const piece=event.target.closest('[data-mission-choice]');if(!piece||!active||active.solved)return;
-    const index=Number(piece.dataset.missionChoice);choose(index);
+    // Seleccionar aquí cambia el transform de la pieza y Chromium/Linux cancela el arrastre.
+    // La selección y la corrección se aplican al soltarla en un destino válido.
+    const index=Number(piece.dataset.missionChoice);
     event.dataTransfer.setData('text/plain',JSON.stringify({game:active.game.id,stage:active.index,index}));event.dataTransfer.effectAllowed='move';
   });
   document.addEventListener('dragover',event=>{if(event.target.closest('[data-mission-place]')){event.preventDefault();event.dataTransfer.dropEffect='move';}});

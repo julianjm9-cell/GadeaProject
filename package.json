@@ -5,8 +5,8 @@
     "test": "node tests/run-unit.cjs",
     "bitacora": "node scripts/bitacora.mjs",
     "test:browser": "npm run test:browser:estudio && npm run test:browser:gestion",
-    "test:browser:estudio": "node --test --test-concurrency=1 tests/safari-compatibility-browser.test.cjs tests/cambridge-route-progress-browser.test.cjs tests/cambridge-listening-audio-browser.test.cjs tests/cambridge-studio-browser.test.cjs tests/cambridge-missions-browser.test.cjs tests/eso-game-save-browser.test.cjs tests/eso-library-layout-browser.test.cjs tests/eso-recovery-browser.test.cjs tests/lighthouse-browser.test.cjs tests/study-appearance-browser.test.cjs tests/gadeos-browser.test.cjs",
-    "test:browser:gestion": "node --test --test-concurrency=1 tests/educame-dashboard-browser.test.cjs tests/educame-queue-browser.test.cjs tests/educame-app-catalog-browser.test.cjs tests/admin-private-apps-browser.test.cjs tests/deployment-status-browser.test.cjs tests/chat-images-browser.test.cjs tests/educame-content-browser.test.cjs tests/educame-management-browser.test.cjs"
+    "test:browser:estudio": "node tests/run-browser.cjs estudio",
+    "test:browser:gestion": "node tests/run-browser.cjs gestion"
   },
   "devDependencies": {
     "playwright": "1.62.1"

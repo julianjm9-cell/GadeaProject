@@ -34,6 +34,16 @@ jobs:
         if: matrix.suite == 'test:browser:gestion'
       - run: CAMBRIDGE_BROWSER=webkit node --test tests/cambridge-route-progress-browser.test.cjs
         if: matrix.suite == 'test:browser:estudio'
+      - name: Preserve browser diagnostics
+        if: always() && matrix.suite != 'test'
+        uses: actions/upload-artifact@v7
+        with:
+          name: diagnostics-${{ strategy.job-index }}
+          path: |
+            tmp/ci/
+            tmp/english-missions/
+          if-no-files-found: ignore
+          retention-days: 7
   browser:
     runs-on: ubuntu-latest
     needs: suites

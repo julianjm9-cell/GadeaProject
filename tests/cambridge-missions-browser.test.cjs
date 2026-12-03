@@ -20,10 +20,11 @@ async function checkLayout(page,id,width){
 }
 
 for(const [name,engine,launch] of [['Chromium',chromium,{headless:true,channel:'msedge'}],['WebKit',webkit,{headless:true}]]){
- test(name+': every mission is played through its objects, remembers checked stages and completes only once',{timeout:180000},async()=>{
+ test(name+': every mission is played through its objects, remembers checked stages and completes only once',{timeout:180000},async t=>{
   const browser=await engine.launch(launch);
+  t.after(()=>browser.close());
   try{
-   const page=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'});const errors=[];page.on('pageerror',e=>errors.push(e.message));await fixture(page);await ready(page);
+   const page=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'});page.setDefaultTimeout(15000);const errors=[];page.on('pageerror',e=>errors.push(e.message));await fixture(page);await ready(page);
    for(const level of ['B2 First','C1 Advanced','C2 Proficiency']){
     await page.locator('#headerExamLevel').selectOption(level);
     const games=await page.evaluate(()=>englishRouteGames().map(game=>({id:game.id,stages:game.stages.map(stage=>({correct:stage.correct,answer:stage.answers?.[0],count:stage.options?.length}))})));
@@ -71,11 +72,12 @@ for(const [name,engine,launch] of [['Chromium',chromium,{headless:true,channel:'
    assert.deepEqual(errors,[]);
   }finally{await browser.close();}
  });
- test(name+': every mission works on a phone with touch, keyboard alternatives and no clipped controls',{timeout:120000},async()=>{
+ test(name+': every mission works on a phone with touch, keyboard alternatives and no clipped controls',{timeout:120000},async t=>{
   const browser=await engine.launch(launch);
+  t.after(()=>browser.close());
   try{
    for(const width of [320,390]){
-    const page=await browser.newPage({viewport:{width,height:844},hasTouch:true,reducedMotion:'reduce'});await fixture(page);await ready(page);
+    const page=await browser.newPage({viewport:{width,height:844},hasTouch:true,reducedMotion:'reduce'});page.setDefaultTimeout(15000);await fixture(page);await ready(page);
     for(const level of ['B2 First','C1 Advanced','C2 Proficiency']){
      await page.locator('#headerExamLevel').selectOption(level);
      const games=await page.evaluate(()=>englishRouteGames().map(game=>({id:game.id,correct:game.stages[0].correct,answer:game.stages[0].answers?.[0]})));
@@ -94,8 +96,9 @@ for(const [name,engine,launch] of [['Chromium',chromium,{headless:true,channel:'
  });
 }
 
-test('a checked historic stage can still continue when the scene module fails to load',async()=>{
+test('a checked historic stage can still continue when the scene module fails to load',{timeout:30000},async t=>{
  const browser=await chromium.launch({headless:true,channel:'msedge'});
+ t.after(()=>browser.close());
  try{
   const page=await browser.newPage();await fixture(page);
   await page.route('**/assets/cambridge-studio/games.js*',route=>route.abort());
