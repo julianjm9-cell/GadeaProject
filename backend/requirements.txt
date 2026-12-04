@@ -1,4 +1,7 @@
 fastapi==0.143.3
+# FastAPI 0.143.3 passes logger arguments positionally; OTel 1.46 made them keyword-only.
+# Match the compatible API already running on Hostinger until FastAPI supports the new signature.
+opentelemetry-api==1.45.2
 starlette==1.8.0
 uvicorn[standard]==0.35.0
 SQLAlchemy==2.0.41
