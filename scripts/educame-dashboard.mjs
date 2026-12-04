@@ -16,6 +16,7 @@ import { openPanelStore } from './educame-dashboard/store.mjs';
 import { createRunner, RunnerError } from './educame-dashboard/runner.mjs';
 import { canRevalidate, createImplementation, ImplementationError } from './educame-dashboard/implementation.mjs';
 import { createChat } from './educame-dashboard/chat.mjs';
+import { createDots } from './educame-dashboard/dots.mjs';
 import { createChatImages, imageIds } from './educame-dashboard/chat-images.mjs';
 import { createPublication } from './educame-dashboard/publication.mjs';
 import { createAutomaticPublication } from './educame-dashboard/automatic-publication.mjs';
@@ -55,6 +56,7 @@ const assets = new Map([
   ['/terrace.css', ['terrace.css', 'text/css']],
   ['/terrace-hero.webp', ['terrace-hero.webp', 'image/webp']],
   ['/chat.js', ['chat.js', 'text/javascript']],
+  ['/dots.js', ['dots.js', 'text/javascript']],
   ['/chat-attachments.js', ['chat-attachments.js', 'text/javascript']],
   ['/queue-view.js', ['queue-view.js', 'text/javascript']],
   ['/app-catalog.js', ['app-catalog.js', 'text/javascript']],
@@ -316,6 +318,7 @@ export async function createDashboard({
     onApplied: () => { terraceNeedsRestart = true; }, localRemote: implementationOptions?.localRemote });
   const automatic = automaticPublication ? createAutomaticPublication({ store, publication,
     readDelivery: key => readJson(implementationPath(key.slice('implementacion/'.length)), null) }) : null;
+  const dots = createDots({ directory, store, chat, providers, appCatalog, deploymentStatus, fetchImpl });
   let appAvailability;
   let availabilityExpiry = 0;
 
@@ -440,6 +443,15 @@ export async function createDashboard({
       const url = new URL(request.url, origin);
       const path = url.pathname;
       if (restarting && request.method !== 'GET') throw new OperationError(409, 'LA TERRAZA se está reiniciando.');
+      if (path === '/api/dots/conexion' && request.method === 'GET') return json(200, dots.connection());
+      if (['/api/dots/conexion', '/api/dots/tools'].includes(path) && request.method === 'POST') {
+        if (request.headers.origin !== origin || request.headers['content-type']?.split(';')[0] !== 'application/json') {
+          throw new OperationError(403, 'Usa el enlace local de Dots desde este ordenador.');
+        }
+        if (path.endsWith('/tools')) dots.authorize(request.headers.authorization);
+        const payload = await bodyJson(request);
+        return json(200, path.endsWith('/tools') ? await dots.call(payload) : await dots.configure(payload?.enabled, origin));
+      }
       if (path === '/api/claude-code/abrir' && request.method === 'POST') {
         if (request.headers.origin !== origin || request.headers['content-type']?.split(';')[0] !== 'application/json')
           throw new PanelError(403, 'Abre Claude Code desde Conexiones en este equipo.');

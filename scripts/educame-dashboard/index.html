@@ -492,6 +492,18 @@
         </section>
       </div>
       <div class="connections-grid" data-connection-panel="ia" hidden>
+        <section class="card compose-card provider-card" aria-labelledby="dots-title">
+          <div class="provider-head"><span class="tile-icon green" data-icon="network"></span><span class="badge" id="dots-status">Comprobando</span></div>
+          <h2 id="dots-title">Dots · coordinación</h2>
+          <p>Consulta tus apps y encarga cambios a Codex y Claude desde Dots. Todo aparece en la misma cola de LA TERRAZA.</p>
+          <p class="inline-hint" id="dots-detail" role="status"></p>
+          <div class="actions"><button class="button primary" type="button" id="dots-toggle">Preparar enlace local</button><button class="button secondary" type="button" id="dots-refresh">Comprobar enlace</button></div>
+          <details class="setup-guide"><summary>Conectar mi Dots</summary>
+            <ol><li>Prepara el enlace local e instala la skill con <code>node scripts/install-dots-skill.mjs</code> en el proyecto.</li><li>En ChatGPT de este ordenador, abre el perfil de Dots → Computers → Allow → Allow access.</li><li>Pídele que consulte LA TERRAZA con la skill <strong>educame-terraza</strong>.</li></ol>
+            <p>Mantén el ordenador, ChatGPT y LA TERRAZA abiertos. El enlace permite consultar estados y enviar encargos; no despliega ni publica en redes. Una consulta local no demuestra que Dots ya esté autorizado.</p>
+            <a class="text-link" href="https://learn.chatgpt.com/docs/dots/computers-and-apps" target="_blank" rel="noreferrer">Guía de conexión de Dots ↗</a>
+          </details>
+        </section>
         <section class="card compose-card provider-card"><div class="provider-head"><span class="tile-icon green" data-icon="terminal"></span><span class="badge" id="codex-status">Comprobando</span></div>
           <h2>Codex local</h2><p>Usa la sesión de este equipo. Puede preparar borradores o implementar y probar cambios en una copia Git aislada.</p>
           <p class="inline-hint" id="codex-detail"></p>

@@ -29,3 +29,5 @@ Al recibir un encargo compartido, busca su identificador en `docs/relevos/` de l
 - Registra en la guía una decisión que vaya a repetirse cuando el propietario la confirme. Incluye el motivo, el alcance y una forma de comprobarla. Si corrige una preferencia anterior, actualiza la regla existente.
 
 La [guía de agentes](docs/agentes-educame.md) explica la cola, la recuperación de lotes y la subida de entregas a GitHub. El dashboard online administra los productos. El Centro de mando local prepara encargos, implementa en copias Git aisladas y registra revisiones.
+
+Para coordinar el estado y los encargos desde Dots, usa la skill `educame-terraza` y el [enlace local de Dots](docs/dots-terraza.md). Conserva un ID por envío y consulta la cola existente antes de delegar; no crees una segunda cola ni declares despliegues a partir de una subida a GitHub.
