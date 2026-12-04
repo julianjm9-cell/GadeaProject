@@ -10,7 +10,7 @@ const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const hash = value => createHash('sha256').update(value).digest('hex');
 const clock = () => new Date().toISOString();
 const allowed = new Set(['estado', 'cola', 'encargo', 'encargar']);
-const isWork = row => row.taskIds?.length || row.mode === 'change';
+const isWork = row => row.taskIds?.length || row.mode === 'change' || (row.mode === 'auto' && row.plan?.action !== 'answer');
 const rowView = (row, board, app) => ({
   id: row.id, app: app || row.scope?.split('/')[0] || 'ecosistema', state: row.state,
   request: row.text,
@@ -83,7 +83,14 @@ export function createDots({ directory, store, chat, providers, appCatalog, depl
     await chat.read(); // Reconcile persisted results using the same queue as the UI.
     const owned = receipts(), board = store.board();
     return { checkedAt: clock(), source: 'LA TERRAZA · cola persistente',
-      items: rows().filter(row => owned[row.id] || isWork(row)).map(row => rowView(row, board, owned[row.id]?.app)) };
+      items: rows().filter(row => owned[row.id] || isWork(row)).map(row => rowView(row, board, owned[row.id]?.app)),
+      // Older/direct agent jobs can exist without a chat message. Report their
+      // existing task IDs, never synthesize another request from them.
+      batches: store.batches().filter(batch => batch.state !== 'finished').map(batch => ({ id: batch.id, state: batch.state,
+        tasks: (batch.tasks || []).map(task => ({ id: task.id, app: task.app, agent: task.agente,
+          state: batch.jobs?.[task.id]?.status || 'pendiente' })) })),
+      drafts: (board.tasks || []).map(task => ({ id: task.id, app: task.app, request: task.encargo, agent: task.agente })),
+    };
   }
   async function snapshot() {
     const [release, engines, availability] = await Promise.allSettled([

@@ -18,7 +18,7 @@ El ordenador, ChatGPT y LA TERRAZA deben estar abiertos. Si está desconectado, 
 | Herramienta | Evidencia y alcance |
 | --- | --- |
 | `estado` | Estado público servido por las apps, fecha, motores disponibles, roles y cola. Compara el commit local, `main` real de GitHub y la revisión que responde desde Hostinger. |
-| `cola` | Encargos existentes, estado, motor y recibos de publicación. No exporta el historial general de consultas. |
+| `cola` | Encargos existentes, incluidos los pendientes de planificar, estado, motor y recibos de publicación. Incluye los lotes directos activos y las tareas preparadas por sus IDs originales. No exporta el historial general de consultas. |
 | `encargar` | Envía una petición a la misma cola del panel, con reparto automático o un motor local concreto. |
 | `encargo` | Consulta por ID el avance, la aclaración pendiente, el error o las revisiones integradas. |
 

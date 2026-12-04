@@ -117,6 +117,20 @@ test('fallos de red se indican como desconocidos sin presentar la caché como es
   assert.equal(status.apps[0].state, 'unknown'); assert.equal(status.release.state, 'unknown');
 });
 
+test('cola ve los encargos locales antes de planificar y los lotes directos sin exportar su contexto privado', async t => {
+  const f = await fixture(t);
+  f.chat.close();
+  const id = randomUUID();
+  f.store.writeOperation(fixtureKey, [{ id, text: 'Encargo local por planificar', mode: 'auto', state: 'queued' },
+    { id: randomUUID(), text: 'CONSULTA_GENERAL', mode: 'auto', state: 'answer', plan: { action: 'answer' } }]);
+  f.store.insert({ id: 'legacy-batch', state: 'queued', mode: 'implementacion',
+    tasks: [{ id: 'legacy-task', app: 'ingles', agente: 'juegos', contexto: 'CONTEXTO_PRIVADO' }], jobs: {} });
+  const data = await f.dots.call({ tool: 'cola' });
+  assert.equal(data.items[0].id, id);
+  assert.equal(data.batches[0].tasks[0].id, 'legacy-task');
+  assert.doesNotMatch(JSON.stringify(data), /CONSULTA_GENERAL|CONTEXTO_PRIVADO/);
+});
+
 test('el HTTP real exige bearer y Origin, no revela la clave y la revocación invalida el cliente', async t => {
   let stop = async () => {};
   const directory = await temporary(t, () => stop());
