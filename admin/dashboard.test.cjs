@@ -26,6 +26,17 @@ function loadDashboard() {
   return { context, element, run: source => vm.runInContext(source, context) };
 }
 
+test('a late dashboard load cannot reopen a closed administrative session', async () => {
+  const {run,element}=loadDashboard();
+  run(`token='session-trial';globalThis.pending=[];globalThis.renders=0;renderAll=()=>{renders++};api=path=>new Promise(resolve=>pending.push(()=>resolve(path==='/admin/accounts'?{accounts:[{id:'old-user'}]}:path==='/admin/profesor-ads'?{ads:[]}:[])))`);
+  const loading=run('loadAll()');
+  run('logout();pending.forEach(done=>done())');await loading;
+  assert.equal(element('authScreen').hidden,false);
+  assert.equal(element('adminPage').hidden,true);
+  assert.equal(run('renders'),0);
+  assert.equal(run('accounts.length'),0);
+});
+
 test('the overview does not duplicate app or user controls', () => {
   const { run, element } = loadDashboard();
   run(`accounts=[{id:'u1',is_active:true,accesses:[{product_code:'ESO_ADULTOS',effective_status:'active',used_credits:4}]}];ai={capabilities:[{configured:true}]};renderOverview()`);

@@ -46,3 +46,11 @@ El puente conserva un `AbortController` por consulta. El panel cancela esas cons
 El 4 de diciembre se repitió el flujo completo de gestión con API real de ensayo y SQLite temporal: **2/2 en Linux** y **2/2 en Windows**, Chromium y WebKit. La ejecución de Windows que quedó suspendida durante la noche no se cuenta como evidencia válida; se detuvo y se sustituyó por esta repetición completa. No se usaron cuentas ni bases de producción.
 
 La suite unitaria completa de la revisión con esta corrección también pasa en Linux: **228/228**, sin fallos, cancelaciones ni omisiones.
+
+## Verificación conjunta con el informe de Claude
+
+La revisión `ecdf8be` completó **los cinco trabajos en verde** en [Actions 47315481959](https://github.com/julianjm9-cell/GadeaProject/actions/runs/47315481959). Claude añadió después su informe, `5cd0fcf`, sin cambiar código. La selección antigua de Hostinger se rechazó correctamente y se incorporó el informe antes de continuar.
+
+La repetición de ese mismo código en `47315836921` reveló dos carreras intermitentes. Al leer `/proc/<pid>/stat`, Linux puede devolver `ESRCH` si el proceso termina durante la lectura: se reconoce igual que `ENOENT`, manteniendo el fallo si el descendiente sigue vivo. En administración, una carga iniciada antes de caducar la sesión podía recibir datos más tarde y volver a mostrar el panel. `loadAll` comprueba la identidad de la sesión antes de aplicar sus datos y después de cargar el catálogo. La nueva regresión reproduce el error antes de corregirlo y comprueba que no reaparecen la sesión ni sus datos; no se aumenta el tiempo de espera ni se reintenta para ocultarlo.
+
+La suite unitaria completa con estas dos correcciones pasa en Linux: **229/229**, sin omisiones ni cancelaciones. Las comprobaciones relacionadas del dashboard, puente y ejecutor pasan también en Windows (**13/13**).

@@ -34,7 +34,7 @@ Las asignaciones por app, recuperación y recibos se han probado con proveedores
 
 ## Comprobaciones y límites
 
-- Pruebas unitarias: **228/228** aprobadas en Linux, incluidas recuperación de clientes, reparto de motores, Postiz, el ejecutor de navegador y la cancelación de consultas de una ficha cerrada.
+- Pruebas unitarias: **229/229** aprobadas en Linux, incluidas recuperación de clientes, reparto de motores, Postiz, el ejecutor de navegador, la cancelación de consultas de una ficha cerrada y las respuestas tardías de sesiones caducadas.
 - Navegador: **8/8** aprobadas en Postiz, autorización por app, recarga, programación, selección de motores y panel con Chromium escritorio y WebKit móvil; respuestas sociales simuladas.
 - Sesiones reales: el 3 de diciembre respondieron `CONEXIÓN OK` Codex (`gpt-6.2-sol`) y Claude Code (`sonnet`) mediante los adaptadores de LA TERRAZA, sin editar ni publicar archivos. La evidencia de consumo queda en `.educame-agents/phase2-native-proof.json`, privada y excluida de Git. Esto prueba la consulta real; las implementaciones y recuperación de la cola se verifican en las pruebas automatizadas anteriores.
 - Operación: salud del VPS y de Educame, registro cerrado de Postiz y copias verificadas.

@@ -25,7 +25,7 @@ test('el ejecutor de navegador conserva fallos y corta un proceso atascado sin a
     try { process.kill(pid, 0); } catch (error) { if (error.code === 'ESRCH') return false; throw error; }
     if (process.platform === 'linux') {
       try { return !/\) Z /.test(await readFile(`/proc/${pid}/stat`, 'utf8')); }
-      catch (error) { if (error.code === 'ENOENT') return false; throw error; }
+      catch (error) { if (error.code === 'ENOENT' || error.code === 'ESRCH') return false; throw error; }
     }
     return true;
   }
