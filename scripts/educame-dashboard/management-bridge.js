@@ -1,6 +1,16 @@
 /* Loaded only by the local administrative workspace, never by the online dashboard. */
 (() => {
   const nativeFetch=window.fetch.bind(window),origin=location.origin;
+  const pending=new Set();
+  const cancelPending=()=>{for(const controller of pending)controller.abort();pending.clear();};
+  window.cancelTerraceAdminRequests=cancelPending;
+  window.addEventListener('beforeunload',cancelPending);
+  window.addEventListener('pagehide',cancelPending);
+  async function bridgeFetch(path,options){
+    const controller=new AbortController();pending.add(controller);
+    try{return await nativeFetch(path,{...options,signal:controller.signal});}
+    finally{pending.delete(controller);}
+  }
   const notify=data=>{if(parent!==window)parent.postMessage(data,origin);};
   let dirty=false;
   window.fetch=async(input,options={})=>{
@@ -9,7 +19,7 @@
     if(url.pathname.startsWith('/admin/')){
       const method=(options.method||'GET').toUpperCase();
       let response;
-      try{response=await nativeFetch('/api/operacion/admin/bridge',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:url.pathname+url.search,method,...(options.body?{data:JSON.parse(options.body)}:{})})});}
+      try{response=await bridgeFetch('/api/operacion/admin/bridge',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:url.pathname+url.search,method,...(options.body?{data:JSON.parse(options.body)}:{})})});}
       catch(error){window.dispatchEvent(new CustomEvent('terrace-admin-request',{detail:{method,ok:false}}));throw error;}
       window.dispatchEvent(new CustomEvent('terrace-admin-request',{detail:{method,ok:response.ok}}));
       if(response.status===401||response.status===403)notify({type:'terrace-admin-session',connected:false});

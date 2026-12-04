@@ -1,4 +1,22 @@
 const {test}=require('node:test');const assert=require('node:assert/strict');
+test('el puente cancela consultas al abandonar la ficha y conserva los errores de red activos',async()=>{
+  const {readFile}=require('node:fs/promises'),vm=require('node:vm');
+  const window=new EventTarget(),calls=[];let fail=false;
+  window.fetch=(url,options)=>{calls.push({url,options});if(fail)return Promise.reject(Error('Servicio no disponible'));
+    return new Promise((resolve,reject)=>options.signal.addEventListener('abort',()=>reject(new DOMException('Ficha cerrada','AbortError')),{once:true}));};
+  vm.runInNewContext(await readFile('scripts/educame-dashboard/management-bridge.js','utf8'),{
+    window,parent:window,location:{origin:'http://localhost:4317',href:'http://localhost:4317/gestion/'},URL,AbortController,CustomEvent,Response,
+    document:{documentElement:{classList:{add(){}}},addEventListener(){}},
+  });
+  const first=assert.rejects(window.fetch('/admin/accounts'),{name:'AbortError'});
+  const second=assert.rejects(window.fetch('/admin/organizations'),{name:'AbortError'});
+  assert.equal(calls[0].url,'/api/operacion/admin/bridge');assert.equal(calls[0].options.credentials,'same-origin');
+  window.cancelTerraceAdminRequests();await Promise.all([first,second]);
+  const third=assert.rejects(window.fetch('/admin/accounts'),{name:'AbortError'});
+  window.dispatchEvent(new Event('beforeunload'));await third;
+  assert.ok(calls.every(call=>call.options.signal.aborted));
+  fail=true;await assert.rejects(window.fetch('/admin/accounts'),/Servicio no disponible/);
+});
 test('el puente administrativo limita rutas, métodos y destinos y conserva el dashboard original',async()=>{
   const {validateManagementRequest,managementAsset}=await import('../scripts/educame-dashboard/admin-workspace.mjs');
   for(const [path,method]of [['/admin/accounts','GET'],['/admin/ai-settings/apps/CAMBRIDGE','POST'],['/admin/app-notifications/CAMBRIDGE','POST'],['/admin/apps/gadeos/accounts/abc-123','PATCH'],['/admin/profesor-ads/abc-123/reports','GET'],['/admin/profesor-users/abc-123/materials?purpose=support','GET']])assert.equal(validateManagementRequest({path,method}).path,path);

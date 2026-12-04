@@ -34,10 +34,11 @@ Las asignaciones por app, recuperación y recibos se han probado con proveedores
 
 ## Comprobaciones y límites
 
-- Pruebas unitarias: **227/227** aprobadas en Linux/Actions, incluidas recuperación de clientes, reparto de motores, Postiz y el ejecutor de navegador.
+- Pruebas unitarias: **228/228** aprobadas en Linux, incluidas recuperación de clientes, reparto de motores, Postiz, el ejecutor de navegador y la cancelación de consultas de una ficha cerrada.
 - Navegador: **8/8** aprobadas en Postiz, autorización por app, recarga, programación, selección de motores y panel con Chromium escritorio y WebKit móvil; respuestas sociales simuladas.
 - Sesiones reales: el 3 de diciembre respondieron `CONEXIÓN OK` Codex (`gpt-6.2-sol`) y Claude Code (`sonnet`) mediante los adaptadores de LA TERRAZA, sin editar ni publicar archivos. La evidencia de consumo queda en `.educame-agents/phase2-native-proof.json`, privada y excluida de Git. Esto prueba la consulta real; las implementaciones y recuperación de la cola se verifican en las pruebas automatizadas anteriores.
 - Operación: salud del VPS y de Educame, registro cerrado de Postiz y copias verificadas.
+- Gestión integrada: flujo completo aprobado el 4 de diciembre en Chromium y WebKit, **2/2 en Windows y 2/2 en Linux**, con API de ensayo y SQLite temporal. Al cambiar o recargar una ficha, el panel cancela sus consultas antes de destruir el iframe; los fallos reales de conexión siguen visibles y los borradores se conservan.
 - CI Linux: se reprodujo y corrigió el arrastre de las misiones de Inglés que bloqueaba Chromium. La suite completa de estudio y gestión, backend y seguridad pasaron en Actions. La comprobación móvil adicional de WebKit se actualizó para servir los estilos y módulos reales, y se verificó con 9/9 en Linux. Cada archivo conserva su log y un bloqueo termina como fallo. El criterio de cierre exige cinco trabajos aprobados en la ejecución integral de `main`; [diagnóstico y evidencia](relevos/ci-linux-cierre.md) · [resultado de Actions](https://github.com/julianjm9-cell/GadeaProject/actions?query=branch%3Amain).
 
 ## Primeros bloques de la fase 2

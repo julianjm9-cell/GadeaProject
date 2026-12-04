@@ -3,6 +3,7 @@ const ordinary=new Set(['profesor','eso','ingles','diplomator','universidad','fa
 const areas={resumen:'Resumen',usuarios:'Usuarios y licencias',notificaciones:'Notificaciones',ia:'Modelos de IA',anuncios:'Anuncios'};
 export function setupManagement({api,feedback}){
   const frame=$('management-frame'),app=$('management-app'),tabs=$('management-tabs');let catalog=[],currentApp='todas',currentArea='resumen',loaded='',dirty=false;
+  const cancelFrameRequests=()=>frame.contentWindow?.cancelTerraceAdminRequests?.();
   function available(){return currentApp==='todas'?['resumen','ia','anuncios']:ordinary.has(currentApp)?['usuarios','notificaciones','ia',...(currentApp==='profesor'?['anuncios']:[])]:['usuarios'];}
   function render(){
     const choices=available();if(!choices.includes(currentArea))currentArea=choices[0];
@@ -17,12 +18,12 @@ export function setupManagement({api,feedback}){
     const route=/^#gestion(?:\/([a-z0-9-]+))?(?:\/([a-z]+))?$/.exec(location.hash);if(!route)return;
     currentApp=route[1]||'todas';currentArea=route[2]|| (currentApp==='todas'?'resumen':'usuarios');
     try{let data;try{data=await api('/api/operacion/admin/apps');}catch{data=await api('/api/apps/catalogo');}catalog=data.apps;render();
-      const next=currentApp+'/'+currentArea;if(next!==loaded){loaded=next;dirty=false;frame.style.height='560px';$('management-status').textContent='Abriendo la gestión conectada al servidor…';frame.src='/gestion/?'+new URLSearchParams({app:currentApp,area:currentArea});}
+      const next=currentApp+'/'+currentArea;if(next!==loaded){loaded=next;dirty=false;frame.style.height='560px';$('management-status').textContent='Abriendo la gestión conectada al servidor…';cancelFrameRequests();frame.src='/gestion/?'+new URLSearchParams({app:currentApp,area:currentArea});}
     }catch(error){feedback(error.message,true);}
   }
   app.addEventListener('change',()=>navigate(app.value,app.value==='todas'?'resumen':'usuarios'));
-  $('management-refresh').addEventListener('click',()=>{if(dirty&&!window.confirm('Hay cambios sin guardar. ¿Quieres recargar la ficha?'))return;frame.contentWindow.location.reload();});
-  $('management-logout').addEventListener('click',async()=>{try{frame.contentWindow.postMessage({type:'terrace-admin-forget-drafts'},location.origin);await api('/api/operacion/admin/logout','POST',{});frame.contentWindow.location.reload();window.dispatchEvent(new Event('terrace-admin-changed'));}catch(error){feedback(error.message,true);}});
+  $('management-refresh').addEventListener('click',()=>{if(dirty&&!window.confirm('Hay cambios sin guardar. ¿Quieres recargar la ficha?'))return;cancelFrameRequests();frame.contentWindow.location.reload();});
+  $('management-logout').addEventListener('click',async()=>{try{frame.contentWindow.postMessage({type:'terrace-admin-forget-drafts'},location.origin);await api('/api/operacion/admin/logout','POST',{});cancelFrameRequests();frame.contentWindow.location.reload();window.dispatchEvent(new Event('terrace-admin-changed'));}catch(error){feedback(error.message,true);}});
   window.addEventListener('message',event=>{
     if(event.origin!==location.origin||event.source!==frame.contentWindow)return;
     const message=event.data;if(!message||typeof message!=='object')return;

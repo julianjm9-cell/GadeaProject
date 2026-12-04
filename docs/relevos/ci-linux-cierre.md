@@ -36,3 +36,13 @@ El criterio de cierre exige `success` en **los cinco trabajos** de la nueva ejec
 La ejecución `47160524484` aprobó unitarias y backend/seguridad. Se detuvo para diagnosticar los dos instaladores de navegador, que llevaban diez minutos descargando paquetes del mirror `azure.archive.ubuntu.com`: por ejemplo, 9 MB de `libcodec2` tardaron dos minutos y medio. Las pruebas de navegador aún no habían empezado; no fue un fallo de la app ni se registra como ejecución aprobada.
 
 El workflow fija Ubuntu 24.04 LTS, coincidente con la reproducción local, y usa el archivo oficial de Ubuntu por HTTPS en vez del mirror de Azure. La instalación tiene límite de diez minutos. La suite `test` sigue instalando Chromium porque comprueba el catálogo de 65 temas de ESO; estudio y gestión mantienen Chromium y WebKit completos. No se suprime esa comprobación ni se confunde una incidencia de descarga con un resultado de pruebas.
+
+## Navegación administrativa en WebKit
+
+La ejecución LTS `47162805199` instaló los navegadores en 39–57 segundos y aprobó estudio completo con la ruta WebKit adicional, unitarias y backend/seguridad. Gestión detectó tres errores al cambiar rápidamente de la ficha de Profesor a Anuncios: las consultas del iframe anterior seguían abiertas cuando WebKit lo destruía. La reproducción local muestra `Load request cancelled` y la traza de `loadOperations`/catálogo; no se trata de ampliar permisos CORS.
+
+El puente conserva un `AbortController` por consulta. El panel cancela esas consultas **antes** de cambiar `src`, recargar o cerrar la sesión; también se conservan los eventos de salida de la página. Los eventos de salida por sí solos no bastan en WebKit al destruir un iframe. Se mantiene la comprobación estricta de errores de página: no se filtran ni se convierten en éxito. La regresión unitaria comprueba cancelación de varias consultas y propagación de un error real mientras la ficha está abierta. La reproducción WebKit completa de gestión pasa con el cambio y conserva la prueba del corte de conexión, borradores, permisos, cuentas y anuncios.
+
+El 4 de diciembre se repitió el flujo completo de gestión con API real de ensayo y SQLite temporal: **2/2 en Linux** y **2/2 en Windows**, Chromium y WebKit. La ejecución de Windows que quedó suspendida durante la noche no se cuenta como evidencia válida; se detuvo y se sustituyó por esta repetición completa. No se usaron cuentas ni bases de producción.
+
+La suite unitaria completa de la revisión con esta corrección también pasa en Linux: **228/228**, sin fallos, cancelaciones ni omisiones.
