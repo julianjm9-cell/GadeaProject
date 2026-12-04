@@ -151,6 +151,9 @@ export function setupChat({ api, element, button, feedback, formMessage, getStat
         adjust: delivery => { if (sending || uploading) return; replyTo = undefined; adjustment = { key: delivery.key, title: delivery.encargo }; if (delivery.attachmentPreviews) attachments.restore(delivery.attachmentPreviews); else attachments.restoreIds(delivery.attachments || []); saveDraft(); controls(); form.scrollIntoView({ block: 'center' }); input.focus(); },
         retry: id => action('/api/encargos/reintentar-subida', { id }),
         resume: id => action('/api/encargos/retomar', { id }),
+        // Mensaje nuevo con el encargo completo (ya interpretado) para Claude Code; la tarjeta original se conserva.
+        retryWithClaude: row => action('/api/chat', { id: crypto.randomUUID(), provider: 'claude-local', model: 'sonnet', mode: 'auto',
+          text: String(row.title || row.source?.text || '').slice(0, 4000), ...(row.source?.scope ? { scope: row.source.scope } : {}) }),
         retryMessage: item => action('/api/chat', { id: item.id, provider: item.provider || 'codex', mode: item.mode, model: item.model, text: item.text, ...(item.attachments?.length ? { attachments: item.attachments } : {}), ...(item.scope ? { scope: item.scope } : {}), ...(item.replyTo ? { replyTo: item.replyTo } : {}) }),
       });
     }

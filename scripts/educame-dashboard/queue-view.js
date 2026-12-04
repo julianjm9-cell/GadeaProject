@@ -31,6 +31,8 @@ export function queueEntries(state, messages = []) {
   }
   for (const message of messages) {
     if (message.batchId && (state.batches || []).some(batch => batch.id === message.batchId)) continue;
+    // Una pregunta ya respondida sigue en la tarjeta de su respuesta; no pide nada más.
+    if (message.state === 'question' && message.answeredBy) continue;
     // Older chat receipts remain visible even after their batch leaves the recent window.
     const ids = message.taskIds || (message.proposal ? [message.taskId] : []);
     if (ids.length && ids.every(id => continued.has(id))) continue;
@@ -44,7 +46,7 @@ export function queueEntries(state, messages = []) {
   return entries.sort((a, b) => order[a.status] - order[b.status] || (b.at || '').localeCompare(a.at || ''));
 }
 
-export function renderQueue({ state, messages, host, element, button, respond, retry, resume, retryMessage, adjust, openReport, scope = '' }) {
+export function renderQueue({ state, messages, host, element, button, respond, retry, resume, retryMessage, adjust, openReport, retryWithClaude, scope = '' }) {
   const expanded = new Set([...host.querySelectorAll('article[data-order-id]')]
     .filter(card => card.querySelector('details')?.open).map(card => card.dataset.orderId));
   const labels = { queued: 'En cola', running: 'En curso', publishing: 'Subiendo a GitHub', completed: 'Completado',
@@ -89,6 +91,8 @@ export function renderQueue({ state, messages, host, element, button, respond, r
     else if (row.source?.retryable) actions.append(button('Reintentar', () => retryMessage(row.source)));
     else if (['attention', 'completed'].includes(row.status) && row.delivery?.implementation && !row.delivery.externalCompletion) actions.append(button('Pedir ajuste', () => adjust(row.delivery)));
     else if (row.status === 'attention' && row.source && !row.source.answeredBy) actions.append(button('Pedir ajuste', () => respond(row.source)));
+    // Si Codex no pudo terminar (sin crédito, sandbox…), el mismo encargo se repite con Claude Code.
+    if (retryWithClaude && row.status === 'attention' && (row.batch?.engine || row.source?.provider || 'codex') === 'codex') actions.append(button('Repetir con Claude', () => retryWithClaude(row)));
     const draft = row.delivery?.draft;
     const result = draft?.entrega || draft?.resumen;
     if (result || row.delivery?.checks?.length || draft?.comprobaciones?.length || draft?.pendientes?.length) {

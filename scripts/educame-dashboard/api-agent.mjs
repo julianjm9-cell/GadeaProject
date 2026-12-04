@@ -124,7 +124,7 @@ export function createApiAgent({ provider, key, fetchImpl = fetch, root, runChec
     models, ask, coordinate: ask, generate, implement: generate };
 }
 
-export function createProviders({ codex, connections, apiKey, root, fetchImpl, runChecks, store, images }) {
+export function createProviders({ codex, connections, apiKey, root, fetchImpl, runChecks, store, images, claudeLocal }) {
   const usageKey = 'provider-usage-v1';
   const onUsage = event => store.transaction(() => {
     const usage = store.operation(usageKey) || {};
@@ -133,7 +133,7 @@ export function createProviders({ codex, connections, apiKey, root, fetchImpl, r
       calls: previous.calls + 1, lastModel: event.model, updatedAt: new Date().toISOString() };
     store.writeOperation(usageKey, usage);
   });
-  const adapters = { codex, 'claude-local': createClaudeLocal({ root, store }),
+  const adapters = { codex, 'claude-local': claudeLocal || createClaudeLocal({ root, store }),
     openai: createApiAgent({ provider: 'openai', key: () => connections.openaiKey() || apiKey, root, fetchImpl, runChecks, onUsage, images }),
     claude: createApiAgent({ provider: 'claude', key: () => connections.claudeKey(), root, fetchImpl, runChecks, onUsage, images }) };
   function get(id = 'codex') {
@@ -157,7 +157,23 @@ export function createProviders({ codex, connections, apiKey, root, fetchImpl, r
       lowCodex ? 'Claude Code · reserva disponible de Codex reducida' : 'Claude Code · análisis y contenido' :
       'Codex · implementación y comprobaciones' };
   }
-  return { get, choose, async list() { return Promise.all(Object.keys(adapters).map(async id => ({ id, label: providerLabels[id], ...await get(id).status() }))); },
+  // Con Codex elegido a mano pero sin crédito (algún límite al 100 % y sin renovar), el mensaje pasa a Claude Code.
+  async function fallback(provider) {
+    if (provider !== 'codex') return null;
+    const quota = await codex.usage?.().catch(() => null);
+    const empty = quota?.limitsFresh && quota.windows?.find(window => window.usedPercent >= 100 && (!window.resetsAt || window.resetsAt * 1000 > Date.now()));
+    if (!empty) return null;
+    const claudeLimits = store.operation('claude-local-limits');
+    if (claudeLimits?.windows?.some(window => window.usedPercent >= 100 && window.resetsAt * 1000 > Date.now())) return null;
+    const claude = adapters['claude-local'];
+    if (!(await claude.status()).ready) return null;
+    const catalog = await claude.models();
+    const model = catalog.find(item => item.recommended)?.id || catalog[0]?.id;
+    if (!model) return null;
+    const until = empty.resetsAt ? ' hasta ' + new Date(empty.resetsAt * 1000).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }) : '';
+    return { provider: 'claude-local', model, fallbackFrom: 'codex', reason: 'Codex sin crédito' + until + ' · lo hace Claude Code' };
+  }
+  return { get, choose, fallback, async list() { return Promise.all(Object.keys(adapters).map(async id => ({ id, label: providerLabels[id], ...await get(id).status() }))); },
     usage: () => store.operation(usageKey) || {},
     implement: (task, cwd, allowed) => get(task.provider).implement(task, cwd, allowed) };
 }

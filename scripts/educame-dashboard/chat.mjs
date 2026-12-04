@@ -127,6 +127,9 @@ export function createChat({ store, codex, providers, runner, implementation, re
       selection = duplicate?.selection || await providers.choose(text, attachments);
       provider = selection.provider;
       model = selection.model;
+    } else if (provider === 'codex' && providers?.fallback && !attachments.length && (!duplicate || duplicate.selection?.fallbackFrom === 'codex')) {
+      selection = duplicate?.selection || await providers.fallback(provider);
+      if (selection) { provider = selection.provider; model = selection.model; }
     }
     if (duplicate) {
       if ((duplicate.scope || '') !== scope || duplicate.mode !== mode || duplicate.model !== model || duplicate.text !== text || duplicate.replyTo !== replyTo || (duplicate.provider || 'codex') !== provider || JSON.stringify(duplicate.attachments || []) !== JSON.stringify(attachments)) {
