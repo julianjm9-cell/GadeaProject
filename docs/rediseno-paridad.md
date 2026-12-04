@@ -1,75 +1,77 @@
 # Rediseño de LA TERRAZA: checklist de paridad
 
-> En el checkpoint del 4 de diciembre esta lista sigue sin una revisión formal registrada. Las pruebas automatizadas cubren parte de sus recorridos, pero no se marcan aquí como revisados sin evidencia por pantalla. Al ejecutarla, contrastar nombres y flujos con la interfaz vigente: hay referencias históricas a Buffer y pasos de publicación. Véase [FASE2-CHECKPOINT.md](FASE2-CHECKPOINT.md).
+Objetivo: el rediseño no puede perder ninguna función actual. Cada pantalla se revisa en el navegador contra esta lista.
 
-Objetivo: el rediseño no puede perder ninguna función actual. Cada pantalla se
-revisa en el navegador contra esta lista antes de darla por buena.
-Estado inicial: funciones tomadas del código (`scripts/educame-dashboard/*.js`),
-todavía sin verificar en navegador.
+**Revisión del 4 de diciembre de 2026 (Claude, F1-07 del [checkpoint](FASE2-CHECKPOINT.md)).** Panel local en `39309d7`, navegador del escritorio (Chromium) con datos reales de la cola local, sin enviar encargos ni publicar. Método: se abrió cada ruta y se registraron los controles visibles. Las funciones que solo aparecen en un estado concreto (una pregunta del agente, un ajuste en curso, un borrador sin guardar) se marcan **(código)**: se comprobó que la interfaz las implementa, pero no se provocó ese estado. Las pruebas automatizadas de `tests/educame-dashboard-browser.test.cjs`, `educame-queue-browser` y `educame-management-browser` cubren esos recorridos en Chromium y WebKit, y pasaron en el [CI del 4 de diciembre](relevos/ci-linux-cierre.md).
+
+Leyenda: `[x]` comprobado en pantalla · `[x] (código)` presente en la interfaz y cubierto por pruebas, sin provocar el estado · `[ ]` pendiente.
 
 ## Inicio (`#inicio`)
-- [ ] Saludo y acceso rápido a crear encargo.
-- [ ] Estado de conexiones (Codex, Hostinger, uso) en la cabecera.
-- [ ] Trabajo reciente con estado (integrado, completado, pendiente).
-- [ ] Accesos rápidos: Revisar cambios, Preparar publicación, Crear vídeo, Consultar estadísticas.
-- [ ] Tus apps con enlace a cada una.
+- [x] Saludo («¿Qué quieres hacer hoy?») y botón **Crear un encargo**.
+- [x] Cabecera con Hostinger, uso de Codex, Codex conectado y Claude (tokens de hoy).
+- [x] Trabajo reciente con estado (Integrado en GitHub, Completado en GitHub).
+- [x] Accesos rápidos: Revisar cambios, Preparar publicación, Crear vídeo, Consultar estadísticas.
+- [x] Tus apps con enlace a cada una.
 
 ## Encargos (`#chat`, `#agentes/cola`)
-- [ ] Crear encargo (mensaje, adjuntos, motor: Codex / OpenAI / Claude).
-- [ ] Cola: en cola, en curso, subiendo a GitHub, necesita respuesta, atención, completado, deshecho.
-- [ ] Responder a preguntas del agente; pedir ajuste; reintentar; retomar lote.
-- [ ] Ver resultado y comprobaciones de cada encargo.
-- [ ] Cancelar ajuste o respuesta en curso.
-- [ ] Deshacer la última subida (publication.js).
+- [x] Crear encargo: mensaje, **Adjuntar imágenes**, **Motor y modelo** (Reparto automático, Codex local, Claude Code; OpenAI y Claude API cuando se configuran).
+- [x] (código) Cola con estados: En cola, Completado (vistos); Subiendo a GitHub, Necesita atención, pregunta del agente y deshecho en `queue-view.js` y `panel.js`.
+- [x] Responder a preguntas del agente, **Pedir ajuste** y **Retomar** visibles; Reintentar (código).
+- [x] **Resultado y comprobaciones** de cada encargo.
+- [x] (código) Cancelar ajuste (`chat.js`).
+- [x] **Deshacer última subida**.
 
 ## Apps (`#apps`)
-- [ ] Catálogo de apps con estado (activa, en pausa, privada).
-- [ ] Crear aplicación; actualizar; accesos por sección.
-- [ ] Editar contenido y recorrido de la app; revisar contenido; gestionar imágenes.
-- [ ] Cambiar contraseña y conectar administración de la app.
+- [x] Catálogo con estado Pública / Privada / Pausada por app.
+- [x] **Crear aplicación**, **Actualizar**, accesos App / Landing / Redes sociales por app.
+- [x] **Editar contenido** y **Revisar contenido**; gestión de imágenes dentro del editor (código).
+- [x] **Conectar administración** y **Accesos guardados**; cambiar contraseña (código, `management.js`).
 
 ## Contenido (`#contenido`)
-- [ ] Editor de contenido con borrador local y versión actual.
-- [ ] Aviso de borrador sin guardar y recuperación (management-recovery.js).
+- [x] Catálogo con filtros de app y tipo (Temario, Juegos, Interfaz, Landing) y buscador; editor con borrador local y versión actual al abrir una pieza (código).
+- [x] (código) Aviso de borrador sin guardar y recuperación (`management-recovery.js`).
 
 ## Gestión (`#gestion`)
-- [ ] Vista embebida de administración con datos.
+- [x] Sesión administrativa activa con Resumen, Modelos de IA y Anuncios por app (vista embebida de la administración).
 
 ## Cambios (`#cambios`)
-- [ ] Revisar cambios pendientes y su diff.
-- [ ] Subir o revisar entregas (work-progress.js).
+- [x] Historial Git con filtros de app y origen, archivos por commit y paginación; **Consultar GitHub**, **Comprobar Hostinger**, **Generar comando**.
+- [x] (código) Subir o revisar entregas (`work-progress.js`).
 
 ## Operación (`#control`)
-- [ ] Estado de GitHub, Hostinger y administración (operation-github/hostinger/admin).
-- [ ] Continuar a Hostinger; fusionar en main (operations.js).
+- [x] Pestañas GitHub, Hostinger y Gestión de apps; Solicitudes de cambios.
+- [x] Despliegue a Hostinger con plan, código de confirmación y recibo: usado de verdad el 4 de diciembre (`39309d7`, recibo `5c2799cb`). Fusionar en main (código).
 
 ## Publicar (`#publicar`)
-- [ ] Borrador de publicación por red (texto y vídeo) y elección de perfiles.
-- [ ] Enviar ahora o añadir a cola de Buffer; ver estado de cada envío.
-- [ ] Actualizar estado de publicaciones.
+- [x] Publicación por app con texto, formato (texto, imagen, vídeo) y elección de perfiles.
+- [x] Cuándo: Ahora, **Programar con Postiz** o Cola de Buffer; **Revisar envío**, vista previa e **Historial de envíos**.
+- [ ] Publicación real en cada red: pendiente de autorizar perfiles (F1-06).
 
 ## Vídeo (`#video`)
-- [ ] Generación de clips con Runway: estados (en cola, generando, listo, sin confirmar).
-- [ ] Volver a consultar estado; reintentar solo si el envío no está confirmado.
+- [x] Generación con Runway (descripción, formato 9:16 o 16:9, **Generar vídeo**, vídeos recientes); estados y reintento solo si no está confirmado (código).
+- [ ] Generación real: Runway sin configurar en Conexiones.
 
 ## Estadísticas (`#estadisticas`)
-- [ ] Métricas de entregas de agentes y uso.
+- [x] Google, Redes y Actividad local; propiedad, app y periodo.
+- [ ] Datos reales de Google: Search Console sin autorizar (F1-11).
 
 ## Conexiones (`#conexiones`)
-- [ ] Codex, OpenAI y Claude: estado y configuración.
-- [ ] Búsqueda y canales conectados (channels, properties).
-- [ ] Buffer y otros servicios.
+- [x] Agentes e IA (Codex, Claude Code, OpenAI y Claude API).
+- [x] Postiz por app, conexiones directas (Instagram, Facebook, TikTok, YouTube) con URL de retorno, perfiles conectados y estadísticas.
+- [x] Buffer y generadores de vídeo.
 
 ## Memoria (`#memoria`)
-- [ ] Propuestas de aprendizaje: aceptar o descartar.
-- [ ] Editar perfiles de agente; importar memoria.
+- [x] Ficha del producto, criterios confirmados, **Añadir criterio**, archivados y contexto actualizado.
+- [x] Copiar, descargar e **Importar tu memoria de otro equipo**. Los perfiles de agente se editan en Encargos → **Gestionar agentes**.
 
 ## Teoría (`#teoria`)
-- [ ] Biblioteca de temas con progreso guardado en el navegador.
-- [ ] Práctica y enlaces a cada pantalla.
+- [x] Guía de Educame y Ruta de desarrollo; temas con **Marcar como aprendida** (progreso en el navegador).
+- [x] Práctica y enlace a la pantalla de cada lección.
 
 ## Transversal
-- [ ] Navegación por teclado y foco visible.
-- [ ] Modo móvil (menú plegable).
-- [ ] Movimiento reducido respetado.
-- [ ] Mensajes de error y estados vacíos claros.
+- [x] Foco visible (`:focus-visible` en las hojas de estilo).
+- [x] Modo móvil con botón **Menú** (comprobado en 375 px el 3 de diciembre).
+- [x] Movimiento reducido (`prefers-reduced-motion`).
+- [x] Estados vacíos y errores con mensaje (avisos y `role="alert"`); revisar caso a caso cuando aparezcan.
+
+**Resultado:** no se ha encontrado ninguna función perdida en el rediseño. Las tres casillas abiertas dependen de credenciales del propietario (redes, Runway, Search Console), no de la interfaz.

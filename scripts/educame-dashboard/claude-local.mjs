@@ -47,6 +47,7 @@ export function createClaudeLocal({ root, store, executable = () => localExecuta
   const models = async () => (await status()).ready ? [
     { id: 'sonnet', label: 'Claude Sonnet · trabajo habitual', recommended: true },
     { id: 'opus', label: 'Claude Opus · análisis complejo' },
+    { id: 'haiku', label: 'Claude Haiku · consultas rápidas' },
   ] : [];
   async function invoke({ model, prompt, schema, cwd = root, allowed }) {
     if (!(await models()).some(item => item.id === model)) throw new Error('Selecciona un modelo de tu sesión de Claude Code.');

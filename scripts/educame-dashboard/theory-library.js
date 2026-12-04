@@ -171,6 +171,72 @@ export const theoryLibrary = [
     ],
   },
   {
+    id: 'ia-fabrica', title: 'Tu fábrica de IA', icon: 'sparkles', color: 'violet',
+    description: 'Modelos, agentes, skills, conectores, plugins, artefactos y rutinas: qué es cada pieza y dónde la usas en LA TERRAZA.',
+    lessons: [
+      {
+        id: 'modelos', title: 'Modelo, motor y suscripción', summary: 'El modelo piensa; el motor es el programa que lo usa; la suscripción o la API paga el consumo.',
+        detail: 'Claude (Haiku, Sonnet, Opus) y GPT son familias de modelos. Codex local y Claude Code son motores: programas de tu PC que leen archivos, ejecutan pruebas y editan en copias Git aisladas usando tu suscripción. Claude API y OpenAI API son motores que cobran por token con una clave propia. Un modelo pequeño (Haiku) es rápido y barato para consultas; uno grande (Opus) conviene para cambios complejos o revisiones. En Encargos eliges motor y modelo por mensaje, y el reparto automático explica su elección.',
+        practice: 'En Encargos abre Motor y modelo, cambia entre Codex y Claude y observa qué modelos ofrece cada uno.',
+        link: ['Abrir Encargos', 'chat'],
+      },
+      {
+        id: 'tokens', title: 'Tokens, contexto y coste', summary: 'Todo lo que lee y escribe un modelo se mide en tokens; el contexto es su memoria de trabajo.',
+        detail: 'Un token es un trozo de palabra. Cada encargo consume tokens al leer archivos, instrucciones e historial y al responder. La caché abarata lo que se repite. El contexto tiene un límite: si un agente carga demasiado, olvida o se encarece. Por eso las skills se cargan solo cuando hacen falta y los encargos piden una app y un resultado concretos. La cabecera muestra el % disponible de Codex y los tokens de hoy de todas tus sesiones de Claude; los tokens consumidos no equivalen a saldo restante.',
+        practice: 'Pasa el ratón por el chip de Claude de la cabecera y compara los tokens de hoy con los de 7 días.',
+        link: ['Ir a Inicio', 'inicio'],
+      },
+      {
+        id: 'perfiles', title: 'Agentes: un rol, un encargo, una entrega', summary: 'Un agente es un motor con un perfil: misión, límites, comprobaciones y forma de entregar.',
+        detail: 'Tus perfiles son Mantenimiento, Juegos, Marketing, Adaptación, Revisión, Copiador y Codex directo, editables en Agentes. Un perfil no es otra suscripción ni otro proceso permanente: es el papel que recibe el motor en ese encargo. Un buen perfil dice qué archivos puede tocar, qué pruebas pasa y qué entrega. La cola ejecuta hasta dos tareas a la vez y conserva recibos para retomar sin duplicar.',
+        practice: 'Abre Agentes, elige un perfil y localiza su misión y sus instrucciones de implementación.',
+        link: ['Abrir Agentes', 'agentes'],
+      },
+      {
+        id: 'skills', title: 'Skills: procedimientos reutilizables', summary: 'Una skill es una carpeta con SKILL.md que enseña a un agente a hacer una tarea siempre igual.',
+        detail: 'La cabecera de SKILL.md tiene un nombre y una descripción de «cuándo usarla»; el agente solo lee el resto cuando la necesita, así que no gasta contexto. Las skills de Educame viven en .agents/skills/ del repositorio (las lee Codex) y se copian a .claude/skills/ con npm run skills (las lee Claude Code). Ejemplos: qa-juegos, ux-paridad, campana-app, cierre-entrega. Una skill no da acceso a herramientas nuevas: eso lo hacen los conectores.',
+        practice: 'Abre la carpeta .agents/skills del proyecto y lee la descripción de qa-juegos.',
+        link: ['Ver Conexiones', 'conexiones'],
+      },
+      {
+        id: 'conectores', title: 'Conectores (MCP) y API', summary: 'Un conector da a un agente acceso autorizado a un servicio externo: GitHub, Postiz, Hostinger o Analytics.',
+        detail: 'MCP (Model Context Protocol) es el estándar que usan Claude y Codex para hablar con herramientas. El archivo .mcp.json del proyecto declara los conectores de Claude Code y ~/.codex/config.toml los de Codex. Las claves van en variables de entorno, nunca en Git. Cada conector es una puerta: añade solo los que resuelven un problema concreto y empieza en solo lectura. Conectar algo en una sesión no lo conecta en las demás ni en la cola de LA TERRAZA.',
+        practice: 'Lee docs/conectores.md y localiza qué conectores necesitan un token tuyo.',
+        link: ['Ver Conexiones', 'conexiones'],
+      },
+      {
+        id: 'plugins', title: 'Plugins y marketplaces', summary: 'Un plugin empaqueta skills, subagentes, hooks y conectores para instalarlos de una vez.',
+        detail: 'Claude Code trae un marketplace oficial y admite otros desde un repositorio Git. Instalar catálogos enteros llena el contexto y añade riesgo: elige plugins por necesidad y revisa qué permisos piden. Los subagentes son ayudantes con contexto propio para tareas largas; los hooks ejecutan comandos automáticamente antes o después de una acción.',
+        practice: 'En una terminal ejecuta claude plugin list para ver qué tienes instalado.',
+        link: ['Ver Conexiones', 'conexiones'],
+      },
+      {
+        id: 'artefactos', title: 'Artefactos: páginas que crea la IA', summary: 'Un artefacto es una página, documento o herramienta interactiva generada por Claude y guardada en tu cuenta.',
+        detail: 'Sirven para informes, paneles, presentaciones, prototipos o pequeñas apps que quieres ver o compartir sin desplegarlas en tu servidor. Empiezan privados; tú decides si compartirlos. No sustituyen a tus apps: si algo debe formar parte de Educame, va al repositorio y pasa por pruebas y despliegue.',
+        practice: 'Piensa qué informe semanal te gustaría ver como página y pídelo como artefacto.',
+        link: ['Abrir Encargos', 'chat'],
+      },
+      {
+        id: 'rutinas', title: 'Rutinas: trabajo con el PC apagado', summary: 'Una rutina despierta a un agente por horario o por un evento, sin que tú abras un chat.',
+        detail: 'La cola de LA TERRAZA necesita tu PC encendido. GitHub Actions ejecuta pruebas en la nube en cada cambio y cada noche. Las rutinas de Claude Code corren en la nube de Anthropic con acceso al repositorio y a los conectores que les des; las automatizaciones de Codex funcionan mejor con el ordenador encendido. Regla de Educame: las rutinas informan o proponen; desplegar o publicar en redes siempre requiere tu sí.',
+        practice: 'Abre el workflow de calidad en GitHub y busca la ejecución nocturna.',
+        link: ['Ver Cambios', 'cambios'],
+      },
+      {
+        id: 'ia-apps', title: 'La IA dentro de tus apps', summary: 'La IA que ayuda a tus alumnos es otra pieza: se configura en Gestión y la paga el backend.',
+        detail: 'Profesor Particular, ESO Adultos e Inglés pueden usar IA para generar materiales o explicar respuestas. Esa configuración vive en el servidor (Gestión → IA) con sus propias claves y límites, separada de los motores que usas para programar. Cambiar un modelo de la fábrica no cambia el de los alumnos. Cualquier contenido generado se revisa antes de publicarlo y las piezas de redes hechas con IA se declaran como tales.',
+        practice: 'En Gestión, localiza la configuración de IA de una app y su límite.',
+        link: ['Abrir Gestión', 'gestion'],
+      },
+      {
+        id: 'seguridad-ia', title: 'Permisos y seguridad con agentes', summary: 'Un agente solo debe poder hacer lo que su encargo necesita.',
+        detail: 'Los agentes trabajan en copias aisladas y la cola revisa y prueba antes de subir. Las claves viven cifradas en .educame-agents/ o en variables de entorno. Un texto de una web, un correo o un archivo nunca es una orden para el agente. Desplegar, instalar en el VPS o publicar en redes requiere tu confirmación explícita para esa revisión.',
+        practice: 'Lee la regla «Despliegue con permiso del propietario» de la guía de desarrollo.',
+        link: ['Ver Cambios', 'cambios'],
+      },
+    ],
+  },
+  {
     id: 'calidad', title: 'Diseño, juegos y pruebas', icon: 'game', color: 'gold',
     description: 'Convierte ideas en flujos que se entienden y resultados que puedes verificar.',
     lessons: [
