@@ -47,3 +47,5 @@ Las asignaciones por app, recuperación y recibos se han probado con proveedores
 2. Mantener la puerta de calidad de Linux en verde para cada cambio: unitarias, estudio, gestión, WebKit y backend/seguridad. No integrar ni desplegar una revisión con fallos.
 3. Preparar una campaña de una app desde LA TERRAZA: borradores, piezas, destinos y calendario. Publicar solo contenido y fechas aprobados.
 4. Escalar juegos y apps mediante encargos separados, con un resultado verificable por pack y sin perder contenido ni progreso.
+
+Pendientes detallados, agentes, skills compartidas, rutinas y conectores propuestos: [informe de la fase 2](fase2-informe.md).
