@@ -416,6 +416,25 @@
         </form>
         <section class="card compose-card" aria-labelledby="video-list-title"><h2 id="video-list-title">Vídeos recientes</h2><div id="video-list" class="item-list"></div></section>
       </div>
+      <div class="publish-layout">
+        <form class="card compose-card" id="video-editor-form" aria-labelledby="video-editor-title">
+          <h2 id="video-editor-title">Editor de vídeo · agente</h2>
+          <p class="inline-hint">Sube una grabación en bruto y di qué quieres. El agente prepara el plan y lo monta en este equipo con ffmpeg; el vídeo no sale de tu PC salvo la transcripción opcional.</p>
+          <label>Vídeo en bruto<input type="file" name="video" accept="video/mp4,video/quicktime,video/x-matroska,video/webm,video/x-msvideo,.mp4,.mov,.m4v,.mkv,.webm,.avi" required></label>
+          <label>¿Qué quieres? (opcional)<textarea name="instruction" rows="3" maxlength="1500" placeholder="Ejemplo: quita los silencios, déjalo en vertical para Reels con fondo desenfocado, máximo 60 segundos y con subtítulos."></textarea></label>
+          <fieldset class="video-editor-options"><legend>Opciones si no escribes nada</legend>
+            <label><input type="checkbox" name="quitarSilencios" checked> Quitar silencios y pausas</label>
+            <label><input type="checkbox" name="normalizarAudio" checked> Igualar el volumen</label>
+            <label><input type="checkbox" name="subtitulos"> Subtítulos incrustados</label>
+            <label>Formato<select name="formato"><option value="original">Original</option><option value="vertical">Vertical 9:16 (recorte)</option><option value="vertical-fondo">Vertical 9:16 con fondo</option><option value="cuadrado">Cuadrado 1:1</option><option value="horizontal">Horizontal 16:9</option></select></label>
+            <label>Duración máxima (s)<input type="number" name="duracionMaxima" min="0" max="3600" step="1" value="0"></label>
+            <label>Velocidad<select name="velocidad"><option value="1">Normal</option><option value="1.1">1,1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select></label>
+          </fieldset>
+          <button class="button primary" type="submit" disabled>Subir y editar</button>
+          <p class="form-message" role="alert" hidden></p><p class="inline-hint" id="video-editor-status" role="status"></p>
+        </form>
+        <section class="card compose-card" aria-labelledby="video-editor-list-title"><h2 id="video-editor-list-title">Vídeos editados</h2><div id="video-editor-list" class="item-list"></div></section>
+      </div>
     </section>
 
     <section data-page="conexiones" aria-labelledby="connections-title" hidden>

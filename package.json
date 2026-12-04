@@ -4,6 +4,7 @@
   "scripts": {
     "test": "node tests/run-unit.cjs",
     "bitacora": "node scripts/bitacora.mjs",
+    "skills": "node scripts/sync-skills.mjs",
     "test:browser": "npm run test:browser:estudio && npm run test:browser:gestion",
     "test:browser:estudio": "node tests/run-browser.cjs estudio",
     "test:browser:gestion": "node tests/run-browser.cjs gestion"

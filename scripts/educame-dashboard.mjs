@@ -26,6 +26,7 @@ import { createPrivateMaterials } from './educame-dashboard/private-materials.mj
 import { createKnowledge } from './educame-dashboard/knowledge.mjs';
 import { createProviders } from './educame-dashboard/api-agent.mjs';
 import { createClaudeLogs } from './educame-dashboard/claude-logs.mjs';
+import { createVideoEditor, openaiTranscriber } from './educame-dashboard/video-editor.mjs';
 import { researchRole } from './educame-dashboard/research.mjs';
 import { OperationError } from './educame-dashboard/operations.mjs';
 import { githubOperations } from './educame-dashboard/github-operations.mjs';
@@ -57,6 +58,7 @@ const assets = new Map([
   ['/terrace-hero.webp', ['terrace-hero.webp', 'image/webp']],
   ['/chat.js', ['chat.js', 'text/javascript']],
   ['/dots.js', ['dots.js', 'text/javascript']],
+  ['/video-editor.js', ['video-editor.js', 'text/javascript']],
   ['/chat-attachments.js', ['chat-attachments.js', 'text/javascript']],
   ['/queue-view.js', ['queue-view.js', 'text/javascript']],
   ['/app-catalog.js', ['app-catalog.js', 'text/javascript']],
@@ -257,6 +259,26 @@ export async function createDashboard({
   const providers = createProviders({ codex, connections, apiKey, root: repositoryRoot, fetchImpl, store, images,
     runChecks: (cwd, commands) => implementation.runChecks(cwd, commands) });
   const implementation = createImplementation(repositoryRoot, directory, providers, implementationOptions);
+  // El editor de vídeo usa el primer motor local listo (Claude Haiku o el modelo recomendado de Codex) para el plan.
+  async function videoEngine() {
+    for (const [id, preferred] of [['claude-local', 'haiku'], ['codex', null]]) {
+      const engine = providers.get(id);
+      if (!engine || !(await engine.status().catch(() => null))?.ready) continue;
+      const models = await engine.models().catch(() => []);
+      const model = models.find(item => item.id === preferred) || models.find(item => item.recommended) || models[0];
+      if (model) return { engine, model: model.id };
+    }
+    return null;
+  }
+  const videoEditor = createVideoEditor({ directory,
+    canPlan: async () => Boolean(await videoEngine()),
+    plan: async prompt => {
+      const chosen = await videoEngine();
+      if (!chosen) throw new PanelError(503, 'Conecta Codex o Claude Code para que el agente interprete la petición.');
+      return (await chosen.engine.ask({ model: chosen.model, text: prompt, history: [] })).answer;
+    },
+    canTranscribe: () => Boolean(activeApiKey()),
+    transcribe: path => openaiTranscriber(activeApiKey(), fetchImpl)(path) });
   const implementationPreviews = new Map();
   const knowledge = createKnowledge({ store, root: repositoryRoot,
     readDelivery: key => implementationDelivery(key) });
@@ -693,6 +715,14 @@ export async function createDashboard({
         return;
       }
       if (request.method === 'GET' && path === '/api/videos/descargar') return await connections.downloadVideo(url.searchParams.get('id'), response);
+      if (path.startsWith('/api/editor-video')) {
+        if (request.method !== 'GET' && request.headers.origin !== origin) throw new PanelError(403, 'Edita el vídeo desde LA TERRAZA.');
+        if (request.method === 'GET' && path === '/api/editor-video') return json(200, await videoEditor.list());
+        if (request.method === 'GET' && path === '/api/editor-video/descargar') return await videoEditor.download(url.searchParams.get('id'), response);
+        if (request.method === 'POST' && path === '/api/editor-video/subir') return json(200, await videoEditor.upload(request, url.searchParams.get('nombre')));
+        if (request.method === 'POST' && path === '/api/editor-video/editar') return json(200, await videoEditor.edit(await bodyJson(request)));
+        if (request.method === 'POST' && path === '/api/editor-video/borrar') return json(200, await videoEditor.remove((await bodyJson(request)).id));
+      }
       if (request.method === 'GET' && path === '/api/conexiones/postiz/volver') {
         let destination = '/?social=connected#conexiones';
         try { await connections.postizFinish(url.searchParams.get('state'), origin); }

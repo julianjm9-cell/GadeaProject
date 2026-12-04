@@ -176,7 +176,9 @@ Crearía un pequeño paquete **Educame**, con fuente única versionada y adaptac
 
 Cada skill debe indicar **cuándo usarla, qué conserva, archivos permitidos, comprobaciones y recibo**. Su primera prueba debe hacerse desde LA TERRAZA, no solo desde un chat nativo con más herramientas.
 
-No se encontraron skills de proyecto versionadas en `.agents/skills` o `.claude/skills` en la base de este corte. Hay guías y perfiles útiles, pero todavía no constituyen ese paquete compartido.
+**Actualización de Claude (4 de diciembre, tarde):** el paquete ya existe. Fuente única en `.agents/skills/` (contexto-app, adaptar-app, qa-juegos, ux-paridad, campana-app, cierre-entrega, editor-video, más `educame-terraza` de Codex); `npm run skills` lo copia a `.claude/skills/` y `tests/educame-skills.test.cjs` falla si difieren. Plugins de Claude del proyecto y conectores en [conectores.md](conectores.md). Falta la primera prueba de cada skill desde un encargo de LA TERRAZA.
+
+**Otras entregas de Claude en ese corte:** editor de vídeo local con agente (Vídeo → Editor de vídeo · agente; ffmpeg instalado; plan con Claude Haiku o Codex; subtítulos solo con clave de OpenAI API), módulo de teoría «Tu fábrica de IA» (10 lecciones), modelo Haiku en Claude local, paridad del rediseño cerrada salvo credenciales del propietario y revisión nocturna del CI (`schedule` en `quality.yml`, solo informa). Despliegue 39309d7 en Hostinger con confirmación del propietario (recibo 5c2799cb).
 
 ## 9. Conectores investigados: orden práctico
 

@@ -13,6 +13,7 @@ import { setupContentEditor } from './content-editor.js';
 import { setupManagement } from './management.js';
 import { setupDeploymentStatus } from './deployment-status.js';
 import { setupDots } from './dots.js';
+import { setupVideoEditor } from './video-editor.js';
 
 const agents = Object.create(null);
 const agentName = item => item.agentName || agents[item.agente]?.name || item.agente;
@@ -741,6 +742,7 @@ const workProgress = setupWorkProgress({ element, button, badge, openDelivery, g
 changes = setupChanges({ api, element });
 deploymentStatus = setupDeploymentStatus({ api, getState: () => state });
 setupDots({ api });
+setupVideoEditor({ api });
 operations = setupOperations({ api, element, button, feedback, openCommand: changes.openCommand });
 publicationClient = setupPublication({ api, element, button, feedback, getState: () => state, refresh,
   restart: () => chat.restart(), openCommand: changes.openCommand });

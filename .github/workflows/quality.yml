@@ -4,6 +4,9 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  # Revisión nocturna (03:30 hora de Madrid en invierno): detecta dependencias rotas aunque nadie haga push. Solo informa; no despliega.
+  schedule:
+    - cron: '30 2 * * *'
 permissions:
   contents: read
 jobs:

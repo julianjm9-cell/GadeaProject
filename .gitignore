@@ -39,3 +39,6 @@ Desktop.ini
 
 # Capturas y trabajos temporales de pruebas (no versionar)
 tmp/
+
+.claude/worktrees/
+.claude/settings.local.json

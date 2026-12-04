@@ -413,3 +413,12 @@ dialog::backdrop { background: #1b2c25a3; }
 
 /* Pasada de sistema: título de Gestión a la misma escala que el resto */
 .management-heading h1 { font-size: clamp(1.55rem, 2.6vw, 2.05rem); line-height: 1.15; letter-spacing: -.02em; }
+
+/* Editor de vídeo · agente */
+.video-editor-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px 14px; border: 1px solid var(--line, #e6dfd2); border-radius: 12px; padding: 10px 12px; margin: 0; }
+.video-editor-options legend { padding: 0 6px; font-size: .85rem; color: var(--muted, #6b6459); }
+.video-editor-options label:has(input[type="checkbox"]) { display: flex; align-items: center; gap: 8px; }
+.video-editor-job[data-state="error"] .item-meta { color: var(--danger, #b3261e); }.video-editor-options input[type="checkbox"] { width: 18px; height: 18px; min-height: 0; flex: none; margin: 0; padding: 0; }
+.video-editor-job { flex-direction: column; align-items: stretch; gap: 4px; }
+.video-editor-job > * { min-width: 0; width: 100%; margin: 0; }
+.video-editor-job .actions { flex-wrap: wrap; }
