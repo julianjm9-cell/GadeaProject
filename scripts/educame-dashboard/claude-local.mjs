@@ -5,7 +5,8 @@ import { localExecutable } from './local-executables.mjs';
 import { draftRequest, parseDraft } from '../educame-agents.mjs';
 import { coordinationPrompt, coordinationSchema } from './coordinator.mjs';
 
-function execute(binary, args, input, cwd, timeout = 720000) {
+// 30 min: una implementación con pruebas de navegador en Chromium y WebKit no cabe en 12.
+function execute(binary, args, input, cwd, timeout = 1800000) {
   return new Promise(resolve => {
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) =>
       /^(path|pathext|systemroot|windir|comspec|home|userprofile|appdata|localappdata|temp|tmp|programfiles(?:\(x86\))?|programdata)$/i.test(key)));
@@ -19,7 +20,8 @@ function execute(binary, args, input, cwd, timeout = 720000) {
     const timer = setTimeout(() => { error = 'Claude agotó el tiempo del encargo. Su copia queda guardada.'; child.kill(); }, timeout);
     child.stdout.on('data', chunk => {
       stdout += chunk;
-      if (stdout.length > 2000000) { error = 'La salida de Claude excede el límite.'; child.kill(); }
+      // El registro stream-json incluye cada archivo leído; una implementación real supera con facilidad 2 MB.
+      if (stdout.length > 50000000) { error = 'La salida de Claude excede el límite.'; child.kill(); }
     });
     child.on('error', () => { error = 'No se pudo abrir Claude Code. Comprueba su instalación.'; });
     child.on('close', code => { clearTimeout(timer); resolve({ code, stdout, error }); });
