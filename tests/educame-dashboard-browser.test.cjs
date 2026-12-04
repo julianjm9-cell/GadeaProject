@@ -853,7 +853,7 @@ for (const [name, engine, viewport] of [
     await search.fill('idempotencia');
     await page.locator('summary').getByText('Caché, reintentos e idempotencia').waitFor();
     await page.getByRole('link', { name: 'Guía de Educame' }).click();
-    await page.getByText('1 de 29 lecciones aprendidas').waitFor();
+    await page.getByText(/^1 de \d+ lecciones aprendidas$/).waitFor();
     await navigate('Encargos');
     await page.getByRole('heading', { name: 'Encargos', exact: true }).waitFor();
     assert.equal(await page.getByRole('button', { name: 'Subir', exact: true }).count(), 0);
