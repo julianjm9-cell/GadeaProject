@@ -8,6 +8,7 @@ Actualizado el 4 de diciembre de 2026. Esta página reúne el estado comprobado 
 
 - Panel del propietario: acceso directo **LA TERRAZA**, `http://127.0.0.1:4317`. La instalación local principal es `C:/Users/julia/Desktop/BUILD`.
 - Dots: [conexión local y skill de coordinación](dots-terraza.md). Comparte la cola de LA TERRAZA y consulta fuentes actuales; el permiso del ordenador se concede desde el perfil de Dots en ChatGPT y no se puede inferir de una consulta local.
+- [Verificación real Dots–LA TERRAZA–motores](relevos/dots-fase2-verificacion.md), 4-12-2026: recibo de Dots comprobado sin duplicados, respuestas de Codex y Claude, corrección de la localización de Codex fuera de su app, copia principal limpia en `main` y CI conjunta de `be08369` en verde. Para el trabajo diario, Encargos es la entrada común; los chats externos siguen siendo independientes.
 - Código común: `julianjm9-cell/GadeaProject`, rama `main`. Cada motor implementa en su copia Git aislada; la cola reúne, comprueba y publica. Desplegar en Hostinger es una operación distinta.
 - Reglas: `AGENTS.md`, `CLAUDE.md`, `docs/guia-desarrollo-educame.md` y `docs/trabajo-codex-claude.md`.
 - El relevo `terraza-relevo-01` ya tiene respuesta real de Claude en `docs/relevos/alta-claude-respuesta.md`, integrada en `main`. No hace falta copiar mensajes entre asistentes para leer un relevo versionado.

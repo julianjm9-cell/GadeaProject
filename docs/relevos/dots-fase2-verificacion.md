@@ -25,6 +25,12 @@ Estas consultas verifican transporte, sesión, recepción y respuesta; no son un
 
 Validación local de la entrega: 237 pruebas unitarias; 22 comprobaciones relacionadas tras integrar el trabajo de Claude; Chromium de escritorio y WebKit móvil para la regresión del panel. Los ensayos automáticos usan datos ficticios; los tres recibos anteriores proceden del panel y las sesiones reales, con peticiones de solo lectura.
 
+## Cierre de integración y CI
+
+Claude entregó `be083697369cc84f3dd3fdc630ac7b8a2d63d641` sobre las correcciones anteriores. Su [CI completa, ejecución 47427647008](https://github.com/julianjm9-cell/GadeaProject/actions/runs/47427647008), está en verde: unitarias, backend, gestión, estudio y comprobación conjunta de navegador. En Linux se ejecutaron 240 casos unitarios: 239 pasaron y uno se omitió por falta de FFmpeg instalado para el montaje real de vídeo. Las 539 pruebas de backend pasaron; la comprobación de dependencias no encontró vulnerabilidades conocidas. La omisión de vídeo no se presenta como un montaje verificado en CI.
+
+La instalación habitual `C:/Users/julia/Desktop/BUILD` estaba en `terraza/rediseno`, y el publicador exige `main` sin cambios locales. Al terminar la entrega de Claude, se adelantó `main` conservando su historial y se cambió la instalación a esa rama, con seguimiento de `origin/main`. La copia quedó limpia. No se borraron ni guardaron temporalmente los archivos de Claude, ni se cambió el contenido para efectuar el cambio de rama. Se comprobaron así las precondiciones del publicador; los tres diagnósticos de esta verificación siguen siendo de solo lectura.
+
 ## Un punto de entrada para el trabajo diario
 
 1. **Encargos:** escribir una vez y dejar Reparto automático, o elegir un motor/modelo. La cola guarda contexto, trabajos, resultados y recibos. No repetir el mismo encargo en tres chats.
@@ -39,4 +45,4 @@ Los chats externos de Codex y Claude no se fusionan automáticamente en un histo
 - Las autorizaciones de cuentas externas se hacen con el propietario. Conectar un ordenador a Dots no autoriza redes sociales, Search Console ni un nuevo proveedor.
 - La conexión no proporciona ejecución local con el ordenador apagado ni convierte Dots en una API remota pública.
 - El último estado online aportado por Dots era `39309d7`; los commits posteriores del panel no se anuncian desplegados por estar en GitHub. Consultar el estado reciente en Operación antes de decidir un despliegue.
-- Claude mantiene sus bloques de skills, conectores, vídeo y rutinas en el relevo de reparto. Esta verificación no los declara terminados ni incorpora trabajo sin entregar. Sus archivos se conservaron mientras Codex corrigió el localizador y la prueba existente.
+- Claude entregó las skills, los plugins de proyecto, la teoría, el editor de vídeo y la rutina informativa en `be08369`; sus comprobaciones particulares están en el relevo de reparto. Las autorizaciones de servicios, el montaje de vídeo omitido en CI y los demás bloques B0/fase 2 conservan sus propios criterios de cierre. Esta conexión no los convierte en capacidades autorizadas por sí sola. Se preservó su trabajo y se comprobó la CI del conjunto entregado.
