@@ -1,5 +1,7 @@
 # LA TERRAZA · Informe de la fase 2
 
+> **Informe inicial conservado.** El estado consolidado vigente está en [FASE2-CHECKPOINT.md](FASE2-CHECKPOINT.md). Después de redactar este texto se cerraron CI y despliegue, se verificaron conexiones y se detectó una actualización de seguridad de Postiz. Los pendientes y recomendaciones de abajo reflejan aquel momento; no se deben relanzar sin contrastarlos con el checkpoint común.
+
 Fecha: 4 de diciembre de 2026. Autor: Claude, revisando el repositorio, el panel local, el trabajo de Codex y fuentes públicas. Complementa el [punto de partida](FASE2-PUNTO-PARTIDA.md): aquel recoge lo comprobado; este, lo que queda y lo que se propone. Las propuestas son para que el propietario las apruebe; nada de lo que sigue está instalado salvo que se diga.
 
 ## 1. Resumen

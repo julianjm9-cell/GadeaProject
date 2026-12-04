@@ -1,5 +1,7 @@
 # Auditoría interna del ecosistema Educame
 
+> Auditoría histórica del 27 de noviembre. Para el estado vigente, CI cerrado y pendientes contrastados, leer [FASE2-CHECKPOINT.md](FASE2-CHECKPOINT.md). Se conserva el cuerpo original como evidencia del corte anterior.
+
 **Corte del 27 de noviembre de 2026.** La base de la revisión es `e6a4b780a3ad59a4588875ba6a4f8d9c113b13ab`. El inventario parte de los 1.233 archivos seguidos por Git en esa revisión. Las cifras siguientes identifican dónde se concentra el trabajo. Las cuentas, los encargos privados, los adjuntos personales y los borradores del propietario quedan fuera de este informe.
 
 ## Lectura para el propietario

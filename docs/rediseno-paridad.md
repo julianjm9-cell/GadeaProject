@@ -1,5 +1,7 @@
 # Rediseño de LA TERRAZA: checklist de paridad
 
+> En el checkpoint del 4 de diciembre esta lista sigue sin una revisión formal registrada. Las pruebas automatizadas cubren parte de sus recorridos, pero no se marcan aquí como revisados sin evidencia por pantalla. Al ejecutarla, contrastar nombres y flujos con la interfaz vigente: hay referencias históricas a Buffer y pasos de publicación. Véase [FASE2-CHECKPOINT.md](FASE2-CHECKPOINT.md).
+
 Objetivo: el rediseño no puede perder ninguna función actual. Cada pantalla se
 revisa en el navegador contra esta lista antes de darla por buena.
 Estado inicial: funciones tomadas del código (`scripts/educame-dashboard/*.js`),

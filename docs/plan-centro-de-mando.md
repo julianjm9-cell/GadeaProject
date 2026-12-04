@@ -1,5 +1,7 @@
 # Próxima versión del Centro de mando de Educame
 
+> Propuesta histórica: parte de estas funciones ya existe y parte sigue siendo ampliación. El inventario vigente, capacidades comprobadas y orden recomendado están en [FASE2-CHECKPOINT.md](FASE2-CHECKPOINT.md); este texto no es por sí solo una nueva cola de tareas pendientes.
+
 El panel ya reúne los encargos de cinco agentes, ejecuta hasta dos a la vez, guarda borradores y registra decisiones. Su unidad de trabajo es un lote de hasta seis encargos. El siguiente paso es que cada iniciativa tenga un lugar propio, con la app a la que pertenece, el objetivo, las entregas y la decisión pendiente. Así se puede retomar una mejora días después y ver exactamente dónde quedó.
 
 ## Cómo se usaría

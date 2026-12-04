@@ -1,6 +1,8 @@
 # LA TERRAZA · punto de partida de la fase 2
 
-Fecha de cierre: 3 de diciembre de 2026. Esta página reúne el estado comprobado para Codex y Claude; las claves y los datos privados permanecen fuera de Git.
+Actualizado el 4 de diciembre de 2026. Esta página reúne el estado comprobado para Codex y Claude; las claves y los datos privados permanecen fuera de Git.
+
+**Checkpoint común para el propietario y ambos asistentes: [situación completa, pendientes y hoja de ruta de fase 2](FASE2-CHECKPOINT.md).** La base funcional verificada es `8940f6b`, etiqueta `fase-2-ci-verificada-2026-12-04`, desplegada y confirmada en el VPS. Las revisiones documentales posteriores no añaden funciones a las apps.
 
 ## Dónde trabajar
 
@@ -28,6 +30,8 @@ La detección de los clientes vuelve a localizar sus ejecutables al invocarlos. 
 
 Postiz propio está instalado en `https://srv1966580.hstgr.cloud`, separado de las apps, con HTTPS, registro público cerrado, tokens cifrados y copias diarias. **Conexiones → Redes sociales** reúne los accesos por app y **Publicar** permite enviar ahora o programar en el VPS, incluso con el ordenador apagado. Se conserva Buffer para los perfiles antiguos; no es necesario para Postiz.
 
+El checkpoint ha confirmado Postiz `v2.26.0` en el VPS y una actualización `v2.26.1` recomendada por su fabricante por seguridad. Queda como acción prioritaria antes de autorizar los perfiles. En este corte hay cero canales Postiz autorizados; Runway y Search Console tampoco están configurados en LA TERRAZA.
+
 Falta la actuación del propietario en las plataformas: registrar sus clientes de desarrollador, guardar identificador/secreto en Configuración inicial y aceptar los permisos de cada cuenta. Instagram requiere cuenta profesional y Facebook una página administrada. TikTok recibe el vídeo en su bandeja para que el propietario termine la publicación allí. La instalación no concede revisiones ni permisos de las redes.
 
 Las asignaciones por app, recuperación y recibos se han probado con proveedores simulados; la conexión y la organización de Postiz se verifican contra el VPS real. Hasta autorizar los perfiles no se afirma haber publicado realmente en Instagram, Facebook, TikTok o YouTube.
@@ -39,13 +43,13 @@ Las asignaciones por app, recuperación y recibos se han probado con proveedores
 - Sesiones reales: el 3 de diciembre respondieron `CONEXIÓN OK` Codex (`gpt-6.2-sol`) y Claude Code (`sonnet`) mediante los adaptadores de LA TERRAZA, sin editar ni publicar archivos. La evidencia de consumo queda en `.educame-agents/phase2-native-proof.json`, privada y excluida de Git. Esto prueba la consulta real; las implementaciones y recuperación de la cola se verifican en las pruebas automatizadas anteriores.
 - Operación: salud del VPS y de Educame, registro cerrado de Postiz y copias verificadas.
 - Gestión integrada: flujo completo aprobado el 4 de diciembre en Chromium y WebKit, **2/2 en Windows y 2/2 en Linux**, con API de ensayo y SQLite temporal. Al cambiar o recargar una ficha, el panel cancela sus consultas antes de destruir el iframe; los fallos reales de conexión siguen visibles y los borradores se conservan.
-- CI Linux: se reprodujo y corrigió el arrastre de las misiones de Inglés que bloqueaba Chromium. La suite completa de estudio y gestión, backend y seguridad pasaron en Actions. La comprobación móvil adicional de WebKit se actualizó para servir los estilos y módulos reales, y se verificó con 9/9 en Linux. Cada archivo conserva su log y un bloqueo termina como fallo. El criterio de cierre exige cinco trabajos aprobados en la ejecución integral de `main`; [diagnóstico y evidencia](relevos/ci-linux-cierre.md) · [resultado de Actions](https://github.com/julianjm9-cell/GadeaProject/actions?query=branch%3Amain).
+- CI Linux cerrado: **los cinco trabajos aprobados** en [Actions 47317557677](https://github.com/julianjm9-cell/GadeaProject/actions/runs/47317557677), revisión `8940f6b`. Incluye 229 unitarias, estudio, gestión, ruta adicional WebKit y backend/seguridad. Se corrigieron arrastre, cancelación de consultas y respuestas de sesiones cerradas; los bloqueos terminan como fallo con log. [Diagnóstico y evidencia](relevos/ci-linux-cierre.md).
 
 ## Primeros bloques de la fase 2
 
-1. Autorizar los perfiles reales y comprobar una publicación aprobada por el propietario en cada red, con sus recibos.
+1. Resolver B0 del checkpoint: actualización de seguridad de Postiz, correo saliente, restauración local y paridad. Después autorizar perfiles y comprobar una publicación aprobada por red.
 2. Mantener la puerta de calidad de Linux en verde para cada cambio: unitarias, estudio, gestión, WebKit y backend/seguridad. No integrar ni desplegar una revisión con fallos.
 3. Preparar una campaña de una app desde LA TERRAZA: borradores, piezas, destinos y calendario. Publicar solo contenido y fechas aprobados.
 4. Escalar juegos y apps mediante encargos separados, con un resultado verificable por pack y sin perder contenido ni progreso.
 
-Pendientes detallados, agentes, skills compartidas, rutinas y conectores propuestos: [informe de la fase 2](fase2-informe.md).
+Pendientes, equipo, skills, conectores, primer mes y horizonte de seis meses: [checkpoint de la fase 2](FASE2-CHECKPOINT.md). El [informe inicial de Claude](fase2-informe.md) se conserva como antecedente.
