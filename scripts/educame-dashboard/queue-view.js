@@ -42,7 +42,8 @@ export function queueEntries(state, messages = []) {
     entries.push({ id: task.id, title: task.encargo, app: task.app, agent: task.agentName || task.agente,
       status, detail, at: batch.queuedAt || batch.startedAt, batch, delivery, source, attachmentPreviews: task.attachmentPreviews,
       clarification: source?.replyTo ? source.text : undefined, progressAt: status === 'running' ? job?.progress?.at : undefined,
-      publicationRetry: attempt?.state === 'failed' });
+      // Un encargo ya completado (en GitHub o cerrado desde el repositorio) no ofrece reintentar su subida fallida.
+      publicationRetry: attempt?.state === 'failed' && !['completed', 'undone', 'cancelled'].includes(status) });
   }
   for (const message of messages) {
     if (message.batchId && (state.batches || []).some(batch => batch.id === message.batchId)) continue;

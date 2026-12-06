@@ -83,5 +83,12 @@ test('la cola oculta preguntas respondidas y ofrece repetir con Claude lo que Co
   assert.deepEqual(discarded, ['implementacion/t1']);
   const reviewed = { ...withDelivery, board: { pushes: {}, reviews: { 'implementacion/t1': { decision: 'descartada' } } } };
   assert.equal(queueEntries(reviewed, messages)[0].status, 'cancelled');
+
+  // Cerrado desde el repositorio tras una subida fallida: completado y sin «Reintentar».
+  const closed = { ...state, automaticUploads: { t1: { state: 'failed', message: 'Hay trabajo local pendiente de guardar.' } },
+    batches: [{ ...batch, jobs: { t1: { status: 'borrador', externalCompletion: { revision: 'a'.repeat(40), summary: 'Integrado a mano.' } } } }] };
+  const [row] = queueEntries(closed, messages);
+  assert.equal(row.status, 'completed');
+  assert.equal(row.publicationRetry, false);
   delete global.document;
 });
