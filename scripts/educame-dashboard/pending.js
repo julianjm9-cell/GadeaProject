@@ -1,34 +1,34 @@
 import { icon } from './icons.js';
 
-// Pendientes: resumen de avance, lo que toca al propietario, pestañas por tipo y grupos por área.
+// Pendientes como ruta guiada: tu siguiente paso, lo que prepara la fábrica y áreas que se abren de una en una.
 const areaInfo = {
-  'B0 · Estado y operación': ['shield', 'Que la fábrica funcione: cola, despliegues, copias y avisos.'],
-  'B1 · Herramientas y memoria': ['tool', 'Agentes, skills, conectores y memoria compartida.'],
-  'B2 · Medición y errores': ['chart', 'Saber qué pasa: visitas, errores y SEO.'],
-  'B3 · Juegos y contenido': ['game', 'Juegos, temario y corrección educativa.'],
-  'B4 · Marketing': ['send', 'Campañas, redes y vídeo por app.'],
-  'B5 · Automatización': ['history', 'Rutinas que trabajan solas, siempre con tu aprobación.'],
-  'B6 · Nuevas apps': ['apps', 'Núcleo reutilizable y productos nuevos.'],
-  Ideas: ['sparkles', 'Lo que se te ocurra, para decidirlo después.'],
+  'B0 · Estado y operación': ['shield', 'Que todo funcione', 'Cola, despliegues, copias y avisos.', 'area-0'],
+  'B1 · Herramientas y memoria': ['tool', 'Herramientas', 'Agentes, skills, conectores y memoria.', 'area-1'],
+  'B2 · Medición y errores': ['chart', 'Medir', 'Visitas, errores y SEO.', 'area-2'],
+  'B3 · Juegos y contenido': ['game', 'Juegos y temario', 'Mecánicas, contenido y corrección.', 'area-3'],
+  'B4 · Marketing': ['send', 'Darte a conocer', 'Campañas, redes y vídeo.', 'area-4'],
+  'B5 · Automatización': ['history', 'Automatizar', 'Rutinas que trabajan solas.', 'area-5'],
+  'B6 · Nuevas apps': ['apps', 'Nuevas apps', 'Núcleo reutilizable y productos.', 'area-6'],
+  Ideas: ['sparkles', 'Ideas', 'Para decidir con calma.', 'area-7'],
 };
-const tabs = [['all', 'Todo'], ['linea', 'Líneas de trabajo'], ['agente', 'Agentes'], ['rutina', 'Automatizaciones'],
-  ['herramientas', 'Conectores y skills'], ['tarea', 'Tareas y decisiones'], ['idea', 'Ideas']];
 const statusLabels = { pending: 'Pendiente', later: 'Para después', done: 'Completado' };
 const priorityRank = { alta: 0, media: 1, baja: 2, '': 3 };
-const statusRank = { pending: 0, later: 1, done: 2 };
-const inTab = (item, tab) => tab === 'all' || (tab === 'herramientas' ? ['conector', 'skill'].includes(item.kind) : item.kind === tab);
+const byPriority = (a, b) => priorityRank[a.priority] - priorityRank[b.priority];
+const stages = [
+  ['now', 'Ahora', 'Lo más importante de esta área.', item => item.status === 'pending' && item.priority === 'alta'],
+  ['next', 'Después', 'Cuando lo anterior esté en marcha.', item => item.status === 'pending' && item.priority !== 'alta'],
+  ['later', 'Más adelante', 'Aparcado a propósito.', item => item.status === 'later'],
+];
 
 export function setupPending({ api, element, formMessage }) {
   const $ = id => document.getElementById(id);
-  const dialog = $('pending-dialog'), form = $('pending-form'), list = $('pending-list'), filters = $('pending-filters');
+  const dialog = $('pending-dialog'), form = $('pending-form'), panel = $('pending-list'), filters = $('pending-filters');
   const message = $('pending-message');
-  let items = [], meta = null, editing = null, busy = false, tab = 'all';
+  let items = [], meta = null, editing = null, busy = false, area = null, stepIndex = 0;
 
-  const tag = (className, text) => element('span', 'pending-tag ' + className, text);
-  const iconLabel = (name, text, className = '') => { const node = element('span', ('icon-label ' + className).trim()); node.append(icon(name), document.createTextNode(text)); return node; };
+  const who = item => item.owner ? meta.owners[item.owner] : '';
   function options(select, entries, keepFirst = false) {
-    if (!keepFirst) select.replaceChildren();
-    else select.replaceChildren(select.options[0]);
+    select.replaceChildren(...(keepFirst ? [select.options[0]] : []));
     for (const [value, label] of entries) { const option = element('option', '', label); option.value = value; select.append(option); }
   }
 
@@ -61,7 +61,7 @@ export function setupPending({ api, element, formMessage }) {
     busy = true; if (trigger) trigger.disabled = true;
     try {
       await api(`/api/pendientes/${item.id}`, 'PUT', { ...item, status });
-      message.textContent = `«${item.title}» · ${statusLabels[status]}.`;
+      message.textContent = status === 'done' ? `¡Hecho! «${item.title}» completado.` : `«${item.title}» · ${statusLabels[status]}.`;
       await load();
     } catch (error) { message.textContent = error.message; if (trigger) trigger.disabled = false; }
     finally { busy = false; }
@@ -71,100 +71,136 @@ export function setupPending({ api, element, formMessage }) {
     editing = item;
     $('pending-dialog-title').textContent = item ? 'Editar pendiente' : 'Añadir pendiente';
     form.reset(); formMessage(form);
-    const values = item || { kind: tab !== 'all' && tab !== 'herramientas' ? tab : 'idea', block: 'Ideas', owner: '', priority: '', status: 'pending' };
+    const values = item || { kind: 'idea', block: area || 'Ideas', owner: '', priority: '', status: 'pending' };
     for (const field of ['title', 'detail', 'kind', 'block', 'owner', 'priority', 'status']) if (values[field] !== undefined) form.elements[field].value = values[field];
     dialog.showModal(); form.elements.title.focus();
   }
 
-  function card(item) {
-    const article = element('article', 'pending-card');
-    article.dataset.status = item.status; article.dataset.kind = item.kind; article.dataset.id = item.id;
-    const tags = element('div', 'pending-tags');
-    tags.append(tag('kind-' + item.kind, meta.kinds[item.kind] || item.kind));
-    if (item.owner) tags.append(tag('owner-' + item.owner, meta.owners[item.owner]));
-    if (item.priority && item.status !== 'done') tags.append(tag('priority-' + item.priority, 'Prioridad ' + meta.priorities[item.priority].toLowerCase()));
-    if (item.status !== 'pending') tags.append(tag('status-' + item.status, statusLabels[item.status]));
-    const title = element('h3', '', item.title);
-    const body = item.detail && item.detail.length > 170 ? element('details', 'pending-more') : null;
-    if (body) body.append(element('summary', '', item.detail.slice(0, 150).replace(/\s+\S*$/, '') + '…'), element('p', 'pending-detail', item.detail));
-    const actions = element('div', 'pending-actions');
-    const act = (label, className, handler, aria) => { const node = element('button', 'button ' + className, label); node.type = 'button'; node.setAttribute('aria-label', aria); node.addEventListener('click', () => handler(node)); actions.append(node); };
-    if (item.status !== 'done') act('Hecho', 'pending-done', node => setStatus(item, 'done', node), `Marcar hecho: ${item.title}`);
-    if (item.status === 'pending') act('Para después', 'quiet', node => setStatus(item, 'later', node), `Dejar para después: ${item.title}`);
-    if (item.status !== 'pending') act('Reabrir', 'quiet', node => setStatus(item, 'pending', node), `Reabrir: ${item.title}`);
-    act('Editar', 'quiet', () => openDialog(item), `Editar ${item.title}`);
-    article.append(tags, title, body || element('p', 'pending-detail', item.detail || 'Sin detalle adicional.'), actions);
-    return article;
+  // Fila compacta: círculo para completar, título y, al desplegar, el detalle y las acciones.
+  function row(item) {
+    const li = element('li', 'pending-row');
+    li.dataset.status = item.status; li.dataset.kind = item.kind; li.dataset.id = item.id;
+    const done = item.status === 'done';
+    const check = element('button', 'pending-check'); check.type = 'button';
+    check.setAttribute('aria-label', (done ? 'Reabrir: ' : 'Marcar hecho: ') + item.title);
+    check.append(icon('check'));
+    check.addEventListener('click', () => setStatus(item, done ? 'pending' : 'done', check));
+    const details = element('details', 'pending-row-body');
+    const summary = element('summary', '');
+    const metaLine = element('span', 'pending-row-meta', [meta.kinds[item.kind], who(item)].filter(Boolean).join(' · '));
+    summary.append(element('span', 'pending-row-title', item.title), metaLine);
+    if (item.owner === 'propietario' && !done) summary.append(element('span', 'pending-you', 'Te toca'));
+    const actions = element('div', 'pending-row-actions');
+    const act = (label, handler, aria) => { const node = element('button', 'button quiet', label); node.type = 'button'; node.setAttribute('aria-label', aria); node.addEventListener('click', () => handler(node)); actions.append(node); };
+    if (item.status === 'pending') act('Para después', node => setStatus(item, 'later', node), `Dejar para después: ${item.title}`);
+    if (item.status === 'later') act('Retomar', node => setStatus(item, 'pending', node), `Retomar: ${item.title}`);
+    act('Editar', () => openDialog(item), `Editar ${item.title}`);
+    details.append(summary, element('p', 'pending-detail', item.detail || 'Sin detalle adicional.'), actions);
+    li.append(check, details);
+    return li;
+  }
+
+  function renderStep() {
+    const mine = items.filter(x => x.owner === 'propietario' && x.status === 'pending').sort(byPriority);
+    const actions = $('pending-step-actions');
+    if (!mine.length) {
+      $('pending-step-index').textContent = '';
+      $('pending-step-title').textContent = 'Nada pendiente por tu parte';
+      $('pending-step-detail').textContent = 'Cuando haya algo que solo puedas hacer tú, aparecerá aquí.';
+      actions.replaceChildren();
+      return;
+    }
+    stepIndex %= mine.length;
+    const item = mine[stepIndex];
+    $('pending-step-index').textContent = `· ${stepIndex + 1} de ${mine.length}`;
+    $('pending-step-title').textContent = item.title;
+    $('pending-step-detail').textContent = item.detail;
+    const done = element('button', 'button primary icon-label', 'Ya lo hice'); done.type = 'button';
+    done.prepend(icon('check')); done.setAttribute('aria-label', `Marcar hecho: ${item.title}`);
+    done.addEventListener('click', () => setStatus(item, 'done', done));
+    actions.replaceChildren(done);
+    if (mine.length > 1) {
+      const next = element('button', 'button quiet', 'Ver otro paso'); next.type = 'button';
+      next.addEventListener('click', () => { stepIndex += 1; renderStep(); });
+      actions.append(next);
+    }
+  }
+
+  function renderFactory() {
+    const working = items.filter(x => x.status === 'pending' && x.owner && x.owner !== 'propietario').sort(byPriority).slice(0, 4);
+    $('pending-factory-list').replaceChildren(...(working.length ? working.map(item => {
+      const li = element('li', '');
+      li.append(element('span', 'pending-avatar owner-' + item.owner, { codex: 'Cx', claude: 'Cl', agentes: 'A' }[item.owner] || '·'), element('span', '', item.title), element('small', '', who(item)));
+      return li;
+    }) : [element('li', 'muted', 'Sin trabajo asignado ahora mismo.')]));
+  }
+
+  function renderAreas() {
+    $('pending-areas').replaceChildren(...meta.blocks.map(block => {
+      const [iconName, name, description, color] = areaInfo[block] || ['book', block, '', 'area-7'];
+      const all = items.filter(x => x.block === block);
+      const open = all.filter(x => x.status !== 'done').length;
+      const tile = element('button', 'pending-area ' + color); tile.type = 'button';
+      tile.setAttribute('aria-pressed', String(area === block)); tile.dataset.block = block;
+      const badge = element('span', 'pending-area-icon'); badge.append(icon(iconName));
+      const bar = element('span', 'pending-bar small'); const fill = element('span');
+      fill.style.width = (all.length ? (all.length - open) / all.length * 100 : 0) + '%'; bar.append(fill);
+      tile.append(badge, element('strong', '', name), element('span', 'pending-area-desc', description),
+        element('span', 'pending-area-count', open ? `${open} por hacer` : 'Todo hecho'), bar);
+      tile.addEventListener('click', () => { area = area === block ? null : block; render(); if (area) panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+      return tile;
+    }));
+    if (!area) { panel.replaceChildren(); panel.hidden = true; return; }
+    panel.hidden = false;
+    const [iconName, name, description, color] = areaInfo[area] || ['book', area, '', 'area-7'];
+    const inArea = items.filter(x => x.block === area);
+    const head = element('div', 'pending-panel-head ' + color);
+    const title = element('h3', ''); title.append(icon(iconName), document.createTextNode(name));
+    const close = element('button', 'button quiet', 'Cerrar'); close.type = 'button'; close.addEventListener('click', () => { area = null; render(); });
+    head.append(element('div', ''), close); head.firstChild.append(title, element('p', 'muted', description));
+    const parts = [head];
+    for (const [key, label, hint, test] of stages) {
+      const group = inArea.filter(test).sort(byPriority);
+      if (!group.length) continue;
+      const section = element('section', 'pending-stage stage-' + key);
+      const heading = element('h4', ''); heading.append(document.createTextNode(label), element('small', '', String(group.length)));
+      const list = element('ul', 'pending-rows'); list.append(...group.map(row));
+      section.append(heading, element('p', 'muted', hint), list);
+      parts.push(section);
+    }
+    const finished = inArea.filter(x => x.status === 'done');
+    if (finished.length) {
+      const done = element('details', 'pending-stage stage-done');
+      done.append(element('summary', '', `Hecho (${finished.length})`));
+      const list = element('ul', 'pending-rows'); list.append(...finished.map(row)); done.append(list);
+      parts.push(done);
+    }
+    if (parts.length === 1) parts.push(element('p', 'muted pending-empty', 'Aún no hay nada en esta área.'));
+    panel.replaceChildren(...parts);
+  }
+
+  function renderSearch() {
+    const query = filters.elements.search.value.trim().toLocaleLowerCase();
+    const status = filters.elements.status.value, owner = filters.elements.owner.value;
+    const results = $('pending-search-results');
+    if (!query && !status && !owner) { results.replaceChildren(element('li', 'muted pending-empty', 'Escribe algo o elige un filtro.')); return; }
+    const shown = items.filter(x => (!status || x.status === status) && (!owner || x.owner === owner) && `${x.title} ${x.detail}`.toLocaleLowerCase().includes(query));
+    results.replaceChildren(...(shown.length ? shown.map(row) : [element('li', 'muted pending-empty', 'No hay pendientes con estos filtros.')]));
   }
 
   function render() {
     if (!meta) return;
-    const query = filters.elements.search.value.trim().toLocaleLowerCase();
-    const status = filters.elements.status.value, owner = filters.elements.owner.value;
     const done = items.filter(x => x.status === 'done').length;
     const percent = items.length ? Math.round(done / items.length * 100) : 0;
     $('pending-percent').textContent = percent + ' %';
     $('pending-bar-fill').style.width = percent + '%';
-    $('pending-count').textContent = `${done} de ${items.length} completados`;
-    const mine = items.filter(x => x.owner === 'propietario' && x.status === 'pending')
-      .sort((a, b) => priorityRank[a.priority] - priorityRank[b.priority]);
-    const stats = [['pending', 'Pendientes', items.filter(x => x.status === 'pending').length, { status: 'pending', owner: '' }],
-      ['mine', 'Te tocan a ti', mine.length, { status: 'pending', owner: 'propietario' }],
-      ['later', 'Para después', items.filter(x => x.status === 'later').length, { status: 'later', owner: '' }],
-      ['done', 'Completados', done, { status: 'done', owner: '' }]];
-    $('pending-stats').replaceChildren(...stats.map(([key, label, count, preset]) => {
-      const node = element('button', 'pending-stat stat-' + key); node.type = 'button';
-      node.setAttribute('aria-pressed', String(status === preset.status && owner === preset.owner));
-      node.append(element('strong', '', String(count)), element('span', '', label));
-      node.addEventListener('click', () => { filters.elements.status.value = preset.status; filters.elements.owner.value = preset.owner; tab = 'all'; render(); });
-      return node;
-    }));
-    $('pending-mine').hidden = !mine.length;
-    $('pending-mine-list').replaceChildren(...mine.map(item => {
-      const row = element('li', 'pending-mine-item');
-      const text = element('div', ''); text.append(element('strong', '', item.title));
-      if (item.priority) text.append(tag('priority-' + item.priority, meta.priorities[item.priority]));
-      const doneButton = element('button', 'button pending-done', 'Hecho'); doneButton.type = 'button';
-      doneButton.setAttribute('aria-label', `Marcar hecho: ${item.title}`);
-      doneButton.addEventListener('click', () => setStatus(item, 'done', doneButton));
-      const view = element('button', 'button quiet', 'Ver'); view.type = 'button'; view.setAttribute('aria-label', `Ver ${item.title}`);
-      view.addEventListener('click', () => openDialog(item));
-      row.append(text, element('div', 'pending-mine-actions')); row.lastChild.append(view, doneButton);
-      return row;
-    }));
-    const matches = x => (status === 'open' ? x.status !== 'done' : !status || x.status === status) && (!owner || x.owner === owner) &&
-      `${x.title} ${x.detail}`.toLocaleLowerCase().includes(query);
-    $('pending-tabs').replaceChildren(...tabs.map(([key, label]) => {
-      const node = element('button', 'pending-tab'); node.type = 'button';
-      node.setAttribute('aria-pressed', String(tab === key));
-      node.append(element('span', '', label), element('small', '', String(items.filter(x => inTab(x, key) && matches(x)).length)));
-      node.addEventListener('click', () => { tab = key; render(); });
-      return node;
-    }));
-    const shown = items.filter(x => inTab(x, tab) && matches(x));
-    const groups = meta.blocks.map(block => {
-      const all = items.filter(x => x.block === block && inTab(x, tab));
-      const visible = shown.filter(x => x.block === block)
-        .sort((a, b) => statusRank[a.status] - statusRank[b.status] || priorityRank[a.priority] - priorityRank[b.priority]);
-      if (!visible.length) return null;
-      const [iconName, description] = areaInfo[block] || ['book', ''];
-      const [code, name] = block.includes(' · ') ? block.split(' · ') : ['', block];
-      const group = element('details', 'pending-group'); group.open = true; group.dataset.block = block;
-      const summary = element('summary', 'pending-group-head');
-      const heading = element('div', 'pending-group-title');
-      const titleRow = element('h2', ''); titleRow.append(icon(iconName), document.createTextNode(name));
-      if (code) titleRow.append(element('small', 'pending-code', code));
-      heading.append(titleRow, element('p', 'muted', description));
-      const finished = all.filter(x => x.status === 'done').length;
-      const progress = element('div', 'pending-group-progress');
-      const bar = element('div', 'pending-bar small'); const fill = element('span'); fill.style.width = (all.length ? finished / all.length * 100 : 0) + '%'; bar.append(fill);
-      progress.append(element('span', '', `${all.length - finished} por hacer · ${finished} hechos`), bar);
-      summary.append(heading, progress);
-      const grid = element('div', 'pending-items'); grid.append(...visible.map(card));
-      group.append(summary, grid);
-      return group;
-    }).filter(Boolean);
-    list.replaceChildren(...(groups.length ? groups : [element('p', 'empty pending-empty', 'No hay pendientes con estos filtros.')]));
+    $('pending-count').textContent = `${done} de ${items.length} pasos hechos`;
+    const route = $('pending-route'), marker = $('pending-marker');
+    if (route?.getTotalLength) { const point = route.getPointAtLength(route.getTotalLength() * percent / 100); marker.setAttribute('cx', point.x); marker.setAttribute('cy', point.y); }
+    const mine = items.filter(x => x.owner === 'propietario' && x.status === 'pending').length;
+    $('pending-hero-tip').textContent = mine ? `Tienes ${mine} ${mine === 1 ? 'paso' : 'pasos'} que solo puedes dar tú. Empieza por el primero: lo demás espera ordenado por áreas.` :
+      'No tienes nada pendiente por tu parte. Explora las áreas cuando quieras.';
+    renderStep(); renderFactory(); renderAreas(); renderSearch();
   }
 
   async function load() {
@@ -198,7 +234,7 @@ export function setupPending({ api, element, formMessage }) {
   });
   $('pending-cancel').addEventListener('click', () => { dialog.close(); editing = null; });
   $('pending-add').addEventListener('click', () => openDialog());
-  filters.addEventListener('input', render);
+  filters.addEventListener('input', renderSearch);
   filters.addEventListener('submit', event => event.preventDefault());
   return { open: load };
 }

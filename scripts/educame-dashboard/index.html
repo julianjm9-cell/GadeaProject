@@ -599,31 +599,55 @@
 
     <section data-page="pendientes" aria-labelledby="pending-title" hidden>
       <div class="page-heading heading-actions pending-heading">
-        <div><h1 id="pending-title">Pendientes</h1><p class="muted">Todo lo que queda de la fase 2, agrupado por áreas. Esta lista organiza: no lanza encargos.</p></div>
-        <button class="button primary icon-label" data-icon="plus" type="button" id="pending-add">Añadir pendiente</button>
+        <div><h1 id="pending-title">Tu ruta de la fase 2</h1><p class="muted">Paso a paso. No hace falta verlo todo a la vez.</p></div>
+        <button class="button secondary icon-label" data-icon="plus" type="button" id="pending-add">Añadir pendiente</button>
       </div>
-      <section class="card pending-summary" aria-label="Resumen de avance">
-        <div class="pending-progress">
-          <div class="pending-progress-text"><strong id="pending-percent">0 %</strong><span id="pending-count" role="status">Cargando…</span></div>
+      <section class="pending-hero" aria-label="Tu avance">
+        <svg class="pending-hero-art" viewBox="0 0 320 150" role="img" aria-labelledby="pending-art-title">
+          <title id="pending-art-title">Camino de la fase 2 con tu avance</title>
+          <circle cx="268" cy="34" r="16" fill="#f3d28b"/>
+          <path d="M0 118 C60 96 90 128 150 108 S250 82 320 100 V150 H0Z" fill="#dfe9dc"/>
+          <path d="M0 132 C70 118 120 140 190 126 S280 112 320 120 V150 H0Z" fill="#cfdecb"/>
+          <path id="pending-route" d="M18 124 C70 120 80 92 128 96 S190 120 222 86 S270 56 298 52" fill="none" stroke="#b9a37f" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 11"/>
+          <g fill="#fffefa" stroke="#806142" stroke-width="2.5"><circle cx="18" cy="124" r="6"/><circle cx="128" cy="96" r="6"/><circle cx="222" cy="86" r="6"/></g>
+          <path d="M298 52 V22" stroke="#285543" stroke-width="3" stroke-linecap="round"/><path d="M299 23 L322 30 L299 37Z" fill="#285543"/>
+          <circle id="pending-marker" cx="18" cy="124" r="9" fill="#285543" stroke="#fffefa" stroke-width="3"/>
+        </svg>
+        <div class="pending-hero-text">
+          <p class="pending-hero-kicker">Tu avance</p>
+          <p class="pending-hero-number"><strong id="pending-percent">0 %</strong> <span id="pending-count" role="status">Cargando…</span></p>
           <div class="pending-bar" aria-hidden="true"><span id="pending-bar-fill"></span></div>
+          <p class="pending-hero-tip" id="pending-hero-tip">Empieza por tu siguiente paso. Lo demás está ordenado por áreas más abajo.</p>
         </div>
-        <div class="pending-stats" id="pending-stats"></div>
       </section>
-      <section class="card pending-mine" id="pending-mine" aria-labelledby="pending-mine-title" hidden>
-        <div class="card-heading"><div><h2 id="pending-mine-title">Lo que te toca a ti</h2><p class="muted">Pasos que solo puedes dar tú. Márcalos al terminarlos.</p></div></div>
-        <ul class="pending-mine-list" id="pending-mine-list"></ul>
+      <div class="pending-now">
+        <section class="pending-step card" id="pending-step" aria-labelledby="pending-step-title">
+          <p class="pending-eyebrow"><span class="pending-dot you"></span>Tu siguiente paso <span id="pending-step-index"></span></p>
+          <h2 id="pending-step-title">Nada pendiente por tu parte</h2>
+          <p class="pending-step-detail" id="pending-step-detail">Cuando haya algo que solo puedas hacer tú, aparecerá aquí.</p>
+          <div class="pending-step-actions" id="pending-step-actions"></div>
+        </section>
+        <section class="pending-factory card" aria-label="Lo que preparan los agentes">
+          <p class="pending-eyebrow"><span class="pending-dot team"></span>Mientras, la fábrica prepara</p>
+          <ul class="pending-factory-list" id="pending-factory-list"></ul>
+        </section>
+      </div>
+      <section class="pending-areas-section" aria-labelledby="pending-areas-title">
+        <div class="pending-section-head"><h2 id="pending-areas-title">Explora por áreas</h2><p class="muted">Elige una para ver sus pasos.</p></div>
+        <div class="pending-areas" id="pending-areas" role="group" aria-label="Áreas"></div>
+        <div id="pending-list" class="pending-area-panel" aria-live="polite"></div>
       </section>
-      <div class="pending-toolbar">
-        <div class="pending-tabs" id="pending-tabs" role="group" aria-label="Tipo de pendiente"></div>
+      <p id="pending-message" class="pending-message" role="status"></p>
+      <details class="card pending-search" id="pending-search">
+        <summary><span class="icon-label" data-icon="search">Buscar en todos los pendientes</span></summary>
         <form id="pending-filters" class="pending-filter-fields" role="search">
-          <label class="pending-search">Buscar<input name="search" type="search" placeholder="Juegos, SEO, agentes…"></label>
-          <label>Estado<select name="status" aria-label="Filtrar por estado"><option value="open">Por hacer</option><option value="">Todos</option><option value="pending">Pendientes</option><option value="later">Para después</option><option value="done">Completados</option></select></label>
+          <label class="pending-search-field">Buscar<input name="search" type="search" placeholder="Juegos, SEO, agentes…"></label>
+          <label>Estado<select name="status" aria-label="Filtrar por estado"><option value="">Todos</option><option value="pending">Pendientes</option><option value="later">Para después</option><option value="done">Completados</option></select></label>
           <label>Responsable<select name="owner" aria-label="Filtrar por responsable"><option value="">Todos</option></select></label>
         </form>
-      </div>
-      <p id="pending-message" class="pending-message" role="status"></p>
-      <div id="pending-list" class="pending-groups"></div>
-      <details class="card pending-plan"><summary><span class="icon-label" data-icon="book">Plan completo de la fase 2</span><small>Informe con herramientas, equipo y seis meses</small></summary><div id="pending-guide"></div></details>
+        <ul class="pending-rows" id="pending-search-results"></ul>
+      </details>
+      <details class="card pending-plan"><summary><span class="icon-label" data-icon="book">Plan completo de la fase 2</span><small>El informe detallado, por si quieres profundizar</small></summary><div id="pending-guide"></div></details>
       <dialog id="pending-dialog" aria-labelledby="pending-dialog-title">
         <form id="pending-form" method="dialog">
           <h2 id="pending-dialog-title">Añadir pendiente</h2>

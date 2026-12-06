@@ -14,3 +14,15 @@ Las ideas del informe no se consideran automáticamente autorizadas para ejecuta
 A petición del propietario, Claude rehace la sección y añade sus propuestas. Datos: cada pendiente lleva tipo (línea, agente, automatización, conector, skill, tarea o decisión, idea), responsable (tú, Codex, Claude, agentes) y prioridad; las listas antiguas se completan al leer sin reescribirse. Se añaden una sola vez 26 entradas de Claude (`claudeExtras`, marca `extras: claude-2026-12-06`): seis agentes, automatizaciones, conectores y tareas del propietario, con lo ya hecho marcado como completado. Un pendiente borrado o editado no se recrea.
 Interfaz: avance con porcentaje, cuatro contadores que filtran, «Lo que te toca a ti», pestañas por tipo, filtros por estado y responsable, grupos por área con su progreso, tarjetas con «Hecho», «Para después», «Reabrir» y «Editar», diálogo para añadir o editar y el informe completo al final.
 Pruebas: `educame-pending.test.cjs` (2) y `educame-pending-browser.test.cjs` reescritas para el nuevo flujo; Chromium escritorio y WebKit móvil; `npm.cmd test` 251/251. Codex puede seguir ampliando la lista desde el panel o `claudeExtras`.
+## Ruta guiada de Claude · 6 de diciembre (segunda versión)
+
+El propietario dijo que la primera versión «marea y asusta». Ahora Pendientes es una ruta tranquila:
+
+- Ilustración con tu avance sobre un camino, porcentaje y una frase que dice por dónde empezar.
+- «Tu siguiente paso»: una sola tarea del propietario a la vez (prioridad alta primero), con «Ya lo hice» y «Ver otro paso».
+- «Mientras, la fábrica prepara»: hasta 4 tareas de Codex, Claude o la cola.
+- Ocho áreas en tarjetas con color, icono y barra; solo se abre una a la vez y dentro se agrupa en Ahora, Después, Más adelante y Hecho (plegado).
+- Filas compactas con círculo para completar; el detalle y las acciones se despliegan al pulsar.
+- Buscador y plan completo quedan plegados al final.
+
+Datos y API sin cambios. Evidencia: `npm.cmd test` 251/251, `tests/educame-pending-browser.test.cjs` en Chromium escritorio y WebKit móvil sin desbordamiento horizontal, «Centro de mando» en ambos. «Motores API» y «Memoria» en WebKit móvil fallaron bajo carga y pasan al repetirlas solas.

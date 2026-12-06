@@ -1,4 +1,4 @@
-const { test } = require('node:test');
+﻿const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { mkdtemp, rm } = require('node:fs/promises');
 const { tmpdir } = require('node:os');
@@ -6,7 +6,7 @@ const { join } = require('node:path');
 const { once } = require('node:events');
 const { chromium, webkit } = require('./browser-runtime.cjs');
 for (const [name, engine, viewport] of [['escritorio',chromium,{width:1440,height:950}],['móvil',webkit,{width:390,height:844}]]) {
-  test(`Pendientes agrupa, filtra, completa y edita sin ejecutar encargos en ${name}`, {timeout:60000}, async () => {
+  test(`Pendientes guía paso a paso, abre áreas, completa y edita sin ejecutar encargos en ${name}`, {timeout:60000}, async () => {
     const { createDashboard } = await import('../scripts/educame-dashboard.mjs');
     const { initialPending, claudeExtras } = await import('../scripts/educame-dashboard/pending.mjs');
     const dir = await mkdtemp(join(tmpdir(), 'educame-pending-browser-'));
@@ -20,15 +20,30 @@ for (const [name, engine, viewport] of [['escritorio',chromium,{width:1440,heigh
       await page.goto(base+'/#pendientes');
       const total = initialPending.length + claudeExtras.length;
       const done = claudeExtras.filter(x => x.status === 'done').length;
-      await page.getByText(`${done} de ${total} completados`,{exact:true}).waitFor();
+      await page.getByText(`${done} de ${total} pasos hechos`,{exact:true}).waitFor();
 
-      // Grupos por área y pestañas por tipo.
-      await page.locator('.pending-group[data-block="B4 · Marketing"]').waitFor();
-      await page.locator('#pending-mine').getByText('Crear las apps de desarrollador de redes',{exact:true}).waitFor();
-      await page.locator('#pending-tabs').getByRole('button',{name:/^Agentes/}).click();
-      await page.locator('#pending-list').getByRole('heading',{name:'Agente QA de juegos'}).waitFor();
-      assert.equal(await page.locator('#pending-list .pending-card[data-kind="linea"]').count(), 0, 'la pestaña solo muestra agentes');
-      await page.locator('#pending-tabs').getByRole('button',{name:/^Todo/}).click();
+      // Un solo paso del propietario a la vez, el más importante primero.
+      const step = page.locator('#pending-step');
+      const firstTitle = await step.locator('h2').textContent();
+      const mine = claudeExtras.filter(x => x.owner === 'propietario' && x.status === 'pending');
+      assert.ok(mine.filter(x => x.priority === 'alta').some(x => x.title === firstTitle), 'empieza por un paso de prioridad alta');
+      await step.getByText(`· 1 de ${mine.length}`,{exact:true}).waitFor();
+      await step.getByRole('button',{name:'Ver otro paso'}).click();
+      await step.getByText(`· 2 de ${mine.length}`,{exact:true}).waitFor();
+      assert.ok(await page.locator('#pending-factory-list li').count() >= 1, 'muestra lo que preparan los agentes');
+
+      // Áreas cerradas por defecto; se abre una y se agrupa por etapas.
+      assert.equal(await page.locator('#pending-list').isHidden(), true);
+      const marketing = page.locator('.pending-area[data-block="B4 · Marketing"]');
+      await marketing.click();
+      assert.equal(await marketing.getAttribute('aria-pressed'), 'true');
+      const panel = page.locator('#pending-list');
+      await panel.getByRole('heading',{name:'Darte a conocer'}).waitFor();
+      await panel.locator('.stage-now').getByText('Crear las apps de desarrollador de redes',{exact:true}).waitFor();
+      await panel.locator('.stage-done > summary').getByText('Hecho (1)',{exact:true}).waitFor();
+      await page.locator('.pending-area[data-block="B1 · Herramientas y memoria"]').click();
+      assert.equal(await marketing.getAttribute('aria-pressed'), 'false', 'solo un área abierta');
+      await panel.getByText('Conectar el plugin de GitHub',{exact:true}).waitFor();
 
       // Plan completo del informe.
       await page.getByText('Plan completo de la fase 2',{exact:true}).click();
@@ -46,26 +61,31 @@ for (const [name, engine, viewport] of [['escritorio',chromium,{width:1440,heigh
       await form.getByLabel('Responsable',{exact:true}).selectOption('propietario');
       await form.getByRole('button',{name:'Guardar pendiente',exact:true}).click();
       await page.getByText('Pendiente guardado. No se ha iniciado ningún encargo.',{exact:true}).waitFor();
-      await page.locator('#pending-mine').getByText('Idea de ensayo',{exact:true}).waitFor();
-      await page.locator('#pending-filters input[type=search]').fill('Idea de ensayo');
-      const card = page.locator('#pending-list .pending-card').filter({hasText:'Idea de ensayo'});
-      await card.getByText('Referencia personal <script>segura</script>',{exact:true}).waitFor();
 
-      // Completar con un clic: sale de «Por hacer» y aparece en Completados tras recargar.
-      await card.getByRole('button',{name:'Marcar hecho: Idea de ensayo'}).click();
-      await page.getByText('No hay pendientes con estos filtros.',{exact:true}).waitFor();
+      // Buscar, desplegar el detalle y completar con el círculo.
+      await page.getByText('Buscar en todos los pendientes',{exact:true}).click();
+      await page.locator('#pending-filters input[type=search]').fill('Idea de ensayo');
+      const results = page.locator('#pending-search-results');
+      const row = results.locator('.pending-row').filter({hasText:'Idea de ensayo'});
+      await row.getByText('Te toca',{exact:true}).waitFor();
+      await row.locator('summary').click();
+      await row.getByText('Referencia personal <script>segura</script>',{exact:true}).waitFor();
+      await row.getByRole('button',{name:'Marcar hecho: Idea de ensayo'}).click();
+      await page.getByText('¡Hecho! «Idea de ensayo» completado.',{exact:true}).waitFor();
+      await page.getByText(`${done + 1} de ${total + 1} pasos hechos`,{exact:true}).waitFor();
+
+      // Tras recargar sigue completada; se edita y se reabre.
       await page.reload();
+      await page.getByText('Buscar en todos los pendientes',{exact:true}).click();
       await page.locator('#pending-filters select[name=status]').selectOption('done');
       await page.locator('#pending-filters input[type=search]').fill('Idea de ensayo');
-      const saved = page.locator('#pending-list .pending-card').filter({hasText:'Idea de ensayo'});
-      await saved.getByText('Completado',{exact:true}).waitFor();
-
-      // Editar y reabrir.
+      const saved = results.locator('.pending-row[data-status="done"]').filter({hasText:'Idea de ensayo'});
+      await saved.locator('summary').click();
       await saved.getByRole('button',{name:'Editar Idea de ensayo'}).click();
       await form.getByLabel('Estado',{exact:true}).selectOption('pending');
       await form.getByRole('button',{name:'Guardar pendiente',exact:true}).click();
-      await page.locator('#pending-filters select[name=status]').selectOption('open');
-      await page.locator('#pending-list .pending-card').filter({hasText:'Idea de ensayo'}).getByRole('button',{name:'Dejar para después: Idea de ensayo'}).waitFor();
+      await page.locator('#pending-filters select[name=status]').selectOption('pending');
+      await results.locator('.pending-row[data-status="pending"]').filter({hasText:'Idea de ensayo'}).waitFor();
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
       if (process.env.EDUCAME_SCREENSHOT_DIR) await page.screenshot({path:join(process.env.EDUCAME_SCREENSHOT_DIR,`pendientes-${name}.png`),fullPage:true});
     } finally { await browser?.close(); if(server) await new Promise(resolve=>{server.close(resolve);server.closeAllConnections();}); await rm(dir,{recursive:true,force:true,maxRetries:10,retryDelay:100}); }
