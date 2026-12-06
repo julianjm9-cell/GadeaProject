@@ -25,6 +25,7 @@ import { createContentCatalog } from './educame-dashboard/content-catalog.mjs';
 import { createPrivateMaterials } from './educame-dashboard/private-materials.mjs';
 import { createKnowledge } from './educame-dashboard/knowledge.mjs';
 import { createSoftware, SoftwareError } from './educame-dashboard/software.mjs';
+import { createPending, PendingError, pendingGuide, blocks as pendingBlocks } from './educame-dashboard/pending.mjs';
 import { createProviders } from './educame-dashboard/api-agent.mjs';
 import { createClaudeLogs } from './educame-dashboard/claude-logs.mjs';
 import { createVideoEditor, openaiTranscriber } from './educame-dashboard/video-editor.mjs';
@@ -73,6 +74,7 @@ const assets = new Map([
   ['/theory-development.js', ['theory-development.js', 'text/javascript']],
   ['/memory.js', ['memory.js', 'text/javascript']],
   ['/software.js', ['software.js', 'text/javascript']],
+  ['/pending.js', ['pending.js', 'text/javascript']],
   ['/icon.svg', ['icon.svg', 'image/svg+xml']],
 ]);
 const appIcons = new Set(['profesor-simple-v2.png', 'eso-simple-v2.png', 'ingles-simple.png', 'diplomator-simple-v2.png',
@@ -252,6 +254,7 @@ export async function createDashboard({
   const activeApiKey = () => connections.openaiKey() || apiKey;
   const store = openPanelStore(directory, { memory: [], revision: 0, tasks: [], links: initialLinks, reviews: {}, pushes: {} });
   const software = createSoftware(store);
+  const pending = createPending(store);
   const images = createChatImages({ directory, store });
   codex ||= createCodex({ images });
   const appCatalog = createAppCatalog(store);
@@ -863,6 +866,12 @@ export async function createDashboard({
         }));
         return json(200, updated);
       }
+      if (request.method === 'GET' && path === '/api/pendientes') return json(200, { items: pending.list(), blocks: pendingBlocks, guide: pendingGuide });
+      const pendingId = path.match(/^\/api\/pendientes\/([\w-]{1,80})$/)?.[1];
+      if ((request.method === 'POST' && path === '/api/pendientes') || (request.method === 'PUT' && pendingId)) {
+        if (request.headers.origin !== origin) throw new PanelError(403, 'Guarda pendientes desde LA TERRAZA.');
+        return json(200, { item: pending.save(pendingId, await bodyJson(request)) });
+      }
       if (request.method === 'GET' && path === '/api/software') return json(200, { items: software.list() });
       if (request.method === 'POST' && path === '/api/software') {
         if (request.headers.origin !== origin) throw new PanelError(403, 'Añade herramientas desde LA TERRAZA.');
@@ -895,7 +904,7 @@ export async function createDashboard({
     } catch (error) {
       if (!(error instanceof PanelError || error instanceof ConnectionError || error instanceof ChangesError ||
             error instanceof RunnerError || error instanceof ImplementationError ||
-            error instanceof OperationError || error instanceof SoftwareError)) console.error('Error del panel:', error.code || error.name);
+            error instanceof OperationError || error instanceof SoftwareError || error instanceof PendingError)) console.error('Error del panel:', error.code || error.name);
       json(error.status || 500, { error: error.status ? error.message : 'No se pudo completar la operación local.' });
     } finally {
       requests.delete(requestDone);

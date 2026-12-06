@@ -26,6 +26,7 @@
       <div class="nav-cluster"><p class="nav-group">Espacio de trabajo</p>
         <a href="#inicio" data-icon="home">Inicio</a>
         <a href="#chat" data-icon="sparkles">Encargos</a>
+        <a href="#pendientes" data-icon="book">Pendientes</a>
       </div>
       <div class="nav-cluster"><p class="nav-group">Productos</p>
         <a href="#apps" data-icon="apps">Apps</a>
@@ -596,6 +597,23 @@
     </section>
 
 
+    <section data-page="pendientes" aria-labelledby="pending-title" hidden>
+      <div class="page-heading"><h1 id="pending-title">Pendientes</h1></div>
+      <p>Guarda ideas y organiza el siguiente paso. Esta lista no ejecuta encargos.</p>
+      <details class="card pending-compose"><summary>Consultar plan, herramientas y seis meses</summary><div id="pending-guide"></div></details>
+      <details class="card pending-compose"><summary>Añadir o editar pendiente</summary>
+        <form id="pending-form">
+          <label>Título<input name="title" required maxlength="160"></label>
+          <label>Detalle<textarea name="detail" maxlength="6000" rows="4"></textarea></label>
+          <div class="pending-fields"><label>Bloque<select name="block" aria-label="Bloque" required><option value="">Elige un bloque</option></select></label><label>Estado<select name="status" aria-label="Estado"><option value="pending">Pendiente</option><option value="later">Para después</option><option value="done">Completado</option></select></label></div>
+          <div class="actions"><button class="button primary" type="submit">Guardar pendiente</button><button class="button" type="button" id="pending-cancel" hidden>Cancelar edición</button></div>
+        </form>
+      </details>
+      <p id="pending-message" role="status"></p>
+      <form id="pending-filters" class="pending-fields"><label>Buscar<input name="search" type="search" placeholder="Juegos, SEO, agentes…"></label><label>Bloque<select name="block"><option value="">Todos los bloques</option></select></label><label>Estado<select name="status"><option value="">Todos</option><option value="pending">Pendientes</option><option value="later">Para después</option><option value="done">Completados</option></select></label></form>
+      <p id="pending-count" role="status"></p>
+      <div id="pending-list" class="pending-grid"></div>
+    </section>
     <section data-page="software" aria-labelledby="software-title" hidden>
       <div class="page-heading"><h1 id="software-title">Software interesante</h1></div>
       <p class="muted">Herramientas que merece la pena recordar, con un resumen y para qué sirven.</p>

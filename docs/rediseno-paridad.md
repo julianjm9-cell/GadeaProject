@@ -70,6 +70,12 @@ Leyenda: `[x]` comprobado en pantalla · `[x] (código)` presente en la interfaz
 - [x] Guía de Educame y Ruta de desarrollo; temas con **Marcar como aprendida** (progreso en el navegador).
 - [x] Práctica y enlace a la pantalla de cada lección.
 
+## Pendientes (`#pendientes`, 6 de diciembre)
+- [x] Las 25 líneas del plan se cargan una vez; nuevas ideas y edición con bloque y estado.
+- [x] Consulta del informe, herramientas y seis meses mediante desplegables; enlaces externos seguros.
+- [x] Búsqueda, filtros y estado guardado tras recarga en Chromium escritorio y WebKit móvil (390 px), sin desbordamiento, con movimiento reducido.
+- [x] Reinicio del almacén sin duplicar ni pisar ediciones más recientes: `educame-pending.test.cjs`. No ejecuta encargos ni publica.
+
 ## Transversal
 - [x] Foco visible (`:focus-visible` en las hojas de estilo).
 - [x] Modo móvil con botón **Menú** (comprobado en 375 px el 3 de diciembre).

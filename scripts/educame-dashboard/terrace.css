@@ -423,6 +423,15 @@ dialog::backdrop { background: #1b2c25a3; }
 .video-editor-job > * { min-width: 0; width: 100%; margin: 0; }
 .video-editor-job .actions { flex-wrap: wrap; }
 /* Software interesante */
+.pending-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:14px; }
+.pending-fields { display:flex; flex-wrap:wrap; gap:12px; margin:14px 0; }
+.pending-fields label { flex:1 1 190px; min-width:0; }
+.pending-compose summary { cursor:pointer; font-weight:700; padding:8px 0; }
+.pending-compose form { display:grid; gap:12px; margin-top:12px; }
+.pending-detail { white-space:pre-wrap; overflow-wrap:anywhere; }
+.pending-card h2 { font-size:1.15rem; margin:0; }
+.pending-card details { margin:8px 0; }
+.pending-reference { padding:10px 0; border-top:1px solid var(--line); }
 .software-layout { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: start; gap: 13px; margin-top: 12px; }
 .software-list { display: grid; gap: 10px; }
 .software-card { display: grid; gap: 6px; padding: 14px; border: 1px solid var(--line, #d9dccb); border-radius: 12px; background: #faf9f3; min-width: 0; }
