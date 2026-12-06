@@ -117,7 +117,7 @@ export function renderQueue({ state, messages, host, element, button, respond, r
     if (retryWithClaude && !retried && row.status === 'attention' && (row.batch?.engine || row.source?.provider || 'codex') === 'codex') actions.append(button('Repetir con Claude', () => retryWithClaude(row)));
     const draft = row.delivery?.draft;
     const result = draft?.entrega || draft?.resumen;
-    if (result || row.delivery?.checks?.length || draft?.comprobaciones?.length || draft?.pendientes?.length) {
+    if (result || row.delivery?.checks?.length || draft?.comprobaciones?.length || draft?.pendientes?.length || draft?.notas?.length) {
       const detail = element('details', 'order-result');
       detail.open = expanded.has(row.id);
       detail.append(element('summary', '', 'Resultado y comprobaciones'));
@@ -126,6 +126,7 @@ export function renderQueue({ state, messages, host, element, button, respond, r
         ['Comprobaciones indicadas por el agente', draft?.comprobaciones],
         ['Pruebas registradas por el panel', Array.isArray(row.delivery?.checks) ? row.delivery.checks.map(check => `${check.passed ? 'Pasó' : 'No pasó'} · ${check.command}`) : []],
         ['Pendientes indicados por el agente', draft?.pendientes],
+        ['Notas para ti', draft?.notas],
       ]) {
         if (!Array.isArray(items) || !items.length) continue;
         const list = element('ul');

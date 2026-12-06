@@ -287,7 +287,8 @@ test('el revisor recibe pruebas locales reales y resuelve EPERM sin ocultar pend
       assert.equal(task.revision.comprobaciones_locales[0].passed, true);
       assert.equal(task.revision.comprobaciones_locales[0].source, 'local');
       assert.match(task.contexto, /no las dejes pendientes/);
-      return { draft: { ...draft, pendientes: task.id === 'bloqueo-real' ? ['Terminar el guardado de respuestas.'] : [] } };
+      assert.match(task.contexto, /Usa notas/);
+      return { draft: { ...draft, notas: ['La cola hará la subida a GitHub.', 'La revisión visual adicional es opcional.'], pendientes: task.id === 'bloqueo-real' ? ['Terminar el guardado de respuestas.'] : [] } };
     }
     await writeFile(join(cwd, 'apps/profesor/demo.js'), 'pista accesible\n');
     return { draft: { ...draft, pendientes: ['Repetir pruebas por spawn EPERM.', 'Revisión automática de la entrega.'] },
@@ -297,6 +298,7 @@ test('el revisor recibe pruebas locales reales y resuelve EPERM sin ocultar pend
   const result = await implementation.execute(task, await implementation.base());
   assert.equal(result.implementation.verified, true); assert.equal(result.checks[0].passed, true);
   assert.equal(result.quality.implementationPending.length, 2); assert.deepEqual(result.draft.pendientes, []);
+  assert.deepEqual(result.draft.notas, ['La cola hará la subida a GitHub.', 'La revisión visual adicional es opcional.']);
   assert.equal(reviews, 1);
   const blocked = await implementation.execute({ ...task, id: 'bloqueo-real' }, await implementation.base());
   assert.ok(!blocked.implementation.verified); assert.match(blocked.error, /puntos pendientes/);

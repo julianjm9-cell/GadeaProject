@@ -196,6 +196,7 @@ export function createImplementation(root, directory, codex, { localRemote = fal
           '\nRecibes comprobaciones_locales ejecutadas realmente por LA TERRAZA fuera del sandbox. Resuelve o conserva cada pendiente del implementador. ' +
           'Las pruebas locales con passed=true ya están comprobadas; no las dejes pendientes por una restricción EPERM de tu sandbox. ' +
           'La revisión automática es esta misma pasada y no es un pendiente. En pendientes deja solo defectos o decisiones todavía sin resolver. ' +
+          'Usa notas para información que no bloquea: falta de publicación posterior, aprobación visual no exigida o funciones fuera del encargo. No las conviertas en nuevos requisitos. ' +
           'No elimines pruebas ni rebajes requisitos para aprobar la entrega.',
         revision: { encargo: task.encargo, borrador: output.draft, comprobaciones_locales: hostChecks } }, cwd, allowed);
       if (!review.draft || review.error || review.uncertain) return { ...output, implementation: pending,
@@ -213,7 +214,7 @@ export function createImplementation(root, directory, codex, { localRemote = fal
         provider: task.provider || 'codex', model: task.providerModel || task.codexModel, summary: review.draft.resumen,
         reviewResponseId: review.responseId, hostChecks },
         draft: { ...output.draft, comprobaciones: [...output.draft.comprobaciones || [], ...review.draft.comprobaciones || []],
-          pendientes: review.draft.pendientes || [] } };
+          pendientes: review.draft.pendientes || [], notas: [...new Set([...(output.draft.notas || []), ...(review.draft.notas || [])])] } };
       output.quality.implementationPending = implementationPending;
       return finalize(task, output, pending, async location => {
         const reusable = unchanged ? new Map(hostChecks.map(check => [check.command, check])) : new Map();

@@ -6,6 +6,16 @@ const { test } = require('node:test');
 
 const modulePromise = import('../scripts/educame-agents.mjs');
 const draft = { resumen: 'Borrador', entrega: 'Entrega de prueba', comprobaciones: [], pendientes: [] };
+
+test('las notas no bloqueantes son compatibles con entregas guardadas sin notas y mantienen los defectos reales',async()=>{
+ const {parseDraft,draftRequest}=await import('../scripts/educame-agents.mjs');
+ assert.deepEqual(parseDraft(JSON.stringify(draft)),draft);
+ const withNotes={...draft,notas:['Sin desplegar todavía.'],pendientes:['Falla el guardado.']};
+ assert.deepEqual(parseDraft(JSON.stringify(withNotes)),withNotes);
+ assert.throws(()=>parseDraft(JSON.stringify({...draft,notas:'incorrecto'})),/notas/);
+ const request=await draftRequest({id:'ensayo',app:'control',agente:'mantenimiento',encargo:'Corregir guardado'},{repository:true,implement:true});
+ assert.ok(request.schema.required.includes('notas'));assert.match(request.instructions,/pasos posteriores/);
+});
 const tasks = [
   { id: 'juego', agente: 'juegos', encargo: 'Crea un juego', contexto: 'Inglés B1' },
   { id: 'guion', agente: 'marketing', encargo: 'Prepara un guion' },

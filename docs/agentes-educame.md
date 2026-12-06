@@ -20,6 +20,8 @@ Desde **Encargos**, escribe lo que necesitas en cualquier app o en LA TERRAZA y 
 
 Cada tarea tiene una tarjeta con su estado: **En cola**, **En curso**, **Subiendo a GitHub**, **Completado**, **Necesita atención** o **Deshecho**. Completado en una implementación significa que GitHub ha confirmado la subida. Los resúmenes y resultados se pueden desplegar en la tarjeta. No hay que aprobar, previsualizar ni pulsar Subir.
 
+El resultado separa **pendientes** que bloquean (defectos, validaciones necesarias sin resolver o decisiones imprescindibles) y **Notas para ti** que informan. Que la cola todavía no haya publicado en GitHub no es un defecto del implementador ni un motivo para repetir el encargo. Los borradores antiguos se conservan; una prueba fallida sigue siendo un bloqueo.
+
 La implementación, la revisión y las pruebas se hacen en copias aisladas. Una entrega con errores se conserva; los encargos independientes pueden continuar. **Pedir ajuste** continúa desde esa copia y utiliza el mismo formulario. **Reintentar** tras un fallo de subida retoma la publicación sin ejecutar de nuevo al implementador. Los identificadores y recibos se guardan en SQLite antes de iniciar cada operación para recuperar una interrupción sin duplicarla.
 
 **Deshacer última subida** publica un commit nuevo con el contenido anterior. Conserva el historial y comprueba que no haya cambios posteriores. La cola nunca vuelve a subir una entrega deshecha. Los enlaces antiguos a chat, agentes, cola o entregas abren ahora la misma pantalla Encargos.

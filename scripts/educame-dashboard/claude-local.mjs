@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process';
+import { runCommand } from './run-command.mjs';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { localExecutable } from './local-executables.mjs';
@@ -6,8 +6,7 @@ import { draftRequest, parseDraft } from '../educame-agents.mjs';
 import { coordinationPrompt, coordinationSchema } from './coordinator.mjs';
 
 // 30 min: una implementación con pruebas de navegador en Chromium y WebKit no cabe en 12.
-function execute(binary, args, input, cwd, timeout = 1800000) {
-  return new Promise(resolve => {
+async function execute(binary, args, input, cwd, timeout = 1800000) {
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) =>
       /^(path|pathext|systemroot|windir|comspec|home|userprofile|appdata|localappdata|temp|tmp|programfiles(?:\(x86\))?|programdata)$/i.test(key)));
     const git = join(env.ProgramFiles || 'C:/Program Files', 'Git');
@@ -15,19 +14,17 @@ function execute(binary, args, input, cwd, timeout = 1800000) {
       env.PATH = join(git, 'cmd') + ';' + (env.PATH || '');
       env.CLAUDE_CODE_GIT_BASH_PATH = join(git, 'bin/bash.exe');
     }
-    const child = spawn(binary, args, { cwd, env, windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] });
-    let stdout = '', error;
-    const timer = setTimeout(() => { error = 'Claude agotó el tiempo del encargo. Su copia queda guardada.'; child.kill(); }, timeout);
-    child.stdout.on('data', chunk => {
-      stdout += chunk;
-      // El registro stream-json incluye cada archivo leído; una implementación real supera con facilidad 2 MB.
-      if (stdout.length > 50000000) { error = 'La salida de Claude excede el límite.'; child.kill(); }
-    });
-    child.on('error', () => { error = 'No se pudo abrir Claude Code. Comprueba su instalación.'; });
-    child.on('close', code => { clearTimeout(timer); resolve({ code, stdout, error }); });
-    child.stdin.on('error', () => {});
-    child.stdin.end(input);
-  });
+    try {
+      // Conserva los 30 minutos y 50 MB acordados con Claude; el límite también
+      // termina los descendientes que podrían dejar las tuberías abiertas.
+      const result = await runCommand(binary, args, { cwd, env, input, timeout, maxBuffer: 50000000 });
+      return { code: 0, stdout: result.stdout };
+    } catch (error) {
+      return { code: error.code, stdout: error.stdout || '', error: error.code === 'ETIMEDOUT' ?
+        'Claude agotó el tiempo del encargo. Su copia queda guardada.' : error.code === 'ENOBUFS' ?
+          'La salida de Claude excede el límite.' : typeof error.code === 'number' ? undefined :
+            'No se pudo abrir Claude Code. Comprueba su instalación.' };
+    }
 }
 
 export function createClaudeLocal({ root, store, executable = () => localExecutable('claude'), run = execute } = {}) {

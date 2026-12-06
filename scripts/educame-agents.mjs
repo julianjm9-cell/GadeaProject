@@ -17,7 +17,8 @@ const properties = {
   resumen: { type: 'string' },
   entrega: { type: 'string' },
   comprobaciones: { type: 'array', items: { type: 'string' } },
-  pendientes: { type: 'array', items: { type: 'string' } },
+  pendientes: { type: 'array', items: { type: 'string' }, description: 'Solo defectos funcionales, comprobaciones necesarias no superadas o decisiones imprescindibles sin resolver dentro del encargo. Estos elementos bloquean la entrega.' },
+  notas: { type: 'array', items: { type: 'string' }, description: 'Información y próximos pasos que no bloquean: publicación posterior por la cola, observaciones de diseño y funciones fuera del alcance. No dupliques aquí defectos reales.' },
   aprendizaje: {
     anyOf: [
       {
@@ -92,7 +93,8 @@ export async function draftRequest(task, { repository = false, implement = false
     'El encargo autoriza editar solo la copia aislada asignada. No autoriza publicar, desplegar ni consultar datos privados.')
     .replace('No afirmes haber ejecutado pruebas, publicado contenido o cambiado código. Entrega un borrador revisable.',
       'Distingue las pruebas realmente ejecutadas de las pendientes. Implementa la tarea en los archivos y describe el resultado real.') : scope;
-  const instructions = [mode, guidance, repository && 'Consulta AGENTS.md y docs/trabajo-codex-claude.md para coordinar cambios concurrentes. El informe docs/auditoria-ecosistema.md orienta la búsqueda por producto. Confirma el comportamiento en la revisión asignada.', agentInstructions(task.agente, task.agentProfile, implement)].filter(Boolean).join('\n\n');
+  const instructions = [mode, guidance, repository && 'Consulta AGENTS.md y docs/trabajo-codex-claude.md para coordinar cambios concurrentes. El informe docs/auditoria-ecosistema.md orienta la búsqueda por producto. Confirma el comportamiento en la revisión asignada.', agentInstructions(task.agente, task.agentProfile, implement),
+    'Separa pendientes (defectos o validaciones necesarias sin resolver que bloquean) de notas (información que no bloquea). No pongas en pendientes la falta de commit, subida a GitHub o despliegue: son pasos posteriores de la cola y del propietario. Tampoco una función que no se pidió ni una aprobación estética adicional que no sea requisito del encargo. Conserva en pendientes cualquier fallo real o decisión imprescindible; no declares aprobada una prueba que no pasó.'].filter(Boolean).join('\n\n');
   const input = { encargo: task.encargo, contexto: task.contexto, contexto_proyecto: task.productContext ?? projectContext(task) };
   if (research) input.fuentes_publicas = task.fuentes;
   if (task.revision) input.entrega_a_revisar = task.revision;
@@ -106,6 +108,7 @@ export function parseDraft(text) {
       ![draft.comprobaciones, draft.pendientes].every(list => Array.isArray(list) && list.every(item => typeof item === 'string'))) {
     throw new Error('Formato inesperado');
   }
+  if (draft.notas !== undefined && (!Array.isArray(draft.notas) || draft.notas.some(item => typeof item !== 'string'))) throw new Error('Formato inesperado de notas');
   if (draft.aprendizaje != null) {
     try { draft.aprendizaje = cleanRule(draft.aprendizaje); }
     catch { draft.aprendizaje = null; }
