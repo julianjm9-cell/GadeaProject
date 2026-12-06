@@ -215,7 +215,7 @@ for (const [name, engine, viewport] of [
     await page.getByLabel('¿Qué quieres hacer?').fill('Primero de ESO');
     await page.reload();
     await page.locator('#chat-reply-context').waitFor();
-    await page.getByRole('button', { name: 'Añadir a la cola', exact: true }).click();
+    await page.getByRole('button', { name: 'Enviar respuesta', exact: true }).click();
     await page.getByText('Clase ficticia preparada sin examen.', { exact: true }).waitFor();
     assert.equal(captured.length, 2);
     assert.match(captured[1].text, /Prepara una clase sin examen/);
@@ -390,7 +390,7 @@ for (const [name, engine, viewport] of [
     await page.getByLabel('¿Qué quieres hacer?').fill('Profesor Particular');
     await page.reload();
     await page.locator('#chat-reply-context').waitFor();
-    await page.getByRole('button', { name: 'Añadir a la cola', exact: true }).click();
+    await page.getByRole('button', { name: 'Enviar respuesta', exact: true }).click();
     await page.getByText('Entendido, conservamos los juegos.', { exact: true }).waitFor();
     assert.equal(captured.length, 2);
     assert.match(captured[1].text, /sin borrar contenido/);
