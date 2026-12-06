@@ -53,7 +53,7 @@ export function createRunner(store, directory, { model, readiness, generator, ba
       prior, agents: batch.agents, codexModel: batch.codexModel, provider: batch.engine, providerModel: batch.providerModel, qualityRequired: batch.qualityRequired,
       base: batch.base, recover: batch.mode === 'implementacion' ? recoverImplementation : undefined,
       generate: generator(batch),
-      onStart: (id, fingerprint) => { batch.jobs[id] = { status: 'en curso', fingerprint }; save(); },
+      onStart: (id, fingerprint) => { batch.jobs[id] = { status: 'en curso', fingerprint, progress: { message: 'Preparando el encargo.', at: new Date().toISOString() } }; save(); },
       report: ({ id, status, error, reused, fingerprint }) => {
         batch.jobs[id] = { status, error, reused, fingerprint: fingerprint || batch.jobs[id].fingerprint };
         save();
@@ -211,6 +211,12 @@ export function createRunner(store, directory, { model, readiness, generator, ba
   }
 
   return { start, resume, pump, cancel, output, latest: () => publicBatch(reconcile()),
+    progress(id, message) {
+      const batch = all().find(item => item.state === 'running' && item.jobs[id]?.status === 'en curso');
+      if (!batch) return;
+      batch.jobs[id].progress = { message, at: new Date().toISOString() };
+      store.update(batch);
+    },
     close() { closed = true; },
     queued: () => all().filter(batch => batch.state === 'queued').map(publicBatch),
     recent: () => store.recent().map(publicBatch), async wait() { await pumping; await active; } };

@@ -6,6 +6,29 @@ const {tmpdir}=require('node:os');
 const {join,dirname}=require('node:path');
 const {once}=require('node:events');
 
+test('una respuesta conserva encargo y recibo sin depender de un catálogo temporalmente caído',async t=>{
+ const {createChat}=await import('../scripts/educame-dashboard/chat.mjs');
+ const {openPanelStore}=await import('../scripts/educame-dashboard/store.mjs');
+ const {queueEntries}=await import('../scripts/educame-dashboard/queue-view.js');
+ const directory=await mkdtemp(join(tmpdir(),'educame-chat-reply-'));
+ const store=openPanelStore(directory,{tasks:[],reviews:{},pushes:{},revision:0});
+ const id=randomUUID(),answer=randomUUID();let calls=0;
+ store.writeOperation('terrace-chat-v1',[{id,state:'question',mode:'auto',provider:'codex',model:'guardado',text:'Añade software interesante',reply:'¿En qué app?'}]);
+ const chat=createChat({store,instance:'ensayo',implementation:{},assertIdle(){},readDelivery:async()=>null,runner:{},
+  codex:{status:async()=>{throw Error('catálogo no disponible');},models:async()=>{throw Error('catálogo no disponible');},
+   coordinate:async input=>{calls++;assert.match(input.text,/Añade software interesante/);assert.match(input.text,/LA TERRAZA/);return{plan:{action:'answer',reply:'Respuesta registrada',tasks:[]}};}}});
+ t.after(async()=>{chat.close();await chat.wait();store.close();await rm(directory,{recursive:true,force:true});});
+ const body={id:answer,replyTo:id,mode:'auto',provider:'codex',model:'guardado',text:'LA TERRAZA'};
+ await chat.send(body);await chat.wait();await chat.send(body);await chat.wait();
+ const messages=(await chat.read()).messages;
+ assert.equal(messages.length,2);assert.equal(calls,1);assert.equal(messages[0].answeredBy,answer);
+ const state={batches:[],board:{pushes:{}},history:[]};
+ const rows=queueEntries(state,messages);
+ assert.equal(rows.length,1);assert.equal(rows[0].title,'Añade software interesante');assert.equal(rows[0].clarification,'LA TERRAZA');assert.equal(rows[0].status,'completed');
+ const failed=queueEntries(state,messages.map(row=>row.id===answer?{...row,state:'error',reply:'Fallo recuperable'}:row));
+ assert.equal(failed.length,1);assert.equal(failed[0].status,'attention');assert.equal(failed[0].source.id,answer);
+});
+
 test('la cola del chat persiste, conserva el orden y no duplica mensajes al reabrir',async t=>{
  const {createChat}=await import('../scripts/educame-dashboard/chat.mjs');
  const {openPanelStore}=await import('../scripts/educame-dashboard/store.mjs');

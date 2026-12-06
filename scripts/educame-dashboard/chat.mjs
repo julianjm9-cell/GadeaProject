@@ -142,9 +142,12 @@ export function createChat({ store, codex, providers, runner, implementation, re
       return read();
     }
     const adapter = providers ? providers.get(provider) : codex;
-    const account = await adapter.status();
+    // A reply already has a validated provider/model. Save it even when the
+    // catalogue is temporarily unavailable; execution reports its own failure.
+    const inherited = source && (source.provider || 'codex') === provider && source.model === model;
+    const account = inherited ? { ready: true } : await adapter.status();
     if (!account.ready) throw new OperationError(503, account.message || 'Conecta Codex desde Conexiones.');
-    if (!(await adapter.models?.())?.some(item => item.id === model)) {
+    if (!inherited && !(await adapter.models?.())?.some(item => item.id === model)) {
       throw new OperationError(400, 'El modelo no figura en el catálogo de tu sesión. Actualiza la lista.');
     }
     await reconcile();

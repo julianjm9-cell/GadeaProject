@@ -6,6 +6,8 @@ Objetivo: el rediseño no puede perder ninguna función actual. Cada pantalla se
 
 Leyenda: `[x]` comprobado en pantalla · `[x] (código)` presente en la interfaz y cubierto por pruebas, sin provocar el estado · `[ ]` pendiente.
 
+**Regresión de Encargos (Codex).** `[x]` Responder con catálogo de modelos temporalmente caído, conservar el borrador al recargar, recuperar un envío cuya respuesta de red se pierde y mostrar una sola tarjeta con la petición original. `tests/educame-queue-browser.test.cjs`: 4/4 en Chromium de escritorio y WebKit móvil, con movimiento reducido y datos ficticios. Capturas locales `encargos-respuesta-chromium.png` y `encargos-respuesta-webkit.png` en `.educame-agents/`. Una primera ejecución concurrente agotó el tiempo de una prueba de WebKit; la repetición aislada aprobó los cuatro recorridos.
+
 ## Inicio (`#inicio`)
 - [x] Saludo («¿Qué quieres hacer hoy?») y botón **Crear un encargo**.
 - [x] Cabecera con Hostinger, uso de Codex, Codex conectado y Claude (tokens de hoy).

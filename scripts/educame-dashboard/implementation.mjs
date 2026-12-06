@@ -1,20 +1,19 @@
-import { execFile } from 'node:child_process';
+import { runCommand as exec } from './run-command.mjs';
 import { access, lstat, mkdir, readFile, realpath, rename, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
-import { promisify } from 'node:util';
 import { randomUUID, createHash } from 'node:crypto';
 import { products } from './changes.mjs';
 import { qualityCommands, specialistAcceptance, checkTimeout } from './quality-plan.mjs';
 import { defaultAgents } from './agent-profiles.mjs';
 
-const exec = promisify(execFile);
 const sha = /^[a-f0-9]{40}$/;
 const safeId = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const commonPaths = ['backend/app/', 'backend/tests/', 'tests/', 'docs/', 'marketing/app_landings_demo/privacidad.html'];
 const terracePaths = ['scripts/educame-dashboard/', 'scripts/educame-dashboard.mjs', 'scripts/educame-agents.mjs',
   'docs/agentes-educame.md', 'docs/guia-desarrollo-educame.md', 'tests/educame-dashboard.test.cjs', 'tests/educame-dashboard-browser.test.cjs',
   'tests/educame-chat.test.cjs', 'tests/educame-chat-queue.test.cjs', 'tests/educame-coordinator.test.cjs', 'tests/educame-runner-queue.test.cjs',
-  'tests/educame-operations.test.cjs', 'tests/educame-changes.test.cjs', 'tests/educame-publication.test.cjs', 'tests/educame-knowledge.test.cjs', 'tests/educame-providers.test.cjs'];
+  'tests/educame-operations.test.cjs', 'tests/educame-changes.test.cjs', 'tests/educame-publication.test.cjs', 'tests/educame-knowledge.test.cjs', 'tests/educame-providers.test.cjs',
+  'tests/educame-run-command.test.cjs', 'tests/educame-queue-browser.test.cjs'];
 const terraceFile = file => terracePaths.some(path => path.endsWith('/') ? file.startsWith(path) : file === path) && !excluded.test(file);
 const excluded = /(^|\/)(\.env(?:\.|$)|\.git(?:\/|$)|\.educame-agents(?:\/|$)|(?:credentials|secrets)(?:\.|\/|$))|\.(pem|key|p12|pfx|sqlite|dump)$/i;
 const credential = /^\+(?!\+\+).*?(?:-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:sk-|ghp_|github_pat_|AIza)[A-Za-z0-9_-]{20,})/m;
@@ -71,10 +70,11 @@ export class ImplementationError extends Error {
   }
 }
 
-export function createImplementation(root, directory, codex, { localRemote = false } = {}) {
+export function createImplementation(root, directory, codex, { localRemote = false, onProgress = () => {} } = {}) {
   const worktrees = join(directory, 'worktrees');
   const hooks = join(directory, 'agent-empty-hooks');
-  const git = (args, cwd = root, timeout = 60_000) => exec('git', ['-c', 'core.hooksPath=' + hooks, ...args], {
+  const git = (args, cwd = root, timeout = 60_000) => exec('git', ['-c', 'core.hooksPath=' + hooks,
+    '-c', 'core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol', ...args], {
     cwd, windowsHide: true, timeout, maxBuffer: 8 * 1024 * 1024,
     env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GCM_INTERACTIVE: 'Never' },
   }).then(({ stdout }) => stdout);
@@ -94,7 +94,7 @@ export function createImplementation(root, directory, codex, { localRemote = fal
     for (const command of [...new Set(commands)]) {
       const test = localTest(command);
       if (!test) throw new ImplementationError(409, 'Hay una prueba que necesita ajustarse antes de ejecutarla en este equipo.');
-      progress(command);
+      progress(command, results.length + 1, new Set(commands).size);
       const [program, args] = test;
       const result = await exec(program, args, { cwd, env, windowsHide: true, timeout: checkTimeout(command), maxBuffer: 4 * 1024 * 1024 })
         .then(() => ({ passed: true }), error => ({ passed: false,
@@ -152,11 +152,13 @@ export function createImplementation(root, directory, codex, { localRemote = fal
     })) return { uncertain: true, error: 'Ya existe una copia aislada de este encargo. Revisa su contenido antes de repetirlo.' };
     await git(['worktree', 'add', '--detach', cwd, start], root, 120_000);
     const pending = { branch: branch(task.id), base: task.parentImplementation?.base || baseRevision, start };
+    onProgress(task.id, 'Implementando los cambios.');
     return complete(task, task.contentEdit ? await task.contentEdit.apply(cwd) : await codex.implement(task, cwd, allowed), pending);
   }
 
   async function complete(task, output, pending) {
     const cwd = worktree(task.id), allowed = pathsFor(task.app);
+    const progress = (_command, index, total) => onProgress(task.id, `Comprobando los cambios (${index}/${total}).`);
     if (task.qualityRequired && output.draft && !output.error && !output.uncertain) {
       const changed = async () => [...new Set([...(await git(['diff', '--name-only', '-z', 'HEAD'], cwd)).split('\0'),
         ...(await git(['ls-files', '--others', '--exclude-standard', '-z'], cwd)).split('\0')].filter(Boolean))];
@@ -183,10 +185,11 @@ export function createImplementation(root, directory, codex, { localRemote = fal
       const initialCommands = [...new Set([...(await qualityCommands(cwd, task.app, await changed())),
         ...(output.checks || []).map(check => check.command).filter(command => localTest(command))])];
       // The reviewer must see host results, rather than treating sandbox EPERM as a product defect.
-      const hostChecks = await runChecks(cwd, initialCommands);
+      const hostChecks = await runChecks(cwd, initialCommands, progress);
       const beforeReview = await snapshot();
       if (beforeReview !== beforeHost) return { ...output, implementation: pending, checks: hostChecks, error: 'La copia cambió durante las pruebas. Conservamos el trabajo para revisarlo.' };
       const implementationPending = output.draft.pendientes || [];
+      onProgress(task.id, 'Revisando el resultado y sus comprobaciones.');
       const review = await codex.implement({ ...task, agente: 'revision', agentProfile: task.reviewerProfile || defaultAgents.revision, qualityRequired: false,
         encargo: 'Revisa y corrige la entrega: ' + task.encargo,
         contexto: 'Petición original: ' + task.encargo + '\n' + task.contexto + '\n' + (specialistAcceptance[task.agente] || specialistAcceptance.codex) +
@@ -214,7 +217,7 @@ export function createImplementation(root, directory, codex, { localRemote = fal
       output.quality.implementationPending = implementationPending;
       return finalize(task, output, pending, async location => {
         const reusable = unchanged ? new Map(hostChecks.map(check => [check.command, check])) : new Map();
-        const fresh = await runChecks(location, commands.filter(command => !reusable.has(command)));
+        const fresh = await runChecks(location, commands.filter(command => !reusable.has(command)), progress);
         return commands.map(command => reusable.get(command) || fresh.find(check => check.command === command));
       });
     }

@@ -6,6 +6,37 @@ const {tmpdir}=require('node:os');
 const {join}=require('node:path');
 const {chromium,webkit}=require('./browser-runtime.cjs');
 for(const [name,engine,viewport] of [['Chromium',chromium,{width:1440,height:1000}],['WebKit',webkit,{width:390,height:844}]]) {
+ test(`Responder conserva la petición al fallar el catálogo y la conexión en ${name}`,{timeout:35000},async t=>{
+  const {createDashboard}=await import('../scripts/educame-dashboard.mjs');
+  const directory=await mkdtemp(join(tmpdir(),'educame-reply-browser-'));
+  let catalogueOffline=false,calls=0,release;
+  const gate=new Promise(resolve=>{release=resolve;});
+  const server=await createDashboard({directory,apiKey:'',codex:{status:async()=>({ready:true}),models:async()=>{if(catalogueOffline)throw Error('Catálogo temporalmente no disponible');return[{id:'ensayo',label:'Modelo de ensayo',recommended:true}];},
+   coordinate:async input=>{calls++;if(calls===1)return{plan:{action:'clarify',reply:'¿En qué app quieres la sección?',tasks:[]}};
+    assert.match(input.text,/Software interesante/);assert.match(input.text,/LA TERRAZA/);await gate;
+    return{plan:{action:'answer',reply:'Aclaración recibida sin duplicados.',tasks:[]}};}}});
+  server.listen(0,'127.0.0.1');await once(server,'listening');
+  const browser=await engine.launch(name==='Chromium'?{channel:'msedge'}:{});
+  t.after(async()=>{release();await browser.close();await new Promise(resolve=>server.close(resolve));await rm(directory,{recursive:true,force:true});});
+  const page=await browser.newPage({viewport,reducedMotion:'reduce'}),base='http://127.0.0.1:'+server.address().port;
+  await page.goto(base+'/#chat');await page.waitForFunction(()=>!document.querySelector('#chat-form [type=submit]').disabled);
+  await page.getByLabel('¿Qué quieres hacer?').fill('Añade Software interesante');await page.getByRole('button',{name:'Añadir a la cola',exact:true}).click();
+  await page.getByRole('button',{name:'Responder',exact:true}).waitFor();catalogueOffline=true;
+  await page.getByRole('button',{name:'Responder',exact:true}).click();await page.getByLabel('¿Qué quieres hacer?').fill('LA TERRAZA');
+  await page.reload();await page.getByRole('button',{name:'Enviar respuesta',exact:true}).waitFor();
+  assert.equal(await page.getByLabel('¿Qué quieres hacer?').inputValue(),'LA TERRAZA');
+  await page.waitForFunction(()=>document.querySelector('#chat-model').options.length===0);
+  const ids=[];
+  await page.route('**/api/chat',async route=>{if(route.request().method()!=='POST')return route.continue();ids.push(route.request().postDataJSON().id);if(ids.length===1){await route.fetch();return route.abort();}return route.continue();});
+  await page.getByRole('button',{name:'Enviar respuesta',exact:true}).click();await page.locator('#chat-form [role=alert]').waitFor({state:'visible'});
+  await page.getByRole('button',{name:'Enviar respuesta',exact:true}).click();assert.equal(ids.length,2);assert.equal(ids[0],ids[1]);
+  release();await page.getByText('Aclaración recibida sin duplicados.',{exact:true}).waitFor();
+  assert.equal(calls,2);assert.equal(await page.locator('#chat-messages .order-card').count(),1);
+  assert.equal(await page.locator('#chat-messages .order-status').textContent(),'Completado');
+  assert.equal(await page.locator('#chat-messages h3').textContent(),'Añade Software interesante');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await page.screenshot({path:'.educame-agents/encargos-respuesta-'+name.toLowerCase()+'.png',fullPage:true});
+ });
  test(`Encargos tiene una entrada, conserva borradores y muestra estados sin publicar a mano en ${name}`,{timeout:35000},async t=>{
   const {createDashboard}=await import('../scripts/educame-dashboard.mjs');
   const directory=await mkdtemp(join(tmpdir(),'educame-queue-browser-'));

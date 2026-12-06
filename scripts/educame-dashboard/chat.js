@@ -98,12 +98,12 @@ export function setupChat({ api, element, button, feedback, formMessage, getStat
     $('chat-general').disabled = sending || uploading;
     $('chat-attach-image').disabled = sending;
 
-    submit.disabled = !snapshot || (!adjustment && !model.value) || sending || uploading;
-    submit.textContent = adjustment ? 'Enviar ajuste' : 'Añadir a la cola';
+    submit.disabled = !snapshot || (!adjustment && !replyTo && !model.value) || sending || uploading;
+    submit.textContent = adjustment ? 'Enviar ajuste' : replyTo ? 'Enviar respuesta' : 'Añadir a la cola';
     $('chat-status').textContent = sending ? 'Enviando…' : queued() ?
       queued() + ' en espera. Se enviarán automáticamente cuando termine el trabajo actual.' :
       isWorking() ? 'El agente está trabajando. Puedes añadir otro mensaje.' : adjustment ? 'El ajuste continuará desde la copia guardada con su motor original.' : modelStatus;
-    model.required = !adjustment;
+    model.required = !adjustment && !replyTo;
     input.maxLength = adjustment ? 2000 : 4000;
     const change = mode.value === 'change';
     $('chat-mode-hint').textContent = mode.value === 'auto' ?
@@ -234,7 +234,8 @@ export function setupChat({ api, element, button, feedback, formMessage, getStat
     }
     mode.value = pending?.text === text ? pending.mode || 'auto' :
       snapshot?.messages.find(item => item.id === replyTo)?.mode === 'ask' ? 'ask' : 'auto';
-    const request = { ...(scope ? { scope } : {}), text, provider: provider.value, model: model.value, mode: mode.value, ...(replyTo ? { replyTo } : {}) };
+    const source = snapshot?.messages.find(item => item.id === replyTo);
+    const request = { ...(scope ? { scope } : {}), text, provider: source?.provider || provider.value, model: source?.model || model.value, mode: mode.value, ...(replyTo ? { replyTo } : {}) };
     request.attachments = imageIds;
     if (!pending || JSON.stringify(pending.attachments || []) !== JSON.stringify(imageIds) || ['text', 'provider', 'model', 'mode', 'replyTo', 'scope'].some(key => request[key] !== (key === 'provider' ? pending[key] || 'codex' : pending[key]))) {
       pending = { id: crypto.randomUUID(), ...request, attachmentPreviews: attachments.items() };
@@ -246,7 +247,7 @@ export function setupChat({ api, element, button, feedback, formMessage, getStat
     try {
       if (loading) await loading;
       render(await api('/api/chat', 'POST', pending));
-      if (input.value.trim() === text && model.value === request.model && mode.value === request.mode) { input.value = ''; replyTo = undefined; attachments.restore(); saveDraft(); }
+      if (input.value.trim() === text && (source || model.value === request.model) && mode.value === request.mode) { input.value = ''; replyTo = undefined; attachments.restore(); saveDraft(); }
       pending = null;
       mode.value = 'auto';
       try { sessionStorage.removeItem(scopedPendingKey()); } catch {}

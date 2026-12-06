@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process';
+import { runCommand } from './run-command.mjs';
 import { mkdtemp, rmdir, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -26,36 +26,16 @@ function testCommand(value) {
   return runnableTests.test(command) && !/[;|&<>\r\n]/.test(command) ? command : '';
 }
 
-function run(executable, args, input, timeout, cwd = workspace) {
-  return new Promise(resolve => {
-    const env = cwd === workspace ? process.env : Object.fromEntries(Object.entries(process.env).filter(([key]) => baseEnv.test(key)));
-    const child = spawn(executable, args, { cwd, env, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
-    let stdout = '';
-    let stopped = '';
-    child.stdout.setEncoding('utf8');
-    child.stdout.on('data', chunk => {
-      if (stopped) return;
-      stdout += chunk;
-      if (stdout.length > stdoutLimit) {
-        stopped = 'La salida de Codex excedió el tamaño permitido.';
-        child.kill();
-      }
-    });
-    child.stderr.resume();
-    child.stdin.on('error', () => {});
-    child.stdin.end(input);
-    const timer = setTimeout(() => {
-      stopped = 'Codex agotó el tiempo de este encargo.';
-      child.kill();
-    }, timeout);
-    child.on('error', error => {
-      stopped = error.code === 'ENOENT' ? 'No se encontró Codex CLI.' : 'No se pudo iniciar Codex CLI.';
-    });
-    child.on('close', code => {
-      clearTimeout(timer);
-      resolve({ code, stdout, error: stopped });
-    });
-  });
+async function run(executable, args, input, timeout, cwd = workspace) {
+  const env = cwd === workspace ? process.env : Object.fromEntries(Object.entries(process.env).filter(([key]) => baseEnv.test(key)));
+  try {
+    const result = await runCommand(executable, args, { cwd, env, input, timeout, maxBuffer: stdoutLimit });
+    return { code: 0, stdout: result.stdout, error: '' };
+  } catch (error) {
+    return { code: error.code, stdout: error.stdout || '', error: error.code === 'ETIMEDOUT' ? 'Codex agotó el tiempo de este encargo.' :
+      error.code === 'ENOBUFS' ? 'La salida de Codex excedió el tamaño permitido.' :
+        error.code === 'ENOENT' ? 'No se encontró Codex CLI.' : typeof error.code === 'number' ? '' : 'No se pudo iniciar Codex CLI.' };
+  }
 }
 
 export function createCodex({ executable = () => localExecutable('codex'), execute = run, images } = {}) {

@@ -3,6 +3,16 @@ export function queueEntries(state, messages = []) {
   if (!state) return [];
   const entries = [], seen = new Set();
   const continued = new Set((state.batches || []).flatMap(batch => batch.tasks.map(task => task.continuar)).filter(Boolean));
+  function original(message) {
+    const seen = new Set();
+    while (message?.replyTo && !seen.has(message.id)) {
+      seen.add(message.id);
+      const parent = messages.find(item => item.id === message.replyTo);
+      if (!parent || (parent.scope || '') !== (message.scope || '')) break;
+      message = parent;
+    }
+    return message;
+  }
   for (const batch of state.batches || []) for (const task of batch.tasks) {
     if (seen.has(task.id) || continued.has(task.id)) continue;
     seen.add(task.id);
@@ -28,8 +38,10 @@ export function queueEntries(state, messages = []) {
       else if (delivery?.implementation?.verified) { status = 'publishing'; detail = 'Se está preparando la subida automática a GitHub.'; }
       else { status = 'attention'; detail = delivery?.error || 'No se ha podido completar el encargo. Su copia sigue guardada.'; }
     } else if (job?.status === 'en curso' || (job?.status === 'completado' && batch.state === 'running')) { status = 'running'; detail = 'El agente está implementando y comprobando el encargo.'; }
+    if (status === 'running' && job?.progress?.message) detail = job.progress.message;
     entries.push({ id: task.id, title: task.encargo, app: task.app, agent: task.agentName || task.agente,
       status, detail, at: batch.queuedAt || batch.startedAt, batch, delivery, source, attachmentPreviews: task.attachmentPreviews,
+      clarification: source?.replyTo ? source.text : undefined, progressAt: status === 'running' ? job?.progress?.at : undefined,
       publicationRetry: attempt?.state === 'failed' });
   }
   for (const message of messages) {
@@ -40,7 +52,8 @@ export function queueEntries(state, messages = []) {
     const ids = message.taskIds || (message.proposal ? [message.taskId] : []);
     if (ids.length && ids.every(id => continued.has(id))) continue;
     const published = ids.length && ids.every(id => state.board.pushes?.['implementacion/' + id]?.integratedRevision);
-    entries.push({ id: message.id, title: message.text, source: message, at: message.at,
+    entries.push({ id: message.id, title: original(message).text, source: message, at: message.at,
+      clarification: message.replyTo ? message.text : undefined,
       status: published ? (ids.some(id => state.board.pushes['implementacion/' + id].undoneRevision) ? 'undone' : 'completed') :
         ({ queued: 'queued', working: 'running', question: 'question', error: 'attention', answer: 'completed' })[message.state] || 'attention',
       detail: message.reply || (message.state === 'queued' ? 'Mensaje guardado en la cola.' : 'Entendiendo tu petición…') });
@@ -73,6 +86,8 @@ export function renderQueue({ state, messages, host, element, button, respond, r
     else if (/^Falta la entrega de /.test(detailText || '')) detailText = 'Depende de otro encargo que todavía necesita una corrección.';
     else if (/La revisión conserva puntos pendientes/.test(detailText || '')) detailText = 'Quedan ajustes pendientes. Pide al agente que los resuelva desde esta tarjeta.';
     card.append(heading, element('p', 'order-detail', detailText));
+    if (row.clarification) card.append(element('p', 'muted', 'Tu respuesta: ' + row.clarification));
+    if (row.progressAt) card.append(element('small', 'order-meta', 'Último avance: ' + new Date(row.progressAt).toLocaleTimeString('es-ES')));
     if (row.source?.selection) card.append(element('p', 'muted', row.source.selection.reason));
     const references = row.attachmentPreviews || row.source?.attachmentPreviews || [];
     if (references.length) {

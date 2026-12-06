@@ -1,0 +1,25 @@
+# Cola y respuestas de LA TERRAZA
+
+## Alcance y coordinación
+
+Reparación de Codex en `codex/relevo-claude`, basada en `461f3ad`. Se incorporaron primero `b552c91` y `461f3ad`, de Claude: relevo de Codex a Claude cuando se agota el uso, reintento con Claude y sus límites de ejecución. Se conserva ese comportamiento. Las copias aisladas de los encargos reales siguen siendo de la cola, no se reenvían desde este chat.
+
+## Fallos reproducidos
+
+- Una pregunta ya contestada permanecía en la lista, pero sin botón para responder: el recibo apuntaba a una continuación que había fallado. Claude corrigió el aviso. Codex conserva la petición original y muestra la aclaración en la tarjeta de continuación, que mantiene sus acciones de recuperación.
+- Responder dependía del catálogo actual de modelos. Al fallar el catálogo o cambiar de motor, la respuesta quedaba deshabilitada o usaba otra selección. La respuesta utiliza la selección guardada; un corte de conexión permite reenviar el mismo recibo sin duplicarlo. El error real del motor sigue siendo un error, no una entrega completada.
+- Los procesos de comprobación tenían un límite que solo terminaba el padre. Un descendiente con tuberías abiertas podía mantener la espera. El ejecutor común limita tiempo y salida, termina el árbol de procesos y conserva el diagnóstico. Un tiempo agotado jamás se considera una prueba aprobada.
+- Git interpretaba CRLF como espacios sobrantes en entregas de Windows. La comprobación de formato reconoce CRLF y sigue rechazando espacios al final de línea y al final del archivo.
+
+## Archivos
+
+`scripts/educame-dashboard/run-command.mjs`, `implementation.mjs`, `codex.mjs`, `runner.mjs`, `chat.js`, `chat.mjs`, `queue-view.js` y la conexión de progreso en `scripts/educame-dashboard.mjs`. Pruebas de comandos, cola y navegador. No se modifican credenciales, cuentas, licencias, juegos ni despliegues del VPS.
+
+## Evidencia
+
+- Regresión real de proceso atascado: límite, diagnóstico, terminación del descendiente y ejecución del siguiente comando.
+- Entrega Git de ensayo con CRLF admitido y espacios sobrantes rechazados; avances de comprobación y revisión registrados.
+- Respuesta con catálogo caído, recarga, fallo de red y reenvío del mismo ID: Chromium de escritorio y WebKit móvil, con datos ficticios.
+- `npm.cmd test`: 244 aprobadas y una cancelada por su límite de 30 segundos durante pruebas simultáneas. La cancelada (`una entrega con fallos...`, en `educame-publication.test.cjs`) pasó sola en 16 segundos. Navegador: 4/4 aprobadas en repetición aislada; la primera ejecución concurrente tuvo un fallo de WebKit. No se aumentaron límites ni se eliminaron comprobaciones.
+- El cliente real de Codex reconoce la sesión local usando el nuevo ejecutor; no se envió un encargo de implementación adicional.
+- Pendiente del cierre: reunir el commit de cancelación de duplicados de Claude, repetir las comprobaciones pertinentes y cargar la versión conjunta al quedar libre el panel.

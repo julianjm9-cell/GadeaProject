@@ -258,7 +258,9 @@ export async function createDashboard({
   const privateMaterials = createPrivateMaterials({ directory, store, admin });
   const providers = createProviders({ codex, connections, apiKey, root: repositoryRoot, fetchImpl, store, images,
     runChecks: (cwd, commands) => implementation.runChecks(cwd, commands) });
-  const implementation = createImplementation(repositoryRoot, directory, providers, implementationOptions);
+  const implementation = createImplementation(repositoryRoot, directory, providers, {
+    ...implementationOptions, onProgress: (id, message) => runner.progress(id, message),
+  });
   // El editor de vídeo usa el primer motor local listo (Claude Haiku o el modelo recomendado de Codex) para el plan.
   async function videoEngine() {
     for (const [id, preferred] of [['claude-local', 'haiku'], ['codex', null]]) {
