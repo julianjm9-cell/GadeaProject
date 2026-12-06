@@ -223,6 +223,43 @@ for (const [name, engine, viewport] of [
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   });
 
+  test(`La etiqueta de Claude muestra el cuadro de límites con y sin datos en ${name}`, { timeout: 30000 }, async t => {
+    const directory = await mkdtemp(join(tmpdir(), 'educame-browser-'));
+    const server = await listen(t, directory, { codex: { status: async () => ({ ready: true }) } });
+    const browser = await engine.launch(name.startsWith('Chromium') ? { channel: 'msedge' } : {});
+    server.browserForTest = browser;
+    const page = await browser.newPage({ viewport });
+    page.setDefaultTimeout(8000);
+    const base = 'http://127.0.0.1:' + server.address().port;
+    const future = Math.floor(Date.now() / 1000) + 3600;
+    let limits = { checkedAt: new Date().toISOString(), windows: [
+      { name: 'five_hour', usedPercent: 22, resetsAt: future }, { name: 'seven_day', usedPercent: 41, resetsAt: future }] };
+    await page.route('**/api/claude-code/estado', route => route.fulfill({ json: { ready: true, message: 'Sesión activa', limits, usage: null, sessions: null } }));
+    await page.goto(base + '/');
+    const chip = page.locator('#claude-code-header-status'), tooltip = page.locator('#claude-quota-tooltip');
+    await page.getByRole('link', { name: 'Claude · 59 % disponible' }).waitFor();
+    assert.equal(await chip.getAttribute('title'), null);
+    await chip.hover();
+    await tooltip.waitFor({ state: 'visible' });
+    const text = await tooltip.textContent();
+    assert.match(text, /^Último dato · /);
+    assert.match(text, /Límite de 5 h · 78 % disponible · Se renueva el .*\nLímite semanal · 59 % disponible · Se renueva el /);
+    const bounds = await tooltip.boundingBox();
+    assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= viewport.width);
+    await chip.focus();
+    await page.keyboard.press('Escape');
+    await tooltip.waitFor({ state: 'hidden' });
+    await page.mouse.move(0, 0);
+    await chip.blur();
+    limits = null;
+    await page.reload();
+    await page.getByRole('link', { name: 'Claude · conectado' }).waitFor();
+    assert.equal(await chip.getAttribute('title'), null);
+    await chip.hover();
+    await tooltip.waitFor({ state: 'visible' });
+    assert.equal(await tooltip.textContent(), 'Límite de 5 h · Sin datos disponibles\nLímite semanal · Sin datos disponibles');
+  });
+
   test(`Motores API se conectan, cambian de modelo y conservan el encargo en ${name}`, { timeout: 35000 }, async t => {
     const directory = await mkdtemp(join(tmpdir(), 'educame-browser-'));
     let modelCalls = 0, messages = 0;
@@ -616,9 +653,10 @@ for (const [name, engine, viewport] of [
     });
     await page.goto(base + '/#entregas/cambio-ensayo');
     await page.getByRole('link', { name: 'Codex · 78 % disponible' }).waitFor();
-    const quotaTitle = await page.locator('#codex-quota-chip').getAttribute('title');
-    assert.match(quotaTitle, /Límite de 5 h · 78 % disponible · Se renueva el/);
-    assert.match(quotaTitle, /Límite semanal · 59 % disponible · Se renueva el/);
+    assert.equal(await page.locator('#codex-quota-chip').getAttribute('title'), null);
+    const quotaText = await page.locator('#codex-quota-tooltip').textContent();
+    assert.match(quotaText, /Límite de 5 h · 78 % disponible · Se renueva el/);
+    assert.match(quotaText, /Límite semanal · 59 % disponible · Se renueva el/);
     await page.getByRole('heading', { name: 'Encargos', exact: true }).waitFor();
     assert.equal(await page.locator('#delivery-dialog').isVisible(), false);
     const chip = page.locator('#codex-quota-chip'), tooltip = page.getByRole('tooltip');

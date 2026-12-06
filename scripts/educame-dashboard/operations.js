@@ -16,12 +16,13 @@ export function setupOperations({ api, element, button, feedback, openCommand })
   let hostinger;
   let statusQuery;
   let quotaQuery;
-  const quotaHint = $('codex-quota-chip').parentElement;
-  quotaHint.addEventListener('keydown', event => {
-    if (event.key === 'Escape') quotaHint.classList.add('dismissed');
-  });
-  quotaHint.addEventListener('pointerleave', () => quotaHint.classList.remove('dismissed'));
-  quotaHint.addEventListener('focusout', () => quotaHint.classList.remove('dismissed'));
+  for (const quotaHint of document.querySelectorAll('.quota-hint')) {
+    quotaHint.addEventListener('keydown', event => {
+      if (event.key === 'Escape') quotaHint.classList.add('dismissed');
+    });
+    quotaHint.addEventListener('pointerleave', () => quotaHint.classList.remove('dismissed'));
+    quotaHint.addEventListener('focusout', () => quotaHint.classList.remove('dismissed'));
+  }
   let confirmation;
   const dialog = $('operation-confirm');
   const confirmForm = dialog.querySelector('form');
@@ -264,7 +265,6 @@ export function setupOperations({ api, element, button, feedback, openCommand })
           (item.resetsAt ? 'Se renueva el ' + stamp(item.resetsAt * 1000) : 'Renovación sin fecha disponible');
       });
       if (windows.length && !result.limitsFresh) summary.unshift('Último dato · ' + stamp(result.limitsAt));
-      $('codex-quota-chip').title = summary.join('\n');
       $('codex-quota-tooltip').textContent = summary.join('\n');
       const nodes = windows.map(item => {
         const mins = item.durationMinutes;
