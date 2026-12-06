@@ -169,6 +169,7 @@ export function createPublication({ root, directory, store, implementation, read
         const delivery = await readDelivery(item.key);
         if (delivery.implementation?.commit !== item.commit) throw new OperationError(409, 'Una entrega cambió después de la comprobación.');
         const review = store.board().reviews[item.key];
+        if (review?.decision === 'descartada') throw new OperationError(409, 'Una entrega está descartada; quítala de la subida.');
         if (review?.decision === 'cambios' && review.date > plan.preparedAt) throw new OperationError(409, 'Se pidieron ajustes después de preparar la versión.');
       }
       let online = await remoteHead();

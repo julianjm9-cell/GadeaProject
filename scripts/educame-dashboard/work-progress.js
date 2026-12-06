@@ -11,6 +11,7 @@ export function deliveryStatus(delivery, board, attempt) {
     if (published) return ['Pendiente de fusión', 'pending'];
     if (['failed', 'attention'].includes(attempt?.state)) return ['Necesita atención', 'error'];
     if (review?.decision === 'cambios') return ['Cambios solicitados', 'pending'];
+    if (review?.decision === 'descartada') return ['Descartado', 'pending'];
     if (delivery.implementation && !delivery.implementation.verified) return ['Necesita atención', 'error'];
     if (delivery.implementation?.verified) return ['Subiendo a GitHub', 'pending'];
     if (approved) return [delivery.implementation ? 'Listo para publicar' : 'Revisado', 'ready'];
@@ -67,7 +68,7 @@ export function setupWorkProgress({ element, button, badge, openDelivery, upload
               preview.href = '/vista-encargo/' + delivery.id; preview.target = '_blank'; preview.rel = 'noopener';
               actions.append(preview);
             }
-            if (!board.pushes?.[delivery.key]?.integratedRevision && board.reviews[delivery.key]?.decision !== 'cambios') {
+            if (!board.pushes?.[delivery.key]?.integratedRevision && !['cambios', 'descartada'].includes(board.reviews[delivery.key]?.decision)) {
               actions.append(button('Subir', () => upload([delivery.key])));
             }
           } else actions.append(button('Ver resultado', () => openDelivery(delivery)));

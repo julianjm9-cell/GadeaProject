@@ -21,7 +21,7 @@ const states = {
   pendiente: ['Listo', 'pending'], espera: ['Espera un borrador', 'pending'], 'en curso': ['En curso', 'ready'],
   borrador: ['Borrador', 'ready'], fallido: ['Fallido', 'error'], bloqueado: ['Bloqueado', 'error'],
   completado: ['Completado', 'ready'], interrumpido: ['Interrumpido', 'pending'],
-  aprobada: ['Aprobado', 'ready'], cambios: ['Cambios solicitados', 'pending'],
+  aprobada: ['Aprobado', 'ready'], cambios: ['Cambios solicitados', 'pending'], descartada: ['Descartado', 'pending'], cancelado: ['Quitado de la cola', 'pending'],
 };
 const taskForm = document.querySelector('#task-form');
 const linkForm = document.querySelector('#link-form');

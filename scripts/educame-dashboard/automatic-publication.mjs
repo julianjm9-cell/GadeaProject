@@ -50,6 +50,10 @@ export function createAutomaticPublication({ store, publication, readDelivery })
             save(task.id, { state: 'attention', message: 'El encargo necesita una corrección. Su copia está conservada.' });
             continue;
           }
+          if (store.board().reviews[deliveryKey]?.decision === 'descartada') {
+            save(task.id, { state: 'attention', message: 'Descartado desde Encargos; no se sube.' });
+            continue;
+          }
           if (store.board().reviews[deliveryKey]?.decision === 'cambios') {
             save(task.id, { state: 'attention', message: 'Se han pedido ajustes para este encargo.' });
             continue;
