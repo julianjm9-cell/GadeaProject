@@ -76,7 +76,7 @@ const assets = new Map([
 const appIcons = new Set(['profesor-simple-v2.png', 'eso-simple-v2.png', 'ingles-simple.png', 'diplomator-simple-v2.png',
   'u25-simple.png', 'facturas.svg', 'hazlotu-logo.png']);
 const kinds = ['App', 'Repositorio', 'Red social', 'Otro'];
-const decisions = ['aprobada', 'cambios'];
+const decisions = ['aprobada', 'cambios', 'descartada'];
 const fixture = JSON.parse(await readFile(new URL('./educame-agents.example.json', import.meta.url), 'utf8'));
 const initialLinks = [
   { id: 'profesor', name: 'Profesor Particular', kind: 'App', url: 'https://educame.tech/profesor-particular' },
@@ -846,7 +846,9 @@ export async function createDashboard({
         if (typeof key !== 'string' || !decisions.includes(decision) || typeof note !== 'string' || note.length > 2000) {
           throw new PanelError(400, 'Revisa la decisión y la nota.');
         }
-        const delivery = (await deliveries()).find(item => item.key === key && ['borrador', 'completado'].includes(item.status));
+        // «descartada» retira de pendientes un intento sustituido, aunque se interrumpiera; su copia se conserva.
+        const reviewable = ['borrador', 'completado', ...(decision === 'descartada' ? ['interrumpido', 'fallido', 'bloqueado'] : [])];
+        const delivery = (await deliveries()).find(item => item.key === key && reviewable.includes(item.status));
         if (!delivery) throw new PanelError(404, 'La entrega no está disponible para revisar.');
         if (commit !== undefined && commit !== delivery.implementation?.commit) throw new PanelError(409, 'La entrega cambió. Ábrela de nuevo.');
         const updated = await changeBoard(revision, current => ({

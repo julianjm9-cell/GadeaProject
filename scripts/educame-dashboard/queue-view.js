@@ -15,7 +15,9 @@ export function queueEntries(state, messages = []) {
     const external = job?.externalCompletion;
     const resolved = /^[a-f0-9]{40}$/.test(external?.revision || '') && typeof external.summary === 'string';
     let status = 'queued', detail = 'Empezará automáticamente cuando llegue su turno.';
+    const review = state.board.reviews?.[delivery?.key || 'implementacion/' + task.id];
     if (batch.cancelled) { status = 'cancelled'; detail = 'Quitado de la cola sin ejecutarse.'; }
+    else if (review?.decision === 'descartada' && !uploaded) { status = 'cancelled'; detail = 'Descartado. Su copia sigue guardada en Cambios.'; }
     else if (resolved) { status = 'completed'; detail = external.summary + ' · GitHub ' + external.revision.slice(0, 7); }
     else if (uploaded) { status = push.undoneRevision ? 'undone' : 'completed'; detail = push.undoneRevision ? 'Se ha deshecho esta subida.' : 'Guardado en GitHub · ' + push.integratedRevision.slice(0, 7); }
     else if (['failed', 'attention'].includes(attempt?.state)) { status = 'attention'; detail = attempt.message; }
@@ -47,11 +49,11 @@ export function queueEntries(state, messages = []) {
   return entries.sort((a, b) => order[a.status] - order[b.status] || (b.at || '').localeCompare(a.at || ''));
 }
 
-export function renderQueue({ state, messages, host, element, button, respond, retry, resume, retryMessage, adjust, openReport, retryWithClaude, cancel, scope = '' }) {
+export function renderQueue({ state, messages, host, element, button, respond, retry, resume, retryMessage, adjust, openReport, retryWithClaude, cancel, discard, scope = '' }) {
   const expanded = new Set([...host.querySelectorAll('article[data-order-id]')]
     .filter(card => card.querySelector('details')?.open).map(card => card.dataset.orderId));
   const labels = { queued: 'En cola', running: 'En curso', publishing: 'Subiendo a GitHub', completed: 'Completado',
-    question: 'Necesita tu respuesta', attention: 'Necesita atención', undone: 'Deshecho', cancelled: 'Quitado' };
+    question: 'Necesita tu respuesta', attention: 'Necesita atención', undone: 'Deshecho', cancelled: 'Retirado' };
   const entries = queueEntries(state, messages).filter(row => !scope || row.source?.scope === scope);
   for (const [id, statuses] of [['queue-waiting', ['queued']], ['queue-active', ['running', 'publishing']], ['queue-done', ['completed']]]) {
     document.getElementById(id).textContent = entries.filter(row => statuses.includes(row.status)).length;
@@ -93,6 +95,7 @@ export function renderQueue({ state, messages, host, element, button, respond, r
     else if (['attention', 'completed'].includes(row.status) && row.delivery?.implementation && !row.delivery.externalCompletion) actions.append(button('Pedir ajuste', () => adjust(row.delivery)));
     else if (row.status === 'attention' && row.source && !row.source.answeredBy) actions.append(button('Pedir ajuste', () => respond(row.source)));
     // Si Codex no pudo terminar (sin crédito, sandbox…), el mismo encargo se repite con Claude Code.
+    if (discard && row.status === 'attention' && row.delivery?.key) actions.append(button('Descartar', () => discard(row.delivery)));
     if (cancel && row.status === 'queued' && row.batch?.state === 'queued') actions.append(button('Quitar de la cola', () => cancel(row.batch.id)));
     // Un solo reintento: si ya hay un mensaje de Claude con el mismo encargo vivo, no se ofrece otro.
     const retried = (messages || []).some(item => item.provider === 'claude-local' && item.text === row.title && item.state !== 'error');

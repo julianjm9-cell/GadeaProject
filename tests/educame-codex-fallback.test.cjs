@@ -73,5 +73,15 @@ test('la cola oculta preguntas respondidas y ofrece repetir con Claude lo que Co
   assert.deepEqual(cancelled, ['b2']);
   const gone = queueEntries({ ...state, batches: [{ ...queuedBatch, state: 'finished', cancelled: true }] }, []);
   assert.equal(gone[0].status, 'cancelled');
+
+  // Un intento sustituido se puede descartar y deja de pedir atención.
+  const delivery = { id: 't1', key: 'implementacion/t1', mode: 'implementacion', status: 'borrador', error: 'Codex interrumpió el encargo.' };
+  const withDelivery = { ...state, history: [delivery] };
+  const discarded = [];
+  renderQueue({ state: withDelivery, messages, host, element, button, respond() {}, adjust() {}, discard: item => discarded.push(item.key) });
+  host.cards[0].children.find(child => child.className === 'actions').children.find(item => item.label === 'Descartar').handler();
+  assert.deepEqual(discarded, ['implementacion/t1']);
+  const reviewed = { ...withDelivery, board: { pushes: {}, reviews: { 'implementacion/t1': { decision: 'descartada' } } } };
+  assert.equal(queueEntries(reviewed, messages)[0].status, 'cancelled');
   delete global.document;
 });
