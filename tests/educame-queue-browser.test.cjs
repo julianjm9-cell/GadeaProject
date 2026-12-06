@@ -47,12 +47,14 @@ for(const [name,engine,viewport] of [['Chromium',chromium,{width:1440,height:100
   t.after(async()=>{await new Promise(resolve=>server.close(resolve));await rm(directory,{recursive:true,force:true});});
   const browser=await engine.launch(name==='Chromium'?{channel:'msedge'}:{});t.after(()=>browser.close());
   const page=await browser.newPage({viewport}),errors=[];page.on('pageerror',e=>errors.push(e.message));
-  const submitted=[];
-  await page.route('**/api/chat',async route=>{if(route.request().method()!=='POST')return route.continue();submitted.push(route.request().postDataJSON().id);if(submitted.length===1){await route.fetch();return route.abort();}return route.continue();});
+  const submitted=[];let initialDisconnected=false;
+  await page.route('**/api/chat',async route=>{if(route.request().method()!=='POST'){if(!initialDisconnected){initialDisconnected=true;return route.abort();}return route.continue();}submitted.push(route.request().postDataJSON().id);if(submitted.length===1){await route.fetch();return route.abort();}return route.continue();});
   const base='http://127.0.0.1:'+server.address().port;
   await page.goto(base+'/#agentes/publicar');
   await page.getByRole('heading',{name:'Encargos',exact:true}).waitFor();
   assert.equal(new URL(page.url()).hash,'#chat');
+  await page.waitForFunction(()=>!document.querySelector('#chat-form [type=submit]').disabled);
+  assert.equal(await page.locator('#chat-form .form-message').isVisible(),false,'la reconexión borra su aviso sin recargar la página');
   const input=page.getByLabel('¿Qué quieres hacer?');await input.fill('Explícame el sistema de cola de Inglés');
   await page.reload();await page.getByRole('button',{name:'Añadir a la cola',exact:true}).waitFor({state:'visible'});
   await page.waitForFunction(()=>!document.querySelector('#chat-form [type=submit]').disabled);

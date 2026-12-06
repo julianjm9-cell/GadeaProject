@@ -24,6 +24,7 @@ export function setupChat({ api, element, button, feedback, formMessage, getStat
   let uploading = false;
   let attachments;
   let loading;
+  let loadError;
   let timer;
   let publications;
   let replyTo;
@@ -89,7 +90,6 @@ export function setupChat({ api, element, button, feedback, formMessage, getStat
   const visible = () => !$('chat-title').closest('[data-page]').hidden;
   const isWorking = () => snapshot?.messages.some(item => item.state === 'working');
   const queued = () => snapshot?.messages.filter(item => item.state === 'queued').length || 0;
-  const hasPending = () => isWorking() || queued() > 0;
   function controls() {
     const strip = $('chat-context');
     strip.hidden = !scope;
@@ -169,9 +169,14 @@ export function setupChat({ api, element, button, feedback, formMessage, getStat
   }
 
   function load() {
-    if (!loading) loading = api('/api/chat').then(render).catch(error => {
+    if (!loading) loading = api('/api/chat').then(data => {
+      if (loadError && form.querySelector('.form-message')?.textContent === loadError) formMessage(form);
+      loadError = undefined;
+      render(data);
+    }).catch(error => {
+      loadError = error.message;
       formMessage(form, error.message);
-      if (visible() && hasPending()) timer = setTimeout(load, 2400);
+      if (visible()) timer = setTimeout(load, 2400);
     }).finally(() => { loading = null; });
     return loading;
   }
