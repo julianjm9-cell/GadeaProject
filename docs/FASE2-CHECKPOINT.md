@@ -2,6 +2,8 @@
 
 **Corte: 4 de diciembre de 2026. Codex, incorporando el trabajo y el informe de Claude.**
 
+**Actualización del 6 de diciembre:** consultar el [inventario de fase 2 y herramientas](FASE2-INVENTARIO-Y-HERRAMIENTAS-2026-12-06.md) para el estado posterior, los enlaces del propietario, las capacidades reales de los agentes y las prioridades reconciliadas. Los datos operativos de este corte histórico no acreditan el estado actual. La consulta del 6/12 encuentra GitHub/local en `a9925d7` y Hostinger en una revisión anterior.
+
 Este es el punto de entrada para el propietario y ambos asistentes. Distingue lo comprobado, lo pendiente y las propuestas. **Escribir una propuesta aquí no instala una herramienta ni activa una automatización.** El [informe de Claude](fase2-informe.md) se conserva como antecedente; algunos de sus pendientes quedaron resueltos después de redactarlo.
 
 ## 1. Dónde estamos, en lenguaje sencillo
@@ -107,7 +109,7 @@ Estados contrastados con el registro del servidor y su disponibilidad pública. 
 | F1-04 | Configuración | **SMTP pendiente, confirmado ahora por el VPS.** Alta por correo y recuperación por enlace desactivadas. | Configurar remitente y transporte; probar entrega, enlace caducado y recuperación con buzón de ensayo. Google y cuentas existentes siguen disponibles. |
 | F1-05 | Acción prioritaria | **Postiz corre `v2.26.0`; el fabricante recomienda `v2.26.1` por seguridad.** | Copia, actualización acotada y comprobación de login, API, canales y restauración. No se actualizó durante esta auditoría. [Aviso oficial](https://github.com/gitroomhq/postiz-app/releases/tag/v2.26.1). |
 | F1-06 | Configuración | Postiz accesible, pero clientes OAuth Instagram/Facebook/TikTok/YouTube sin configurar y cero canales autorizados. | Autorizar cuentas y asignarlas a cada app; publicar una pieza expresamente aprobada y guardar recibo. Buffer conserva una conexión anterior; no prueba el alta de estas redes en Postiz. |
-| F1-07 | Validación | Checklist de paridad de 13 pantallas sin marcar. | Recorrer [rediseno-paridad.md](rediseno-paridad.md), corregir referencias antiguas y registrar evidencia. Casillas vacías no son por sí mismas 13 fallos; tampoco permiten declarar revisado todo el rediseño. |
+| F1-07 | Cerrado posteriormente | Claude registra el cierre de paridad en el [relevo del reparto](relevos/fase2-reparto-claude.md), con pruebas. | Conservar [rediseno-paridad.md](rediseno-paridad.md) y comprobar regresiones en cambios nuevos; no relanzar el pendiente histórico de trece pantallas. |
 | F1-08 | Validación | Copias del VPS y ensayo de restauración aislada existentes. No consta restauración completa ensayada del entorno privado de LA TERRAZA. | Restaurar cola, adjuntos, memoria y conexiones en entorno de ensayo; comprobar claves de descifrado y ausencia de duplicados. Añadir copia fuera del equipo/VPS si no existe. |
 | F1-09 | Validación | El propietario comunicó que las apps funcionaban. Persisten notas antiguas sobre Google, micrófono, OCR y dispositivos reales. | No repetirlas como fallos actuales: consolidar su prueba aceptada y registrar una sesión breve en iPhone/iPad real y medios reales de Inglés. WebKit automatizado no es un iPhone físico. |
 | F1-10 | Editorial | No hay certificación docente externa de todos los bancos de preguntas. | Muestreo por nivel/asignatura con docente; registrar preguntas ambiguas, explicaciones y variantes válidas. Abrir catálogos no sustituye esa revisión. |
@@ -115,7 +117,7 @@ Estados contrastados con el registro del servidor y su disponibilidad pública. 
 | F1-12 | Operación comercial | No consta medición de carga ni presupuesto efectivo de proveedores para crecimiento amplio. | Definir alertas, coste por tarea, tarifas y ensayo gradual. El presupuesto informado de IA es 0: no interpretarlo como un límite de gasto ya aplicado por el proveedor. |
 | F1-13 | Decisión comercial | Condiciones de venta, soporte, responsables y documentación de privacidad dependen de la oferta real. | Completar datos del negocio antes de cobrar o hacer promesas comerciales; los textos técnicos no prueban esos acuerdos. |
 
-La salud actual es buena, pero **no sería correcto afirmar que no queda absolutamente nada**: correo y autorización social son pendientes reales; paridad, restauración local y validación de producto son deudas de evidencia; otras ideas pertenecen a la fase 2.
+La salud del corte es buena, pero **no sería correcto afirmar que no queda absolutamente nada**: correo y autorización social necesitan cierre; restauración local y validación de producto necesitan evidencia. La paridad se cerró posteriormente en el relevo de Claude; otras ideas pertenecen a la fase 2. Contrastar estos estados con la actualización del 6 de diciembre antes de abrir encargos.
 
 ### Tus ideas anteriores que siguen siendo propuestas
 
@@ -198,7 +200,7 @@ Cada skill debe indicar **cuándo usarla, qué conserva, archivos permitidos, co
 
 ## 10. Cómo automatizar sin volver al caos
 
-El workflow de calidad se activa con `push`, PR o manualmente; **no tiene programación nocturna configurada**. Las propuestas antiguas de «pruebas diarias» no deben leerse como algo activo.
+El workflow de calidad se activa con `push`, PR, manualmente y, tras la entrega de Claude, con una programación diaria a las **02:30 UTC** (`30 2 * * *`): 03:30 en Madrid en invierno y 04:30 en verano. Solo informa; no despliega. Hay que consultar el resultado de cada ejecución, no deducirlo de que el horario esté configurado.
 
 | Trabajo | Dónde | Primer resultado |
 | --- | --- | --- |

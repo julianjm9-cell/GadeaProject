@@ -2,6 +2,8 @@
 
 Actualizado el 4 de diciembre de 2026 (Claude). Qué tiene instalado cada agente, para qué sirve y qué falta que haga el propietario.
 
+**Comprobación de Codex, 6 de diciembre:** los siete plugins de proyecto figuran instalados y habilitados en Claude Code. Eso no garantiza acceso desde un trabajador de LA TERRAZA: los adaptadores CLI delimitan configuración y herramientas. Probar cada capacidad desde la cola antes de darla por disponible. La [selección de herramientas y plan actualizado](FASE2-INVENTARIO-Y-HERRAMIENTAS-2026-12-06.md) recoge esta diferencia y el ensayo propuesto.
+
 ## Vocabulario en una línea
 
 - **Skill**: receta escrita (`SKILL.md`) que el agente lee cuando la tarea encaja. No da acceso a nada nuevo.
