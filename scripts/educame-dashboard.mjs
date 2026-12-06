@@ -25,7 +25,7 @@ import { createContentCatalog } from './educame-dashboard/content-catalog.mjs';
 import { createPrivateMaterials } from './educame-dashboard/private-materials.mjs';
 import { createKnowledge } from './educame-dashboard/knowledge.mjs';
 import { createSoftware, SoftwareError } from './educame-dashboard/software.mjs';
-import { createPending, PendingError, pendingGuide, blocks as pendingBlocks } from './educame-dashboard/pending.mjs';
+import { createPending, PendingError, pendingGuide, blocks as pendingBlocks, kinds as pendingKinds, owners as pendingOwners, priorities as pendingPriorities } from './educame-dashboard/pending.mjs';
 import { createProviders } from './educame-dashboard/api-agent.mjs';
 import { createClaudeLogs } from './educame-dashboard/claude-logs.mjs';
 import { createVideoEditor, openaiTranscriber } from './educame-dashboard/video-editor.mjs';
@@ -866,7 +866,7 @@ export async function createDashboard({
         }));
         return json(200, updated);
       }
-      if (request.method === 'GET' && path === '/api/pendientes') return json(200, { items: pending.list(), blocks: pendingBlocks, guide: pendingGuide });
+      if (request.method === 'GET' && path === '/api/pendientes') return json(200, { items: pending.list(), blocks: pendingBlocks, kinds: pendingKinds, owners: pendingOwners, priorities: pendingPriorities, guide: pendingGuide });
       const pendingId = path.match(/^\/api\/pendientes\/([\w-]{1,80})$/)?.[1];
       if ((request.method === 'POST' && path === '/api/pendientes') || (request.method === 'PUT' && pendingId)) {
         if (request.headers.origin !== origin) throw new PanelError(403, 'Guarda pendientes desde LA TERRAZA.');

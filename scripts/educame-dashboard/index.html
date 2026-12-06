@@ -26,7 +26,7 @@
       <div class="nav-cluster"><p class="nav-group">Espacio de trabajo</p>
         <a href="#inicio" data-icon="home">Inicio</a>
         <a href="#chat" data-icon="sparkles">Encargos</a>
-        <a href="#pendientes" data-icon="book">Pendientes</a>
+        <a href="#pendientes" data-icon="check">Pendientes</a>
       </div>
       <div class="nav-cluster"><p class="nav-group">Productos</p>
         <a href="#apps" data-icon="apps">Apps</a>
@@ -598,21 +598,48 @@
 
 
     <section data-page="pendientes" aria-labelledby="pending-title" hidden>
-      <div class="page-heading"><h1 id="pending-title">Pendientes</h1></div>
-      <p>Guarda ideas y organiza el siguiente paso. Esta lista no ejecuta encargos.</p>
-      <details class="card pending-compose"><summary>Consultar plan, herramientas y seis meses</summary><div id="pending-guide"></div></details>
-      <details class="card pending-compose"><summary>Añadir o editar pendiente</summary>
-        <form id="pending-form">
-          <label>Título<input name="title" required maxlength="160"></label>
-          <label>Detalle<textarea name="detail" maxlength="6000" rows="4"></textarea></label>
-          <div class="pending-fields"><label>Bloque<select name="block" aria-label="Bloque" required><option value="">Elige un bloque</option></select></label><label>Estado<select name="status" aria-label="Estado"><option value="pending">Pendiente</option><option value="later">Para después</option><option value="done">Completado</option></select></label></div>
-          <div class="actions"><button class="button primary" type="submit">Guardar pendiente</button><button class="button" type="button" id="pending-cancel" hidden>Cancelar edición</button></div>
+      <div class="page-heading heading-actions pending-heading">
+        <div><h1 id="pending-title">Pendientes</h1><p class="muted">Todo lo que queda de la fase 2, agrupado por áreas. Esta lista organiza: no lanza encargos.</p></div>
+        <button class="button primary icon-label" data-icon="plus" type="button" id="pending-add">Añadir pendiente</button>
+      </div>
+      <section class="card pending-summary" aria-label="Resumen de avance">
+        <div class="pending-progress">
+          <div class="pending-progress-text"><strong id="pending-percent">0 %</strong><span id="pending-count" role="status">Cargando…</span></div>
+          <div class="pending-bar" aria-hidden="true"><span id="pending-bar-fill"></span></div>
+        </div>
+        <div class="pending-stats" id="pending-stats"></div>
+      </section>
+      <section class="card pending-mine" id="pending-mine" aria-labelledby="pending-mine-title" hidden>
+        <div class="card-heading"><div><h2 id="pending-mine-title">Lo que te toca a ti</h2><p class="muted">Pasos que solo puedes dar tú. Márcalos al terminarlos.</p></div></div>
+        <ul class="pending-mine-list" id="pending-mine-list"></ul>
+      </section>
+      <div class="pending-toolbar">
+        <div class="pending-tabs" id="pending-tabs" role="group" aria-label="Tipo de pendiente"></div>
+        <form id="pending-filters" class="pending-filter-fields" role="search">
+          <label class="pending-search">Buscar<input name="search" type="search" placeholder="Juegos, SEO, agentes…"></label>
+          <label>Estado<select name="status" aria-label="Filtrar por estado"><option value="open">Por hacer</option><option value="">Todos</option><option value="pending">Pendientes</option><option value="later">Para después</option><option value="done">Completados</option></select></label>
+          <label>Responsable<select name="owner" aria-label="Filtrar por responsable"><option value="">Todos</option></select></label>
         </form>
-      </details>
-      <p id="pending-message" role="status"></p>
-      <form id="pending-filters" class="pending-fields"><label>Buscar<input name="search" type="search" placeholder="Juegos, SEO, agentes…"></label><label>Bloque<select name="block"><option value="">Todos los bloques</option></select></label><label>Estado<select name="status"><option value="">Todos</option><option value="pending">Pendientes</option><option value="later">Para después</option><option value="done">Completados</option></select></label></form>
-      <p id="pending-count" role="status"></p>
-      <div id="pending-list" class="pending-grid"></div>
+      </div>
+      <p id="pending-message" class="pending-message" role="status"></p>
+      <div id="pending-list" class="pending-groups"></div>
+      <details class="card pending-plan"><summary><span class="icon-label" data-icon="book">Plan completo de la fase 2</span><small>Informe con herramientas, equipo y seis meses</small></summary><div id="pending-guide"></div></details>
+      <dialog id="pending-dialog" aria-labelledby="pending-dialog-title">
+        <form id="pending-form" method="dialog">
+          <h2 id="pending-dialog-title">Añadir pendiente</h2>
+          <label>Título<input name="title" required maxlength="160" autocomplete="off"></label>
+          <label>Detalle<textarea name="detail" maxlength="6000" rows="4"></textarea></label>
+          <div class="pending-form-grid">
+            <label>Tipo<select name="kind" aria-label="Tipo"></select></label>
+            <label>Área<select name="block" aria-label="Área" required></select></label>
+            <label>Responsable<select name="owner" aria-label="Responsable"></select></label>
+            <label>Prioridad<select name="priority" aria-label="Prioridad"></select></label>
+            <label>Estado<select name="status" aria-label="Estado"><option value="pending">Pendiente</option><option value="later">Para después</option><option value="done">Completado</option></select></label>
+          </div>
+          <p class="form-message" role="alert" hidden></p>
+          <div class="actions"><button class="button" type="button" id="pending-cancel">Cancelar</button><button class="button primary" type="submit">Guardar pendiente</button></div>
+        </form>
+      </dialog>
     </section>
     <section data-page="software" aria-labelledby="software-title" hidden>
       <div class="page-heading"><h1 id="software-title">Software interesante</h1></div>

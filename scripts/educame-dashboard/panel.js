@@ -727,7 +727,7 @@ document.querySelector('.skip-content').addEventListener('click', event => {
 mountIcons();
 const theory = setupTheory({ element });
 const software = setupSoftware({ api, element, formMessage });
-const pending = setupPending({ api, element });
+const pending = setupPending({ api, element, formMessage });
 const memory = setupMemory({ api, getState: () => state, setBoard: board => { state.board = board; render(); },
   element, button, selectOption, feedback, formMessage });
 workspace = setupWorkspace({ agents, element, button, api, feedback, formMessage, selectOption, badge, saveBoard, refresh,
