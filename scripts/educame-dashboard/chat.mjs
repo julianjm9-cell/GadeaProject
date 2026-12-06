@@ -55,7 +55,7 @@ export function createChat({ store, codex, providers, runner, implementation, re
             const push = store.board().pushes?.['implementacion/' + proposal.taskId];
             return push?.commit === proposal.commit && push.integratedRevision;
           });
-          const next = { state: done ? (proposals.length ? 'proposal' : 'error') : 'working',
+          const next = batch?.cancelled ? { state: 'answer', reply: 'Quitado de la cola sin ejecutarse.', waiting: false, proposals: [] } : { state: done ? (proposals.length ? 'proposal' : 'error') : 'working',
             progress: ids.map(id => ({ id, app: row.plan.tasks.find(task => task.id === id)?.app,
               request: row.plan.tasks.find(task => task.id === id)?.encargo,
               status: jobs[id]?.status || 'pendiente', error: jobs[id]?.error })),

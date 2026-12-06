@@ -58,5 +58,20 @@ test('la cola oculta preguntas respondidas y ofrece repetir con Claude lo que Co
   assert.ok(retry, 'aparece el botón');
   retry.handler();
   assert.deepEqual(calls, ['Añade la sección Software interesante a LA TERRAZA'], 'se repite el encargo completo, no solo «en la terraza»');
+
+  // Pulsar dos veces no crea duplicados: con un reintento vivo de Claude ya no se ofrece otro.
+  const retrying = [...messages, { id: 'c', state: 'working', provider: 'claude-local', text: 'Añade la sección Software interesante a LA TERRAZA', batchId: 'b2', at: '2026-12-04T23:00:00Z' }];
+  const queuedBatch = { id: 'b2', mode: 'implementacion', engine: 'claude-local', state: 'queued', queuedAt: '2026-12-04T23:00:00Z',
+    tasks: [{ id: 't2', app: 'control', agente: 'codex', encargo: 'Añade la sección Software interesante a LA TERRAZA' }], jobs: { t2: { status: 'pendiente' } } };
+  const cancelled = [];
+  renderQueue({ state: { ...state, batches: [queuedBatch, batch] }, messages: retrying, host, element, button, respond() {}, adjust() {},
+    retryWithClaude: () => {}, cancel: id => cancelled.push(id) });
+  const labels = host.cards.map(card => (card.children.find(child => child.className === 'actions')?.children || []).map(item => item.label));
+  assert.ok(!labels.flat().includes('Repetir con Claude'), 'no se ofrece un segundo reintento');
+  const quitar = host.cards[labels.findIndex(list => list.includes('Quitar de la cola'))].children.find(child => child.className === 'actions').children[0];
+  quitar.handler();
+  assert.deepEqual(cancelled, ['b2']);
+  const gone = queueEntries({ ...state, batches: [{ ...queuedBatch, state: 'finished', cancelled: true }] }, []);
+  assert.equal(gone[0].status, 'cancelled');
   delete global.document;
 });

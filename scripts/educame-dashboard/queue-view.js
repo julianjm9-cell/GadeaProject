@@ -15,7 +15,8 @@ export function queueEntries(state, messages = []) {
     const external = job?.externalCompletion;
     const resolved = /^[a-f0-9]{40}$/.test(external?.revision || '') && typeof external.summary === 'string';
     let status = 'queued', detail = 'Empezará automáticamente cuando llegue su turno.';
-    if (resolved) { status = 'completed'; detail = external.summary + ' · GitHub ' + external.revision.slice(0, 7); }
+    if (batch.cancelled) { status = 'cancelled'; detail = 'Quitado de la cola sin ejecutarse.'; }
+    else if (resolved) { status = 'completed'; detail = external.summary + ' · GitHub ' + external.revision.slice(0, 7); }
     else if (uploaded) { status = push.undoneRevision ? 'undone' : 'completed'; detail = push.undoneRevision ? 'Se ha deshecho esta subida.' : 'Guardado en GitHub · ' + push.integratedRevision.slice(0, 7); }
     else if (['failed', 'attention'].includes(attempt?.state)) { status = 'attention'; detail = attempt.message; }
     else if (attempt?.state === 'uploading') { status = 'publishing'; detail = 'Comprobando e integrando los cambios para subirlos a GitHub.'; }
@@ -42,15 +43,15 @@ export function queueEntries(state, messages = []) {
         ({ queued: 'queued', working: 'running', question: 'question', error: 'attention', answer: 'completed' })[message.state] || 'attention',
       detail: message.reply || (message.state === 'queued' ? 'Mensaje guardado en la cola.' : 'Entendiendo tu petición…') });
   }
-  const order = { running: 0, publishing: 0, question: 1, attention: 2, queued: 3, completed: 4, undone: 4 };
+  const order = { running: 0, publishing: 0, question: 1, attention: 2, queued: 3, completed: 4, undone: 4, cancelled: 5 };
   return entries.sort((a, b) => order[a.status] - order[b.status] || (b.at || '').localeCompare(a.at || ''));
 }
 
-export function renderQueue({ state, messages, host, element, button, respond, retry, resume, retryMessage, adjust, openReport, retryWithClaude, scope = '' }) {
+export function renderQueue({ state, messages, host, element, button, respond, retry, resume, retryMessage, adjust, openReport, retryWithClaude, cancel, scope = '' }) {
   const expanded = new Set([...host.querySelectorAll('article[data-order-id]')]
     .filter(card => card.querySelector('details')?.open).map(card => card.dataset.orderId));
   const labels = { queued: 'En cola', running: 'En curso', publishing: 'Subiendo a GitHub', completed: 'Completado',
-    question: 'Necesita tu respuesta', attention: 'Necesita atención', undone: 'Deshecho' };
+    question: 'Necesita tu respuesta', attention: 'Necesita atención', undone: 'Deshecho', cancelled: 'Quitado' };
   const entries = queueEntries(state, messages).filter(row => !scope || row.source?.scope === scope);
   for (const [id, statuses] of [['queue-waiting', ['queued']], ['queue-active', ['running', 'publishing']], ['queue-done', ['completed']]]) {
     document.getElementById(id).textContent = entries.filter(row => statuses.includes(row.status)).length;
@@ -92,7 +93,10 @@ export function renderQueue({ state, messages, host, element, button, respond, r
     else if (['attention', 'completed'].includes(row.status) && row.delivery?.implementation && !row.delivery.externalCompletion) actions.append(button('Pedir ajuste', () => adjust(row.delivery)));
     else if (row.status === 'attention' && row.source && !row.source.answeredBy) actions.append(button('Pedir ajuste', () => respond(row.source)));
     // Si Codex no pudo terminar (sin crédito, sandbox…), el mismo encargo se repite con Claude Code.
-    if (retryWithClaude && row.status === 'attention' && (row.batch?.engine || row.source?.provider || 'codex') === 'codex') actions.append(button('Repetir con Claude', () => retryWithClaude(row)));
+    if (cancel && row.status === 'queued' && row.batch?.state === 'queued') actions.append(button('Quitar de la cola', () => cancel(row.batch.id)));
+    // Un solo reintento: si ya hay un mensaje de Claude con el mismo encargo vivo, no se ofrece otro.
+    const retried = (messages || []).some(item => item.provider === 'claude-local' && item.text === row.title && item.state !== 'error');
+    if (retryWithClaude && !retried && row.status === 'attention' && (row.batch?.engine || row.source?.provider || 'codex') === 'codex') actions.append(button('Repetir con Claude', () => retryWithClaude(row)));
     const draft = row.delivery?.draft;
     const result = draft?.entrega || draft?.resumen;
     if (result || row.delivery?.checks?.length || draft?.comprobaciones?.length || draft?.pendientes?.length) {

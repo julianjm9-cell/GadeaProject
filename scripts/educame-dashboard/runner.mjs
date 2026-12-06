@@ -19,8 +19,8 @@ function running(pid) {
 
 export function publicBatch(batch) {
   if (!batch) return null;
-  const { id, mode, engine, startedAt, finishedAt, state, tasks, jobs, error, agents, queuedAt, providerModel, automaticPublication } = batch;
-  return { id, mode, engine, providerModel, startedAt, finishedAt, state, automaticPublication, running: state === 'running',
+  const { id, mode, engine, startedAt, finishedAt, state, tasks, jobs, error, agents, queuedAt, providerModel, automaticPublication, cancelled } = batch;
+  return { id, mode, engine, providerModel, startedAt, finishedAt, state, automaticPublication, ...(cancelled ? { cancelled: true } : {}), running: state === 'running',
     queuedAt, tasks: tasks.map(({ id, agente, encargo, app, despues, continuar, attachments }) => ({ id, agente, encargo, app, despues, continuar, ...(attachments?.length ? { attachments } : {}), agentName: (agents?.[agente] || defaultAgents[agente])?.name })), jobs, error };
 }
 
@@ -196,7 +196,21 @@ export function createRunner(store, directory, { model, readiness, generator, ba
     return pumping;
   }
 
-  return { start, resume, pump, output, latest: () => publicBatch(reconcile()),
+  // Retira un lote que aún espera turno (p. ej. un duplicado). Lo que ya empezó no se toca.
+  function cancel(id) {
+    return publicBatch(store.transaction(() => {
+      const batch = store.batch(id);
+      if (!batch) throw new RunnerError(404, 'No se encuentra el lote.');
+      if (batch.cancelled) return batch;
+      if (batch.state !== 'queued') throw new RunnerError(409, 'Ese encargo ya ha empezado. Solo se pueden quitar los que esperan turno.');
+      Object.assign(batch, { state: 'finished', cancelled: true, finishedAt: new Date().toISOString(),
+        jobs: Object.fromEntries(batch.tasks.map(task => [task.id, { status: 'cancelado' }])) });
+      store.update(batch);
+      return batch;
+    }));
+  }
+
+  return { start, resume, pump, cancel, output, latest: () => publicBatch(reconcile()),
     close() { closed = true; },
     queued: () => all().filter(batch => batch.state === 'queued').map(publicBatch),
     recent: () => store.recent().map(publicBatch), async wait() { await pumping; await active; } };

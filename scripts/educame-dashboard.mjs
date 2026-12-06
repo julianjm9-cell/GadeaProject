@@ -825,6 +825,12 @@ export async function createDashboard({
           qualityRequired: qualityRequired === true || (automaticPublication && mode === 'implementacion'), tasks: selected, revision: queued ? revision : agentRevision,
           consumeQueue: queued && consumeQueue === true, enqueue: true }));
       }
+      if (request.method === 'POST' && path === '/api/encargos/quitar') {
+        if (request.headers.origin !== origin) throw new PanelError(403, 'Usa LA TERRAZA para quitar encargos.');
+        const { id } = await bodyJson(request);
+        if (typeof id !== 'string' || !/^[a-f0-9]{64}$/.test(id)) throw new PanelError(400, 'Encargo no válido.');
+        return json(200, runner.cancel(id));
+      }
       if (request.method === 'POST' && path === '/api/encargos/retomar') {
         const { id } = await bodyJson(request);
         return json(202, await runner.resume(id));
