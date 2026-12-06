@@ -551,3 +551,47 @@ test('Runway genera un clip por solicitud, conserva su estado y descarga un MP4'
   assert.equal(file.headers.get('content-type'), 'video/mp4');
   assert.equal(await file.text(), 'mp4-de-prueba');
 });
+
+test('Software interesante carga Google Vids una sola vez, conserva las fichas y valida el formulario', async t => {
+  const directory = await local(t);
+  const base = await start(t, directory);
+  const post = (body, headers = { Origin: base }) => fetch(base + '/api/software', { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
+  const first = await request(base, '/api/software').then(response => response.json());
+  assert.equal(first.items.length, 1);
+  assert.equal(first.items[0].name, 'Google Vids');
+  assert.equal(first.items[0].url, 'https://workspace.google.com/products/vids/');
+  assert.equal((await request(base, '/api/software').then(response => response.json())).items.length, 1);
+  const tool = { name: 'Herramienta ficticia', url: 'https://ejemplo.test/herramienta', summary: 'Resumen de prueba.', uses: 'Uso uno\nUso dos' };
+  assert.equal((await post(tool, {})).status, 403);
+  for (const bad of [{ ...tool, name: '  ' }, { ...tool, url: '' }, { ...tool, summary: '' }, { ...tool, uses: ' ' },
+    { ...tool, url: 'javascript:alert(1)' }, { ...tool, url: 'ftp://ejemplo.test/a' }, { ...tool, url: 'ejemplo.test' },
+    { ...tool, url: 'https://usuario:clave@ejemplo.test/' }, { ...tool, name: 'x'.repeat(81) }, null]) {
+    assert.equal((await post(bad)).status, 400, JSON.stringify(bad));
+  }
+  const saved = await post(tool);
+  assert.equal(saved.status, 200);
+  assert.equal((await saved.json()).items.length, 2);
+  await new Promise(resolve => servers.get(t).pop().close(resolve));
+  const reloaded = await start(t, directory);
+  const items = (await request(reloaded, '/api/software').then(response => response.json())).items;
+  assert.deepEqual(items.map(item => item.name), ['Google Vids', 'Herramienta ficticia']);
+  assert.equal(items.filter(item => item.name === 'Google Vids').length, 1);
+  const send = (method, id, body, headers = { Origin: reloaded }) => fetch(`${reloaded}/api/software/${id}`, { method, headers: { 'Content-Type': 'application/json', ...headers }, body: body && JSON.stringify(body) });
+  const [vids, extra] = items;
+  assert.equal((await send('PUT', vids.id, tool, {})).status, 403);
+  assert.equal((await send('DELETE', vids.id, null, {})).status, 403);
+  assert.equal((await send('PUT', vids.id, { ...tool, url: 'ftp://x.test' })).status, 400);
+  assert.equal((await send('PUT', 'no-existe', tool)).status, 404);
+  const edited = await send('PUT', vids.id, { ...tool, name: 'Google Vids corregido' });
+  assert.equal(edited.status, 200);
+  assert.deepEqual((await edited.json()).items.map(item => item.name), ['Google Vids corregido', 'Herramienta ficticia']);
+  assert.equal((await send('DELETE', vids.id)).status, 200);
+  assert.equal((await send('DELETE', vids.id)).status, 404);
+  await new Promise(resolve => servers.get(t).pop().close(resolve));
+  const afterDelete = await start(t, directory);
+  const remaining = (await request(afterDelete, '/api/software').then(response => response.json())).items;
+  assert.deepEqual(remaining.map(item => item.id), [extra.id]);
+  const page = await request(afterDelete, '/').then(response => response.text());
+  assert.match(page, /href="#software"[^>]*>Software interesante</);
+  assert.equal((await request(afterDelete, '/software.js')).status, 200);
+});

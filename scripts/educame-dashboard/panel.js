@@ -3,6 +3,7 @@ import { setupChanges } from './changes.js';
 import { mountIcons } from './icons.js';
 import { setupTheory } from './theory.js';
 import { setupMemory } from './memory.js';
+import { setupSoftware } from './software.js';
 import { setupOperations } from './operations.js';
 import { setupAgentEditor } from './agent-editor.js';
 import { setupChat } from './chat.js';
@@ -145,6 +146,7 @@ function showPage() {
   if ((deliveryId || hash === 'entregas') && state) refresh().then(openLinkedDelivery).catch(error => feedback(error.message, true));
   if (page === 'chat') chat.open();
   if (page === 'teoria') theory.openTrack(development);
+  if (page === 'software') software.open();
   if (page === 'agentes') {
     memory.renderAgentHint(); operations?.refreshQuota();
     if (hash === 'agentes/nuevo') workspace.openComposer();
@@ -722,6 +724,7 @@ document.querySelector('.skip-content').addEventListener('click', event => {
 });
 mountIcons();
 const theory = setupTheory({ element });
+const software = setupSoftware({ api, element, formMessage });
 const memory = setupMemory({ api, getState: () => state, setBoard: board => { state.board = board; render(); },
   element, button, selectOption, feedback, formMessage });
 workspace = setupWorkspace({ agents, element, button, api, feedback, formMessage, selectOption, badge, saveBoard, refresh,

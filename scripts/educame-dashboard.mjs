@@ -24,6 +24,7 @@ import { createAppCatalog } from './educame-dashboard/app-catalog.mjs';
 import { createContentCatalog } from './educame-dashboard/content-catalog.mjs';
 import { createPrivateMaterials } from './educame-dashboard/private-materials.mjs';
 import { createKnowledge } from './educame-dashboard/knowledge.mjs';
+import { createSoftware, SoftwareError } from './educame-dashboard/software.mjs';
 import { createProviders } from './educame-dashboard/api-agent.mjs';
 import { createClaudeLogs } from './educame-dashboard/claude-logs.mjs';
 import { createVideoEditor, openaiTranscriber } from './educame-dashboard/video-editor.mjs';
@@ -71,6 +72,7 @@ const assets = new Map([
   ['/theory-library.js', ['theory-library.js', 'text/javascript']],
   ['/theory-development.js', ['theory-development.js', 'text/javascript']],
   ['/memory.js', ['memory.js', 'text/javascript']],
+  ['/software.js', ['software.js', 'text/javascript']],
   ['/icon.svg', ['icon.svg', 'image/svg+xml']],
 ]);
 const appIcons = new Set(['profesor-simple-v2.png', 'eso-simple-v2.png', 'ingles-simple.png', 'diplomator-simple-v2.png',
@@ -249,6 +251,7 @@ export async function createDashboard({
   const previews = createPreviews(repositoryRoot);
   const activeApiKey = () => connections.openaiKey() || apiKey;
   const store = openPanelStore(directory, { memory: [], revision: 0, tasks: [], links: initialLinks, reviews: {}, pushes: {} });
+  const software = createSoftware(store);
   const images = createChatImages({ directory, store });
   codex ||= createCodex({ images });
   const appCatalog = createAppCatalog(store);
@@ -860,6 +863,19 @@ export async function createDashboard({
         }));
         return json(200, updated);
       }
+      if (request.method === 'GET' && path === '/api/software') return json(200, { items: software.list() });
+      if (request.method === 'POST' && path === '/api/software') {
+        if (request.headers.origin !== origin) throw new PanelError(403, 'Añade herramientas desde LA TERRAZA.');
+        const item = software.add(await bodyJson(request));
+        return json(200, { item, items: software.list() });
+      }
+      const softwareId = path.match(/^\/api\/software\/([\w-]{1,80})$/)?.[1];
+      if (softwareId && (request.method === 'PUT' || request.method === 'DELETE')) {
+        if (request.headers.origin !== origin) throw new PanelError(403, 'Gestiona las herramientas desde LA TERRAZA.');
+        if (request.method === 'PUT') software.update(softwareId, await bodyJson(request));
+        else software.remove(softwareId);
+        return json(200, { items: software.list() });
+      }
       if (request.method === 'POST' && path === '/api/memoria') {
         const { revision, rule } = await bodyJson(request);
         return json(200, await changeBoard(revision, current => ({ memory: updateMemory(current.memory, rule) })));
@@ -879,7 +895,7 @@ export async function createDashboard({
     } catch (error) {
       if (!(error instanceof PanelError || error instanceof ConnectionError || error instanceof ChangesError ||
             error instanceof RunnerError || error instanceof ImplementationError ||
-            error instanceof OperationError)) console.error('Error del panel:', error.code || error.name);
+            error instanceof OperationError || error instanceof SoftwareError)) console.error('Error del panel:', error.code || error.name);
       json(error.status || 500, { error: error.status ? error.message : 'No se pudo completar la operación local.' });
     } finally {
       requests.delete(requestDone);

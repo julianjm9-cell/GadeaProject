@@ -43,6 +43,7 @@
         <a href="#conexiones" data-icon="network">Conexiones</a>
         <a href="#memoria" data-icon="book">Memoria</a>
         <a href="#teoria" data-icon="book">Teoría</a>
+        <a href="#software" data-icon="apps">Software interesante</a>
       </div>
     </nav>
     <a class="admin-link icon-label" data-icon="external" href="https://educame.tech/admin-dashboard/" target="_blank" rel="noreferrer">Dashboard de respaldo</a>
@@ -594,6 +595,29 @@
       <section class="card compose-card" data-stat-panel="local" aria-label="Actividad local" hidden><h2>Actividad reciente</h2><p class="inline-hint">Últimas 100 entregas de agentes y 50 envíos a Buffer.</p><div class="stat-metrics" id="local-metrics"></div></section>
     </section>
 
+
+    <section data-page="software" aria-labelledby="software-title" hidden>
+      <div class="page-heading"><h1 id="software-title">Software interesante</h1></div>
+      <p class="muted">Herramientas que merece la pena recordar, con un resumen y para qué sirven.</p>
+      <div class="software-layout">
+        <section class="card compose-card" aria-labelledby="software-form-title">
+          <div class="card-heading"><h2 id="software-form-title">Añadir herramienta</h2></div>
+          <form id="software-form" novalidate>
+            <label>Nombre<input name="name" maxlength="80" required autocomplete="off"></label>
+            <label>Enlace<input name="url" type="url" inputmode="url" maxlength="1500" required placeholder="https://" autocomplete="off"></label>
+            <label>Resumen breve<textarea name="summary" rows="2" maxlength="280" required></textarea></label>
+            <label>Usos principales<textarea name="uses" rows="3" maxlength="400" required placeholder="Un uso por línea"></textarea></label>
+            <p class="form-message" role="alert" hidden></p>
+            <div class="actions"><button type="submit" class="button primary">Guardar herramienta</button><button type="button" class="button" id="software-cancel" hidden>Cancelar edición</button></div>
+            <p id="software-status" class="inline-hint" role="status"></p>
+          </form>
+        </section>
+        <section class="card compose-card" aria-labelledby="software-list-title">
+          <div class="card-heading"><h2 id="software-list-title">Fichas</h2><span class="badge" id="software-count"></span></div>
+          <div id="software-list" class="software-list"></div>
+        </section>
+      </div>
+    </section>
 
     <section data-page="enlaces" aria-labelledby="enlaces-title" hidden>
       <div class="page-heading heading-actions"><h1 id="enlaces-title">Accesos guardados</h1><a class="text-link" href="#apps">Volver a apps →</a></div>

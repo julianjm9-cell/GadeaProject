@@ -918,3 +918,63 @@ for (const [name, engine, viewport] of [
     assert.deepEqual(failures, []);
   });
 }
+
+for (const [name, engine, viewport] of [
+  ['Chromium escritorio', chromium, { width: 1440, height: 950 }],
+  ['WebKit móvil', webkit, { width: 390, height: 844 }],
+]) {
+  test(`Software interesante añade fichas, valida el formulario y conserva Google Vids una vez en ${name}`, { timeout: 40000 }, async t => {
+    const directory = await mkdtemp(join(tmpdir(), 'educame-browser-'));
+    const server = await listen(t, directory, { codex: { status: async () => ({ ready: true }) } });
+    const browser = await engine.launch(name.startsWith('Chromium') ? { channel: 'msedge' } : {}); server.browserForTest = browser;
+    const page = await browser.newPage({ viewport }); page.setDefaultTimeout(8000);
+    const errors = []; page.on('pageerror', error => errors.push(error.message));
+    await page.goto('http://127.0.0.1:' + server.address().port + '/#software');
+    const form = page.locator('#software-form');
+    await page.locator('.software-card').first().waitFor();
+    await form.getByRole('button', { name: 'Guardar herramienta' }).click();
+    assert.match(await form.locator('.form-message').textContent(), /Completa el nombre, el enlace, el resumen, los usos principales/);
+    await form.getByLabel('Nombre').fill('Herramienta ficticia');
+    await form.getByLabel('Enlace').fill('javascript:alert(1)');
+    await form.getByLabel('Resumen breve').fill('Resumen de prueba.');
+    await form.getByLabel('Usos principales').fill('Uso uno\nUso dos');
+    await form.getByRole('button', { name: 'Guardar herramienta' }).click();
+    assert.match(await form.locator('.form-message').textContent(), /https:\/\/ o http:\/\//);
+    await form.getByLabel('Enlace').fill('https://ejemplo.test/herramienta');
+    await form.getByRole('button', { name: 'Guardar herramienta' }).click();
+    await page.getByRole('heading', { name: 'Herramienta ficticia', level: 3 }).waitFor();
+    for (const reload of [false, true]) {
+      if (reload) { await page.reload(); await page.locator('.software-card').first().waitFor(); }
+      assert.equal(await page.locator('.software-card').count(), 2);
+      assert.equal(await page.locator('.software-card', { hasText: 'Google Vids' }).count(), 1);
+      const link = page.locator('.software-card', { hasText: 'Google Vids' }).getByRole('link');
+      assert.equal(await link.getAttribute('href'), 'https://workspace.google.com/products/vids/');
+      assert.equal(await link.getAttribute('target'), '_blank');
+      assert.match(await link.getAttribute('rel'), /noopener/);
+    }
+    // Editar: corrige el texto de Google Vids y conserva el cambio tras recargar.
+    await page.getByRole('button', { name: 'Editar Google Vids', exact: true }).click();
+    assert.equal(await form.getByLabel('Nombre').inputValue(), 'Google Vids');
+    await form.getByLabel('Resumen breve').fill('Resumen corregido por el propietario.');
+    await form.getByRole('button', { name: 'Guardar cambios' }).click();
+    await page.locator('.software-card', { hasText: 'Resumen corregido' }).waitFor();
+    await page.reload(); await page.locator('.software-card').first().waitFor();
+    assert.equal(await page.locator('.software-card', { hasText: 'Resumen corregido por el propietario.' }).count(), 1);
+    // Borrar: cancelar conserva la ficha; aceptar la elimina y no reaparece al recargar.
+    const dialogs = [];
+    page.on('dialog', dialog => { dialogs.push(dialog.message()); dialog.dismiss(); });
+    await page.getByRole('button', { name: 'Borrar Google Vids', exact: true }).click();
+    assert.equal(await page.locator('.software-card').count(), 2);
+    page.removeAllListeners('dialog');
+    page.once('dialog', dialog => { dialogs.push(dialog.message()); dialog.accept(); });
+    await page.getByRole('button', { name: 'Borrar Google Vids', exact: true }).click();
+    await page.locator('.software-card', { hasText: 'Google Vids' }).waitFor({ state: 'detached' });
+    assert.equal(dialogs.length, 2);
+    assert.match(dialogs[0], /Google Vids/);
+    await page.reload(); await page.locator('.software-card').first().waitFor();
+    assert.equal(await page.locator('.software-card').count(), 1);
+    assert.equal(await page.locator('.software-card', { hasText: 'Google Vids' }).count(), 0);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    assert.deepEqual(errors, []);
+  });
+}
