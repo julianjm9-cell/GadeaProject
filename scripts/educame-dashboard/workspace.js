@@ -404,14 +404,25 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
       headerClaude.textContent = !status.ready ? 'Conectar Claude' : remaining !== null ?
         'Claude · ' + Math.round(remaining) + ' % disponible' :
         sessions?.today.tokens ? 'Claude · ' + compact(sessions.today.tokens) + ' tokens hoy' : 'Claude · conectado';
-      headerClaude.title = [status.message, windows.length ? 'Último dato · ' + status.limits.checkedAt :
+      const usageSummary = [status.message, windows.length ? 'Último dato · ' + status.limits.checkedAt :
         'El uso disponible se actualizará al trabajar en una sesión abierta desde LA TERRAZA.',
         sessions ? 'Todas las sesiones del equipo · hoy ' + compact(sessions.today.tokens) + ' tokens (' + sessions.today.messages +
           ' respuestas) · 7 días ' + compact(sessions.week.tokens) + ' tokens' +
           (sessions.models.length ? ' · ' + sessions.models.slice(0, 3).map(item => item.model.replace(/^claude-/, '') + ' ' + compact(item.tokens)).join(', ') : '') : '',
         status.usage ? status.usage.tokens.toLocaleString('es-ES') + ' tokens registrados en LA TERRAZA · ' + status.usage.calls + ' llamadas' : 'Sin consumo registrado en LA TERRAZA.'].filter(Boolean).join('\n');
+      const stamped = value => { const time = new Date(value); return Number.isNaN(time.getTime()) ? null : new Intl.DateTimeFormat('es-ES', { dateStyle: 'short', timeStyle: 'short' }).format(time); };
+      const tip = [{ name: 'five_hour', label: 'Límite de 5 h' }, { name: 'seven_day', label: 'Límite semanal' }].map(({ name, label }) => {
+        const item = windows.find(window => window.name === name);
+        if (!item) return label + ' · Sin datos disponibles';
+        const renews = item.resetsAt ? stamped(item.resetsAt * 1000) : null;
+        return label + ' · ' + new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 }).format(100 - item.usedPercent) + ' % disponible · ' +
+          (renews ? 'Se renueva el ' + renews : 'Renovación sin fecha disponible');
+      });
+      const checked = windows.length && stamped(status.limits?.checkedAt);
+      if (checked) tip.unshift('Último dato · ' + checked);
+      $('#claude-quota-tooltip').textContent = tip.join('\n');
       headerClaude.classList.toggle('ready', Boolean(status.ready));
-      $('#claude-local-usage').textContent = headerClaude.title;
+      $('#claude-local-usage').textContent = usageSummary;
     }
   }).catch(() => { claudeStatus.textContent = 'Sin comprobar'; }); }
   checkClaude();
