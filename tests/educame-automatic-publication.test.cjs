@@ -1,6 +1,14 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 
+test('un encargo quitado de la cola no entra en publicación ni bloquea el panel',async()=>{
+ const {createAutomaticPublication}=await import('../scripts/educame-dashboard/automatic-publication.mjs');
+ const operations=new Map(),batch={id:'quitado',mode:'implementacion',state:'finished',cancelled:true,automaticPublication:true,tasks:[{id:'duplicado'}]};
+ const store={operation:key=>operations.get(key),writeOperation:(key,value)=>operations.set(key,value),transaction:fn=>fn(),batches:()=>[batch],board:()=>({pushes:{},reviews:{}})};
+ const automatic=createAutomaticPublication({store,publication:{upload(){assert.fail('no debe publicar');}},readDelivery:()=>{assert.fail('no debe buscar una entrega cancelada');}});
+ assert.equal(automatic.ready(),false);await automatic.pump();assert.deepEqual(automatic.status(),{});
+});
+
 test('la subida automática conserva el recibo, exige reintento tras un fallo y no repite la implementación',async()=>{
  const {createAutomaticPublication}=await import('../scripts/educame-dashboard/automatic-publication.mjs');
  const operations=new Map(),batch={id:'uno',mode:'implementacion',state:'finished',automaticPublication:true,tasks:[{id:'juego'}]};

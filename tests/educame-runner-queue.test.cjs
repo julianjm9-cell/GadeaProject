@@ -27,6 +27,23 @@ async function fixture(t) {
 const task = id => ({ id, app: 'profesor', agente: 'juegos', encargo: 'Ensayo ' + id });
 const request = id => ({ mode: 'real', engine: 'codex', tasks: [task(id)], enqueue: true });
 
+test('quitar un duplicado persiste, no se ejecuta y conserva el progreso del siguiente',async t=>{
+ const f=await fixture(t);let release;
+ const gate=new Promise(resolve=>{release=resolve;});
+ f.options.generator=()=>async task=>{f.calls.push(task.id);f.runner.progress(task.id,'Comprobando los cambios (1/1).');await gate;return{draft:{resumen:'Ensayo',entrega:task.encargo,comprobaciones:[],pendientes:[]}};};
+ f.setBusy(true);const duplicate=await f.runner.start(request('duplicado'));const next=await f.runner.start(request('conservado'));
+ assert.equal(f.runner.cancel(duplicate.id).cancelled,true);assert.equal(f.runner.cancel(duplicate.id).cancelled,true);
+ await f.reopen();assert.equal(f.store.batch(duplicate.id).cancelled,true);
+ f.setBusy(false);await f.runner.pump();
+ try{
+  for(let i=0;i<50&&!f.calls.length;i++)await new Promise(resolve=>setTimeout(resolve,10));
+  assert.deepEqual(f.calls,['conservado']);
+  assert.equal(f.store.batch(next.id).jobs.conservado.progress.message,'Comprobando los cambios (1/1).');
+  assert.throws(()=>f.runner.cancel(next.id),{status:409});
+ }finally{release();}
+ await f.runner.wait();assert.equal(f.store.batch(next.id).state,'finished');
+});
+
 test('dos trabajos quedan guardados durante una publicación y continúan en orden tras reiniciar', async t => {
   const f = await fixture(t);
   f.setBusy(true);

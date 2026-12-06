@@ -23,7 +23,7 @@ export function createAutomaticPublication({ store, publication, readDelivery })
     store.writeOperation(key, data);
     return data.attempts[id];
   });
-  const eligible = batch => batch.mode === 'implementacion' &&
+  const eligible = batch => !batch.cancelled && batch.mode === 'implementacion' &&
     (batch.automaticPublication || read().adopted.includes(batch.id));
 
   async function pump() {
