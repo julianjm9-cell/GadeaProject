@@ -118,19 +118,20 @@ export function createImplementation(root, directory, codex, { localRemote = fal
     await git(['update-ref', name, artifact.commit, '0'.repeat(40)]);
   }
 
-  async function recover(task) {
+  // parent: la entrega que continúa un ajuste. Su copia arrancó en un punto de continuación propio, no en la base del lote.
+  async function recover(task, parent) {
     if (!safeId.test(task.id)) return;
     const saved = await readFile(receipt(task.id), 'utf8').then(JSON.parse).catch(error => {
       if (error.code !== 'ENOENT') throw error;
     });
     if (!saved) {
-      const start = task.parentImplementation?.commit || task.baseRevision;
-      if (!sha.test(start || '')) return;
       const cwd = worktree(task.id);
       const head = await ref('HEAD', cwd).catch(() => '');
+      const start = task.parentImplementation?.commit || (task.continuar && sha.test(parent?.base || '') ? head : task.baseRevision);
+      if (!sha.test(start || '')) return;
       if (head !== start) return;
       return { uncertain: true, error: 'La ejecución se interrumpió. Conservamos la copia y sus cambios; puedes pedir que continúe desde esta entrega.',
-        implementation: { branch: branch(task.id), base: task.parentImplementation?.base || task.baseRevision, start } };
+        implementation: { branch: branch(task.id), base: task.parentImplementation?.base || (task.continuar && parent?.base) || task.baseRevision, start } };
     }
     if (saved.fingerprint !== task.fingerprint) return;
     const { result } = saved;

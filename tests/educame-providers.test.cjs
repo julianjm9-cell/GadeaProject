@@ -308,3 +308,24 @@ test('el revisor recibe pruebas locales reales y resuelve EPERM sin ocultar pend
   assert.equal(sandbox.implementation.verified, true); assert.deepEqual(sandbox.draft.pendientes, []);
   assert.match(sandbox.draft.notas.at(-1), /spawn EPERM/);
 });
+
+test('un ajuste interrumpido por un reinicio se recupera desde su punto de continuación', { timeout: 25000 }, async t => {
+  const { createImplementation } = await import('../scripts/educame-dashboard/implementation.mjs');
+  const dir = await temporary(t), root = join(dir, 'repo');
+  await mkdir(join(root, 'apps/profesor'), { recursive: true });
+  await writeFile(join(root, 'apps/profesor/demo.js'), 'original\n');
+  const git = (...args) => exec('git', args, { cwd: root, windowsHide: true }).then(({ stdout }) => stdout.trim());
+  await git('init', '-b', 'main'); await git('config', 'user.email', 'test@example.invalid'); await git('config', 'user.name', 'Test');
+  await git('add', '.'); await git('-c', 'commit.gpgsign=false', 'commit', '-m', 'Original');
+  const base = await git('rev-parse', 'HEAD');
+  await writeFile(join(root, 'apps/profesor/demo.js'), 'continuación\n');
+  await git('-c', 'commit.gpgsign=false', 'commit', '-am', 'Punto de continuación');
+  const point = await git('rev-parse', 'HEAD');
+  const implementation = createImplementation(root, join(dir, 'data'), { implement: async () => ({}) }, { localRemote: true });
+  await git('worktree', 'add', '--detach', implementation.worktree('ajuste-x'), point);
+  const task = { id: 'ajuste-x', continuar: 'auto-y', baseRevision: base, fingerprint: 'f' };
+  assert.equal(await implementation.recover(task), undefined, 'sin la entrega anterior no sabe dónde empezó');
+  const recovered = await implementation.recover(task, { base, start: base });
+  assert.equal(recovered.uncertain, true);
+  assert.deepEqual(recovered.implementation, { branch: recovered.implementation.branch, base, start: point });
+});

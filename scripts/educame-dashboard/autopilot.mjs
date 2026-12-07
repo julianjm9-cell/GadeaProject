@@ -8,6 +8,8 @@ export const maxRounds = 2;
 const transientUpload = /trabajo local pendiente|ocupad|en curso|se interrumpió|ECONN|ETIMEDOUT|timeout|tiempo de espera|red\b|conexión/i;
 const questionLine = /^\s*PREGUNTA\s*:\s*/i;
 const engineLimit = /límite de uso|sin crédito|rate.?limit|usage limit/i;
+// Un reinicio del panel a mitad de trabajo tampoco cuenta como intento: se retoma desde la copia conservada.
+const interruption = /se interrumpió|pudo llegar al ejecutor/i;
 
 const rootOf = (data, taskId) => data.tasks[taskId]?.root || taskId;
 const roundOf = (data, taskId) => data.tasks[taskId]?.round || 0;
@@ -71,7 +73,7 @@ export function createAutopilot({ store, readDelivery, automatic, runner, adjust
     // 3) Ajuste automático, hasta dos rondas; después, una pregunta.
     const error = batch.jobs?.[task.id]?.error || delivery?.error || attempt?.message || batch.error || '';
     // Un motor sin cuota no es un fallo del encargo: se reintenta (con el otro motor si puede) sin gastar ronda.
-    const limited = engineLimit.test(error);
+    const limited = engineLimit.test(error) || interruption.test(error);
     if (limited) {
       const wait = data.waits?.[rootOf(data, task.id)];
       if (wait && now() - wait.at < 20 * 60_000) return;
@@ -89,7 +91,7 @@ export function createAutopilot({ store, readDelivery, automatic, runner, adjust
     save(d => { d.tasks[newTask] = { root: rootOf(d, task.id), round, from: task.id, at: new Date(now()).toISOString() }; });
     try {
       await adjust({ key: deliveryKey, id, taskId: newTask, contexto: adjustmentNote({ delivery, error: limited ? '' : error, round: Math.max(round, 1) }),
-        automatic: true, ...(limited && /claude/i.test(error) ? { avoid: 'claude-local' } : {}) });
+        automatic: true, ...(engineLimit.test(error) && /claude/i.test(error) ? { avoid: 'claude-local' } : {}) });
     } catch (failure) {
       save(d => { delete d.tasks[newTask]; });
       if (failure.status !== 409) return ask(task, `No he podido preparar el ajuste automático: ${failure.message} ¿Cómo sigo?`);

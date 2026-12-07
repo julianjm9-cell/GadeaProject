@@ -298,7 +298,8 @@ export async function createDashboard({
   const content = createContentCatalog({ root: repositoryRoot, store, start: request => runner.start(request) });
   const runner = createRunner(store, directory, {
     automaticPublication,
-    model, baseRevision: implementation.base, recoverImplementation: implementation.recover,
+    model, baseRevision: implementation.base, recoverImplementation: async task => implementation.recover(task, task.continuar ?
+      (await implementationDelivery('implementacion/' + task.continuar).catch(() => null))?.implementation : undefined),
     contextSnapshot: revision => knowledge.snapshot(revision),
     async readiness(mode, engine) {
       if (publication.busy() || automatic?.ready() || deliveryWork) throw new RunnerError(409, 'Espera a que termine la comprobación o publicación actual.');
