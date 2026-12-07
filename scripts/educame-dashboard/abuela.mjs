@@ -10,15 +10,17 @@ import { fileURLToPath } from 'node:url';
 export class AbuelaError extends Error {
   constructor(message, status = 400) { super(message); this.status = status; }
 }
+export const defaultPreviewDir = () => process.env.EDUCAME_ABUELA_PREVIA || join(process.env.LOCALAPPDATA || join(homedir(), '.cache'), 'educame-abuela', 'previa');
 export const defaultRoot = () => process.env.EDUCAME_ABUELA_DIR || join(homedir(), 'OneDrive', 'imagenes_extraidas', '4. ABUELAJOSE', 'VIDEOS ABUELA BRUTO');
 const helper = fileURLToPath(new URL('../abuela/abuela.py', import.meta.url));
 const jobKinds = { guardar: 'Guardar y actualizar el Excel', excel: 'Actualizar el Excel', clip: 'Volver a generar el clip',
-  video: 'Volver a generar el vídeo editado', resumen: 'Volver a generar el resumen', transcribir: 'Transcribir un vídeo nuevo' };
+  video: 'Volver a generar el vídeo editado', resumen: 'Volver a generar el resumen', transcribir: 'Transcribir un vídeo nuevo',
+  solo: 'Versión solo la abuela', previa: 'Preparar la vista previa del editor' };
 const clipKey = /^([A-Z]):(\d{1,5})$/;
 
-export function pythonRunner({ root, python = process.env.EDUCAME_PYTHON || 'python' }) {
+export function pythonRunner({ root, previewDir = defaultPreviewDir(), python = process.env.EDUCAME_PYTHON || 'python' }) {
   return (args, onLine = () => {}) => new Promise(resolvePromise => {
-    const child = spawn(python, ['-u', helper, ...args], { env: { ...process.env, ABUELA_DIR: root, PYTHONIOENCODING: 'utf-8', PYTHONUNBUFFERED: '1', PYTHONDONTWRITEBYTECODE: '1' }, windowsHide: true });
+    const child = spawn(python, ['-u', helper, ...args], { env: { ...process.env, ABUELA_DIR: root, ABUELA_PREVIA: previewDir, PYTHONIOENCODING: 'utf-8', PYTHONUNBUFFERED: '1', PYTHONDONTWRITEBYTECODE: '1' }, windowsHide: true });
     let out = '', partial = '';
     const take = chunk => {
       const text = partial + chunk.toString('utf8');
@@ -37,7 +39,7 @@ const clock = seconds => {
   return `${String(m).padStart(2, '0')}:${s.toFixed(2).padStart(5, '0')}`;
 };
 
-export function createAbuela({ root = defaultRoot(), run = pythonRunner({ root }) } = {}) {
+export function createAbuela({ root = defaultRoot(), previewDir = defaultPreviewDir(), run = pythonRunner({ root, previewDir }) } = {}) {
   const datos = join(root, 'EDITADOS', 'datos');
   let library = null, job = null;
   const available = () => existsSync(join(root, 'EDITADOS'));
@@ -101,7 +103,9 @@ export function createAbuela({ root = defaultRoot(), run = pythonRunner({ root }
     const { name, segments } = await transcript(key);
     const corrections = (await readData('correcciones.json', {}))[key] || {};
     const edition = await readEdition(name);
-    return { video: key, nombre: name, segmentos: segments, correcciones: corrections, editado: [...edition.keys()] };
+    const preview = join(previewDir, key + '.mp4');
+    return { video: key, nombre: name, segmentos: segments, correcciones: corrections, editado: [...edition.keys()],
+      previa: existsSync(preview) ? '/api/abuela/previa?video=' + encodeURIComponent(key) + '&v=' + Math.round((await stat(preview)).mtimeMs) : null };
   }
 
   function cleanCorrections(input) {
@@ -142,6 +146,8 @@ export function createAbuela({ root = defaultRoot(), run = pythonRunner({ root }
     const states = (await load())?.estados || [];
     if (!states.includes(input.estado)) throw new AbuelaError('Elige un estado.');
     Object.assign(clip, { titulo, ini, fin, quitar });
+    // Voces marcadas a mano (frases que no son de la abuela): las usa la versión «solo la abuela».
+    if (Array.isArray(input.otras)) clip.otras = [...new Set(input.otras.map(Number))].filter(x => x >= ini && x <= fin && !quitar.includes(x)).sort((a, b) => a - b);
     for (const field of ['pregunta', 'respuesta', 'notas']) question[field] = String(input[field] ?? '').trim().slice(0, 2000);
     Object.assign(question, { tema: input.tema, estado: input.estado });
     const changes = cleanCorrections(input.correcciones);
@@ -150,6 +156,7 @@ export function createAbuela({ root = defaultRoot(), run = pythonRunner({ root }
     if (Object.keys(changes).length) await writeEdition(video, changes);
     await applyCorrections(video, changes);
     library = null;
+    if (input.generar === 'solo') return start('solo', [input.clave]);
     return start(input.generar ? 'clip' : 'guardar', input.generar ? [input.clave] : []);
   }
 
@@ -207,6 +214,11 @@ export function createAbuela({ root = defaultRoot(), run = pythonRunner({ root }
   async function generate(input) {
     if (input?.tipo === 'resumen') return start('resumen', []);
     if (input?.tipo === 'excel') return start('excel', []);
+    if (input?.tipo === 'solo') {
+      if (input.clave !== undefined && !clipKey.test(input.clave)) throw new AbuelaError('Clip no válido.');
+      return start('solo', [input.clave || 'todos']);
+    }
+    if (input?.tipo === 'previa') { const key = String(input.video || ''); await videoName(key); return start('previa', [key]); }
     if (input?.tipo === 'transcribir') {
       const lib = await load();
       const item = lib.nuevos.find(x => x.ruta === input.ruta);
@@ -230,9 +242,17 @@ export function createAbuela({ root = defaultRoot(), run = pythonRunner({ root }
     return searchCache.filter(x => words.every(w => x.plain.includes(w))).slice(0, 80).map(({ plain, ...rest }) => rest);
   }
 
+  // Vista previa del editor: vive fuera de OneDrive y se pide por la letra del vídeo.
+  async function preview(key, request, response) {
+    await videoName(String(key || ''));
+    return stream(join(previewDir, key + '.mp4'), request, response);
+  }
   async function file(path, request, response) {
     const full = resolve(root, path || '');
     if (relative(root, full).startsWith('..') || !full.startsWith(resolve(root) + sep) || !/\.(mp4|srt)$/i.test(full)) throw new AbuelaError('Archivo no permitido.', 403);
+    return stream(full, request, response);
+  }
+  async function stream(full, request, response) {
     const info = await stat(full).catch(() => null);
     if (!info?.isFile()) throw new AbuelaError('No encuentro ese archivo.', 404);
     if (full.toLowerCase().endsWith('.srt')) {
@@ -261,5 +281,5 @@ export function createAbuela({ root = defaultRoot(), run = pythonRunner({ root }
     return { disponible: true, ...lib, temasDisponibles: await readData('temas.json', []), trabajo: publicJob() };
   }
 
-  return { overview, phrases, saveClip, newClip, saveVideo, generate, search, file, job: publicJob };
+  return { overview, phrases, saveClip, newClip, saveVideo, generate, search, file, preview, job: publicJob };
 }

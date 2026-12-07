@@ -107,6 +107,7 @@ export function setupPending({ api, element, formMessage }) {
       $('pending-step-index').textContent = '';
       $('pending-step-title').textContent = 'Nada pendiente por tu parte';
       $('pending-step-detail').textContent = 'Cuando haya algo que solo puedas hacer tú, aparecerá aquí.';
+      $('pending-step-area').hidden = true;
       actions.replaceChildren();
       return;
     }
@@ -115,6 +116,11 @@ export function setupPending({ api, element, formMessage }) {
     $('pending-step-index').textContent = `· ${stepIndex + 1} de ${mine.length}`;
     $('pending-step-title').textContent = item.title;
     $('pending-step-detail').textContent = item.detail;
+    const [areaIcon, areaName, , areaColor] = areaInfo[item.block] || ['book', item.block || 'Ideas', '', 'area-7'];
+    const chip = $('pending-step-area');
+    chip.className = 'pending-step-area ' + areaColor;
+    chip.replaceChildren(icon(areaIcon), document.createTextNode(areaName));
+    chip.hidden = false;
     const done = element('button', 'button primary icon-label', 'Ya lo hice'); done.type = 'button';
     done.prepend(icon('check')); done.setAttribute('aria-label', `Marcar hecho: ${item.title}`);
     done.addEventListener('click', () => setStatus(item, 'done', done));
@@ -145,7 +151,11 @@ export function setupPending({ api, element, formMessage }) {
       const badge = element('span', 'pending-area-icon'); badge.append(icon(iconName));
       const bar = element('span', 'pending-bar small'); const fill = element('span');
       fill.style.width = (all.length ? (all.length - open) / all.length * 100 : 0) + '%'; bar.append(fill);
-      tile.append(badge, element('strong', '', name), element('span', 'pending-area-desc', description),
+      const ring = element('span', 'pending-area-ring', open ? String(open) : '✓');
+      ring.style.setProperty('--value', all.length ? Math.round((all.length - open) / all.length * 100) : 0);
+      ring.setAttribute('aria-hidden', 'true');
+      const top = element('span', 'pending-area-top'); top.append(badge, ring);
+      tile.append(top, element('strong', '', name), element('span', 'pending-area-desc', description),
         element('span', 'pending-area-count', open ? `${open} por hacer` : 'Todo hecho'), bar);
       tile.addEventListener('click', () => { area = area === block ? null : block; render(); if (area) panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
       return tile;

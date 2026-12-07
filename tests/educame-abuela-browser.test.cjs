@@ -52,7 +52,7 @@ for (const [name, engine, viewport] of [['escritorio', chromium, { width: 1440, 
     };
     let browser, server;
     try {
-      server = await createDashboard({ directory: join(dir, 'panel'), apiKey: '', codex: { status: async () => ({ ready: false }) }, abuela: createAbuela({ root, run }) });
+      server = await createDashboard({ directory: join(dir, 'panel'), apiKey: '', codex: { status: async () => ({ ready: false }) }, abuela: createAbuela({ root, run, previewDir: join(dir, 'previa') }) });
       server.listen(0, '127.0.0.1'); await once(server, 'listening');
       const base = `http://127.0.0.1:${server.address().port}`;
       assert.equal((await fetch(base + '/api/abuela/archivo?ruta=' + encodeURIComponent('../secreto.mp4'))).status, 403);
@@ -72,14 +72,30 @@ for (const [name, engine, viewport] of [['escritorio', chromium, { width: 1440, 
       await page.locator('.abuela-phrase[data-id="4"]').getByText('corregido', { exact: true }).waitFor();
       await page.locator('.abuela-phrase[data-id="2"]').getByRole('button', { name: 'Sin subtítulo' }).click();
       await page.getByLabel('Incluir en el clip: frase 4', { exact: true }).uncheck();
+      // Línea de tiempo: una pieza por frase y la cortada se ve cortada.
+      assert.equal(await page.locator('.abuela-block').count(), 6);
+      await page.locator('.abuela-block[data-id="4"].cut').waitFor();
+      // La pregunta la hace otra persona: se marca su voz para la versión «solo la abuela».
+      await page.getByRole('button', { name: 'Voz de la frase 3: la abuela' }).click();
+      await page.getByRole('button', { name: 'Voz de la frase 3: otra persona' }).waitFor();
+      await page.locator('.abuela-block[data-id="3"].other').waitFor();
       await page.locator('#abuela-detail').getByLabel('Título', { exact: true }).fill('La naranja de Reyes');
       await page.getByRole('button', { name: 'Guardar y volver a generar el clip' }).click();
       await page.locator('#abuela-job').getByText('Terminado', { exact: true }).waitFor();
       const datos = join(root, 'EDITADOS', 'datos');
       const clips = JSON.parse(await readFile(join(datos, 'clips.json'), 'utf8'));
-      assert.deepEqual(clips.find(c => c.id === 3), { video: 'A', id: 3, titulo: 'La naranja de Reyes', ini: 3, fin: 5, quitar: [4] });
+      assert.deepEqual(clips.find(c => c.id === 3), { video: 'A', id: 3, titulo: 'La naranja de Reyes', ini: 3, fin: 5, quitar: [4], otras: [3] });
       assert.deepEqual(JSON.parse(await readFile(join(datos, 'correcciones.json'), 'utf8')), { A: { 2: '', 4: 'Una naranja y una onza de chocolate, nada más.' } });
       assert.deepEqual(calls.find(c => c[0] === 'clip'), ['clip', 'A:3']);
+      await page.getByRole('heading', { name: 'La naranja de Reyes' }).waitFor();
+      await page.getByRole('button', { name: 'Generar solo la abuela' }).click();
+      await page.locator('#abuela-detail .abuela-message').getByText('Guardado. Generando la versión solo la abuela…', { exact: true }).waitFor();
+      await page.waitForFunction(() => document.querySelector('#abuela-job')?.dataset.state === 'hecho');
+      assert.deepEqual(calls.find(c => c[0] === 'solo'), ['solo', 'A:3']);
+      await page.getByRole('heading', { name: 'La naranja de Reyes' }).waitFor();
+      await page.getByRole('button', { name: 'Preparar la vista previa' }).click();
+      await page.waitForFunction(() => document.querySelector('#abuela-job')?.dataset.state === 'hecho');
+      assert.deepEqual(calls.find(c => c[0] === 'previa'), ['previa', 'A']);
 
       // Vídeo original: cortar una frase del vídeo editado.
       await page.getByRole('button', { name: '← Volver a la biblioteca' }).click();
@@ -102,6 +118,14 @@ for (const [name, engine, viewport] of [['escritorio', chromium, { width: 1440, 
       await page.getByRole('tab', { name: 'Vídeos nuevos' }).click();
       await page.getByText('NUEVO.mp4', { exact: true }).waitFor();
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+      // La vista previa vive fuera de OneDrive y se sirve por la letra del vídeo, con rangos para poder saltar.
+      await mkdir(join(dir, 'previa'), { recursive: true }); await writeFile(join(dir, 'previa', 'A.mp4'), 'vista-previa');
+      const { previa } = await (await fetch(base + '/api/abuela/frases?video=A')).json();
+      assert.match(previa, /^\/api\/abuela\/previa\?video=A&v=\d+$/);
+      const partial = await fetch(base + previa, { headers: { Range: 'bytes=0-3' } });
+      assert.equal(partial.status, 206); assert.equal(await partial.text(), 'vist');
+      assert.equal((await fetch(base + '/api/abuela/previa?video=..%2F..%2Fx')).status, 404);
+      assert.equal((await fetch(base + previa, { headers: { 'Sec-Fetch-Site': 'cross-site' } })).status, 403);
       if (process.env.EDUCAME_SCREENSHOT_DIR) await page.screenshot({ path: join(process.env.EDUCAME_SCREENSHOT_DIR, `abuela-${name}.png`), fullPage: true });
     } finally {
       await browser?.close();

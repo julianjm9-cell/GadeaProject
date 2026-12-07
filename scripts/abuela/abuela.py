@@ -12,6 +12,8 @@ Uso: python abuela.py <orden> [argumento]
   resumen               rehace el resumen y su versión para compartir
   transcribir ARCHIVO   transcribe un vídeo nuevo, lo registra y monta su versión editada
   excel                 regenera el Excel
+  solo V:ID|todos       versión «solo la abuela»: sin las otras voces y con la pregunta escrita arriba
+  previa CLAVE          vista previa ligera (H.264, 540p) del vídeo original para el editor
 La carpeta raíz llega en la variable de entorno ABUELA_DIR.
 """
 import io, json, os, re, shutil, subprocess, sys
@@ -21,6 +23,9 @@ RAIZ = os.environ.get("ABUELA_DIR") or sys.exit("Falta ABUELA_DIR")
 ED = os.path.join(RAIZ, "EDITADOS")
 DATOS = os.path.join(ED, "datos")
 CLIPS_DIR = os.path.join(RAIZ, "CLIPS POR PREGUNTA")
+SOLO_DIR = os.path.join(RAIZ, "CLIPS SOLO ABUELA")
+PREVIA_DIR = os.environ.get("ABUELA_PREVIA") or os.path.join(DATOS, "previa")  # fuera de OneDrive: son copias de trabajo
+OTRAS = {}  # (vídeo, id) -> frases de otras voces (nieto, padres…) que la versión «solo la abuela» quita
 sys.path.insert(0, ED)
 os.chdir(ED)
 
@@ -71,13 +76,103 @@ def cargar():
     ge.COLOR_TEMA.clear()
     ge.COLOR_TEMA.update({t: ge.COLORES[i % len(ge.COLORES)] for i, t in enumerate(ge.ORDEN_TEMAS)})
     cd.CLIPS.clear()
-    cd.CLIPS.update({(c["video"], c["id"]): (c["titulo"], c["ini"], c["fin"], tuple(c["quitar"]))
-                     for c in leer("clips.json", [])})
+    OTRAS.clear()
+    for c in leer("clips.json", []):
+        cd.CLIPS[(c["video"], c["id"])] = (c["titulo"], c["ini"], c["fin"], tuple(c["quitar"]))
+        if "otras" in c:
+            OTRAS[(c["video"], c["id"])] = [int(i) for i in c["otras"]]
     cd.CORRECCIONES.clear()
     for v, m in leer("correcciones.json", {}).items():
         cd.CORRECCIONES[v] = {int(k): t for k, t in m.items()}
     if not os.path.exists(os.path.join(DATOS, "rutas.json")):
         escribir("rutas.json", rutas_actuales())
+
+
+def es_pregunta(texto):
+    """Primera sugerencia de «otra voz»: quien entrevista suele preguntar. Se corrige a mano en el editor."""
+    t = texto.strip()
+    return "¿" in t or t.endswith("?")
+
+
+_VOCES_AUTO = None
+
+
+def voces_auto():
+    global _VOCES_AUTO
+    if _VOCES_AUTO is None:
+        _VOCES_AUTO = leer("voces_auto.json", {})
+    return _VOCES_AUTO
+
+
+def analizar_voces(k):
+    """Separa la voz de la abuela de las demás por el audio (tono, timbre y volumen) y lo guarda como sugerencia.
+    Agrupa las frases del vídeo en dos voces; la abuela es la que más tiempo habla."""
+    import numpy as np
+    sr, win, hop = 16000, 400, 160
+    datos = cl.transcripcion(k)
+    print(f"Escuchando las voces del vídeo {k}…", flush=True)
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", datos["video"], "-ac", "1", "-ar", str(sr), "-f", "s16le", "-"],
+                         capture_output=True).stdout
+    x = np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768
+    mel = lambda f: 2595 * np.log10(1 + f / 700)
+    puntos = 700 * (10 ** (np.linspace(mel(80), mel(7600), 26) / 2595) - 1)
+    bins = np.floor(513 * puntos / sr).astype(int)
+    filtros = np.zeros((24, 257))
+    for b in range(24):
+        a, c, d = bins[b], bins[b + 1], bins[b + 2]
+        filtros[b, a:c] = (np.arange(a, c) - a) / max(1, c - a)
+        filtros[b, c:d] = (d - np.arange(c, d)) / max(1, d - c)
+    ids, rasgos, durs = [], [], []
+    for s in datos["segments"]:
+        trozo = x[int(s["start"] * sr):int(s["end"] * sr)]
+        if len(trozo) < win * 3:
+            continue
+        n = 1 + (len(trozo) - win) // hop
+        tramas = trozo[np.arange(win)[None, :] + hop * np.arange(n)[:, None]] * np.hanning(win)
+        energia = np.sqrt((tramas ** 2).mean(1)) + 1e-9
+        voz = tramas[energia >= np.percentile(energia, 50)]
+        espectro = np.log((np.abs(np.fft.rfft(voz, 512)) ** 2) @ filtros.T + 1e-10).mean(0)
+        f0s = []
+        for fr in voz[::max(1, len(voz) // 40)]:
+            ac = np.correlate(fr, fr, "full")[win - 1:]
+            j = sr // 400 + int(np.argmax(ac[sr // 400:sr // 75]))
+            if ac[0] > 0 and ac[j] / ac[0] > 0.35:
+                f0s.append(sr / j)
+        ids.append(s["id"]); durs.append(s["end"] - s["start"])
+        rasgos.append([20 * np.log10(np.median(energia)), np.log(np.median(f0s)) if f0s else np.nan, *(espectro - espectro.mean())])
+    resultado = {}
+    if len(ids) >= 4:
+        F = np.array(rasgos)
+        F[np.isnan(F[:, 1]), 1] = np.nanmedian(F[:, 1])
+        Z = (F - F.mean(0)) / (F.std(0) + 1e-9)
+        Z[:, 0] *= 0.3; Z[:, 1] *= 4.0; Z[:, 2:] *= 0.35  # el tono es lo que mejor distingue las voces
+        centros = np.array([Z[np.argmin(F[:, 1])], Z[np.argmax(F[:, 1])]])
+        for _ in range(30):
+            grupo = np.argmin(((Z[:, None, :] - centros[None]) ** 2).sum(2), 1)
+            centros = np.array([Z[grupo == g].mean(0) if (grupo == g).any() else centros[g] for g in range(2)])
+        abuela = int(np.argmax([sum(d for d, g in zip(durs, grupo) if g == c) for c in range(2)]))
+        resultado = {str(i): ("abuela" if g == abuela else "otra") for i, g in zip(ids, grupo)}
+    todas = leer("voces_auto.json", {})
+    todas[k] = resultado
+    escribir("voces_auto.json", todas)
+    voces_auto()[k] = resultado
+    print(f"Voces analizadas: {sum(v == 'otra' for v in resultado.values())} frases de otras personas.", flush=True)
+
+
+def otras_voces(v, sid):
+    """Frases que no son de la abuela: lo marcado a mano en el editor, si no lo que sugiere el audio y, sin análisis, las preguntas."""
+    if (v, sid) in OTRAS:
+        return OTRAS[(v, sid)]
+    _, ini, fin, quitar = cd.CLIPS[(v, sid)]
+    segs = {s["id"]: s for s in cl.transcripcion(v)["segments"]}
+    auto = voces_auto().get(v)
+    if auto:
+        return [i for i in range(ini, fin + 1) if i in segs and i not in quitar and auto.get(str(i)) == "otra"]
+    return [i for i in range(ini, fin + 1) if i in segs and i not in quitar and es_pregunta(segs[i]["text"])]
+
+
+def ruta_solo(rel):
+    return os.path.join("CLIPS SOLO ABUELA", os.path.relpath(rel, "CLIPS POR PREGUNTA"))
 
 
 def rutas_actuales():
@@ -92,12 +187,13 @@ def colocar():
     movimientos = [(anteriores[k], r) for k, r in nuevas.items() if anteriores.get(k) and anteriores[k] != r]
     temporales = []
     for i, (viejo, nuevo) in enumerate(movimientos):  # en dos pasos, por si dos clips se intercambian el nombre
-        for ext in (".mp4", ".srt"):
-            origen = os.path.join(RAIZ, viejo[:-4] + ext)
-            if os.path.exists(origen):
-                tmp = os.path.join(CLIPS_DIR, f"_mover_{i}{ext}")
-                os.replace(origen, tmp)
-                temporales.append((tmp, os.path.join(RAIZ, nuevo[:-4] + ext)))
+        for version, (v_rel, n_rel) in enumerate(((viejo, nuevo), (ruta_solo(viejo), ruta_solo(nuevo)))):
+            for ext in (".mp4", ".srt"):
+                origen = os.path.join(RAIZ, v_rel[:-4] + ext)
+                if os.path.exists(origen):
+                    tmp = os.path.join(os.path.dirname(os.path.join(RAIZ, v_rel)), f"_mover_{version}_{i}{ext}")
+                    os.replace(origen, tmp)
+                    temporales.append((tmp, os.path.join(RAIZ, n_rel[:-4] + ext)))
     for tmp, destino in temporales:
         os.makedirs(os.path.dirname(destino), exist_ok=True)
         os.replace(tmp, destino)
@@ -127,7 +223,11 @@ def biblioteca():
         titulo, ini, fin, quitar = cd.CLIPS[(v, sid)]
         rel = cl.ruta_clip(v, sid)
         mp4 = os.path.join(RAIZ, rel)
+        solo = os.path.join(RAIZ, ruta_solo(rel))
         temas[ntm - 1]["clips"].append({
+            "otras": otras_voces(v, sid), "otrasRevisadas": (v, sid) in OTRAS,
+            "rutaSolo": ruta_solo(rel).replace("\\", "/") if os.path.exists(solo) else None,
+            "srtSolo": ruta_solo(rel)[:-4].replace("\\", "/") + ".srt" if os.path.exists(solo[:-4] + ".srt") else None,
             "clave": f"{v}:{sid}", "numero": n, "video": v, "id": sid, "titulo": titulo, "tema": tema,
             "pregunta": f[3], "respuesta": f[4], "estado": f[5], "notas": f[6], "ini": ini, "fin": fin,
             "quitar": list(quitar), "ruta": rel.replace("\\", "/") if os.path.exists(mp4) else None,
@@ -190,11 +290,80 @@ def clip(clave):
             if estado == "ERROR":
                 sys.exit("ffmpeg no pudo generar el clip.")
             print(f"Clip listo ({estado}): {os.path.relpath(ruta, RAIZ)}")
+            if os.path.exists(os.path.join(RAIZ, ruta_solo(cl.ruta_clip(v, sid)))):
+                hacer_solo(v, sid, n, tema, ntm)  # mantiene al día la versión «solo la abuela» si ya existía
             break
     else:
         sys.exit("No existe ese clip.")
     escribir("rutas.json", rutas_actuales())
     excel()
+
+
+def hacer_solo(v, sid, n, tema, ntm):
+    """Clip sin narrador: solo las frases de la abuela y la pregunta escrita arriba durante todo el clip."""
+    _, ini, fin, quitar = cd.CLIPS[(v, sid)]
+    fuera = set(quitar) | set(otras_voces(v, sid))
+    ids = [i for i in range(ini, fin + 1) if i not in fuera]
+    segs = {s["id"] for s in cl.transcripcion(v)["segments"]}
+    if not any(i in segs for i in ids):
+        print(f"{n:03d}: no queda ninguna frase de la abuela; revisa las voces de este clip.")
+        return None
+    pregunta = next(f[3] for f in ge.FILAS if (f[1], f[2]) == (v, sid)).strip() or cd.CLIPS[(v, sid)][0]
+    rel = ruta_solo(cl.ruta_clip(v, sid))
+    partir_original, dur_original = cl.partir, cl.DUR_TITULO
+
+    def partir(texto, maxc):  # la pregunta se ve entera, en tantas líneas como haga falta
+        bloques = partir_original(texto, maxc)
+        return ["\n".join(bloques)] if texto == pregunta else bloques
+
+    cl.partir, cl.DUR_TITULO = partir, 10 ** 6
+    try:
+        ruta, estado = cl.hacer_clip(v, sid, n, tema, ntm, True, solo_ids=ids, carpeta=os.path.dirname(os.path.join(RAIZ, rel)),
+                                     nombre=os.path.basename(rel)[:-4], con_tema=False, titulo=pregunta)
+    finally:
+        cl.partir, cl.DUR_TITULO = partir_original, dur_original
+    if estado == "ERROR":
+        sys.exit("ffmpeg no pudo generar la versión solo la abuela.")
+    print(f"{n:03d} solo la abuela ({estado}): {os.path.relpath(ruta, RAIZ)}", flush=True)
+    return ruta
+
+
+def solo(clave):
+    colocar()
+    elegidos = None if clave in ("", "todos") else {(clave.split(":")[0], int(clave.split(":")[1]))}
+    for v in sorted({v for _, v, sid, _, _ in cl.lista() if not elegidos or (v, sid) in elegidos}):
+        if v not in voces_auto():
+            analizar_voces(v)
+    hechos = 0
+    for n, v, sid, tema, ntm in cl.lista():
+        if elegidos and (v, sid) not in elegidos:
+            continue
+        if hacer_solo(v, sid, n, tema, ntm):
+            hechos += 1
+    if elegidos and not hechos:
+        sys.exit("No se pudo generar la versión solo la abuela de ese clip.")
+    print(f"Versiones solo la abuela listas: {hechos}")
+
+
+def previa(k):
+    """Copia ligera del vídeo original con los mismos tiempos, para escuchar cada frase en el editor."""
+    nombre = ge.V.get(k) or sys.exit("No existe ese vídeo.")
+    origen = cl.transcripcion(k)["video"]
+    os.makedirs(PREVIA_DIR, exist_ok=True)
+    destino = os.path.join(PREVIA_DIR, f"{k}.mp4")
+    print(f"Preparando la vista previa de {nombre}…", flush=True)
+    comun = ["-vf", "scale=-2:540", "-c:a", "aac", "-b:a", "96k", "-ac", "2", "-movflags", "+faststart", destino + ".tmp.mp4"]
+    nvenc = ["-c:v", "h264_nvenc", "-preset", "p4", "-cq", "30", "-pix_fmt", "yuv420p"]
+    for entrada, codec in ((["-hwaccel", "cuda"], nvenc), ([], nvenc),
+                           ([], ["-c:v", "libx264", "-preset", "veryfast", "-crf", "30", "-pix_fmt", "yuv420p"])):
+        r = subprocess.run(["ffmpeg", "-y", "-v", "error", *entrada, "-i", origen, *codec, *comun])
+        if r.returncode == 0:
+            os.replace(destino + ".tmp.mp4", destino)
+            print("Vista previa lista.")
+            if k not in voces_auto():
+                analizar_voces(k)
+            return
+    sys.exit("ffmpeg no pudo preparar la vista previa.")
 
 
 def video(k):
@@ -251,7 +420,7 @@ if __name__ == "__main__":
     cargar()
     acciones = {"biblioteca": biblioteca, "guardar": lambda: (colocar(), excel()), "excel": excel,
                 "clip": lambda: clip(arg), "video": lambda: video(arg), "resumen": resumen,
-                "transcribir": lambda: transcribir(arg)}
+                "transcribir": lambda: transcribir(arg), "solo": lambda: solo(arg), "previa": lambda: previa(arg)}
     if orden not in acciones:
         sys.exit(__doc__)
     acciones[orden]()

@@ -28,6 +28,36 @@ export function setupTheory({ element }) {
     progress.max = lessons.length;
     progress.value = count;
     $('theory-progress-text').textContent = `${count} de ${lessons.length} lecciones aprendidas`;
+    const percent = lessons.length ? Math.round(count / lessons.length * 100) : 0;
+    $('theory-ring').style.setProperty('--value', percent);
+    $('theory-ring-value').textContent = percent + ' %';
+    // Una sola sugerencia: la primera lección sin aprender del recorrido.
+    const next = track.flatMap(section => section.lessons.map(lesson => ({ section, lesson }))).find(({ lesson }) => !learned.has(lesson.id));
+    $('theory-next-kicker').textContent = next ? (count ? 'Sigue por aquí' : 'Empieza por aquí') : '¡Recorrido completado!';
+    $('theory-next-title').textContent = next ? next.lesson.title : 'Has aprendido todas las lecciones';
+    $('theory-next-summary').textContent = next ? `${next.section.title} · ${next.lesson.summary}` : 'Repasa cualquier tema cuando quieras o prueba la otra ruta.';
+    const open = $('theory-next-open');
+    open.hidden = !next;
+    open.onclick = next ? () => openLesson(next.section, next.lesson) : null;
+    for (const button of categories.children) {
+      const section = track.find(item => item.id === button.dataset.category);
+      const items = section ? section.lessons : lessons;
+      const done = items.filter(lesson => learned.has(lesson.id)).length;
+      button.querySelector('.theory-category-count').textContent = done === items.length ? 'Completado' : `${done} de ${items.length}`;
+      button.querySelector('.theory-category-bar span').style.width = (items.length ? done / items.length * 100 : 0) + '%';
+      button.classList.toggle('is-complete', done === items.length);
+    }
+  }
+
+  function openLesson(section, lesson) {
+    selected = section.id;
+    search.value = '';
+    filter();
+    const target = rows.find(row => row.section === section)?.lessons.find(item => item.lesson === lesson)?.details;
+    if (!target) return;
+    target.open = true;
+    target.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    target.querySelector('summary').focus({ preventScroll: true });
   }
 
   const rows = [...theoryLibrary, ...developmentRoute].map(section => {
@@ -48,8 +78,9 @@ export function setupTheory({ element }) {
       block.append(diagram);
     }
     const list = element('div', 'theory-lessons');
-    const lessons = section.lessons.map(lesson => {
+    const lessons = section.lessons.map((lesson, position) => {
       const details = element('details', 'theory-lesson');
+      details.style.setProperty('--order', `"${position + 1}"`);
       const summary = element('summary');
       const mark = element('span', 'theory-lesson-icon');
       const copy = element('span', 'theory-lesson-copy');
@@ -112,7 +143,7 @@ export function setupTheory({ element }) {
       body.append(exercise, actions);
       details.append(summary, body);
       list.append(details);
-      return { details, index: searchable([section.title, lesson.title, lesson.summary, lesson.detail, lesson.practice, ...(lesson.files || [])].join(' ')) };
+      return { details, lesson, index: searchable([section.title, lesson.title, lesson.summary, lesson.detail, lesson.practice, ...(lesson.files || [])].join(' ')) };
     });
     block.append(list);
     content.append(block);
@@ -156,7 +187,12 @@ export function setupTheory({ element }) {
       choice.type = 'button';
       choice.dataset.category = section.id;
       choice.dataset.color = section.color;
-      choice.append(icon(section.icon), element('span', '', section.title));
+      choice.setAttribute('aria-label', section.title);
+      const badge = element('span', 'theory-category-icon');
+      badge.append(icon(section.icon));
+      const bar = element('span', 'theory-category-bar');
+      bar.append(element('span', ''));
+      choice.append(badge, element('span', 'theory-category-name', section.title), element('span', 'theory-category-count'), bar);
       if (development && index) {
         const number = element('span', 'theory-step', String(index).padStart(2, '0'));
         number.setAttribute('aria-hidden', 'true');

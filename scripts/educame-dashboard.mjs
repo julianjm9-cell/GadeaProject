@@ -905,6 +905,7 @@ export async function createDashboard({
         if (request.method === 'GET' && path === '/api/abuela/frases') return json(200, await abuela.phrases(url.searchParams.get('video')));
         if (request.method === 'GET' && path === '/api/abuela/buscar') return json(200, { resultados: await abuela.search(url.searchParams.get('q')) });
         if (request.method === 'GET' && path === '/api/abuela/archivo') return await abuela.file(url.searchParams.get('ruta'), request, response);
+        if (request.method === 'GET' && path === '/api/abuela/previa') return await abuela.preview(url.searchParams.get('video'), request, response);
         if (request.method === 'PUT' && path === '/api/abuela/clip') return json(200, { trabajo: await abuela.saveClip(await bodyJson(request)) });
         if (request.method === 'POST' && path === '/api/abuela/clip') return json(200, { trabajo: await abuela.newClip(await bodyJson(request)) });
         if (request.method === 'PUT' && path === '/api/abuela/video') return json(200, { trabajo: await abuela.saveVideo(await bodyJson(request)) });
