@@ -16,6 +16,7 @@ import { setupManagement } from './management.js';
 import { setupDeploymentStatus } from './deployment-status.js';
 import { setupDots } from './dots.js';
 import { setupVideoEditor } from './video-editor.js';
+import { setupAbuela } from './abuela.js';
 
 const agents = Object.create(null);
 const agentName = item => item.agentName || agents[item.agente]?.name || item.agente;
@@ -149,6 +150,7 @@ function showPage() {
   if (page === 'teoria') theory.openTrack(development);
   if (page === 'software') software.open();
   if (page === 'pendientes') pending.open();
+  if (page === 'abuela') abuela.open();
   if (page === 'agentes') {
     memory.renderAgentHint(); operations?.refreshQuota();
     if (hash === 'agentes/nuevo') workspace.openComposer();
@@ -728,6 +730,7 @@ mountIcons();
 const theory = setupTheory({ element });
 const software = setupSoftware({ api, element, formMessage });
 const pending = setupPending({ api, element, formMessage });
+const abuela = setupAbuela({ api, element });
 const memory = setupMemory({ api, getState: () => state, setBoard: board => { state.board = board; render(); },
   element, button, selectOption, feedback, formMessage });
 workspace = setupWorkspace({ agents, element, button, api, feedback, formMessage, selectOption, badge, saveBoard, refresh,

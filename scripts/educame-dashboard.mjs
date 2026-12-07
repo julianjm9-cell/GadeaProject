@@ -29,6 +29,7 @@ import { createPending, PendingError, pendingGuide, blocks as pendingBlocks, kin
 import { createProviders } from './educame-dashboard/api-agent.mjs';
 import { createClaudeLogs } from './educame-dashboard/claude-logs.mjs';
 import { createVideoEditor, openaiTranscriber } from './educame-dashboard/video-editor.mjs';
+import { AbuelaError, createAbuela } from './educame-dashboard/abuela.mjs';
 import { researchRole } from './educame-dashboard/research.mjs';
 import { OperationError } from './educame-dashboard/operations.mjs';
 import { githubOperations } from './educame-dashboard/github-operations.mjs';
@@ -75,6 +76,7 @@ const assets = new Map([
   ['/memory.js', ['memory.js', 'text/javascript']],
   ['/software.js', ['software.js', 'text/javascript']],
   ['/pending.js', ['pending.js', 'text/javascript']],
+  ['/abuela.js', ['abuela.js', 'text/javascript']],
   ['/icon.svg', ['icon.svg', 'image/svg+xml']],
 ]);
 const appIcons = new Set(['profesor-simple-v2.png', 'eso-simple-v2.png', 'ingles-simple.png', 'diplomator-simple-v2.png',
@@ -245,6 +247,7 @@ export async function createDashboard({
   openClaude = openLocalClaude,
   claudeLogs = createClaudeLogs(),
   automaticPublication = false,
+  abuela = createAbuela(),
 } = {}) {
   await mkdir(directory, { recursive: true });
   const connections = await createConnections(directory, fetchImpl);
@@ -866,6 +869,18 @@ export async function createDashboard({
         }));
         return json(200, updated);
       }
+      if (path.startsWith('/api/abuela')) {
+        if (request.method !== 'GET' && request.headers.origin !== origin) throw new PanelError(403, 'Edita los vídeos de la abuela desde LA TERRAZA.');
+        if (request.method === 'GET' && path === '/api/abuela') return json(200, await abuela.overview());
+        if (request.method === 'GET' && path === '/api/abuela/trabajo') return json(200, { trabajo: abuela.job() });
+        if (request.method === 'GET' && path === '/api/abuela/frases') return json(200, await abuela.phrases(url.searchParams.get('video')));
+        if (request.method === 'GET' && path === '/api/abuela/buscar') return json(200, { resultados: await abuela.search(url.searchParams.get('q')) });
+        if (request.method === 'GET' && path === '/api/abuela/archivo') return await abuela.file(url.searchParams.get('ruta'), request, response);
+        if (request.method === 'PUT' && path === '/api/abuela/clip') return json(200, { trabajo: await abuela.saveClip(await bodyJson(request)) });
+        if (request.method === 'POST' && path === '/api/abuela/clip') return json(200, { trabajo: await abuela.newClip(await bodyJson(request)) });
+        if (request.method === 'PUT' && path === '/api/abuela/video') return json(200, { trabajo: await abuela.saveVideo(await bodyJson(request)) });
+        if (request.method === 'POST' && path === '/api/abuela/generar') return json(200, { trabajo: await abuela.generate(await bodyJson(request)) });
+      }
       if (request.method === 'GET' && path === '/api/pendientes') return json(200, { items: pending.list(), blocks: pendingBlocks, kinds: pendingKinds, owners: pendingOwners, priorities: pendingPriorities, guide: pendingGuide });
       const pendingId = path.match(/^\/api\/pendientes\/([\w-]{1,80})$/)?.[1];
       if ((request.method === 'POST' && path === '/api/pendientes') || (request.method === 'PUT' && pendingId)) {
@@ -904,7 +919,7 @@ export async function createDashboard({
     } catch (error) {
       if (!(error instanceof PanelError || error instanceof ConnectionError || error instanceof ChangesError ||
             error instanceof RunnerError || error instanceof ImplementationError ||
-            error instanceof OperationError || error instanceof SoftwareError || error instanceof PendingError)) console.error('Error del panel:', error.code || error.name);
+            error instanceof OperationError || error instanceof SoftwareError || error instanceof PendingError || error instanceof AbuelaError)) console.error('Error del panel:', error.code || error.name);
       json(error.status || 500, { error: error.status ? error.message : 'No se pudo completar la operación local.' });
     } finally {
       requests.delete(requestDone);

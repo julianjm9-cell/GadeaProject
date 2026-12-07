@@ -38,6 +38,7 @@
       <div class="nav-cluster"><p class="nav-group">Contenido y datos</p>
         <a href="#publicar" data-icon="send">Publicar</a>
         <a href="#video" data-icon="video">Vídeo</a>
+        <a href="#abuela" data-icon="video">Vídeos de la abuela</a>
         <a href="#estadisticas" data-icon="chart">Estadísticas</a>
       </div>
       <div class="nav-cluster"><p class="nav-group">Configuración y aprendizaje</p>
@@ -596,6 +597,28 @@
       <section class="card compose-card" data-stat-panel="local" aria-label="Actividad local" hidden><h2>Actividad reciente</h2><p class="inline-hint">Últimas 100 entregas de agentes y 50 envíos a Buffer.</p><div class="stat-metrics" id="local-metrics"></div></section>
     </section>
 
+
+    <section data-page="abuela" aria-labelledby="abuela-title" hidden>
+      <div class="page-heading">
+        <div><h1 id="abuela-title">Recuerdos de la abuela</h1><p class="muted">Clips, vídeos y resumen de las entrevistas. Todo se queda en este ordenador y los originales no se tocan.</p></div>
+      </div>
+      <p class="card abuela-missing" id="abuela-missing" hidden></p>
+      <div id="abuela-app" hidden>
+        <div class="abuela-top">
+          <div class="abuela-stats" id="abuela-stats"></div>
+          <form class="abuela-search" id="abuela-search" role="search"><label for="abuela-q">Buscar en lo que se dice</label><input id="abuela-q" name="q" type="search" placeholder="Reyes, la escuela, la maestra…" autocomplete="off"></form>
+        </div>
+        <div class="abuela-tabs" role="tablist" aria-label="Biblioteca">
+          <button type="button" role="tab" data-view="temas" aria-selected="true">Por temática</button>
+          <button type="button" role="tab" data-view="videos" aria-selected="false">Vídeos originales</button>
+          <button type="button" role="tab" data-view="resumen" aria-selected="false">Resumen</button>
+          <button type="button" role="tab" data-view="nuevos" aria-selected="false">Vídeos nuevos</button>
+        </div>
+        <div id="abuela-browse" class="abuela-browse"></div>
+        <section id="abuela-detail" class="abuela-detail" aria-live="polite" hidden></section>
+      </div>
+      <div id="abuela-job" class="abuela-job card" role="status" hidden></div>
+    </section>
 
     <section data-page="pendientes" aria-labelledby="pending-title" hidden>
       <div class="page-heading heading-actions pending-heading">
