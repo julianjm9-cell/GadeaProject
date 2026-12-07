@@ -1,6 +1,7 @@
 import { icon } from './icons.js';
 import { theoryLibrary } from './theory-library.js';
 import { developmentRoute } from './theory-development.js';
+import { lessonDepth, theoryPreviews, theoryFlows } from './theory-depth.js';
 import { appLogo } from './workspace.js';
 
 const progressKey = 'educame-theory-learned-v1';
@@ -56,7 +57,8 @@ export function setupTheory({ element }) {
     const target = rows.find(row => row.section === section)?.lessons.find(item => item.lesson === lesson)?.details;
     if (!target) return;
     target.open = true;
-    target.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'instant' : 'smooth' });
     target.querySelector('summary').focus({ preventScroll: true });
   }
 
@@ -66,21 +68,23 @@ export function setupTheory({ element }) {
     const heading = element('h2', 'icon-label', section.title);
     heading.prepend(icon(section.icon));
     block.append(heading, element('p', 'muted', section.description));
-    if (section.flow) {
+    const flow = theoryFlows[section.id] || (section.flow && [section.flow.title, section.flow.stops]);
+    if (flow) {
+      const [flowTitle, flowStops] = flow;
       const diagram = element('figure', 'theory-flow');
       const stops = element('ol');
-      for (const [title, caption] of section.flow.stops) {
+      for (const [title, caption, symbol] of flowStops) {
         const stop = element('li');
+        if (symbol) stop.append(icon(symbol));
         stop.append(element('strong', '', title), element('span', '', caption));
         stops.append(stop);
       }
-      diagram.append(element('figcaption', '', section.flow.title), stops);
+      diagram.append(element('figcaption', '', flowTitle), stops);
       block.append(diagram);
     }
     const list = element('div', 'theory-lessons');
-    const lessons = section.lessons.map((lesson, position) => {
+    const lessons = section.lessons.map(lesson => {
       const details = element('details', 'theory-lesson');
-      details.style.setProperty('--order', `"${position + 1}"`);
       const summary = element('summary');
       const mark = element('span', 'theory-lesson-icon');
       const copy = element('span', 'theory-lesson-copy');
@@ -105,7 +109,7 @@ export function setupTheory({ element }) {
         toggle.replaceChildren(icon('check'), done ? 'Aprendida' : 'Marcar como aprendida');
         toggle.setAttribute('aria-pressed', String(done));
         details.classList.toggle('is-learned', done);
-        mark.replaceChildren(done ? icon('check') : appLogo(lesson.product) || icon('book'));
+        mark.replaceChildren(appLogo(lesson.product) || icon(done ? 'check' : section.icon));
       }
       toggle.addEventListener('click', () => {
         if (learned.has(lesson.id)) learned.delete(lesson.id);
@@ -121,6 +125,28 @@ export function setupTheory({ element }) {
       updateMark();
       actions.append(toggle);
       body.append(element('p', '', lesson.detail));
+      const preview = theoryPreviews[lesson.product];
+      if (preview) {
+        const [name, caption] = preview;
+        const figure = element('figure', 'theory-preview');
+        const picture = element('img');
+        picture.src = '/teoria/imagen/' + name;
+        picture.alt = '';
+        picture.loading = 'lazy';
+        picture.decoding = 'async';
+        figure.append(picture, element('figcaption', '', caption));
+        body.append(figure);
+      }
+      const depth = lessonDepth[lesson.id];
+      if (depth) {
+        const more = element('details', 'theory-depth');
+        const moreTitle = element('summary', 'icon-label', 'Ampliar explicación');
+        moreTitle.prepend(icon('book'));
+        const notes = element('ul');
+        for (const point of depth) notes.append(element('li', '', point));
+        more.append(moreTitle, notes);
+        body.append(more);
+      }
       if (lesson.files) {
         const references = element('div', 'theory-files');
         const files = element('ul');
@@ -143,7 +169,7 @@ export function setupTheory({ element }) {
       body.append(exercise, actions);
       details.append(summary, body);
       list.append(details);
-      return { details, lesson, index: searchable([section.title, lesson.title, lesson.summary, lesson.detail, lesson.practice, ...(lesson.files || [])].join(' ')) };
+      return { details, lesson, index: searchable([section.title, lesson.title, lesson.summary, lesson.detail, lesson.practice, ...(depth || []), ...(lesson.files || [])].join(' ')) };
     });
     block.append(list);
     content.append(block);

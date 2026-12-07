@@ -74,6 +74,8 @@ const assets = new Map([
   ['/theory.js', ['theory.js', 'text/javascript']],
   ['/theory-library.js', ['theory-library.js', 'text/javascript']],
   ['/theory-development.js', ['theory-development.js', 'text/javascript']],
+  ['/theory-depth.js', ['theory-depth.js', 'text/javascript']],
+  ['/theory-cover.webp', ['theory-cover.webp', 'image/webp']],
   ['/memory.js', ['memory.js', 'text/javascript']],
   ['/software.js', ['software.js', 'text/javascript']],
   ['/carrera.js', ['carrera.js', 'text/javascript']],
@@ -83,6 +85,13 @@ const assets = new Map([
 ]);
 const appIcons = new Set(['profesor-simple-v2.png', 'eso-simple-v2.png', 'ingles-simple.png', 'diplomator-simple-v2.png',
   'u25-simple.png', 'facturas.svg', 'hazlotu-logo.png']);
+const theoryImages = new Map([
+  ['/teoria/imagen/profesor', ['profesor-dashboard.png', 'image/png']],
+  ['/teoria/imagen/eso', ['eso-dashboard.png', 'image/png']],
+  ['/teoria/imagen/ingles', ['cambridge-hero-v1-optimized.webp', 'image/webp']],
+  ['/teoria/imagen/diplomator', ['diplomator-dashboard.png', 'image/png']],
+  ['/teoria/imagen/facturas', ['facturas-dashboard.png', 'image/png']],
+]);
 const kinds = ['App', 'Repositorio', 'Red social', 'Otro'];
 const decisions = ['aprobada', 'cambios', 'descartada'];
 const fixture = JSON.parse(await readFile(new URL('./educame-agents.example.json', import.meta.url), 'utf8'));
@@ -798,6 +807,14 @@ export async function createDashboard({
         response.writeHead(200,{'Content-Type':asset.type,...asset.headers});response.end(asset.bytes);return;
       }
       const asset = assets.get(path);
+      const theoryPreview = theoryImages.get(path);
+      if (request.method === 'GET' && theoryPreview) {
+        const [file, type] = theoryPreview;
+        const content = await readFile(new URL(`../marketing/app_landings_demo/assets/landing/${file}`, import.meta.url));
+        response.writeHead(200, { 'Content-Type': type });
+        response.end(content);
+        return;
+      }
       const icon = path.startsWith('/marcas/') && path.slice('/marcas/'.length);
       if (request.method === 'GET' && appIcons.has(icon)) {
         const content = await readFile(new URL(`../marketing/app_landings_demo/assets/brand/${icon}`, import.meta.url));

@@ -69,6 +69,7 @@ Leyenda: `[x]` comprobado en pantalla · `[x] (código)` presente en la interfaz
 ## Teoría (`#teoria`)
 - [x] Guía de Educame y Ruta de desarrollo; temas con **Marcar como aprendida** (progreso en el navegador).
 - [x] Práctica y enlace a la pantalla de cada lección.
+- [x] Portada ilustrada, ampliaciones por lección, diagramas y vistas de apps. Chromium y WebKit comprueban carga de imágenes, teclado, búsqueda, navegación entre rutas y progreso tras recargar en `Centro de mando`.
 
 ## Pendientes (`#pendientes`, 6 de diciembre)
 - [x] Las 25 líneas del plan se cargan una vez; nuevas ideas y edición con bloque y estado.

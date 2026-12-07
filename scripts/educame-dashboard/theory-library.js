@@ -271,8 +271,8 @@ export const theoryLibrary = [
         link: ['Abrir Estadísticas', 'estadisticas'],
       },
       {
-        id: 'redes', title: 'Buffer, redes y publicación', summary: 'Buffer recibe una publicación y devuelve el estado por perfil de destino.',
-        detail: 'El texto y el vídeo se revisan antes de confirmar el envío. El historial diferencia una solicitud aceptada, una en cola y un error. Los permisos y formatos dependen del perfil y de la red elegida.',
+        id: 'redes', title: 'Postiz, perfiles y publicación', summary: 'Prepara las piezas por app y comprueba su estado en la red elegida.',
+        detail: 'Postiz permite organizar el contenido en una instancia propia. En LA TERRAZA, vincula cada perfil a su app y revisa texto, vídeo y destino antes de confirmar un envío. El historial distingue solicitudes, programación y errores.',
         practice: 'Prepara un borrador y revisa cómo cambian los campos cuando eliges YouTube. Puedes revisar el formulario sin confirmar un envío.',
         link: ['Abrir Publicar', 'publicar'],
       },
@@ -281,6 +281,30 @@ export const theoryLibrary = [
         detail: 'Runway genera clips desde una descripción. Para mostrar el flujo del producto, puedes usar una captura de la versión revisada. Define primero qué persona quieres que vea el vídeo, qué acción entenderá y qué enlace tendrá para probarla.',
         practice: 'Escribe un guion breve con una acción visible, su resultado y una llamada a probarla.',
         link: ['Abrir Vídeo', 'video'],
+      },
+      {
+        id: 'embudo', title: 'Del clic a la primera actividad', summary: 'Observa cuántas personas avanzan en cada paso.',
+        detail: 'Un embudo ordena acciones medibles, como ver la landing, registrarse y terminar una primera actividad. Compara los eventos de la misma app y del mismo periodo.',
+        practice: 'Si de 100 visitas salen 20 altas y 5 primeras partidas, calcula la proporción que avanza en cada paso. Elige cuál investigarías primero.',
+        link: ['Abrir Estadísticas', 'estadisticas'],
+      },
+    ],
+  },
+  {
+    id: 'laboratorio', title: 'Probar herramientas nuevas', icon: 'sparkles', color: 'coral',
+    description: 'Evalúa una herramienta haciendo un trabajo real de Educame a pequeña escala.',
+    lessons: [
+      {
+        id: 'herramientas-google', title: 'Stitch, Mixboard, Opal y Pomelli', summary: 'Compara ideas para interfaz, referencias visuales, flujos y campañas.',
+        detail: 'Parte de un reto real, como explicar Juegos, Temario y Práctica en la landing de Inglés. Guarda el resultado y anota cuánto puedes editar, exportar o repetir.',
+        practice: 'Busca en Pendientes la investigación sobre herramientas de Google. Prepara una misma tarea de ensayo para poder comparar resultados.',
+        link: ['Consultar Pendientes', 'pendientes'],
+      },
+      {
+        id: 'comparar-apis', title: 'Comparar APIs con un presupuesto', summary: 'Mide coste por resultado válido y calidad de la salida.',
+        detail: 'Prueba con ejemplos ficticios iguales para todos los proveedores. Registra el tiempo, respuestas válidas, revisiones y límites que observas. Apunta la fecha al consultar condiciones y cuotas oficiales.',
+        practice: 'Define tres pistas ficticias y qué hace aceptable cada respuesta. Usa esa ficha para comparar proveedores sin mezclar tareas distintas.',
+        link: ['Ver conexiones de IA', 'conexiones'],
       },
     ],
   },

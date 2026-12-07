@@ -709,8 +709,9 @@ dialog::backdrop { background: #1b2c25a3; }
 }
 
 /* Teoría: portada ilustrada, una sugerencia clara y temas con su propio avance. */
-.theory-hero { display: grid; grid-template-columns: 200px minmax(0, 1fr) minmax(220px, 300px); gap: 22px; align-items: center; padding: 22px 26px; border-radius: 22px; background: linear-gradient(150deg, #f4efe2 0%, #e8f0e7 100%); border: 1px solid #e0e2d4; }
-.theory-art { width: 100%; height: auto; }
+.theory-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 12px 26px; align-items: center; padding: 24px; border-radius: 24px; background: linear-gradient(135deg, #f5ebd7, #e5eee4); border: 1px solid #e0e2d4; }
+.theory-art { grid-column: 2; grid-row: 1 / span 2; width: 100%; height: auto; max-height: 245px; object-fit: cover; border-radius: 16px; }
+.theory-hero .theory-track { grid-column: 1; align-self: stretch; align-content: center; }
 .theory-next { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 18px; align-items: center; margin: 16px 0; padding: 18px 22px; border-radius: 18px; background: var(--paper); border: 1px solid var(--line); border-inline-start: 6px solid #e2b04a; box-shadow: 0 6px 18px #23372e0d; }
 .theory-next h2 { margin: 2px 0 4px; font: 400 1.4rem/1.25 var(--serif); color: var(--ink); }
 .theory-next p { margin: 0; }
@@ -732,20 +733,35 @@ dialog::backdrop { background: #1b2c25a3; }
 .theory-category .theory-step { grid-column: 2; grid-row: 1; justify-self: end; }
 .theory-block { border-radius: 18px; padding: 20px; }
 .theory-lesson { border-radius: 13px; }
-.theory-lesson summary { padding: 11px 12px; }
-.theory-lesson-icon { position: relative; width: 40px; height: 40px; border-radius: 12px; }
-.theory-lesson-icon::after { content: var(--order); position: absolute; inset: auto -5px -5px auto; display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 99px; background: var(--paper); border: 1px solid var(--line); color: var(--muted); font-size: .66rem; font-weight: 700; }
+.theory-lesson > summary { padding: 12px; }
+.theory-lesson-icon { width: 40px; height: 40px; border-radius: 12px; }
 .theory-lesson.is-learned { border-color: #bfe0cc; background: #fbfef9; }
 .theory-lesson.is-learned .theory-lesson-copy strong::after { content: " · Aprendida"; color: #17634c; font-size: .78rem; font-weight: 650; }
+.theory-flow ol { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 8px; }
+.theory-flow li { min-width: 0; gap: 5px; padding: 10px; }
+.theory-flow li .panel-icon { width: 21px; height: 21px; }
+.theory-flow li strong::before { content: none; }
+.theory-preview { max-width: 620px; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; margin: 0; background: var(--paper); }
+.theory-preview img { display: block; width: 100%; max-height: 330px; object-fit: contain; background: var(--tint); }
+.theory-preview figcaption { padding: 9px 12px; color: var(--muted); font-size: .85rem; }
+.theory-depth { border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.theory-depth > summary { display: flex; gap: 8px; padding: 10px 12px; color: var(--tone); font-weight: 700; }
+.theory-depth > summary::after { content: '+'; margin-inline-start: auto; }
+.theory-depth[open] > summary::after { content: '−'; }
+.theory-depth ul { margin: 0; padding: 6px 16px 12px 32px; }
+.theory-depth li + li { margin-top: 6px; }
 @media (prefers-reduced-motion: reduce) { .theory-category, .theory-category-bar span { transition: none; } .theory-category:hover { transform: none; } }
-@media (max-width: 1050px) { .theory-hero { grid-template-columns: 150px minmax(0, 1fr); } .theory-hero .theory-track { grid-column: 1 / -1; } }
 @media (max-width: 640px) {
   .theory-hero { grid-template-columns: minmax(0, 1fr); padding: 18px; }
-  .theory-art { max-width: 160px; }
+  .theory-art { grid-column: 1; grid-row: auto; max-height: 143px; }
   .theory-next { grid-template-columns: auto minmax(0, 1fr); padding: 16px; }
   .theory-next .button { grid-column: 1 / -1; }
   .theory-ring { width: 58px; height: 58px; }
-  .theory-category { min-height: 74px; }
+  .theory-categories { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .theory-category { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto; align-content: start; gap: 5px; padding: 10px; }
+  .theory-category-icon, .theory-category-name, .theory-category-count { grid-column: 1; grid-row: auto; }
+  .theory-category-icon { width: 30px; height: 30px; }
+  .theory-category .theory-step { grid-column: 1; grid-row: 1; }
 }
 
 /* Pendientes, segunda pasada visual: áreas con anillo de avance, chip del área y etapas como línea temporal. */
