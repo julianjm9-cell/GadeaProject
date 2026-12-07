@@ -252,3 +252,133 @@ test('una entrega directa reparada en main se cierra sin repetirla y conserva su
     await chat.read(); assert.equal(writes, 1);
   } finally { chat.close(); await chat.wait(); }
 });
+test('el formulario de Encargos usa el catálogo y aplica la selección solo al envío', async t => {
+  const { setImmediate: settle } = require('node:timers/promises');
+  const { setupChat } = await import('../scripts/educame-dashboard/chat.js');
+  const html = await readFile(new URL('../scripts/educame-dashboard/index.html', require('node:url').pathToFileURL(__filename)), 'utf8');
+  const nodes = new Map();
+  class Control extends EventTarget {
+    value = '';
+    dataset = {};
+    options = [];
+    append(...children) { this.options.push(...children); }
+    replaceChildren(...children) { this.options = children; this.value = children[0]?.value || ''; }
+    querySelectorAll() { return []; }
+    closest() { return { hidden: true }; }
+    focus() {}
+  }
+  for (const [, id] of html.matchAll(/\bid="([^"]+)"/g)) nodes.set(id, new Control());
+  const get = id => nodes.get(id);
+  const form = get('chat-form');
+  const input = new Control(), submit = new Control();
+  form.elements = { text: input };
+  form.querySelector = selector => selector === '[type=submit]' ? submit : null;
+  get('chat-restart').querySelector = () => new Control();
+  const orderProvider = get('order-provider'), orderModel = get('order-model');
+  const store = () => {
+    const values = new Map();
+    return { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value), removeItem: key => values.delete(key) };
+  };
+  const globals = {
+    document: { getElementById: get }, window: new EventTarget(), localStorage: store(), sessionStorage: store(),
+    Option: class { constructor(text, value) { this.text = text; this.value = value; } },
+  };
+  for (const [key, value] of Object.entries(globals)) {
+    const descriptor = Object.getOwnPropertyDescriptor(globalThis, key);
+    Object.defineProperty(globalThis, key, { configurable: true, value });
+    t.after(() => descriptor ? Object.defineProperty(globalThis, key, descriptor) : delete globalThis[key]);
+  }
+  const providerMarkup = html.match(/<select id="order-provider">([\s\S]*?)<\/select>/)[1];
+  assert.deepEqual([...providerMarkup.matchAll(/<option value="([^"]*)">([^<]+)<\/option>/g)].map(([, value, label]) => [value, label]),
+    [['', 'Predeterminado'], ['codex', 'Codex'], ['claude-local', 'Claude']]);
+  const codexModels = [{ id: 'ensayo', label: 'Ensayo', recommended: true }, { id: 'habitual', label: 'Habitual' }];
+  const claudeModels = [{ id: 'sonnet', label: 'Sonnet', recommended: true }, { id: 'opus', label: 'Opus' }];
+  localStorage.setItem('terrace-chat-model-codex', 'habitual');
+  const posted = [];
+  let releaseClaude;
+  let loseReceipt = false;
+  let claudeCatalogOffline = false;
+  setupChat({ api: async (path, method, body) => {
+    if (path === '/api/apps/catalogo') return { apps: [] };
+    if (path.startsWith('/api/chat/modelos?provider=')) {
+      const engine = new URLSearchParams(path.split('?')[1]).get('provider');
+      const claude = engine === 'claude-local';
+      if (claude && claudeCatalogOffline) throw Error('Catálogo de ensayo no disponible');
+      if (claude && releaseClaude === null) await new Promise(resolve => { releaseClaude = resolve; });
+      return { ready: true, models: engine === 'automatic' ? [{ id: 'automatic', label: 'Automático' }] : claude ? claudeModels : codexModels };
+    }
+    assert.equal(path, '/api/chat');
+    if (method === 'POST') {
+      posted.push(body);
+      if (loseReceipt) throw Error('Se perdió el recibo de ensayo');
+    }
+    return { messages: [] };
+  }, element: () => new Control(), formMessage() {}, getState: () => undefined }).open();
+  await settle();
+  const select = async (control, value) => {
+    assert.ok(control !== orderModel || control.options.some(option => option.value === value));
+    control.value = value;
+    control.dispatchEvent(new Event('change'));
+    await settle();
+  };
+  const send = async (provider, model, explicitEngine) => {
+    assert.equal(submit.disabled, false);
+    input.value = 'Encargo de ensayo';
+    form.dispatchEvent(new Event('submit', { cancelable: true }));
+    await settle();
+    const body = posted.at(-1);
+    assert.deepEqual([body.provider, body.model, body.explicitEngine], [provider, model, explicitEngine]);
+    assert.equal(input.value, '');
+    assert.equal(orderProvider.value, '');
+    assert.equal(orderModel.value, '');
+  };
+  await send('codex', 'habitual', undefined);
+  await select(orderProvider, 'codex');
+  await send('codex', 'habitual', true);
+  await select(orderProvider, 'claude-local');
+  assert.deepEqual(orderModel.options.map(option => option.value), ['', 'sonnet', 'opus']);
+  await select(orderModel, 'opus');
+  await select(orderProvider, 'codex');
+  assert.equal(orderModel.value, '');
+  assert.deepEqual(orderModel.options.map(option => option.value), ['', 'ensayo', 'habitual']);
+  releaseClaude = null;
+  await select(orderProvider, 'claude-local');
+  assert.equal(submit.disabled, true);
+  await select(orderProvider, 'codex');
+  releaseClaude();
+  await settle();
+  assert.deepEqual(orderModel.options.map(option => option.value), ['', 'ensayo', 'habitual']);
+  await select(orderProvider, 'claude-local');
+  await send('claude-local', 'sonnet', true);
+  await select(orderProvider, 'claude-local');
+  await select(orderModel, 'opus');
+  loseReceipt = true;
+  input.value = 'Encargo de ensayo';
+  form.dispatchEvent(new Event('submit', { cancelable: true }));
+  await settle();
+  assert.equal(input.value, 'Encargo de ensayo');
+  assert.equal(orderModel.value, 'opus');
+  claudeCatalogOffline = true;
+  get('chat-refresh-models').dispatchEvent(new Event('click'));
+  await settle();
+  assert.deepEqual(orderModel.options.map(option => option.value), ['', 'opus']);
+  assert.equal(orderModel.value, 'opus');
+  get('chat-general').dispatchEvent(new Event('click'));
+  await settle();
+  assert.equal(orderProvider.value, 'claude-local');
+  assert.equal(orderModel.value, 'opus');
+  loseReceipt = false;
+  await send('claude-local', 'opus', true);
+  claudeCatalogOffline = false;
+  assert.equal(posted[3].id, posted[4].id);
+  await send('codex', 'habitual', undefined);
+  assert.equal(posted.length, 6);
+  assert.equal(localStorage.getItem('terrace-chat-provider'), null);
+  assert.equal(localStorage.getItem('terrace-chat-model-codex'), 'habitual');
+  assert.equal(localStorage.getItem('terrace-chat-model-claude-local'), null);
+  await select(orderModel, 'ensayo');
+  await send('codex', 'ensayo', true);
+  await select(get('chat-provider'), 'automatic');
+  assert.equal(orderModel.disabled, true);
+  await send('automatic', 'automatic', undefined);
+});
