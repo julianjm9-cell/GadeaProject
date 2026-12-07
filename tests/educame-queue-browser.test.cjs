@@ -72,9 +72,17 @@ for(const [name,engine,viewport] of [['Chromium',chromium,{width:1440,height:100
   await orderProvider.selectOption('codex');await orderModel.locator('option[value="ensayo"]').waitFor({state:'attached'});
   assert.equal(await orderModel.inputValue(),'');
   await orderProvider.selectOption('claude-local');await orderModel.locator('option[value="sonnet"]').waitFor({state:'attached'});
+  const codexCatalog = '**/api/chat/modelos?provider=codex&actualizar=1';
+  await page.route(codexCatalog, route => route.fulfill({ json: { ready: false, models: [], message: 'Catálogo de ensayo no disponible' } }));
+  await page.locator('#chat-refresh-models').evaluate(button => button.click());
+  await page.waitForFunction(() => !document.querySelector('#chat-refresh-models').disabled &&
+    document.querySelector('#chat-model').options.length === 0);
   await input.fill('Encargo de ensayo para Claude');await page.getByRole('button',{name:'Añadir a la cola',exact:true}).click();
   await page.waitForFunction(()=>document.querySelector('#chat-form textarea').value==='');
   assert.equal(requests[2].provider,'claude-local');assert.equal(requests[2].model,'sonnet');assert.equal(requests[2].explicitEngine,true);
+  await page.unroute(codexCatalog);
+  await page.locator('#chat-refresh-models').evaluate(button => button.click());
+  await page.locator('#chat-model option[value="habitual"]').waitFor({state:'attached'});
   assert.equal(await page.evaluate(()=>localStorage.getItem('terrace-chat-provider')),null);
   await orderProvider.selectOption('codex');
   await orderModel.locator('option[value="habitual"]').waitFor({state:'attached'});
@@ -82,9 +90,19 @@ for(const [name,engine,viewport] of [['Chromium',chromium,{width:1440,height:100
   await page.locator('#chat-model').selectOption('habitual');
   await input.focus();
   await page.keyboard.press('Tab');
-  assert.equal(await orderProvider.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true);
+  const hasVisibleFocus = el => {
+    const style = getComputedStyle(el);
+    return el === document.activeElement && el.matches(':focus-visible') &&
+      style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2;
+  };
+  assert.equal(await orderProvider.evaluate(hasVisibleFocus),true);
   await page.keyboard.press('Tab');
-  assert.equal(await orderModel.evaluate(el=>el===document.activeElement),true);
+  assert.equal(await orderModel.evaluate(hasVisibleFocus),true);
+  const motorBox = await orderProvider.boundingBox(), modelBox = await orderModel.boundingBox();
+  assert.ok(motorBox && modelBox);
+  assert.ok([motorBox, modelBox].every(box => box.x >= 0 && box.x + box.width <= viewport.width + 1));
+  if (viewport.width <= 620) assert.ok(modelBox.y >= motorBox.y + motorBox.height);
+  else assert.ok(modelBox.x >= motorBox.x + motorBox.width);
   await input.fill('Encargo de ensayo para Codex');await page.getByRole('button',{name:'Añadir a la cola',exact:true}).click();
   await page.waitForFunction(()=>document.querySelector('#chat-form textarea').value==='');
   assert.equal(requests[3].provider,'codex');assert.equal(requests[3].model,'habitual');assert.equal(requests[3].explicitEngine,true);
