@@ -71,3 +71,28 @@ test('el reparto automático conserva el motor y el contexto al reabrir sin dupl
   await chat.wait();
   assert.equal(calls, 2);
 });
+
+test('Claude local recupera la entrega si se queda sin turnos y avisa del límite de uso sin tratarlo como fallo', async () => {
+  const { createClaudeLocal, limitMessage } = await import('../scripts/educame-dashboard/claude-local.mjs');
+  const calls = [];
+  let mode = 'turns';
+  const value = { resumen: 'Cambio', entrega: 'Cambio de ensayo', comprobaciones: [], pendientes: [], aprendizaje: null };
+  const agent = createClaudeLocal({ root: process.cwd(), run: async (_executable, args) => {
+    if (args[0] === 'auth') return { code: 0, stdout: '{"loggedIn":true}' };
+    calls.push(args);
+    const resumed = args.includes('--resume');
+    const rows = mode === 'limit' ? [{ type: 'assistant', error: 'rate_limit', message: { content: [] } },
+      { type: 'result', is_error: true, result: "You've hit your limit", session_id: 's1' }] :
+      [{ type: 'result', is_error: !resumed, subtype: resumed ? 'success' : 'error_max_turns', session_id: 's1', structured_output: resumed ? value : undefined }];
+    return { code: resumed || mode === 'limit' ? 0 : 1, stdout: rows.map(row => JSON.stringify(row)).join('\n') };
+  } });
+  const task = { id: 'ensayo', agente: 'mantenimiento', app: 'profesor', encargo: 'Cambio de ensayo', providerModel: 'sonnet' };
+  const delivery = await agent.implement(task, process.cwd(), ['apps/profesor/']);
+  assert.equal(delivery.error, undefined);
+  assert.equal(delivery.draft.entrega, 'Cambio de ensayo');
+  assert.equal(calls[0][calls[0].indexOf('--max-turns') + 1], '120', 'una implementación tiene margen de turnos');
+  assert.equal(calls[1][calls[1].indexOf('--resume') + 1], 's1', 'pide la entrega sobre la misma sesión');
+  assert.equal(calls[1][calls[1].indexOf('--tools') + 1], '', 'sin herramientas: solo entrega');
+  mode = 'limit';
+  assert.equal((await agent.implement(task, process.cwd(), ['apps/profesor/'])).error, limitMessage);
+});

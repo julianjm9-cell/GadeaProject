@@ -288,7 +288,7 @@ test('el revisor recibe pruebas locales reales y resuelve EPERM sin ocultar pend
       assert.equal(task.revision.comprobaciones_locales[0].source, 'local');
       assert.match(task.contexto, /no las dejes pendientes/);
       assert.match(task.contexto, /Usa notas/);
-      return { draft: { ...draft, notas: ['La cola hará la subida a GitHub.', 'La revisión visual adicional es opcional.'], pendientes: task.id === 'bloqueo-real' ? ['Terminar el guardado de respuestas.'] : [] } };
+      return { draft: { ...draft, notas: ['La cola hará la subida a GitHub.', 'La revisión visual adicional es opcional.'], pendientes: task.id === 'bloqueo-real' ? ['Terminar el guardado de respuestas.'] : task.id === 'solo-sandbox' ? ['Los recorridos en Chromium y WebKit se detuvieron con spawn EPERM en el sandbox.'] : [] } };
     }
     await writeFile(join(cwd, 'apps/profesor/demo.js'), 'pista accesible\n');
     return { draft: { ...draft, pendientes: ['Repetir pruebas por spawn EPERM.', 'Revisión automática de la entrega.'] },
@@ -303,4 +303,8 @@ test('el revisor recibe pruebas locales reales y resuelve EPERM sin ocultar pend
   const blocked = await implementation.execute({ ...task, id: 'bloqueo-real' }, await implementation.base());
   assert.ok(!blocked.implementation.verified); assert.match(blocked.error, /puntos pendientes/);
   assert.deepEqual(blocked.draft.pendientes, ['Terminar el guardado de respuestas.']);
+  // El revisor insiste en un EPERM de su sandbox aunque LA TERRAZA ya pasó las pruebas: queda como nota y se sube.
+  const sandbox = await implementation.execute({ ...task, id: 'solo-sandbox' }, await implementation.base());
+  assert.equal(sandbox.implementation.verified, true); assert.deepEqual(sandbox.draft.pendientes, []);
+  assert.match(sandbox.draft.notas.at(-1), /spawn EPERM/);
 });

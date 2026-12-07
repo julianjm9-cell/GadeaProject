@@ -95,3 +95,28 @@ test('Las tarjetas con piloto muestran «Resolviéndolo solo» o una pregunta, s
   assert.match(rows['auto-1'].detail, /^Ajuste automático 1 de 2 · /);
   assert.equal(queueEntries(state, [])[0].id, 't2', 'las preguntas van primero');
 });
+
+test('Sin cuota de Claude el piloto reintenta con otro motor sin gastar rondas ni preguntar', async () => {
+  const { createAutopilot } = await import('../scripts/educame-dashboard/autopilot.mjs');
+  const { limitMessage } = await import('../scripts/educame-dashboard/claude-local.mjs');
+  let clock = Date.now();
+  const batches = [finished('bl', 'l1', { jobs: { l1: { status: 'interrumpido', error: limitMessage } } })];
+  const store = fakeStore(batches);
+  const adjustments = [];
+  const pilot = createAutopilot({ store, now: () => clock, readDelivery: async () => ({ implementation: { base: 'a' } }),
+    automatic: { status: () => ({}) }, runner: {}, adjust: async input => { adjustments.push(input); } });
+  await pilot.pump();
+  assert.equal(adjustments.length, 1);
+  assert.equal(adjustments[0].avoid, 'claude-local');
+  assert.equal(pilot.status().tasks[adjustments[0].taskId].round, 0, 'el límite no cuenta como intento');
+  assert.doesNotMatch(adjustments[0].contexto, /límite de uso/);
+  // El reintento también choca con el límite: espera 20 minutos antes de volver a probar.
+  const retry = adjustments[0].taskId;
+  batches.push(finished('bl2', retry, { tasks: [{ id: retry, encargo: 'x', continuar: 'l1' }], jobs: { [retry]: { status: 'interrumpido', error: limitMessage } } }));
+  await pilot.pump();
+  assert.equal(adjustments.length, 1);
+  clock += 21 * 60_000;
+  await pilot.pump();
+  assert.equal(adjustments.length, 2);
+  assert.deepEqual(pilot.status().questions, {});
+});

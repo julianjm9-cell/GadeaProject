@@ -23,6 +23,9 @@ export async function qualityCommands(cwd, app, files) {
     selected.push('node --test tests/safari-compatibility-browser.test.cjs');
   }
   if (!selected.length && await access(join(cwd, 'tests/run-unit.cjs')).then(() => true, () => false)) selected.push('npm.cmd test');
+  // Las pruebas que el agente creó o cambió se ejecutan aquí, fuera de su sandbox (que no puede abrir navegadores).
+  for (const file of files) if (/^(?:apps\/[\w-]+\/)?tests\/[\w.-]+\.test\.cjs$/.test(file) && !selected.some(command => command.endsWith(' ' + file)) &&
+      await access(join(cwd, file)).then(() => true, () => false)) selected.push('node --test ' + file);
   return selected;
 }
 

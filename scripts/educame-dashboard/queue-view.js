@@ -45,7 +45,7 @@ export function queueEntries(state, messages = []) {
       if (question) { status = 'question'; detail = question.text; }
       else if (status === 'attention') { status = 'fixing'; detail = 'Lo estoy resolviendo solo: preparo un ajuste automático con lo que falta.'; }
     }
-    if (autoTask && ['queued', 'running', 'fixing'].includes(status)) detail = `Ajuste automático ${autoTask.round} de ${pilot.maxRounds} · ` + detail;
+    if (autoTask && ['queued', 'running', 'fixing'].includes(status)) detail = (autoTask.round ? `Ajuste automático ${autoTask.round} de ${pilot.maxRounds} · ` : 'Reintento automático · ') + detail;
     entries.push({ id: task.id, title: task.encargo, app: task.app, agent: task.agentName || task.agente,
       status, detail, at: batch.queuedAt || batch.startedAt, batch, delivery, source, attachmentPreviews: task.attachmentPreviews,
       clarification: source?.replyTo ? source.text : undefined, progressAt: status === 'running' ? job?.progress?.at : undefined,

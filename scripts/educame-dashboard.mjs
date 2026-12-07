@@ -355,7 +355,7 @@ export async function createDashboard({
     readDelivery: key => readJson(implementationPath(key.slice('implementacion/'.length)), null) }) : null;
   // Ajuste de una entrega: lo pide el propietario (nota) o el piloto automático (contexto con los pendientes).
   // Si Codex no tiene crédito, el ajuste automático sigue con Claude Code.
-  async function startAdjustment({ key, note, id, attachments, taskId, contexto, automatic: auto = false }) {
+  async function startAdjustment({ key, note, id, attachments, taskId, contexto, automatic: auto = false, avoid }) {
     const source = await implementationDelivery(key);
     const references = imageIds(attachments ?? source.attachments ?? []);
     await images.load(references);
@@ -368,6 +368,10 @@ export async function createDashboard({
     if (auto && engine === 'codex') {
       const swap = await providers.fallback?.('codex').catch(() => null);
       if (swap) { engine = swap.provider; providerModel = swap.model; }
+    }
+    // Claude sin cuota: el ajuste automático lo hace Codex si está conectado; si no, espera a que Claude se libere.
+    if (auto && avoid === 'claude-local' && engine === 'claude-local' && (await providers.get?.('codex')?.status().catch(() => ({})))?.ready) {
+      engine = 'codex'; providerModel = undefined;
     }
     // «Hazlo con Claude» (en tu respuesta o en los pendientes del agente) cambia el motor a Claude Code.
     const asksClaude = /\bclaude\b/i.test(auto ? (source.draft?.pendientes || []).join(' ') : note);

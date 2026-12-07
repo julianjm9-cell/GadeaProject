@@ -189,6 +189,9 @@ export function createImplementation(root, directory, codex, { localRemote = fal
       const beforeReview = await snapshot();
       if (beforeReview !== beforeHost) return { ...output, implementation: pending, checks: hostChecks, error: 'La copia cambió durante las pruebas. Conservamos el trabajo para revisarlo.' };
       const implementationPending = output.draft.pendientes || [];
+      // Si LA TERRAZA ya pasó las pruebas fuera del sandbox, «no pude abrir el navegador (EPERM)» es una nota, no un bloqueo.
+      const hostPassed = hostChecks.length > 0 && hostChecks.every(check => check.passed);
+      const sandboxOnly = item => hostPassed && /EPERM|sandbox/i.test(item) && !/^\s*PREGUNTA\s*:/i.test(item);
       onProgress(task.id, 'Revisando el resultado y sus comprobaciones.');
       const review = await codex.implement({ ...task, agente: 'revision', agentProfile: task.reviewerProfile || defaultAgents.revision, qualityRequired: false,
         encargo: 'Revisa y corrige la entrega: ' + task.encargo,
@@ -214,7 +217,8 @@ export function createImplementation(root, directory, codex, { localRemote = fal
         provider: task.provider || 'codex', model: task.providerModel || task.codexModel, summary: review.draft.resumen,
         reviewResponseId: review.responseId, hostChecks },
         draft: { ...output.draft, comprobaciones: [...output.draft.comprobaciones || [], ...review.draft.comprobaciones || []],
-          pendientes: review.draft.pendientes || [], notas: [...new Set([...(output.draft.notas || []), ...(review.draft.notas || [])])] } };
+          pendientes: (review.draft.pendientes || []).filter(item => !sandboxOnly(item)),
+          notas: [...new Set([...(output.draft.notas || []), ...(review.draft.notas || []), ...(review.draft.pendientes || []).filter(sandboxOnly)])] } };
       output.quality.implementationPending = implementationPending;
       return finalize(task, output, pending, async location => {
         const reusable = unchanged ? new Map(hostChecks.map(check => [check.command, check])) : new Map();

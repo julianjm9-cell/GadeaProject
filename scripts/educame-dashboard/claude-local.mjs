@@ -27,6 +27,8 @@ async function execute(binary, args, input, cwd, timeout = 1800000) {
     }
 }
 
+export const limitMessage = 'Claude ha llegado a su límite de uso. La copia se conserva y se retoma cuando se libere.';
+
 export function createClaudeLocal({ root, store, executable = () => localExecutable('claude'), run = execute } = {}) {
   const program = () => typeof executable === 'function' ? executable() : executable;
   let cached, expires = 0, pending;
@@ -48,13 +50,15 @@ export function createClaudeLocal({ root, store, executable = () => localExecuta
     { id: 'opus', label: 'Claude Opus · análisis complejo' },
     { id: 'haiku', label: 'Claude Haiku · consultas rápidas' },
   ] : [];
-  async function invoke({ model, prompt, schema, cwd = root, allowed }) {
+  async function invoke({ model, prompt, schema, cwd = root, allowed, resume }) {
     if (!(await models()).some(item => item.id === model)) throw new Error('Selecciona un modelo de tu sesión de Claude Code.');
+    // Una implementación con pruebas necesita más de 30 turnos; con pocos, Claude se cortaba antes de entregar.
     const args = ['--print', '--output-format', 'stream-json', '--verbose', '--model', model,
-      '--json-schema', JSON.stringify(schema), '--max-turns', '30'];
-    const tools = allowed ? ['Read', 'Glob', 'Grep', 'Edit', 'Write', 'Bash'] : [];
+      '--json-schema', JSON.stringify(schema), '--max-turns', resume ? '4' : allowed ? '120' : '30'];
+    if (resume) args.push('--resume', resume);
+    const tools = allowed && !resume ? ['Read', 'Glob', 'Grep', 'Edit', 'Write', 'Bash'] : [];
     args.push('--tools', tools.join(','));
-    if (allowed) args.push('--allowedTools', 'Read', 'Glob', 'Grep',
+    if (allowed && !resume) args.push('--allowedTools', 'Read', 'Glob', 'Grep',
       ...allowed.flatMap(path => ['Edit(' + path + '**)', 'Write(' + path + '**)']),
       'Bash(node --test *)', 'Bash(npm test)', 'Bash(npm.cmd test)', 'Bash(python -m pytest *)');
     const result = await run(program(), args, prompt, cwd);
@@ -82,6 +86,17 @@ export function createClaudeLocal({ root, store, executable = () => localExecuta
           value.utilization >= 0 && value.utilization <= 1).map(([name, value]) => ({
           name, usedPercent: value.utilization * 100, resetsAt: value.resetsAt || null })) });
     });
+    // Límite de uso de la suscripción: no es un fallo del encargo; el piloto automático lo retoma al liberarse.
+    if (events.some(event => event.error === 'rate_limit' || event.message?.error === 'rate_limit') ||
+        /rate.?limit|usage limit|hit your limit/i.test(final?.is_error ? String(final.result || '') : '')) {
+      throw new Error(limitMessage);
+    }
+    // Se quedó sin turnos o terminó sin el resultado: se le pide la entrega sobre la misma sesión, sin repetir el trabajo.
+    if (!resume && !result.error && final?.session_id && !final.structured_output) {
+      const delivered = await invoke({ model, schema, cwd, allowed, resume: final.session_id,
+        prompt: 'Has terminado de trabajar o te has quedado sin turnos. No hagas más cambios: entrega ahora el resultado estructurado con lo que has hecho, las pruebas que ejecutaste y lo que quede pendiente.' }).catch(() => null);
+      if (delivered) return { ...delivered, checks: [...checks, ...delivered.checks] };
+    }
     if (result.code !== 0 || result.error || final?.is_error || !final?.structured_output) {
       throw new Error(result.error || 'Claude no completó la entrega estructurada. La copia se conserva para continuar.');
     }
