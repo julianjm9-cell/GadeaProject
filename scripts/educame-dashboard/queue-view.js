@@ -39,11 +39,19 @@ export function queueEntries(state, messages = []) {
       else { status = 'attention'; detail = delivery?.error || 'No se ha podido completar el encargo. Su copia sigue guardada.'; }
     } else if (job?.status === 'en curso' || (job?.status === 'completado' && batch.state === 'running')) { status = 'running'; detail = 'El agente está implementando y comprobando el encargo.'; }
     if (status === 'running' && job?.progress?.message) detail = job.progress.message;
+    // Piloto automático: o lo resuelve solo o pregunta. No quedan estados sin salida.
+    const pilot = state.autopilot, autoTask = pilot?.tasks?.[task.id], question = pilot?.questions?.[task.id];
+    if (pilot && batch.mode === 'implementacion' && !['completed', 'undone', 'cancelled'].includes(status)) {
+      if (question) { status = 'question'; detail = question.text; }
+      else if (status === 'attention') { status = 'fixing'; detail = 'Lo estoy resolviendo solo: preparo un ajuste automático con lo que falta.'; }
+    }
+    if (autoTask && ['queued', 'running', 'fixing'].includes(status)) detail = `Ajuste automático ${autoTask.round} de ${pilot.maxRounds} · ` + detail;
     entries.push({ id: task.id, title: task.encargo, app: task.app, agent: task.agentName || task.agente,
       status, detail, at: batch.queuedAt || batch.startedAt, batch, delivery, source, attachmentPreviews: task.attachmentPreviews,
       clarification: source?.replyTo ? source.text : undefined, progressAt: status === 'running' ? job?.progress?.at : undefined,
       // Un encargo ya completado (en GitHub o cerrado desde el repositorio) no ofrece reintentar su subida fallida.
-      publicationRetry: attempt?.state === 'failed' && !['completed', 'undone', 'cancelled'].includes(status) });
+      pilot: Boolean(pilot) && batch.mode === 'implementacion', pilotQuestion: Boolean(question),
+      publicationRetry: !pilot && attempt?.state === 'failed' && !['completed', 'undone', 'cancelled'].includes(status) });
   }
   for (const message of messages) {
     if (message.batchId && (state.batches || []).some(batch => batch.id === message.batchId)) continue;
@@ -53,13 +61,13 @@ export function queueEntries(state, messages = []) {
     const ids = message.taskIds || (message.proposal ? [message.taskId] : []);
     if (ids.length && ids.every(id => continued.has(id))) continue;
     const published = ids.length && ids.every(id => state.board.pushes?.['implementacion/' + id]?.integratedRevision);
-    entries.push({ id: message.id, title: original(message).text, source: message, at: message.at,
+    entries.push({ id: message.id, title: original(message).text, source: message, at: message.at, pilot: Boolean(state.autopilot),
       clarification: message.replyTo ? message.text : undefined,
       status: published ? (ids.some(id => state.board.pushes['implementacion/' + id].undoneRevision) ? 'undone' : 'completed') :
-        ({ queued: 'queued', working: 'running', question: 'question', error: 'attention', answer: 'completed' })[message.state] || 'attention',
+        ({ queued: 'queued', working: 'running', question: 'question', error: state.autopilot ? 'question' : 'attention', answer: 'completed' })[message.state] || 'attention',
       detail: message.reply || (message.state === 'queued' ? 'Mensaje guardado en la cola.' : 'Entendiendo tu petición…') });
   }
-  const order = { running: 0, publishing: 0, question: 1, attention: 2, queued: 3, completed: 4, undone: 4, cancelled: 5 };
+  const order = { question: 0, running: 1, publishing: 1, fixing: 1, attention: 2, queued: 3, completed: 4, undone: 4, cancelled: 5 };
   return entries.sort((a, b) => order[a.status] - order[b.status] || (b.at || '').localeCompare(a.at || ''));
 }
 
@@ -67,9 +75,9 @@ export function renderQueue({ state, messages, host, element, button, respond, r
   const expanded = new Set([...host.querySelectorAll('article[data-order-id]')]
     .filter(card => card.querySelector('details')?.open).map(card => card.dataset.orderId));
   const labels = { queued: 'En cola', running: 'En curso', publishing: 'Subiendo a GitHub', completed: 'Completado',
-    question: 'Necesita tu respuesta', attention: 'Necesita atención', undone: 'Deshecho', cancelled: 'Retirado' };
+    question: 'Necesita tu respuesta', attention: 'Necesita atención', fixing: 'Resolviéndolo solo', undone: 'Deshecho', cancelled: 'Retirado' };
   const entries = queueEntries(state, messages).filter(row => !scope || row.source?.scope === scope);
-  for (const [id, statuses] of [['queue-waiting', ['queued']], ['queue-active', ['running', 'publishing']], ['queue-done', ['completed']]]) {
+  for (const [id, statuses] of [['queue-waiting', ['queued']], ['queue-active', ['running', 'publishing', 'fixing']], ['queue-done', ['completed']]]) {
     document.getElementById(id).textContent = entries.filter(row => statuses.includes(row.status)).length;
   }
   host.replaceChildren(...entries.map(row => {
@@ -103,19 +111,37 @@ export function renderQueue({ state, messages, host, element, button, respond, r
       card.append(images);
     }
     const actions = element('div', 'actions');
-    if (row.delivery?.mode === 'real') actions.append(button('Ver resultado', () => openReport(row.delivery)));
-    if (row.source?.state === 'question' && !row.source.answeredBy) actions.append(button('Responder', () => respond(row.source)));
-    if (row.publicationRetry) actions.append(button('Reintentar', () => retry(row.id)));
+    if (row.pilot) {
+      // Con el piloto automático no hay reintentos manuales: o sigue solo o pregunta.
+      if (row.status === 'question') {
+        card.querySelector('.order-detail').replaceWith(element('p', 'order-question', detailText));
+        const answer = row.pilotQuestion && row.delivery?.key ? () => adjust(row.delivery) : row.source && !row.source.answeredBy ? () => respond(row.source) : null;
+        if (answer) actions.append(button('Responder', answer));
+        if (discard && row.delivery?.key) actions.append(button('Descartar', () => discard(row.delivery)));
+      }
+      if (cancel && row.status === 'queued' && row.batch?.state === 'queued') actions.append(button('Quitar de la cola', () => cancel(row.batch.id)));
+      if (row.status === 'completed' && row.app && row.app !== 'control' && row.delivery?.implementation) {
+        card.append(element('p', 'muted', 'Ya está en GitHub. Para que se vea en la web, confirma la publicación en Cambios.'));
+        const link = element('a', 'button secondary', 'Publicar en Hostinger'); link.href = '#cambios';
+        actions.append(link);
+      }
+      if (actions.childElementCount) card.append(actions);
+    }
+    else if (row.delivery?.mode === 'real') actions.append(button('Ver resultado', () => openReport(row.delivery)));
+    if (row.pilot) { /* acciones ya colocadas arriba, antes del resultado */ }
+    else if (row.source?.state === 'question' && !row.source.answeredBy) actions.append(button('Responder', () => respond(row.source)));
+    if (row.pilot) { /* sin reintentos manuales */ }
+    else if (row.publicationRetry) actions.append(button('Reintentar', () => retry(row.id)));
     else if (row.status !== 'completed' && row.batch?.state === 'paused') actions.append(button('Retomar', () => resume(row.batch.id)));
     else if (row.source?.retryable) actions.append(button('Reintentar', () => retryMessage(row.source)));
     else if (['attention', 'completed'].includes(row.status) && row.delivery?.implementation && !row.delivery.externalCompletion) actions.append(button('Pedir ajuste', () => adjust(row.delivery)));
     else if (row.status === 'attention' && row.source && !row.source.answeredBy) actions.append(button('Pedir ajuste', () => respond(row.source)));
     // Si Codex no pudo terminar (sin crédito, sandbox…), el mismo encargo se repite con Claude Code.
-    if (discard && row.status === 'attention' && row.delivery?.key) actions.append(button('Descartar', () => discard(row.delivery)));
-    if (cancel && row.status === 'queued' && row.batch?.state === 'queued') actions.append(button('Quitar de la cola', () => cancel(row.batch.id)));
+    if (!row.pilot && discard && row.status === 'attention' && row.delivery?.key) actions.append(button('Descartar', () => discard(row.delivery)));
+    if (!row.pilot && cancel && row.status === 'queued' && row.batch?.state === 'queued') actions.append(button('Quitar de la cola', () => cancel(row.batch.id)));
     // Un solo reintento: si ya hay un mensaje de Claude con el mismo encargo vivo, no se ofrece otro.
     const retried = (messages || []).some(item => item.provider === 'claude-local' && item.text === row.title && item.state !== 'error');
-    if (retryWithClaude && !retried && row.status === 'attention' && (row.batch?.engine || row.source?.provider || 'codex') === 'codex') actions.append(button('Repetir con Claude', () => retryWithClaude(row)));
+    if (!row.pilot && retryWithClaude && !retried && row.status === 'attention' && (row.batch?.engine || row.source?.provider || 'codex') === 'codex') actions.append(button('Repetir con Claude', () => retryWithClaude(row)));
     const draft = row.delivery?.draft;
     const result = draft?.entrega || draft?.resumen;
     if (result || row.delivery?.checks?.length || draft?.comprobaciones?.length || draft?.pendientes?.length || draft?.notas?.length) {
@@ -136,7 +162,7 @@ export function renderQueue({ state, messages, host, element, button, respond, r
       }
       card.append(detail);
     }
-    if (actions.childElementCount) card.append(actions);
+    if (!row.pilot && actions.childElementCount) card.append(actions);
     return card;
   }));
   if (!entries.length) host.append(element('p', 'queue-empty', 'Tu cola está vacía. Escribe arriba el primer encargo.'));

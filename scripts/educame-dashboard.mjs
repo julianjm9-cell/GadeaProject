@@ -30,6 +30,7 @@ import { createProviders } from './educame-dashboard/api-agent.mjs';
 import { createClaudeLogs } from './educame-dashboard/claude-logs.mjs';
 import { createVideoEditor, openaiTranscriber } from './educame-dashboard/video-editor.mjs';
 import { AbuelaError, createAbuela } from './educame-dashboard/abuela.mjs';
+import { createAutopilot } from './educame-dashboard/autopilot.mjs';
 import { researchRole } from './educame-dashboard/research.mjs';
 import { OperationError } from './educame-dashboard/operations.mjs';
 import { githubOperations } from './educame-dashboard/github-operations.mjs';
@@ -351,6 +352,43 @@ export async function createDashboard({
     onApplied: () => { terraceNeedsRestart = true; }, localRemote: implementationOptions?.localRemote });
   const automatic = automaticPublication ? createAutomaticPublication({ store, publication,
     readDelivery: key => readJson(implementationPath(key.slice('implementacion/'.length)), null) }) : null;
+  // Ajuste de una entrega: lo pide el propietario (nota) o el piloto automático (contexto con los pendientes).
+  // Si Codex no tiene crédito, el ajuste automático sigue con Claude Code.
+  async function startAdjustment({ key, note, id, attachments, taskId, contexto, automatic: auto = false }) {
+    const source = await implementationDelivery(key);
+    const references = imageIds(attachments ?? source.attachments ?? []);
+    await images.load(references);
+    const instruction = auto ? contexto : note.trim();
+    const task = { id: taskId || 'ajuste-' + id, app: source.app, agente: source.agente, encargo: auto ? source.encargo : note.trim(), continuar: source.id,
+      ...(references.length ? { attachments: references } : {}),
+      contexto: ((auto ? instruction + '\n\n' : '') + 'Ajusta esta entrega conservando el trabajo ya hecho.\nEncargo original\n' + source.encargo +
+        '\nContexto original\n' + (source.contexto || '') + '\nResultado anterior\n' + (source.draft?.entrega || source.error || '')).slice(0, 7900) };
+    let engine = source.provider || 'codex', providerModel = source.providerModel;
+    if (auto && engine === 'codex') {
+      const swap = await providers.fallback?.('codex').catch(() => null);
+      if (swap) { engine = swap.provider; providerModel = swap.model; }
+    }
+    // «Hazlo con Claude» (en tu respuesta o en los pendientes del agente) cambia el motor a Claude Code.
+    const asksClaude = /\bclaude\b/i.test(auto ? (source.draft?.pendientes || []).join(' ') : note);
+    if (asksClaude && engine !== 'claude-local') {
+      const claude = providers.get?.('claude-local');
+      const ready = claude && (await claude.status().catch(() => ({}))).ready;
+      const catalog = ready ? await claude.models().catch(() => []) : [];
+      const model = catalog.find(item => item.recommended)?.id || catalog[0]?.id;
+      if (model) { engine = 'claude-local'; providerModel = model; }
+    }
+    const batch = await runner.start({ mode: 'implementacion', engine, providerModel,
+      codexModel: engine === 'codex' ? source.codexModel : undefined, qualityRequired: source.qualityRequired === true, tasks: [task], enqueue: true });
+    store.transaction(() => {
+      const board = store.board();
+      store.writeBoard({ ...board, revision: board.revision + 1, reviews: { ...board.reviews,
+        [key]: { decision: 'cambios', note: auto ? 'Ajuste automático' : note.trim(), commit: source.implementation?.commit, date: new Date().toISOString() } } });
+    });
+    if (!auto) autopilot?.answered(source.id);
+    return batch;
+  }
+  const autopilot = automaticPublication ? createAutopilot({ store, automatic, runner, adjust: startAdjustment,
+    readDelivery: deliveryKey => readJson(implementationPath(deliveryKey.slice('implementacion/'.length)), null) }) : null;
   const dots = createDots({ directory, store, chat, providers, appCatalog, deploymentStatus, fetchImpl });
   let appAvailability;
   let availabilityExpiry = 0;
@@ -541,21 +579,7 @@ export async function createDashboard({
         const { key, note, id, attachments } = await bodyJson(request);
         if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id || '') ||
             typeof note !== 'string' || !note.trim() || note.length > 2000) throw new PanelError(400, 'Escribe qué quieres ajustar.');
-        const source = await implementationDelivery(key);
-        const references = imageIds(attachments ?? source.attachments ?? []);
-        await images.load(references);
-        const task = { id: 'ajuste-' + id, app: source.app, agente: source.agente, encargo: note.trim(), continuar: source.id,
-          ...(references.length ? { attachments: references } : {}),
-          contexto: ('Ajusta esta entrega conservando el trabajo ya hecho.\nEncargo original\n' + source.encargo +
-            '\nContexto original\n' + (source.contexto || '') + '\nResultado anterior\n' + (source.draft?.entrega || source.error || '')).slice(0, 7500) };
-        const batch = await runner.start({ mode: 'implementacion', engine: source.provider || 'codex', providerModel: source.providerModel,
-          codexModel: source.codexModel, qualityRequired: source.qualityRequired === true, tasks: [task], enqueue: true });
-        store.transaction(() => {
-          const board = store.board();
-          store.writeBoard({ ...board, revision: board.revision + 1, reviews: { ...board.reviews,
-            [key]: { decision: 'cambios', note: note.trim(), commit: source.implementation?.commit, date: new Date().toISOString() } } });
-        });
-        return json(202, batch);
+        return json(202, await startAdjustment({ key, note, id, attachments }));
       }
       if (['/api/publicacion/preparar', '/api/publicacion/aceptar', '/api/publicacion/subir', '/api/publicacion/deshacer'].includes(path) && request.method === 'POST') {
         if (request.headers.origin !== origin) throw new OperationError(403, 'Publica los cambios desde el panel local.');
@@ -786,7 +810,7 @@ export async function createDashboard({
         const history = await deliveries();
         const board = store.board();
         return json(200, { board, agentEditor: agentEditor(board.agentEdits), history: history.slice(0, 100), batch, batches, pendingBatches: runner.queued(),
-          terraceNeedsRestart, automaticPublication, automaticUploads: automatic?.status() || {}, publication: publication.status(),
+          terraceNeedsRestart, automaticPublication, automaticUploads: automatic?.status() || {}, autopilot: autopilot?.status() || null, publication: publication.status(),
           currentRevision: await implementation.base().catch(() => null),
           model, apiReady: Boolean(activeApiKey()), providerAvailability: { codex: true, openai: Boolean(activeApiKey()), claude: Boolean(connections.claudeKey()) },
           concurrency, maxTasks, fixture, projectProfiles, memoryTopics });
@@ -927,15 +951,19 @@ export async function createDashboard({
     }
   });
   let chatTimer;
+  let autopilotTimer;
   let socialTimer;
   server.on('listening', () => {
     socialTimer = setInterval(() => { connections.pumpDirectPublications().catch(() => {}); }, 15000);
     socialTimer.unref();
     chatTimer = setInterval(() => { Promise.resolve(automatic?.pump()).then(() => publication.pump()).then(() => runner.pump()).then(() => chat.pump()).catch(() => {}); }, 1000);
+    autopilotTimer = setInterval(() => { autopilot?.pump().catch(() => {}); }, 15000);
+    autopilotTimer.unref();
     chatTimer.unref();
   });
   server.on('close', () => {
     clearInterval(chatTimer);
+    clearInterval(autopilotTimer);
     clearInterval(socialTimer);
     automatic?.close();
     chat.close();

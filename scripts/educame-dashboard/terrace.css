@@ -648,3 +648,12 @@ dialog::backdrop { background: #1b2c25a3; }
 @media (min-width: 901px) { .abuela-phrase { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; } .abuela-phrase-tools { grid-column: 3; flex-direction: column; align-items: flex-end; gap: 2px; } }
 .abuela-job:not([data-state="en curso"]) { position: static; box-shadow: none; }
 @media (max-width: 900px) { .abuela-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; gap: 6px; } .abuela-stat { min-width: 0; padding: 8px 10px; } .abuela-stat strong { font-size: 1.2rem; } .abuela-stat span { font-size: .72rem; } .abuela-job-log { max-height: 4.6em; } }
+
+/* Encargos con piloto automático: resolviéndolo solo o una pregunta clara */
+.order-fixing { border-left-color: #4f8a6c; }
+.order-fixing .order-status { background: #dceee7; color: #225b4e; }
+.order-fixing .order-status::before { animation: order-pulse 1.6s ease-in-out infinite; }
+.order-question { background: #f7faff; }
+.order-question .order-question { margin: 10px 0 4px; padding: 12px 14px; border-radius: 12px; background: #e9f0fa; color: #22395a; font-weight: 600; line-height: 1.5; white-space: pre-line; }
+.order-card > .actions { margin-top: 12px; }
+@media (prefers-reduced-motion: reduce) { .order-fixing .order-status::before { animation: none; } }

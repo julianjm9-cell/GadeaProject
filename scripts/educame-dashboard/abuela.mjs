@@ -236,7 +236,7 @@ export function createAbuela({ root = defaultRoot(), run = pythonRunner({ root }
     const info = await stat(full).catch(() => null);
     if (!info?.isFile()) throw new AbuelaError('No encuentro ese archivo.', 404);
     if (full.toLowerCase().endsWith('.srt')) {
-      response.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+      response.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cross-Origin-Resource-Policy': 'same-origin' });
       response.end(await readFile(full));
       return;
     }
@@ -248,7 +248,7 @@ export function createAbuela({ root = defaultRoot(), run = pythonRunner({ root }
       if (startByte > endByte || startByte >= info.size) { response.writeHead(416, { 'Content-Range': `bytes */${info.size}` }); response.end(); return; }
       status = 206;
     }
-    response.writeHead(status, { 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes', 'Content-Length': endByte - startByte + 1,
+    response.writeHead(status, { 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes', 'Cross-Origin-Resource-Policy': 'same-origin', 'Content-Length': endByte - startByte + 1,
       ...(status === 206 ? { 'Content-Range': `bytes ${startByte}-${endByte}/${info.size}` } : {}) });
     const stream = createReadStream(full, { start: startByte, end: endByte });
     response.on('close', () => stream.destroy());
