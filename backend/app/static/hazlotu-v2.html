@@ -165,11 +165,11 @@
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({...values, request_id: requestId})
         });
-        const result = await response.json();
+        const result = await response.json().catch(() => null);
         if (!response.ok) {
-          throw new Error(typeof result.detail === 'string' ? result.detail : 'Revisa los datos y vuelve a intentarlo.');
+          throw new Error(typeof result?.detail === 'string' ? result.detail : 'No se pudo enviar la solicitud. Inténtalo de nuevo.');
         }
-        if (result.status !== 'pending') throw new Error('No se pudo comprobar el envío. Inténtalo de nuevo.');
+        if (result?.status !== 'pending') throw new Error('No se pudo comprobar el envío. Inténtalo de nuevo.');
         form.reset();
         form.hidden = true;
         feedback.textContent = 'Solicitud recibida. Tu cita queda pendiente de confirmación.';
