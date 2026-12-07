@@ -27,6 +27,52 @@ async function fixture(t) {
 const task = id => ({ id, app: 'profesor', agente: 'juegos', encargo: 'Ensayo ' + id });
 const request = id => ({ mode: 'real', engine: 'codex', tasks: [task(id)], enqueue: true });
 
+for (const [engine, selectedModel] of [['codex', 'modelo-codex'], ['claude-local', 'sonnet']]) {
+  test(`el motor ${engine} y su modelo llegan a todas las tareas tras reabrir la cola`, async t => {
+    const f = await fixture(t);
+    const { createChat } = await import('../scripts/educame-dashboard/chat.mjs');
+    const received = [];
+    f.options.generator = () => async task => {
+      received.push([task.provider, task.codexModel, task.providerModel]);
+      return { draft: { resumen: task.id, entrega: task.encargo, comprobaciones: [], pendientes: [] } };
+    };
+    f.setBusy(true);
+    const adapter = {
+      status: async () => ({ ready: true }),
+      models: async () => [{ id: selectedModel }],
+      coordinate: async ({ model }) => {
+        assert.equal(model, selectedModel);
+        return { plan: { action: 'implement', reply: 'Preparando cambios', tasks: [
+          { app: 'profesor', agent: 'juegos', request: 'Mejora las pistas', after: null },
+          { app: 'control', agent: 'codex', request: 'Ajusta el foco', after: null },
+        ] } };
+      },
+    };
+    const chat = createChat({ store: f.store, runner: f.runner, providers: {
+      get: provider => { assert.equal(provider, engine); return adapter; },
+      fallback: async () => assert.fail('Una selección explícita conserva el motor solicitado'),
+    },
+      readDelivery: async () => null, assertIdle() {} });
+    try {
+      const body = { id: require('node:crypto').randomUUID(), provider: engine, model: selectedModel,
+        explicitEngine: true, text: 'Mejora las pistas y ajusta el foco' };
+      await chat.send(body);
+      await chat.wait();
+      await chat.send(body);
+      const [row] = (await chat.read()).messages;
+      assert.equal(row.explicitEngine, true);
+      assert.equal(row.model, selectedModel);
+      assert.equal(f.store.batch(row.batchId).state, 'queued');
+    } finally { chat.close(); await chat.wait(); }
+    await f.reopen();
+    f.setBusy(false);
+    await f.runner.pump();
+    await f.runner.wait();
+    const expected = engine === 'codex' ? [engine, selectedModel, undefined] : [engine, undefined, selectedModel];
+    assert.deepEqual(received, [expected, expected]);
+  });
+}
+
 test('quitar un duplicado persiste, no se ejecuta y conserva el progreso del siguiente',async t=>{
  const f=await fixture(t);let release;
  const gate=new Promise(resolve=>{release=resolve;});
