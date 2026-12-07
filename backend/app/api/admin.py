@@ -42,6 +42,7 @@ from app.services.gemini_native import chat_data as gemini_chat_data, failure_me
 from app.services.licenses import PROFESOR_NORMAL_PLAN, PROFESOR_PREMIUM_PLAN, license_for_user, license_is_current, usage_count_for_license
 from app.services.resources import load_resource_catalog, save_resource_catalog
 from app.services.app_availability import PRODUCT_CODES as PAUSABLE_PRODUCTS, is_app_paused
+from app.services.hazlotu_appointments import list_appointments
 
 
 router = APIRouter(prefix="/admin", tags=["admin"])
@@ -123,6 +124,11 @@ def update_app_availability(product_code: str, payload: dict, actor: User = Depe
 @router.get("/hazlotu-access")
 def get_hazlotu_access(_: User = Depends(require_superadmin), db: Session = Depends(get_db)):
     return {"configured": bool(get_setting(db, HAZLOTU_PASSWORD_KEY))}
+
+
+@router.get("/hazlotu-appointments")
+def get_hazlotu_appointments(_: User = Depends(require_superadmin), db: Session = Depends(get_db)):
+    return {"appointments": list_appointments(db)}
 
 
 @router.post("/hazlotu-access")
