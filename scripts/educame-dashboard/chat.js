@@ -9,6 +9,25 @@ export function setupChat({ api, element, button, feedback, formMessage, getStat
   const form = $('chat-form');
   const model = $('chat-model');
   const provider = $('chat-provider');
+  const orderProvider = $('order-provider');
+  const orderModel = $('order-model');
+  const orderStatus = $('order-model-status');
+  let orderModels = [];
+  let orderLoad = 0;
+  const orderEngine = () => orderProvider.value || provider.value;
+  const composerChoice = () => ({ provider: orderProvider.value, model: orderModel.value });
+  const orderChoice = () => {
+    const engine = orderEngine();
+    if (pending?.order?.provider === orderProvider.value && pending.order.model === orderModel.value && pending.provider === engine) return pending.model;
+    return orderModel.value || preferredModel(orderModels, engine, model.dataset.provider === engine ? model.value : '');
+  };
+  const modelCatalog = (engine, fresh) => api('/api/chat/modelos?provider=' + engine + (fresh ? '&actualizar=1' : ''));
+  const modelOption = item => new Option(item.label + (item.recommended ? ' · Recomendado' : ''), item.id);
+  function preferredModel(models, engine, ...preferred) {
+    try { preferred.push(localStorage.getItem(preference + '-' + engine) || (engine === 'codex' ? localStorage.getItem(preference) : '')); } catch {}
+    const saved = preferred.find(Boolean);
+    return models.find(item => item.id === saved)?.id || models.find(item => item.recommended)?.id || models[0]?.id || '';
+  }
   try { provider.value = localStorage.getItem('terrace-chat-provider') || 'codex'; } catch {}
   const mode = $('chat-mode');
   const input = form.elements.text;
@@ -49,7 +68,7 @@ export function setupChat({ api, element, button, feedback, formMessage, getStat
         if (pending.key) { adjustment = { key: pending.key, title: pending.title || 'Entrega guardada' }; replyTo = undefined; }
         else replyTo = pending.replyTo;
       }
-      if (!pending.key) { mode.value = pending.mode || 'auto'; provider.value = pending.provider || 'codex'; }
+      if (!pending.key && !pending.order) { mode.value = pending.mode || 'auto'; provider.value = pending.provider || 'codex'; }
     }
   } catch {}
 
@@ -70,13 +89,14 @@ export function setupChat({ api, element, button, feedback, formMessage, getStat
           if (pending.key) { adjustment = { key: pending.key, title: pending.title || 'Entrega guardada' }; replyTo = undefined; }
           else replyTo = pending.replyTo;
         }
-        if (!pending.key) {
+        if (!pending.key && !pending.order) {
           mode.value = pending.mode || 'auto';
           if (provider.value !== (pending.provider || 'codex')) { provider.value = pending.provider || 'codex'; catalog = []; model.replaceChildren(); loadModels(); }
           else if (catalog.some(item => item.id === pending.model)) model.value = pending.model;
         }
       }
     } catch {}
+    restoreOrder();
     if (snapshot) { const previous = snapshot; snapshot = undefined; render(previous); }
     controls();
   }
@@ -98,12 +118,15 @@ export function setupChat({ api, element, button, feedback, formMessage, getStat
     $('chat-general').disabled = sending || uploading;
     $('chat-attach-image').disabled = sending;
 
-    submit.disabled = !snapshot || (!adjustment && !replyTo && !model.value) || sending || uploading;
+    const usesOrder = Boolean(orderProvider.value || orderModel.value);
+    submit.disabled = !snapshot || (!adjustment && !replyTo && !(usesOrder ? orderChoice() : model.value)) || sending || uploading;
+    orderProvider.disabled = sending || Boolean(adjustment || replyTo);
+    orderModel.disabled = orderProvider.disabled || !orderModels.length;
     submit.textContent = adjustment ? 'Enviar ajuste' : replyTo ? 'Enviar respuesta' : 'Añadir a la cola';
     $('chat-status').textContent = sending ? 'Enviando…' : queued() ?
       queued() + ' en espera. Se enviarán automáticamente cuando termine el trabajo actual.' :
       isWorking() ? 'El agente está trabajando. Puedes añadir otro mensaje.' : adjustment ? 'El ajuste continuará desde la copia guardada con su motor original.' : modelStatus;
-    model.required = !adjustment && !replyTo;
+    model.required = !adjustment && !replyTo && !usesOrder;
     input.maxLength = adjustment ? 2000 : 4000;
     const change = mode.value === 'change';
     $('chat-mode-hint').textContent = mode.value === 'auto' ?
@@ -157,7 +180,7 @@ export function setupChat({ api, element, button, feedback, formMessage, getStat
           revision: getState()?.board.revision, ...(delivery.implementation?.commit ? { commit: delivery.implementation.commit } : {}) }),
         retryWithClaude: row => action('/api/chat', { id: crypto.randomUUID(), provider: 'claude-local', model: 'sonnet', mode: 'auto',
           text: String(row.title || row.source?.text || '').slice(0, 4000), ...(row.source?.scope ? { scope: row.source.scope } : {}) }),
-        retryMessage: item => action('/api/chat', { id: item.id, provider: item.provider || 'codex', mode: item.mode, model: item.model, text: item.text, ...(item.attachments?.length ? { attachments: item.attachments } : {}), ...(item.scope ? { scope: item.scope } : {}), ...(item.replyTo ? { replyTo: item.replyTo } : {}) }),
+        retryMessage: item => action('/api/chat', { id: item.id, provider: item.provider || 'codex', mode: item.mode, model: item.model, text: item.text, ...(item.explicitEngine ? { explicitEngine: true } : {}), ...(item.attachments?.length ? { attachments: item.attachments } : {}), ...(item.scope ? { scope: item.scope } : {}), ...(item.replyTo ? { replyTo: item.replyTo } : {}) }),
       });
     }
     controls();
@@ -187,16 +210,13 @@ export function setupChat({ api, element, button, feedback, formMessage, getStat
     const previousModel = model.dataset.provider === chosenProvider ? model.value : '';
     model.replaceChildren(); controls();
     try {
-      const result = await api('/api/chat/modelos?provider=' + chosenProvider + (fresh ? '&actualizar=1' : ''));
+      const result = await modelCatalog(chosenProvider, fresh);
       if (chosenProvider !== provider.value) return;
       catalog = result.ready ? result.models : [];
-      let stored = pending && (pending.provider || 'codex') === chosenProvider ? pending.model : '';
-      try { stored ||= localStorage.getItem(preference + '-' + chosenProvider) || (chosenProvider === 'codex' ? localStorage.getItem(preference) : ''); } catch {}
-      const selectedModel = previousModel || stored;
-      model.replaceChildren(...catalog.map(item => new Option(item.label + (item.recommended ? ' · Recomendado' : ''), item.id)));
+      const stored = pending && !pending.order && (pending.provider || 'codex') === chosenProvider ? pending.model : '';
+      model.replaceChildren(...catalog.map(modelOption));
       model.dataset.provider = chosenProvider;
-      if (catalog.some(item => item.id === selectedModel)) model.value = selectedModel;
-      else if (catalog.some(item => item.recommended)) model.value = catalog.find(item => item.recommended).id;
+      model.value = preferredModel(catalog, chosenProvider, previousModel, stored);
       modelStatus = catalog.length ? '' : result.ready ? 'El motor aún no devolvió el catálogo. Actualiza los modelos.' : result.message;
       if (snapshot) {
         const data = snapshot;
@@ -206,19 +226,49 @@ export function setupChat({ api, element, button, feedback, formMessage, getStat
     } catch (error) { modelStatus = error.message; }
     finally { refresh.disabled = false; controls(); if (chosenProvider !== provider.value) loadModels(); }
   }
+  async function loadOrderModels(selected = '', fresh = false) {
+    const request = ++orderLoad;
+    const engine = orderEngine();
+    orderModels = [];
+    orderModel.replaceChildren(new Option('Predeterminado', ''));
+    orderStatus.textContent = '';
+    controls();
+    if (engine === 'automatic') return;
+    try {
+      const result = await modelCatalog(engine, fresh);
+      if (request !== orderLoad) return;
+      orderModels = result.ready ? result.models : [];
+      orderModel.append(...orderModels.map(modelOption));
+      if (orderModels.some(item => item.id === selected)) orderModel.value = selected;
+      if (orderProvider.value && !orderModels.length) orderStatus.textContent = result.message || 'El motor aún no devolvió sus modelos.';
+    } catch (error) {
+      if (request === orderLoad && orderProvider.value) orderStatus.textContent = error.message;
+    } finally { if (request === orderLoad) controls(); }
+  }
+  function restoreOrder() {
+    orderProvider.value = pending?.order?.provider || '';
+    void loadOrderModels(pending?.order?.model);
+  }
+  orderProvider.addEventListener('change', () => loadOrderModels(orderModel.value));
+  restoreOrder();
   provider.addEventListener('change', () => {
     try { localStorage.setItem('terrace-chat-provider', provider.value); } catch {}
     catalog = []; model.replaceChildren(); modelStatus = 'Consultando modelos…'; controls(); loadModels();
+    if (!orderProvider.value) loadOrderModels(orderModel.value);
   });
-  model.addEventListener('change', () => { try { localStorage.setItem(preference + '-' + provider.value, model.value); } catch {} });
+  model.addEventListener('change', () => {
+    try { localStorage.setItem(preference + '-' + provider.value, model.value); } catch {}
+    controls();
+  });
+  orderModel.addEventListener('change', controls);
   mode.addEventListener('change', controls);
-  refresh.addEventListener('click', () => loadModels(true));
+  refresh.addEventListener('click', () => { loadModels(true); loadOrderModels(orderModel.value, true); });
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (submit.disabled) return;
     const text = input.value.trim();
     const imageIds = attachments.ids();
-    if (!text) return formMessage(form, 'Escribe un mensaje para Codex.');
+    if (!text) return formMessage(form, 'Escribe un mensaje.');
     if (adjustment) {
       if (text.length > 2000) return formMessage(form, 'El ajuste admite hasta 2.000 caracteres. Acorta el texto; el borrador sigue guardado.');
       if (!pending || pending.key !== adjustment.key || pending.text !== text || JSON.stringify(pending.attachments || []) !== JSON.stringify(imageIds)) pending = { id: crypto.randomUUID(), key: adjustment.key, title: adjustment.title, text, attachments: imageIds, attachmentPreviews: attachments.items() };
@@ -240,9 +290,16 @@ export function setupChat({ api, element, button, feedback, formMessage, getStat
     mode.value = pending?.text === text ? pending.mode || 'auto' :
       snapshot?.messages.find(item => item.id === replyTo)?.mode === 'ask' ? 'ask' : 'auto';
     const source = snapshot?.messages.find(item => item.id === replyTo);
-    const request = { ...(scope ? { scope } : {}), text, provider: source?.provider || provider.value, model: source?.model || model.value, mode: mode.value, ...(replyTo ? { replyTo } : {}) };
+    const order = !source && (orderProvider.value || orderModel.value) ? composerChoice() : undefined;
+    const engine = order ? orderEngine() : provider.value;
+    const explicitEngine = Boolean(source?.explicitEngine || (order && ['codex', 'claude-local'].includes(engine)));
+    const request = { ...(scope ? { scope } : {}), text, provider: source?.provider || engine,
+      model: source?.model || (order ? orderChoice() : model.value), mode: mode.value,
+      ...(explicitEngine ? { explicitEngine } : {}), ...(order ? { order } : {}), ...(replyTo ? { replyTo } : {}) };
     request.attachments = imageIds;
-    if (!pending || JSON.stringify(pending.attachments || []) !== JSON.stringify(imageIds) || ['text', 'provider', 'model', 'mode', 'replyTo', 'scope'].some(key => request[key] !== (key === 'provider' ? pending[key] || 'codex' : pending[key]))) {
+    if (!pending || JSON.stringify(pending.attachments || []) !== JSON.stringify(imageIds) ||
+        JSON.stringify(pending.order) !== JSON.stringify(order) ||
+        ['text', 'provider', 'model', 'mode', 'replyTo', 'scope', 'explicitEngine'].some(key => request[key] !== (key === 'provider' ? pending[key] || 'codex' : pending[key]))) {
       pending = { id: crypto.randomUUID(), ...request, attachmentPreviews: attachments.items() };
     }
     try { sessionStorage.setItem(scopedPendingKey(), JSON.stringify(pending)); } catch {}
@@ -251,9 +308,11 @@ export function setupChat({ api, element, button, feedback, formMessage, getStat
     controls();
     try {
       if (loading) await loading;
-      render(await api('/api/chat', 'POST', pending));
-      if (input.value.trim() === text && (source || model.value === request.model) && mode.value === request.mode) { input.value = ''; replyTo = undefined; attachments.restore(); saveDraft(); }
+      const { order: savedOrder, ...message } = pending;
+      render(await api('/api/chat', 'POST', message));
+      if (input.value.trim() === text && (source || order || model.value === request.model) && mode.value === request.mode) { input.value = ''; replyTo = undefined; attachments.restore(); saveDraft(); }
       pending = null;
+      if (order) restoreOrder();
       mode.value = 'auto';
       try { sessionStorage.removeItem(scopedPendingKey()); } catch {}
       input.focus();
