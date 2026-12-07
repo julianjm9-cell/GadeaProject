@@ -288,7 +288,15 @@ test('el formulario de Encargos usa el catálogo y aplica la selección solo al 
     Object.defineProperty(globalThis, key, { configurable: true, value });
     t.after(() => descriptor ? Object.defineProperty(globalThis, key, descriptor) : delete globalThis[key]);
   }
-  const providerMarkup = html.match(/<select id="order-provider">([\s\S]*?)<\/select>/)[1];
+  const formMarkup = html.match(/<form id="chat-form">([\s\S]*?)<\/form>/)[1];
+  assert.doesNotMatch(html.match(/<select id="chat-model"[^>]*>/)[0], /\brequired\b/,
+    'el catálogo de Opciones vacío no debe impedir el envío con un modelo del encargo');
+  assert.match(formMarkup, /<textarea\b[^>]*>[\s\S]*?<\/textarea>\s*<\/label>\s*<div class="chat-toolbar order-engine">\s*<label>Motor del encargo<select id="order-provider">[\s\S]*?<\/select><\/label>\s*<label>Modelo del encargo<select id="order-model"><option value="">Predeterminado<\/option><\/select><\/label>/);
+  const css = await readFile(new URL('../scripts/educame-dashboard/terrace.css', require('node:url').pathToFileURL(__filename)), 'utf8');
+  assert.match(css, /\.chat-toolbar\.order-engine\s*\{\s*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(css, /@media \(max-width: 620px\)\s*\{\s*\.chat-toolbar, \.chat-toolbar\.order-engine\s*\{\s*grid-template-columns:\s*minmax\(0, 1fr\)/);
+  assert.match(css, /:focus-visible\s*\{[^}]*outline:\s*2px solid/);
+  const providerMarkup = formMarkup.match(/<select id="order-provider">([\s\S]*?)<\/select>/)[1];
   assert.deepEqual([...providerMarkup.matchAll(/<option value="([^"]*)">([^<]+)<\/option>/g)].map(([, value, label]) => [value, label]),
     [['', 'Predeterminado'], ['codex', 'Codex'], ['claude-local', 'Claude']]);
   const codexModels = [{ id: 'ensayo', label: 'Ensayo', recommended: true }, { id: 'habitual', label: 'Habitual' }];
@@ -298,12 +306,14 @@ test('el formulario de Encargos usa el catálogo y aplica la selección solo al 
   let releaseClaude;
   let loseReceipt = false;
   let claudeCatalogOffline = false;
+  let codexCatalogOffline = false;
   setupChat({ api: async (path, method, body) => {
     if (path === '/api/apps/catalogo') return { apps: [] };
     if (path.startsWith('/api/chat/modelos?provider=')) {
       const engine = new URLSearchParams(path.split('?')[1]).get('provider');
       const claude = engine === 'claude-local';
       if (claude && claudeCatalogOffline) throw Error('Catálogo de ensayo no disponible');
+      if (engine === 'codex' && codexCatalogOffline) throw Error('Catálogo de ensayo no disponible');
       if (claude && releaseClaude === null) await new Promise(resolve => { releaseClaude = resolve; });
       return { ready: true, models: engine === 'automatic' ? [{ id: 'automatic', label: 'Automático' }] : claude ? claudeModels : codexModels };
     }
@@ -349,7 +359,14 @@ test('el formulario de Encargos usa el catálogo y aplica la selección solo al 
   await settle();
   assert.deepEqual(orderModel.options.map(option => option.value), ['', 'ensayo', 'habitual']);
   await select(orderProvider, 'claude-local');
+  codexCatalogOffline = true;
+  get('chat-refresh-models').dispatchEvent(new Event('click'));
+  await settle();
+  assert.equal(get('chat-model').options.length, 0);
   await send('claude-local', 'sonnet', true);
+  codexCatalogOffline = false;
+  get('chat-refresh-models').dispatchEvent(new Event('click'));
+  await settle();
   await select(orderProvider, 'claude-local');
   await select(orderModel, 'opus');
   loseReceipt = true;
