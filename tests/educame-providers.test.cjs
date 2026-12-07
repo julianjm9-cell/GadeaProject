@@ -325,6 +325,8 @@ test('un ajuste interrumpido por un reinicio se recupera desde su punto de conti
   await git('worktree', 'add', '--detach', implementation.worktree('ajuste-x'), point);
   const task = { id: 'ajuste-x', continuar: 'auto-y', baseRevision: base, fingerprint: 'f' };
   assert.equal(await implementation.recover(task), undefined, 'sin la entrega anterior no sabe dónde empezó');
+  assert.equal(await implementation.recover(task, { base, start: base }), undefined, 'un commit que no puso el panel no se acepta como inicio');
+  await git('update-ref', 'refs/educame/checkpoints/prueba', point);
   const recovered = await implementation.recover(task, { base, start: base });
   assert.equal(recovered.uncertain, true);
   assert.deepEqual(recovered.implementation, { branch: recovered.implementation.branch, base, start: point });

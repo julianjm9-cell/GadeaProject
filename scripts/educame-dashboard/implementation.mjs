@@ -127,7 +127,10 @@ export function createImplementation(root, directory, codex, { localRemote = fal
     if (!saved) {
       const cwd = worktree(task.id);
       const head = await ref('HEAD', cwd).catch(() => '');
-      const start = task.parentImplementation?.commit || (task.continuar && sha.test(parent?.base || '') ? head : task.baseRevision);
+      // HEAD solo vale como inicio si lo puso el panel: el inicio de la entrega anterior o un punto de continuación registrado.
+      const trusted = sha.test(head) && sha.test(parent?.base || '') && (head === parent.start ||
+        (await git(['for-each-ref', '--points-at', head, '--format=%(refname)', 'refs/educame/checkpoints/']).catch(() => '')).trim() !== '');
+      const start = task.parentImplementation?.commit || (task.continuar && trusted ? head : task.baseRevision);
       if (!sha.test(start || '')) return;
       if (head !== start) return;
       return { uncertain: true, error: 'La ejecución se interrumpió. Conservamos la copia y sus cambios; puedes pedir que continúe desde esta entrega.',
