@@ -76,6 +76,7 @@ const assets = new Map([
   ['/theory-development.js', ['theory-development.js', 'text/javascript']],
   ['/memory.js', ['memory.js', 'text/javascript']],
   ['/software.js', ['software.js', 'text/javascript']],
+  ['/carrera.js', ['carrera.js', 'text/javascript']],
   ['/pending.js', ['pending.js', 'text/javascript']],
   ['/abuela.js', ['abuela.js', 'text/javascript']],
   ['/icon.svg', ['icon.svg', 'image/svg+xml']],
@@ -738,6 +739,9 @@ export async function createDashboard({
       }
       if (request.method === 'GET' && path === '/api/despliegue/estado') return json(200, await deploymentStatus(url.searchParams.get('actualizar') === '1'));
       if (request.method === 'GET' && path === '/api/cambios') return json(200, await changes.history(url.searchParams));
+      if (request.method === 'POST' && path.startsWith('/api/cambios/') && request.headers.origin !== origin) {
+        throw new OperationError(403, 'Publica los cambios desde LA TERRAZA.');
+      }
       if (request.method === 'POST' && path === '/api/cambios/sincronizar') return json(200, await changes.sync());
       if (request.method === 'POST' && path === '/api/cambios/hostinger') {
         const { revision } = await bodyJson(request);
@@ -894,6 +898,7 @@ export async function createDashboard({
         return json(200, updated);
       }
       if (path.startsWith('/api/abuela')) {
+        if (request.headers['sec-fetch-site'] === 'cross-site') throw new PanelError(403, 'Abre los vídeos de la abuela desde LA TERRAZA.');
         if (request.method !== 'GET' && request.headers.origin !== origin) throw new PanelError(403, 'Edita los vídeos de la abuela desde LA TERRAZA.');
         if (request.method === 'GET' && path === '/api/abuela') return json(200, await abuela.overview());
         if (request.method === 'GET' && path === '/api/abuela/trabajo') return json(200, { trabajo: abuela.job() });
@@ -952,6 +957,7 @@ export async function createDashboard({
   });
   let chatTimer;
   let autopilotTimer;
+  let backupTimer;
   let socialTimer;
   server.on('listening', () => {
     socialTimer = setInterval(() => { connections.pumpDirectPublications().catch(() => {}); }, 15000);
@@ -959,11 +965,16 @@ export async function createDashboard({
     chatTimer = setInterval(() => { Promise.resolve(automatic?.pump()).then(() => publication.pump()).then(() => runner.pump()).then(() => chat.pump()).catch(() => {}); }, 1000);
     autopilotTimer = setInterval(() => { autopilot?.pump().catch(() => {}); }, 15000);
     autopilotTimer.unref();
+    const backup = () => { try { store.dailyBackup(); } catch (error) { console.error('Copia diaria de panel.sqlite:', error.message); } };
+    backup();
+    backupTimer = setInterval(backup, 3600_000);
+    backupTimer.unref();
     chatTimer.unref();
   });
   server.on('close', () => {
     clearInterval(chatTimer);
     clearInterval(autopilotTimer);
+    clearInterval(backupTimer);
     clearInterval(socialTimer);
     automatic?.close();
     chat.close();

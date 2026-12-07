@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
@@ -69,6 +69,17 @@ export function openPanelStore(directory, defaults) {
     batch: id => decode(batchById.get(id)),
     insert: batch => insertBatch.run(batch.id, JSON.stringify(batch)),
     update: batch => updateBatch.run(JSON.stringify(batch), batch.id),
+    // Copia diaria coherente (VACUUM INTO) en backups/diaria-AAAA-MM-DD.sqlite; conserva las 7 más recientes.
+    dailyBackup(today = new Date().toISOString().slice(0, 10)) {
+      const folder = join(directory, 'backups');
+      mkdirSync(folder, { recursive: true });
+      const target = join(folder, `diaria-${today}.sqlite`);
+      if (existsSync(target)) return null;
+      db.exec(`VACUUM INTO '${target.replaceAll("'", "''")}'`);
+      const old = readdirSync(folder).filter(name => /^diaria-\d{4}-\d{2}-\d{2}\.sqlite$/.test(name)).sort().reverse().slice(7);
+      for (const name of old) rmSync(join(folder, name), { force: true });
+      return target;
+    },
     close: () => db.close(),
   };
 }

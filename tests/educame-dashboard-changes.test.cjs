@@ -46,8 +46,10 @@ test('Cambios distingue el repositorio local de GitHub y fija la revisión de Ho
   const base = 'http://127.0.0.1:' + server.address().port;
   const get = path => fetch(base + path).then(response => response.json());
   const generate = revision => fetch(base + '/api/cambios/hostinger', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ revision }),
+    method: 'POST', headers: { 'Content-Type': 'application/json', Origin: base }, body: JSON.stringify({ revision }),
   });
+  const foreign = await fetch(base + '/api/cambios/hostinger', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+  assert.equal(foreign.status, 403, 'publicar en Hostinger solo desde LA TERRAZA');
   const history = await get('/api/cambios');
   assert.equal(history.head, pending);
   assert.equal(history.upstream, published);

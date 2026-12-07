@@ -45,6 +45,7 @@
         <a href="#conexiones" data-icon="network">Conexiones</a>
         <a href="#memoria" data-icon="book">Memoria</a>
         <a href="#teoria" data-icon="book">Teoría</a>
+        <a href="#carrera" data-icon="graduation">Carrera universitaria</a>
         <a href="#software" data-icon="apps">Software interesante</a>
       </div>
     </nav>
@@ -687,6 +688,35 @@
           <div class="actions"><button class="button" type="button" id="pending-cancel">Cancelar</button><button class="button primary" type="submit">Guardar pendiente</button></div>
         </form>
       </dialog>
+    </section>
+    <section data-page="carrera" aria-labelledby="carrera-title" hidden>
+      <header class="carrera-hero">
+        <svg class="carrera-art" viewBox="0 0 220 150" aria-hidden="true">
+          <rect x="18" y="98" width="184" height="12" rx="4" fill="#d9c9a3"/>
+          <rect x="34" y="40" width="26" height="58" rx="3" fill="#2f5d46"/><rect x="62" y="30" width="22" height="68" rx="3" fill="#c9693f"/>
+          <rect x="86" y="46" width="28" height="52" rx="3" fill="#3f6f9e"/><rect x="116" y="36" width="20" height="62" rx="3" fill="#b38a2e"/>
+          <rect x="140" y="52" width="30" height="46" rx="3" fill="#7a5aa6" transform="rotate(-8 155 75)"/>
+          <path d="M150 20 l38 -12 l38 12 l-38 12 z" fill="#1f3a2c" transform="translate(-14 4)"/><path d="M146 30 v12 c10 8 46 8 56 0 v-12" fill="none" stroke="#1f3a2c" stroke-width="5" transform="translate(-14 0)"/>
+          <path d="M212 24 v24" stroke="#e2b04a" stroke-width="3" transform="translate(-14 0)"/><circle cx="198" cy="50" r="4" fill="#e2b04a"/>
+        </svg>
+        <div>
+          <p class="carrera-kicker">UPV · Escuela Técnica Superior de Ingeniería Industrial</p>
+          <h1 id="carrera-title">Carrera universitaria</h1>
+          <p class="carrera-degree">Grado en Ingeniería de Organización Industrial</p>
+          <p class="muted" id="carrera-summary"></p>
+        </div>
+      </header>
+      <ul class="carrera-modules" id="carrera-modules" aria-label="Bloques del plan de estudios"></ul>
+      <div class="carrera-toolbar">
+        <div class="carrera-courses" id="carrera-courses" role="group" aria-label="Elegir curso">
+          <button type="button" data-course="todos">Todo el plan</button><button type="button" data-course="1">1.º</button><button type="button" data-course="2">2.º</button><button type="button" data-course="3">3.º</button><button type="button" data-course="4">4.º</button>
+        </div>
+        <label class="carrera-search"><span data-icon="search"></span><input id="carrera-search" type="search" aria-label="Buscar asignatura" placeholder="Busca una asignatura…"></label>
+      </div>
+      <p class="muted carrera-results" id="carrera-results" role="status"></p>
+      <div class="carrera-plan" id="carrera-plan"></div>
+      <p class="card muted" id="carrera-empty" hidden>No hay asignaturas con esa búsqueda.</p>
+      <p class="muted carrera-source">Fuente: memoria de verificación del título (ETSII-UPV). Es el esqueleto del plan; más adelante podrás añadir apuntes a cada asignatura.</p>
     </section>
     <section data-page="software" aria-labelledby="software-title" hidden>
       <div class="page-heading"><h1 id="software-title">Software interesante</h1></div>
