@@ -121,7 +121,7 @@ export function setupChat({ api, element, button, feedback, formMessage, getStat
     const usesOrder = Boolean(orderProvider.value || orderModel.value);
     submit.disabled = !snapshot || (!adjustment && !replyTo && !(usesOrder ? orderChoice() : model.value)) || sending || uploading;
     orderProvider.disabled = sending || Boolean(adjustment || replyTo);
-    orderModel.disabled = orderProvider.disabled || !orderModels.length;
+    orderModel.disabled = orderProvider.disabled || orderModel.options.length < 2;
     submit.textContent = adjustment ? 'Enviar ajuste' : replyTo ? 'Enviar respuesta' : 'Añadir a la cola';
     $('chat-status').textContent = sending ? 'Enviando…' : queued() ?
       queued() + ' en espera. Se enviarán automáticamente cuando termine el trabajo actual.' :
@@ -229,6 +229,8 @@ export function setupChat({ api, element, button, feedback, formMessage, getStat
   async function loadOrderModels(selected = '', fresh = false) {
     const request = ++orderLoad;
     const engine = orderEngine();
+    const pendingModel = pending?.provider === engine && pending.order?.provider === orderProvider.value
+      && pending.order.model === selected ? selected : '';
     orderModels = [];
     orderModel.replaceChildren(new Option('Predeterminado', ''));
     orderStatus.textContent = '';
@@ -239,11 +241,17 @@ export function setupChat({ api, element, button, feedback, formMessage, getStat
       if (request !== orderLoad) return;
       orderModels = result.ready ? result.models : [];
       orderModel.append(...orderModels.map(modelOption));
-      if (orderModels.some(item => item.id === selected)) orderModel.value = selected;
       if (orderProvider.value && !orderModels.length) orderStatus.textContent = result.message || 'El motor aún no devolvió sus modelos.';
     } catch (error) {
       if (request === orderLoad && orderProvider.value) orderStatus.textContent = error.message;
-    } finally { if (request === orderLoad) controls(); }
+    } finally {
+      if (request === orderLoad) {
+        const available = orderModels.some(item => item.id === selected);
+        if (pendingModel && !available) orderModel.append(new Option(pendingModel, pendingModel));
+        if (available || pendingModel) orderModel.value = selected;
+        controls();
+      }
+    }
   }
   function restoreOrder() {
     orderProvider.value = pending?.order?.provider || '';
