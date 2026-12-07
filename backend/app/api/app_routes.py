@@ -49,6 +49,7 @@ from app.services.licenses import check_access, check_legacy_license, profesor_a
 from app.services.app_availability import PRODUCT_CODES as PAUSABLE_PRODUCTS, PAUSE_MESSAGE, is_app_paused, is_hidden, require_app_available
 from app.services.gamification import award_event, equip_item, get_or_create_profile, level_for_xp, profile_payload, public_config, purchase_item
 from app.services.resources import load_resource_catalog
+from app.services.hazlotu_appointments import AppointmentRequest, HOURS, appointment_window, save_appointment
 
 
 router = APIRouter(tags=["diplomator"])
@@ -658,10 +659,11 @@ def hazlotu_access_valid(token: str, password_hash: str) -> bool:
     return hmac.compare_digest(token, expected)
 
 
-def hazlotu_gate(error: bool = False, configured: bool = True) -> HTMLResponse:
+def hazlotu_gate(error: bool = False, configured: bool = True, version: str = "1") -> HTMLResponse:
     message = '<p class="error" role="alert">Contraseña incorrecta. Inténtalo de nuevo.</p>' if error else ""
     form = ('<form action="/hazlo-tu/unlock" method="post"><label for="password">Contraseña de acceso</label>'
             '<input id="password" name="password" type="password" autocomplete="current-password" required autofocus>'
+            f'<input type="hidden" name="version" value="{version}">'
             '<button type="submit">Entrar <span aria-hidden="true">→</span></button></form>') if configured else '<p class="pending">El acceso aún no está configurado. La contraseña se establece desde el panel de administración.</p>'
     html = f'''<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Acceso privado · HazloTú</title><link rel="icon" href="/assets/brand/hazlotu-logo.png"><style>*{{box-sizing:border-box}}body{{min-height:100dvh;margin:0;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 85% 10%,#cce9ff,transparent 35%),linear-gradient(135deg,#f7fbff,#eaf3ff);font-family:Inter,system-ui,sans-serif;color:#0b255d}}.card{{width:min(430px,100%);padding:36px;border:1px solid #d7e6fa;border-radius:26px;background:#fff;box-shadow:0 24px 70px #174a8b1c}}img{{width:68px;height:68px;object-fit:contain}}h1{{font-size:32px;letter-spacing:-.04em;margin:14px 0 6px}}p{{color:#637a9c;line-height:1.5;margin:0 0 25px}}label{{display:block;font-size:13px;font-weight:700;margin-bottom:8px}}input{{width:100%;height:48px;padding:12px 14px;border:1px solid #bfd4f0;border-radius:12px;font:inherit}}input:focus{{outline:3px solid #b9d8ff}}button{{width:100%;height:48px;margin-top:16px;border:0;border-radius:12px;background:#086bf3;color:#fff;font:inherit;font-weight:700;cursor:pointer}}.error{{color:#b52d47;margin:0 0 14px}}.pending{{margin:0 0 16px}}a{{display:inline-block;margin-top:22px;color:#3265aa;text-decoration:none;font-size:13px}}</style></head><body><main class="card"><img src="/assets/brand/hazlotu-logo.png" alt=""><h1>HazloTú</h1><p>Este proyecto es privado por ahora. Introduce la contraseña para verlo.</p>{message}{form}<a href="/">← Volver a las aplicaciones</a></main></body></html>'''
     return HTMLResponse(html, headers={"Cache-Control": "no-store"})
@@ -670,13 +672,21 @@ def hazlotu_gate(error: bool = False, configured: bool = True) -> HTMLResponse:
 @router.get("/hazlatu")
 @router.get("/hazlo-tu")
 @router.get("/hazlatu.html")
+@router.get("/hazlo-tu/v2")
 def hazlatu_public_page(request: Request, db: Session = Depends(get_db)):
-    if request.url.path != "/hazlo-tu":
+    if request.url.path not in {"/hazlo-tu", "/hazlo-tu/v2"}:
         return RedirectResponse("/hazlo-tu", status_code=308)
     require_app_available(db, "HAZLOTU")
     password_hash = setting_value(db, HAZLOTU_PASSWORD_KEY)
+    version_two = request.url.path == "/hazlo-tu/v2"
     if not password_hash or not hazlotu_access_valid(request.cookies.get(HAZLOTU_COOKIE, ""), password_hash):
-        return hazlotu_gate(request.query_params.get("error") == "1", bool(password_hash))
+        return hazlotu_gate(request.query_params.get("error") == "1", bool(password_hash), "2" if version_two else "1")
+    if version_two:
+        first, last = appointment_window()
+        template = (STATIC_DIR / "hazlotu-v2.html").read_text(encoding="utf-8")
+        hours = "".join(f'<option value="{hour}">{hour}</option>' for hour in HOURS)
+        html = template.replace("{{first}}", first.isoformat()).replace("{{last}}", last.isoformat()).replace("{{hours}}", hours)
+        return HTMLResponse(html, headers={"Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow"})
     response = marketing_file("hazlatu.html", "text/html")
     response.headers["Cache-Control"] = "private, no-store"
     return response
@@ -689,13 +699,28 @@ async def hazlotu_unlock(request: Request, db: Session = Depends(get_db)):
     body = await request.body()
     if len(body) > 4096:
         raise HTTPException(status_code=413, detail="Solicitud demasiado grande.")
-    password = parse_qs(body.decode("utf-8", errors="replace")).get("password", [""])[0]
+    fields = parse_qs(body.decode("utf-8", errors="replace"))
+    password = fields.get("password", [""])[0]
+    target = "/hazlo-tu/v2" if fields.get("version") == ["2"] else "/hazlo-tu"
     password_hash = setting_value(db, HAZLOTU_PASSWORD_KEY)
     if not password_hash or not verify_password(password, password_hash):
-        return RedirectResponse("/hazlo-tu?error=1", status_code=303, headers={"Cache-Control": "no-store"})
-    response = RedirectResponse("/hazlo-tu", status_code=303, headers={"Cache-Control": "no-store"})
+        return RedirectResponse(f"{target}?error=1", status_code=303, headers={"Cache-Control": "no-store"})
+    response = RedirectResponse(target, status_code=303, headers={"Cache-Control": "no-store"})
     response.set_cookie(HAZLOTU_COOKIE, hazlotu_access_token(password_hash, int(time.time())), max_age=HAZLOTU_ACCESS_SECONDS, secure=get_settings().cookie_secure, httponly=True, samesite="lax", path="/hazlo-tu")
     return response
+
+
+@router.post("/hazlo-tu/citas", status_code=202)
+def request_hazlotu_appointment(payload: AppointmentRequest, request: Request, db: Session = Depends(get_db)):
+    require_app_available(db, "HAZLOTU")
+    password_hash = setting_value(db, HAZLOTU_PASSWORD_KEY)
+    if not password_hash or not hazlotu_access_valid(request.cookies.get(HAZLOTU_COOKIE, ""), password_hash):
+        raise HTTPException(401, "Vuelve a entrar en HazloTú para enviar la solicitud.")
+    if request.headers.get("content-type", "").split(";")[0].strip().lower() != "application/json":
+        raise HTTPException(415, "Envía la solicitud desde el calendario.")
+    rate_limit_key(f"hazlotu-citas:{request.client.host if request.client else 'unknown'}", limit=20)
+    save_appointment(db, payload)
+    return {"status": "pending"}
 
 
 @router.get("/marketing-assets/demo-shared.css")

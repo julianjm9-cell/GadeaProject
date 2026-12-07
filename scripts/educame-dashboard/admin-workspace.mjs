@@ -38,7 +38,7 @@ export function validateManagementRequest(body){
   const url=new URL(path,'https://educame.tech');
   const id='[a-zA-Z0-9-]{1,64}';
   const product='[A-Z][A-Z0-9_]{0,63}';
-  const reads=new RegExp('^/admin/(?:accounts|users(?:/'+id+')?|organizations(?:/'+id+')?|licenses(?:/'+id+')?|ai-settings|app-availability|hazlotu-access|operations-health|profesor-ads(?:/'+id+'/reports)?|app-notifications/'+product+'|profesor-users/'+id+'(?:/materials)?|apps(?:/'+id+'/accounts)?)$');
+  const reads=new RegExp('^/admin/(?:accounts|users(?:/'+id+')?|organizations(?:/'+id+')?|licenses(?:/'+id+')?|ai-settings|app-availability|hazlotu-access|hazlotu-appointments|operations-health|profesor-ads(?:/'+id+'/reports)?|app-notifications/'+product+'|profesor-users/'+id+'(?:/materials)?|apps(?:/'+id+'/accounts)?)$');
   const writes=new RegExp('^/admin/(?:organizations|users|licenses|apps(?:/'+id+'/accounts)?|hazlotu-access|ai-settings(?:/(?:apps/'+product+'|keys|test|test-connection))?|app-notifications/'+product+'|profesor-ads/'+id+'/(?:status|delete|reports/'+id+'))$');
   const patches=new RegExp('^/admin/(?:app-availability/'+product+'|apps/'+id+'(?:/accounts/'+id+')?|organizations/'+id+'|licenses/'+id+'|users/'+id+'(?:/access/'+product+')?)$');
   const deletes=new RegExp('^/admin/users/'+id+'$');

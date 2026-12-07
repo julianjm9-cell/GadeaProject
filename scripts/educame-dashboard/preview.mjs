@@ -138,6 +138,7 @@ function demoApi() {
     if (get && path === '/facturas/legacy/api/workspaces') return json(200, { workspaces: [] });
     if (get && path === '/admin/ai-settings') return json(200, null);
     if (get && ['/admin/organizations', '/admin/users'].includes(path)) return json(200, []);
+    if (get && path === '/admin/hazlotu-appointments') return json(200, { appointments: [] });
     if (get && ['/admin/accounts', '/admin/hazlotu-access', '/admin/profesor-ads', '/admin/app-availability'].includes(path)) return json(200, {});
     if (path === '/api/frontend-error' && method === 'POST') return json(200, { ok: true });
     return json(501, { detail: unavailable });

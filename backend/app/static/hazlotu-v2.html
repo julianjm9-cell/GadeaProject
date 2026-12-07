@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>HazloTú · Asesoría y creación digital</title>
+  <link rel="icon" href="/assets/brand/hazlotu-logo.png">
+  <style>
+    :root{color-scheme:light;--ink:#172846;--blue:#1748a2;--paper:#f8f6f0;--line:#c3cbd6}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
+    a{color:var(--blue)}
+    :focus-visible{outline:3px solid #a34a10;outline-offset:4px}
+    .wrap{width:min(68rem,calc(100% - 2rem));margin-inline:auto}
+    header{border-bottom:1px solid var(--line);background:#fff}
+    header .wrap,nav,.brand{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+    header .wrap{justify-content:space-between;padding-block:.5rem}
+    .brand{gap:.65rem;font-weight:800;text-decoration:none}
+    nav a{padding:.65rem 0}
+    h1,h2,h3,p{margin:0} h1,h2,h3{line-height:1.13}
+    h1{font-size:clamp(2.5rem,7vw,5.25rem);max-width:16ch;letter-spacing:-.055em}
+    h2{font-size:clamp(1.7rem,4vw,2.7rem);letter-spacing:-.035em;margin-bottom:1rem}
+    h3{font-size:1.16rem}
+    p{margin-block:.65rem}
+    .intro,main>section{padding-block:clamp(2.5rem,6vw,5rem);border-bottom:1px solid var(--line)}
+    .intro p{font-size:1.2rem;max-width:38ch;margin-block:1rem 1.5rem}
+    .button{display:inline-flex;align-items:center;min-height:44px;background:var(--blue);color:white;
+      border:1px solid var(--blue);border-radius:.5rem;padding:.65rem 1rem;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+    button:disabled{opacity:.7;cursor:wait}
+    .grid,.booking{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1rem}
+    .card,form{padding:1.25rem;background:#fff;border:1px solid var(--line);border-radius:.8rem}
+    ul{padding-left:1.25rem;margin-bottom:0} li+li{margin-top:.65rem}
+    .booking{gap:clamp(1rem,5vw,4rem)}
+    form{display:grid;gap:1rem}
+    form[hidden]{display:none}
+    .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:1rem}
+    label{display:block;font-weight:650;margin-bottom:.3rem}
+    input,select{width:100%;min-height:44px;padding:.45rem;background:white;color:var(--ink);
+      border:1px solid #75849b;border-radius:.35rem;font:inherit}
+    form p{margin:0}
+    #appointment-status{min-height:1.55em;font-weight:650}
+    footer{padding-block:1.5rem}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="/hazlo-tu" aria-label="HazloTú, cambiar a la versión original" title="Cambiar a la versión original">
+        <img src="/assets/brand/hazlotu-logo.png" width="46" height="46" alt=""> HazloTú
+      </a>
+      <nav aria-label="Navegación principal">
+        <a href="#servicios">Servicios</a>
+        <a href="#portafolio">Portafolio</a>
+        <a href="#citas">Llamada gratuita</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <h1>De tu idea a algo que funciona.</h1>
+      <p>Te ayudo a decidir qué necesitas, a aprender cómo hacerlo o a construirlo contigo.</p>
+      <a class="button" href="#citas">Solicitar llamada gratuita</a>
+    </div>
+    <section id="servicios">
+      <h2>Cómo puedo ayudarte</h2>
+      <div class="grid">
+        <article class="card"><h3>Asesoría</h3><p>Aclara tu idea y decide por dónde empezar.</p></article>
+        <article class="card"><h3>Información</h3><p>Entiende tus opciones y qué necesitas para llevarlas a cabo.</p></article>
+        <article class="card"><h3>Fabricación</h3><p>Construimos y probamos tu web o herramienta digital.</p></article>
+        <article class="card"><h3>Formación para empresas</h3><p>Tu equipo aprende con ejercicios de su trabajo diario.</p></article>
+        <article class="card"><h3>Análisis y mejora de creaciones</h3><p>Reviso lo que ya tienes y te propongo mejoras concretas.</p></article>
+      </div>
+    </section>
+    <section id="portafolio">
+      <h2>Portafolio</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>Herramientas</h3>
+          <ul>
+            <li><a href="/profesor">Profesor Particular</a> · Gestión de clases y práctica por código.</li>
+            <li><a href="/e25">ESO Adultos</a> · Estudio y autocorrección.</li>
+            <li><a href="/cambridge-info">Inglés</a> · Práctica por nivel.</li>
+            <li><a href="/diplomator">Diplomator</a> · Preparación de pruebas orales.</li>
+            <li>Universidad +25 · Preparación del acceso. Actualmente pausada.</li>
+            <li>Facturas OCR · Lectura y revisión de facturas. Actualmente pausada.</li>
+            <li>LA TERRAZA · Cuadro de mando para coordinar apps y encargos.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Webs</h3>
+          <ul>
+            <li><a href="/">Educame Tech</a> · Catálogo de aplicaciones.</li>
+            <li><a href="/hazlo-tu">HazloTú</a> · Web de servicios y proyectos.</li>
+            <li>Web Óptica · Presentación de servicios y contacto. En desarrollo.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Creativo</h3>
+          <ul>
+            <li>Juegos del Hambre · Proyecto de juego narrativo. Acceso privado.</li>
+            <li><a href="/profesor/juegos-interactivos">Juegos educativos de Profesor Particular</a> · Actividades interactivas para practicar.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+    <section class="booking" id="citas">
+      <div>
+        <h2>Llamada gratuita</h2>
+        <p>Elige una fecha y una hora de Madrid. Te contactaré para confirmar la cita.</p>
+      </div>
+      <div>
+      <form id="appointment" hidden>
+        <div class="fields">
+          <div><label for="date">Fecha</label><input id="date" name="date" type="date" min="{{first}}" max="{{last}}" required></div>
+          <div><label for="time">Hora</label><select id="time" name="time" required><option value="">Elige una hora</option>{{hours}}</select></div>
+        </div>
+        <div class="fields">
+          <div><label for="mode">Modalidad</label><select id="mode" name="mode"><option value="phone">Teléfono</option><option value="video">Videollamada</option></select></div>
+          <div><label id="contact-label" for="contact">Teléfono de contacto</label><input type="tel" id="contact" name="contact" autocomplete="tel" maxlength="25" required></div>
+        </div>
+        <p>Usaré tu contacto para gestionar esta solicitud.</p>
+        <div><button class="button" type="submit">Enviar solicitud</button></div>
+      </form>
+      <p id="appointment-status" role="status"></p>
+      <noscript>Activa JavaScript para solicitar una llamada desde el calendario.</noscript>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><a href="/privacidad">Privacidad</a></footer>
+  <script>
+    const form = document.getElementById('appointment');
+    const {date, mode, contact} = form.elements;
+    const feedback = document.getElementById('appointment-status');
+    const button = form.querySelector('button');
+    let requestId, sentValues;
+    form.hidden = false;
+
+    date.addEventListener('change', () => {
+      const weekday = date.valueAsDate?.getUTCDay();
+      date.setCustomValidity(weekday === 0 || weekday === 6 ? 'Elige un día de lunes a viernes.' : '');
+    });
+    mode.addEventListener('change', () => {
+      const video = mode.value === 'video';
+      contact.type = video ? 'email' : 'tel';
+      contact.autocomplete = video ? 'email' : 'tel';
+      contact.maxLength = video ? 254 : 25;
+      contact.value = '';
+      document.getElementById('contact-label').textContent = video ? 'Correo de contacto' : 'Teléfono de contacto';
+    });
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (button.disabled) return;
+      const values = Object.fromEntries(new FormData(form));
+      const signature = JSON.stringify(values);
+      if (sentValues !== signature) {
+        requestId = crypto.randomUUID();
+        sentValues = signature;
+      }
+      for (const field of form.elements) field.disabled = true;
+      feedback.textContent = 'Enviando solicitud…';
+      try {
+        const response = await fetch('/hazlo-tu/citas', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({...values, request_id: requestId})
+        });
+        const result = await response.json();
+        if (!response.ok) {
+          throw new Error(typeof result.detail === 'string' ? result.detail : 'Revisa los datos y vuelve a intentarlo.');
+        }
+        if (result.status !== 'pending') throw new Error('No se pudo comprobar el envío. Inténtalo de nuevo.');
+        form.reset();
+        form.hidden = true;
+        feedback.textContent = 'Solicitud recibida. Tu cita queda pendiente de confirmación.';
+        feedback.tabIndex = -1;
+        feedback.focus();
+      } catch (error) {
+        feedback.textContent = error instanceof TypeError ? 'No se pudo conectar. Inténtalo de nuevo.' : error.message;
+      } finally {
+        for (const field of form.elements) field.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

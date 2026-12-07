@@ -926,7 +926,7 @@ def test_cambridge_listening_uses_packaged_asset(client, tmp_path, monkeypatch):
 
 def test_hazlotu_access_is_admin_managed_and_rotation_revokes_cookies(client):
     test_client, db_factory = client
-    for path in ("/hazlo-tu", "/hazlatu", "/hazlatu.html"):
+    for path in ("/hazlo-tu", "/hazlatu", "/hazlatu.html", "/hazlo-tu/v2"):
         response = test_client.get(path)
         assert response.status_code == 200
         assert "Proyecto privado" not in response.text
@@ -950,8 +950,56 @@ def test_hazlotu_access_is_admin_managed_and_rotation_revokes_cookies(client):
     assert right.status_code == 303
     assert right.cookies.get("hazlotu_access")
     assert "Tu idea, tu herramienta" in test_client.get("/hazlo-tu").text
+    assert 'href="/hazlo-tu/v2"' in test_client.get("/hazlo-tu").text
+    version_two = test_client.get("/hazlo-tu/v2")
+    assert 'href="/hazlo-tu"' in version_two.text
+    assert 'id="appointment"' in version_two.text
+    assert version_two.headers["Cache-Control"] == "private, no-store"
+    logo = test_client.get("/assets/brand/hazlotu-logo.png")
+    assert logo.status_code == 200
+    assert logo.headers["content-type"].startswith("image/")
     assert test_client.post("/admin/hazlotu-access", json={"password": "nueva-clave-privada"}, headers=headers).status_code == 200
     assert "Contraseña de acceso" in test_client.get("/hazlo-tu").text
+    assert 'id="appointment"' not in test_client.get("/hazlo-tu/v2").text
+
+
+def test_hazlotu_appointments_require_access_and_persist_without_duplicates(client):
+    from datetime import date
+    from uuid import uuid4
+
+    from app.services import hazlotu_appointments
+
+    test_client, db_factory = client
+    first, last = hazlotu_appointments.appointment_window()
+    day = next(date.fromordinal(day) for day in range(first.toordinal(), last.toordinal() + 1)
+               if date.fromordinal(day).weekday() == 0)
+    phone = {"request_id": str(uuid4()), "date": day.isoformat(), "time": "10:00",
+             "mode": "phone", "contact": "+34 600 000 000"}
+    assert test_client.post("/hazlo-tu/citas", json=phone).status_code == 401
+    assert test_client.get("/admin/hazlotu-appointments").status_code == 401
+    seed_user(db_factory, role="superadmin", email="citas-admin@example.com")
+    admin = login(test_client, email="citas-admin@example.com").json()["access_token"]
+    headers = {"Authorization": f"Bearer {admin}"}
+    seed_user(db_factory, email="citas-user@example.com")
+    regular = login(test_client, email="citas-user@example.com").json()["access_token"]
+    assert test_client.get("/admin/hazlotu-appointments", headers={"Authorization": f"Bearer {regular}"}).status_code == 403
+    assert test_client.post("/admin/hazlotu-access", json={"password": "hazlotu-citas-demo"}, headers=headers).status_code == 200
+    unlocked = test_client.post("/hazlo-tu/unlock", data={"password": "hazlotu-citas-demo", "version": "2"}, follow_redirects=False)
+    assert unlocked.headers["location"] == "/hazlo-tu/v2"
+
+    assert test_client.post("/hazlo-tu/citas", json={**phone, "contact": "incorrecto"}).status_code == 422
+    assert test_client.post("/hazlo-tu/citas", json={**phone, "time": "03:00"}).status_code == 422
+    assert test_client.post("/hazlo-tu/citas", json={**phone, "date": "2000-01-01"}).status_code == 422
+    assert test_client.post("/hazlo-tu/citas", json=phone).json() == {"status": "pending"}
+    assert test_client.post("/hazlo-tu/citas", json=phone).status_code == 202
+    assert test_client.post("/hazlo-tu/citas", json={**phone, "time": "11:00"}).status_code == 409
+    video = {**phone, "request_id": str(uuid4()), "mode": "video", "contact": "demo@example.com"}
+    assert test_client.post("/hazlo-tu/citas", json=video).status_code == 202
+    inbox = test_client.get("/admin/hazlotu-appointments", headers=headers)
+    assert inbox.headers["Cache-Control"] == "private, no-store"
+    assert sorted(inbox.json()["appointments"], key=lambda item: item["mode"]) == [
+        {key: value for key, value in item.items() if key != "request_id"} for item in (phone, video)
+    ]
 
 
 @pytest.mark.parametrize("filename", ["room.svg", "items.svg", "room-warm.png", "desk-light.png", "trophy-first.png", "globe-study.png", "clock-focus.png", "rug-blue.webp", "rug-sand.webp", "books-study.webp", "books-reference.webp"])
