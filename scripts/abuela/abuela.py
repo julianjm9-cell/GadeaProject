@@ -165,10 +165,14 @@ def otras_voces(v, sid):
         return OTRAS[(v, sid)]
     _, ini, fin, quitar = cd.CLIPS[(v, sid)]
     segs = {s["id"]: s for s in cl.transcripcion(v)["segments"]}
+    dentro = [i for i in range(ini, fin + 1) if i in segs and i not in quitar]
     auto = voces_auto().get(v)
     if auto:
-        return [i for i in range(ini, fin + 1) if i in segs and i not in quitar and auto.get(str(i)) == "otra"]
-    return [i for i in range(ini, fin + 1) if i in segs and i not in quitar and es_pregunta(segs[i]["text"])]
+        otras = [i for i in dentro if auto.get(str(i)) == "otra"]
+        if len(otras) < len(dentro):
+            return otras
+        # Si el audio no deja ninguna frase de la abuela (varias voces parecidas), se usa la regla de las preguntas.
+    return [i for i in dentro if es_pregunta(segs[i]["text"])]
 
 
 def ruta_solo(rel):
