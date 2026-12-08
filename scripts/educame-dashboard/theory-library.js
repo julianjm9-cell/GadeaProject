@@ -70,6 +70,12 @@ export const theoryLibrary = [
         practice: 'Abre Landing local en la tarjeta de HazloTú e identifica qué promete y cuál es el siguiente paso para el visitante.',
         link: ['Abrir Apps', 'apps'],
       },
+      {
+        id: 'gadeos-teoria', title: 'Una aplicación privada con recorrido', summary: 'Las pruebas y los permisos cambian lo que ve cada cuenta.',
+        detail: 'La app privada del viaje asocia las pruebas al progreso de cada participante. El servidor comprueba qué secciones puede abrir esa cuenta y guarda sus aciertos para la próxima visita.',
+        practice: 'En una cuenta de ensayo, completa una prueba y vuelve a entrar. Comprueba qué estado recuperó y qué etapa aparece ahora.',
+        link: ['Abrir Apps', 'apps'],
+      },
     ],
   },
   {

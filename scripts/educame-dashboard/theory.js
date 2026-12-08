@@ -3,6 +3,7 @@ import { theoryLibrary } from './theory-library.js';
 import { developmentRoute } from './theory-development.js';
 import { lessonDepth, theoryPreviews, theoryFlows } from './theory-depth.js';
 import { setupTheoryMap } from './theory-map.js';
+import { setupArchitecture } from './theory-architecture.js';
 import { appLogo } from './workspace.js';
 
 const progressKey = 'educame-theory-learned-v1';
@@ -27,6 +28,7 @@ export function setupTheory({ element }) {
   } catch {
     // The library still works if browser storage is unavailable.
   }
+  const architecture = setupArchitecture({ element, lessonIndex, learned });
 
   function renderProgress() {
     const lessons = track.flatMap(section => section.lessons);
@@ -171,7 +173,10 @@ export function setupTheory({ element }) {
         example.append(element('figcaption', '', caption), pre);
         body.append(example);
       }
-      body.append(exercise, map.related(lesson, section), actions);
+      body.append(exercise, map.related(lesson, section));
+      const position = architecture.atLesson(lesson.id);
+      if (position) body.append(position);
+      body.append(actions);
       details.append(summary, body);
       list.append(details);
       return { details, lesson, index: searchable([section.title, lesson.title, lesson.summary, lesson.detail, lesson.practice, ...(depth || []), ...(lesson.files || [])].join(' ')) };
@@ -244,13 +249,19 @@ export function setupTheory({ element }) {
     selected = 'all';
     filter();
   });
-  function openRoute({ development, map: mapRoute, lessonId }) {
+  function openRoute({ development, architectureRoute, map: mapRoute, lessonId }) {
     const study = $('theory-study');
     const mapPanel = $('theory-map');
     const enteringMap = mapPanel.hidden;
-    study.hidden = Boolean(mapRoute);
+    $('theory-overview').hidden = !architectureRoute;
+    study.hidden = Boolean(mapRoute || architectureRoute);
     mapPanel.hidden = !mapRoute;
-    mapPanel.closest('[data-page]').setAttribute('aria-labelledby', mapRoute ? 'theory-map-heading' : 'theory-title');
+    const headingId = architectureRoute ? 'theory-overview-title' : mapRoute ? 'theory-map-heading' : 'theory-title';
+    mapPanel.closest('[data-page]').setAttribute('aria-labelledby', headingId);
+    if (architectureRoute) {
+      architecture.open(architectureRoute[1]);
+      return;
+    }
     if (mapRoute) {
       const stepHeading = map.open(mapRoute[1], mapRoute[2]);
       if (!mapRoute[2]) $('theory-map-heading').focus({ preventScroll: true });

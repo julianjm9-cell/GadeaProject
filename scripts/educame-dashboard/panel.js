@@ -129,12 +129,14 @@ function showPage() {
     return showPage();
   }
   const development = hash === 'teoria/desarrollo';
+  const theoryGuide = hash === 'teoria/guia';
+  const theoryArchitecture = /^teoria(?:\/arquitectura(?:\/([\w-]+))?)?$/.exec(hash);
   const theoryMapRoute = /^teoria\/mapa(?:\/([\w-]+)(?:\/([\w-]+))?)?$/.exec(hash);
   const theoryLesson = /^teoria\/leccion\/([\w-]+)$/.exec(hash)?.[1];
   const operation = /^control\/(github|hostinger|admin)(?:\/([a-f0-9]+))?$/.exec(hash);
   const deliveryId = /^entregas\/([a-z0-9][a-z0-9-]{0,63})$/.exec(hash)?.[1];
   const work = deliveryId || ['entregas', 'flujos', 'operaciones'].includes(hash) || hash.startsWith('agentes/');
-  const requested = hash==='gestion'||hash.startsWith('gestion/') ? 'gestion' : development || theoryMapRoute || theoryLesson ? 'teoria' : operation ? 'control' : work ? 'agentes' : hash;
+  const requested = hash==='gestion'||hash.startsWith('gestion/') ? 'gestion' : development || theoryGuide || theoryArchitecture || theoryMapRoute || theoryLesson ? 'teoria' : operation ? 'control' : work ? 'agentes' : hash;
   const page = [...document.querySelectorAll('[data-page]')].some(node => node.dataset.page === requested) ? requested : 'inicio';
   document.querySelectorAll('[data-page]').forEach(node => { node.hidden = node.dataset.page !== page; });
   navigation.querySelectorAll('a').forEach(node => {
@@ -150,7 +152,7 @@ function showPage() {
   if (page === 'gestion') management?.open();
   if ((deliveryId || hash === 'entregas') && state) refresh().then(openLinkedDelivery).catch(error => feedback(error.message, true));
   if (page === 'chat') chat.open();
-  if (page === 'teoria') theory.openRoute({ development, map: theoryMapRoute, lessonId: theoryLesson });
+  if (page === 'teoria') theory.openRoute({ development, architectureRoute: theoryArchitecture, map: theoryMapRoute, lessonId: theoryLesson });
   if (page === 'software') software.open();
   if (page === 'pendientes') pending.open();
   if (page === 'abuela') abuela.open();

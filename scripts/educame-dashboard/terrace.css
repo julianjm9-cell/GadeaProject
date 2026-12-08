@@ -751,6 +751,48 @@ dialog::backdrop { background: #1b2c25a3; }
 .theory-depth ul { margin: 0; padding: 6px 16px 12px 32px; }
 .theory-depth li + li { margin-top: 6px; }
 .theory-hero .button { margin-top: 12px; }
+.architecture-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, .43fr); align-items: center; gap: 20px; padding: 22px; border: 1px solid var(--line); border-radius: 22px; background: linear-gradient(125deg, #f8edd9, #e8f0e5); }
+.architecture-hero h1 { margin: 0; font: 400 clamp(2.2rem, 5vw, 3.35rem)/1.08 var(--serif); }
+.architecture-hero p { margin: 5px 0 12px; color: var(--muted); }
+.architecture-progress { display: grid; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+.architecture-progress progress { width: 100%; height: 9px; accent-color: var(--green); }
+.architecture-progress .button { justify-self: start; text-align: left; }
+.architecture-map { margin: 18px 0; }
+.architecture-map > h2 { margin: 0 0 10px; font: 400 1.65rem/1.2 var(--serif); }
+.architecture-graph { margin: 0; padding: 0; list-style: none; }
+.architecture-layer { --layer-ink: #315746; --layer-bg: #e8f0e5; position: relative; }
+.architecture-layer[data-color="violet"] { --layer-ink: #51416f; --layer-bg: #eee8f5; }
+.architecture-layer[data-color="blue"] { --layer-ink: #24577b; --layer-bg: #e7f0f8; }
+.architecture-layer[data-color="coral"] { --layer-ink: #854b32; --layer-bg: #f9ecdf; }
+.architecture-layer h2 { position: relative; z-index: 1; width: fit-content; margin: 0 0 -7px 12px; padding: 3px 8px; border-radius: 6px; background: var(--layer-bg); color: var(--layer-ink); font-size: .79rem; }
+.architecture-nodes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; padding: 14px 9px 9px; background: var(--layer-bg); border: 1px solid var(--line); border-radius: 14px; }
+.architecture-node { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; align-items: center; gap: 1px 9px; padding: 9px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; color: var(--layer-ink); text-decoration: none; overflow-wrap: anywhere; }
+.architecture-node .panel-icon { color: var(--layer-ink); width: 21px; height: 21px; grid-row: span 3; }
+.architecture-node .muted, .architecture-node-progress { color: var(--muted); font-size: .77rem; grid-column: 2; }
+.architecture-node[aria-current] { border-color: var(--layer-ink); box-shadow: inset 0 0 0 1px var(--layer-ink); }
+.architecture-node:hover { box-shadow: 0 3px 12px #203b2622; }
+.architecture-connector { display: flex; align-items: center; gap: 8px; margin: 4px 0 8px 13px; font-size: .82rem; color: var(--layer-ink); }
+.architecture-arrow { font-size: 1.3rem; line-height: 1; }
+.architecture-detail { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 16px; }
+.architecture-detail-intro { grid-column: 1 / -1; }
+.architecture-detail h2 { margin: 0 0 6px; font: 400 1.6rem/1.2 var(--serif); }
+.architecture-detail h3 { margin: 0 0 8px; }
+.architecture-related { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.architecture-study, .architecture-example { min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.architecture-lessons { list-style: none; margin: 10px 0 0; padding: 0; }
+.architecture-lesson { display: grid; grid-template-columns: 17px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); color: var(--green); font-size: .88rem; }
+.architecture-lesson-state { padding: 2px 6px; border-radius: 6px; background: #e8f0e5; color: var(--green); font-size: .73rem; text-decoration: none; }
+.architecture-example > ol { padding-inline-start: 22px; }
+.architecture-example li + li { margin-top: 5px; }
+.architecture-example figure { margin-top: 10px; }
+@media (max-width: 700px) {
+  .architecture-hero, .architecture-detail { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px; }
+  .architecture-nodes { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  .architecture-node { grid-template-columns: 24px minmax(0, 1fr) auto; gap: 2px 7px; padding: 6px 8px; }
+  .architecture-node .panel-icon { grid-row: span 2; }
+  .architecture-node-progress { grid-column: 3; grid-row: 1 / span 2; }
+  .architecture-connector { line-height: 1.3; }
+}
 .theory-map-picker { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(158px, 100%), 1fr)); gap: 8px; margin: 14px 0; }
 .theory-map-choice { padding: 9px 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--green); font-weight: 650; text-decoration: none; }
 .theory-map-choice[aria-current] { background: var(--green); border-color: var(--green); color: white; }

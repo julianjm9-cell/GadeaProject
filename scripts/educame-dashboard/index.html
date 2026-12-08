@@ -182,6 +182,28 @@
     </section>
 
     <section data-page="teoria" aria-labelledby="theory-title" hidden>
+      <div id="theory-overview" hidden>
+        <header class="architecture-hero">
+          <div>
+            <h1 id="theory-overview-title">Teoría</h1>
+            <p>Abre cualquier pieza del mapa para ver qué hace, cómo se conecta y qué puedes aprender después.</p>
+            <div class="actions architecture-library">
+              <a class="button secondary" href="#teoria/guia" data-icon="book">Guía de Educame</a>
+              <a class="button secondary" href="#teoria/desarrollo" data-icon="terminal">Ruta de desarrollo</a>
+            </div>
+          </div>
+          <div class="architecture-progress">
+            <strong id="theory-overview-status" role="status"></strong>
+            <progress id="theory-overview-progress" aria-label="Progreso de toda la teoría" value="0" max="1"></progress>
+            <a class="button primary" id="theory-overview-resume" href="#teoria/guia">Continuar</a>
+          </div>
+        </header>
+        <section class="architecture-map" aria-labelledby="theory-architecture-title">
+          <h2 id="theory-architecture-title">Arquitectura de Educame</h2>
+          <ol id="theory-architecture-graph" class="architecture-graph"></ol>
+        </section>
+        <section id="theory-architecture-detail" class="card architecture-detail" hidden></section>
+      </div>
       <div id="theory-study">
       <header class="theory-hero">
         <div><h1 id="theory-title">Teoría</h1><p>Aprende cómo funciona Educame con ejemplos de tus propias apps, a tu ritmo.</p><a class="button secondary" href="#teoria/mapa/cambios" data-icon="network">Abrir mapa de Educame</a></div>
@@ -203,7 +225,8 @@
       </section>
       <section class="card theory-browser" aria-labelledby="theory-topics-title">
         <div class="theory-tracks actions" role="group" aria-label="Rutas de Teoría">
-          <a class="button secondary" data-theory-track="guide" data-icon="book" href="#teoria">Guía de Educame</a>
+          <a class="button secondary" href="#teoria" data-icon="network">Arquitectura general</a>
+          <a class="button secondary" data-theory-track="guide" data-icon="book" href="#teoria/guia">Guía de Educame</a>
           <a class="button secondary" data-theory-track="development" data-icon="terminal" href="#teoria/desarrollo">Ruta de desarrollo</a>
         </div>
         <p class="muted theory-route-description" id="theory-route-description" hidden>Seis etapas para pasar de las herramientas básicas a un cambio propio en el panel.</p>
@@ -220,7 +243,7 @@
       <div id="theory-map" hidden>
         <div class="page-heading">
           <h1 id="theory-map-heading" tabindex="-1">Mapa de Educame</h1>
-          <a class="button secondary" href="#teoria" data-icon="book">Volver a Teoría</a>
+          <a class="button secondary" href="#teoria" data-icon="network">Volver a la arquitectura</a>
         </div>
         <nav id="theory-map-picker" class="theory-map-picker" aria-label="Mapas de Educame"></nav>
         <section class="theory-map-banner" aria-labelledby="theory-map-title">

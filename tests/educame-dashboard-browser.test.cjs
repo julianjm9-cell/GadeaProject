@@ -785,6 +785,33 @@ for (const [name, engine, viewport] of [
     if (process.env.EDUCAME_SCREENSHOT_DIR) await page.screenshot({ path: join(process.env.EDUCAME_SCREENSHOT_DIR, `cambios-${name.split(' ')[0]}.png`) });
   });
 
+  test(`Arquitectura de Teoría conserva el progreso y guía el aprendizaje en ${name}`, { timeout: 45_000 }, async t => {
+    const directory = await mkdtemp(join(tmpdir(), 'educame-browser-'));
+    const server = await listen(t, directory, { codex: { status: async () => ({ ready: false }) } });
+    const browser = await engine.launch(name.startsWith('Chromium') ? { channel: 'msedge' } : {});
+    server.browserForTest = browser;
+    const page = await browser.newPage({ viewport, reducedMotion: 'reduce' });
+    const base = `http://127.0.0.1:${server.address().port}`;
+    await page.goto(base + '/#teoria');
+    await page.getByRole('heading', { name: 'Arquitectura de Educame', exact: true }).waitFor();
+    assert.equal(await page.locator('#theory-architecture-graph .architecture-node').count(), 12);
+    await page.locator('#theory-architecture-graph').getByRole('link', { name: /LA TERRAZA.*Node.js/ }).press('Enter');
+    const architectureDetail = page.locator('#theory-architecture-detail');
+    await architectureDetail.getByRole('heading', { name: 'Tu ruta de aprendizaje' }).waitFor();
+    await architectureDetail.getByRole('heading', { name: 'Convierte una idea en un encargo comprobable' }).waitFor();
+    await architectureDetail.getByRole('link', { name: 'Siguiente · Dónde vive LA TERRAZA' }).click();
+    await page.waitForURL('**/#teoria/leccion/local');
+    const lesson = page.locator('.theory-lesson[open]:visible');
+    await lesson.getByRole('button', { name: 'Marcar como aprendida' }).click();
+    await lesson.getByRole('navigation', { name: 'Posición en la arquitectura' }).getByRole('link', { name: 'LA TERRAZA' }).click();
+    await page.reload();
+    await page.locator('#theory-overview-status').filter({ hasText: /^1 de \d+ lecciones aprendidas$/ }).waitFor();
+    await architectureDetail.getByRole('link', { name: 'Siguiente · Dos paneles con tareas distintas' }).waitFor();
+    await page.waitForFunction(() => document.querySelector('#theory-architecture-detail img')?.naturalWidth > 0);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    if (process.env.EDUCAME_SCREENSHOT_DIR) await page.screenshot({ path: join(process.env.EDUCAME_SCREENSHOT_DIR, `arquitectura-${name.split(' ')[0]}.png`), fullPage: true });
+  });
+
   test(`Centro de mando en ${name}`, { timeout: 50_000 }, async t => {
     const directory = await mkdtemp(join(tmpdir(), 'educame-browser-'));
     const reference = 'https://www.youtube.com/watch?v=educame-test';
@@ -855,6 +882,8 @@ for (const [name, engine, viewport] of [
     };
     await page.getByRole('link', { name: 'Aprender' }).click();
     await page.getByRole('heading', { name: 'Teoría', exact: true }).waitFor();
+    await page.getByRole('heading', { name: 'Arquitectura de Educame', exact: true }).waitFor();
+    await page.locator('#theory-overview').getByRole('link', { name: 'Guía de Educame' }).click();
     await page.waitForFunction(() => document.querySelector('.theory-art').naturalWidth > 0);
     const localLesson = page.locator('summary').filter({ hasText: 'Dónde vive LA TERRAZA' });
     assert.equal(await localLesson.locator('..').getAttribute('open'), null);
@@ -864,9 +893,9 @@ for (const [name, engine, viewport] of [
     await depth.locator('summary').press('Enter');
     await depth.getByText('El proceso Node escucha', { exact: false }).waitFor();
     await localLesson.locator('..').getByRole('button', { name: 'Marcar como aprendida' }).click();
-    await page.getByText(/^1 de \d+ lecciones aprendidas$/).waitFor();
+    await page.locator('#theory-progress-text').filter({ hasText: /^1 de \d+ lecciones aprendidas$/ }).waitFor();
     await page.reload();
-    await page.getByText(/^1 de \d+ lecciones aprendidas$/).waitFor();
+    await page.locator('#theory-progress-text').filter({ hasText: /^1 de \d+ lecciones aprendidas$/ }).waitFor();
     await page.getByRole('button', { name: 'Tus aplicaciones', exact: true }).click();
     assert.equal(await page.locator('.theory-lesson:visible .theory-lesson-icon img').count(), 7);
     const profesorLesson = page.locator('.theory-lesson:visible > summary').filter({ hasText: 'Profesor Particular' });
@@ -888,9 +917,9 @@ for (const [name, engine, viewport] of [
     await tools.click();
     await tools.locator('..').getByText('Get-Location', { exact: false }).waitFor();
     await tools.locator('..').getByRole('button', { name: 'Marcar como aprendida' }).click();
-    await page.getByText(/^1 de \d+ lecciones aprendidas$/).waitFor();
+    await page.locator('#theory-progress-text').filter({ hasText: /^1 de \d+ lecciones aprendidas$/ }).waitFor();
     await page.reload();
-    await page.getByText(/^1 de \d+ lecciones aprendidas$/).waitFor();
+    await page.locator('#theory-progress-text').filter({ hasText: /^1 de \d+ lecciones aprendidas$/ }).waitFor();
     await page.getByRole('button', { name: 'Arquitectura de Educame', exact: true }).click();
     await page.getByText('Cómo viaja un guardado en la web pública').waitFor();
     assert.equal(await page.locator('.theory-flow li:visible').count(), 4);
@@ -899,7 +928,7 @@ for (const [name, engine, viewport] of [
     await search.fill('idempotencia');
     await page.locator('summary').getByText('Caché, reintentos e idempotencia').waitFor();
     await page.getByRole('link', { name: 'Guía de Educame' }).click();
-    await page.getByText(/^1 de \d+ lecciones aprendidas$/).waitFor();
+    await page.locator('#theory-progress-text').filter({ hasText: /^1 de \d+ lecciones aprendidas$/ }).waitFor();
     await page.getByRole('link', { name: 'Abrir mapa de Educame' }).click();
     await page.getByRole('heading', { name: 'De una idea a producción', exact: true }).waitFor();
     await page.waitForFunction(() => document.querySelector('#theory-map-image').naturalWidth > 0);

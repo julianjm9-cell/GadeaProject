@@ -71,6 +71,7 @@ Leyenda: `[x]` comprobado en pantalla · `[x] (código)` presente en la interfaz
 - [x] Práctica y enlace a la pantalla de cada lección.
 - [x] Portada ilustrada, ampliaciones por lección, diagramas y vistas de apps. Chromium y WebKit comprueban carga de imágenes, teclado, búsqueda, navegación entre rutas y progreso tras recargar en `Centro de mando`.
 - [x] Mapa de Educame con cinco recorridos, tecnologías enlazadas con sus lecciones y enlaces de vuelta a las etapas. `Centro de mando` comprueba apertura con teclado, enlaces entre mapas, historial del navegador, recarga y retorno a Encargos en Chromium y WebKit.
+- [x] La entrada a Teoría muestra la arquitectura general. Los doce componentes enlazan a pantallas, recorridos y lecciones, con ejemplos y capturas de ensayo. La prueba `Centro de mando` verifica el ida y vuelta y que marcar una lección actualiza el mapa y la siguiente recomendación.
 
 ## Pendientes (`#pendientes`, 6 de diciembre)
 - [x] Las 25 líneas del plan se cargan una vez; nuevas ideas y edición con bloque y estado.
