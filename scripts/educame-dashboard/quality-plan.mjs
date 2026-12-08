@@ -3,7 +3,11 @@ import { join } from 'node:path';
 import { uiFiles } from './impeccable.mjs';
 
 export function checkTimeout(command) {
-  return /^(?:npm(?:\.cmd)?\s+test(?:\s|$)|node(?:\.exe)?\s+tests[\\/]run-unit\.cjs(?:\s|$))/.test(command.trim()) ? 600_000 : 180_000;
+  if (/^(?:npm(?:\.cmd)?\s+test(?:\s|$)|node(?:\.exe)?\s+tests[\\/]run-unit\.cjs(?:\s|$))/.test(command.trim())) return 600_000;
+  // Una orden que agrupa varias suites (las que propone el agente) recibe tiempo por archivo: con el equipo ocupado,
+  // siete suites en 3 minutos agotaban el tiempo aunque todas pasaran.
+  const files = (command.match(/\.test\.(?:cjs|mjs|js)\b/g) || []).length;
+  return Math.min(Math.max(files, 1) * 180_000, 900_000);
 }
 
 export async function qualityCommands(cwd, app, files) {

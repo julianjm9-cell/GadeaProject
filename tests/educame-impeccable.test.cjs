@@ -38,3 +38,11 @@ test('Los encargos que cambian HTML o CSS añaden la revisión de diseño', asyn
   assert.ok(!(await qualityCommands(cwd, 'eso', ['apps/e25/app.js'])).includes('node --test tests/impeccable-interfaz.check.cjs'));
   fs.rmSync(cwd, { recursive: true, force: true });
 });
+
+test('Las órdenes con varias suites reciben tiempo por archivo', async () => {
+  const { checkTimeout } = await load('quality-plan.mjs');
+  assert.equal(checkTimeout('npm.cmd test'), 600_000);
+  assert.equal(checkTimeout('node --test tests/a.test.cjs'), 180_000);
+  assert.equal(checkTimeout('node --test --test-isolation=none tests/a.test.cjs tests/b.test.cjs'), 360_000);
+  assert.equal(checkTimeout('node --test ' + 'tests/a.test.cjs '.repeat(7)), 900_000);
+});
