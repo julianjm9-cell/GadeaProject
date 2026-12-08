@@ -20,7 +20,15 @@ const credential = /^\+(?!\+\+).*?(?:-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:sk-|g
 const github = /^(?:https:\/\/github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)([\w.-]+\/[\w.-]+?)(?:\.git)?\/?$/i;
 const testEnv = /^(path|pathext|systemroot|windir|comspec|home|userprofile|appdata|localappdata|temp|tmp|programfiles(?:\(x86\))?|programdata|playwright_browsers_path)$/i;
 
-const mentionedChecks = item => [...String(item).matchAll(/`([^`\n]{4,300})`/g)].map(match => match[1].trim()).filter(command => localTest(command));
+// Pruebas que un pendiente menciona: órdenes entre comillas invertidas o solo la ruta del archivo de prueba.
+const mentionedChecks = item => {
+  const quoted = [...String(item).matchAll(/`([^`\n]{4,300})`/g)].map(match => match[1].trim());
+  const commands = quoted.filter(command => localTest(command));
+  return [...new Set([...commands,
+    ...[...String(item).matchAll(/(?:^|[\s(`«"'])((?:apps\/[\w-]+\/)?tests\/[\w.-]+\.test\.(?:cjs|mjs|js))(?=$|[\s)`»"',.;:])/g)]
+      .map(match => match[1]).filter(file => !commands.some(command => command.includes(file)))
+      .map(file => 'node --test --test-isolation=none ' + file).filter(command => localTest(command))])];
+};
 
 function localTest(command) {
   const parts = [];
