@@ -1,5 +1,6 @@
 import { access } from 'node:fs/promises';
 import { join } from 'node:path';
+import { uiFiles } from './impeccable.mjs';
 
 export function checkTimeout(command) {
   return /^(?:npm(?:\.cmd)?\s+test(?:\s|$)|node(?:\.exe)?\s+tests[\\/]run-unit\.cjs(?:\s|$))/.test(command.trim()) ? 600_000 : 180_000;
@@ -31,10 +32,14 @@ export async function qualityCommands(cwd, app, files) {
       await access(join(cwd, 'tests/safari-compatibility-browser.test.cjs')).then(() => true, () => false)) {
     selected.push('node --test tests/safari-compatibility-browser.test.cjs');
   }
+  // Revisión de diseño (Impeccable): bloquea solo el contraste que empeora; lo demás queda como sugerencia.
+  const design = 'tests/impeccable-interfaz.check.cjs';
+  const designCheck = uiFiles(files).length > 0 && await access(join(cwd, design)).then(() => true, () => false);
   if (!selected.length && await access(join(cwd, 'tests/run-unit.cjs')).then(() => true, () => false)) selected.push('npm.cmd test');
   // Las pruebas que el agente creó o cambió se ejecutan aquí, fuera de su sandbox (que no puede abrir navegadores).
   for (const file of files) if (/^(?:apps\/[\w-]+\/)?tests\/[\w.-]+\.test\.cjs$/.test(file) && !selected.some(command => command.endsWith(' ' + file)) &&
       await access(join(cwd, file)).then(() => true, () => false)) selected.push('node --test ' + file);
+  if (designCheck) selected.push('node --test ' + design);
   return selected;
 }
 

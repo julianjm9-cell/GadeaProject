@@ -4,6 +4,7 @@ import { join, relative } from 'node:path';
 import { randomUUID, createHash } from 'node:crypto';
 import { products } from './changes.mjs';
 import { qualityCommands, specialistAcceptance, checkTimeout } from './quality-plan.mjs';
+import { suggestionsFrom } from './impeccable.mjs';
 import { defaultAgents } from './agent-profiles.mjs';
 
 const sha = /^[a-f0-9]{40}$/;
@@ -109,7 +110,7 @@ export function createImplementation(root, directory, codex, { localRemote = fal
       progress(command, results.length + 1, new Set(commands).size);
       const [program, args] = test;
       const result = await exec(program, args, { cwd, env, windowsHide: true, timeout: checkTimeout(command), maxBuffer: 4 * 1024 * 1024 })
-        .then(() => ({ passed: true }), error => ({ passed: false,
+        .then(({ stdout }) => ({ passed: true, ...(suggestionsFrom(stdout).length ? { suggestions: suggestionsFrom(stdout) } : {}) }), error => ({ passed: false,
           reason: error.killed ? 'timeout' : error.code === 'ENOENT' ? 'unavailable' : 'failed',
           diagnostic: String(error.stdout || error.stderr || error.message).slice(-6000) }));
       results.push({ command, ...result, source: 'local' });
@@ -239,7 +240,8 @@ export function createImplementation(root, directory, codex, { localRemote = fal
         reviewResponseId: review.responseId, hostChecks },
         draft: { ...output.draft, comprobaciones: [...output.draft.comprobaciones || [], ...review.draft.comprobaciones || []],
           pendientes: (review.draft.pendientes || []).filter(item => !sandboxOnly(item)),
-          notas: [...new Set([...(output.draft.notas || []), ...(review.draft.notas || []), ...(review.draft.pendientes || []).filter(sandboxOnly)])] } };
+          notas: [...new Set([...(output.draft.notas || []), ...(review.draft.notas || []), ...(review.draft.pendientes || []).filter(sandboxOnly),
+            ...hostChecks.flatMap(check => (check.suggestions || []).map(text => 'Sugerencia de diseño (Impeccable): ' + text))])] } };
       output.quality.implementationPending = implementationPending;
       return finalize(task, output, pending, async location => {
         const reusable = unchanged ? new Map(hostChecks.map(check => [check.command, check])) : new Map();
