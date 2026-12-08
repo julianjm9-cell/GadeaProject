@@ -80,7 +80,7 @@ for (const [name, engine, viewport] of [['Chromium', chromium, { width: 1440, he
     local.listen(0,'127.0.0.1');await once(local,'listening');
     t.after(async()=>{await new Promise(resolve=>{local.close(resolve);local.closeAllConnections();});assert.match(relative(resolve(tmpdir()),resolve(localDirectory)),/^gadeos-local-sync-[\w-]+$/);await rm(localDirectory,{recursive:true,force:true,maxRetries:5,retryDelay:100});});
     const localPage=await browser.newPage({viewport});localPage.setDefaultTimeout(12000);
-    await localPage.goto('http://127.0.0.1:'+local.address().port+'/#apps');
+    await localPage.goto('http://127.0.0.1:'+local.address().port+'/#apps/ingles');
     const english=localPage.locator('[data-catalog-app="ingles"]');
     await english.getByRole('button',{name:'Privada',exact:true}).click();
     const connection=localPage.locator('#apps-admin-connect');

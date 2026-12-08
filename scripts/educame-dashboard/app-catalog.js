@@ -2,7 +2,7 @@ import { appLogo } from './workspace.js';
 import { icon } from './icons.js';
 const areas = [['app', 'App'], ['landing', 'Landing'], ['redes', 'Redes sociales']];
 const labels = { publica: 'Pública', privada: 'Privada', pausada: 'Pausada' };
-export function setupAppCatalog({ api, element: el, button, feedback }) {
+export function setupAppCatalog({ api, element: el, button, feedback, getState }) {
   const root = document.getElementById('app-management'), dialog = document.getElementById('app-editor'), body = document.getElementById('app-editor-body');
   let catalog, live = false, saving = false, loading, connectionIssue, pendingConnection;
   let paused = [];
@@ -76,46 +76,210 @@ export function setupAppCatalog({ api, element: el, button, feedback }) {
     catch (error) { feedback(error.message, true); await load(); throw error; }
     finally { saving = false; render(); }
   }
+  // Apps: lista de apps a la izquierda y la ficha de la elegida a la derecha (#apps/{id}).
+  // La acción principal es pedir un cambio; acceso, contenido y usuarios quedan en la misma ficha.
+  const selectedKey = 'terrace-apps-selected';
+  const routeApp = () => /^#apps\/([a-z][a-z0-9-]{1,48})$/.exec(location.hash)?.[1];
+  function selectedApp() {
+    let saved; try { saved = localStorage.getItem(selectedKey); } catch {}
+    return catalog.apps.find(app => app.id === routeApp()) || catalog.apps.find(app => app.id === saved) || catalog.apps[0];
+  }
+  const accessCopy = {
+    publica: 'Cualquiera puede entrar desde su dirección.',
+    privada: 'Solo entran las cuentas autorizadas.',
+    pausada: 'Nadie puede entrar. El contenido, las cuentas y el progreso se conservan.',
+  };
+  const accessLine = app => !live ? (paused.includes(app.product) ? 'En pausa' : '') :
+    labels[app.state] + (app.state === 'privada' ? app.password_protected ? ' · Con contraseña' : ' · Cuentas autorizadas' : '');
+  function mark(app, size = 'small') {
+    const tile = el('span', 'apps-mark apps-mark-' + size); tile.dataset.mark = app.id;
+    const logo = appLogo(app.id);
+    tile.append(logo || el('span', '', app.id === 'gadeos' ? 'G' : app.name.slice(0, 1)));
+    return tile;
+  }
+  // Trabajo de la app según la cola: una fila por encargo (sus iteraciones automáticas cuentan como el mismo).
+  function work(app) {
+    const state = getState?.(); if (!state) return [];
+    const auto = state.autopilot || {}, rows = new Map();
+    // Entregas terminadas (historial) y trabajos en marcha (cola). La iteración más reciente da el estado; la primera, el título.
+    const entries = [...(state.history || []).map(item => ({ id: item.id, app: item.app, status: item.status, encargo: item.encargo, at: item.finishedAt })),
+      ...(state.batches || []).flatMap(batch => (batch.tasks || []).map(task => ({ id: task.id, app: task.app, status: batch.jobs?.[task.id]?.status,
+        encargo: task.encargo, at: batch.jobs?.[task.id]?.startedAt || batch.createdAt || auto.tasks?.[task.id]?.at })))];
+    const titles = Object.fromEntries(entries.map(item => [item.id, item.encargo]));
+    for (const item of entries) {
+      if (item.app !== app.id || !item.status || item.status === 'cancelado') continue;
+      const root = auto.tasks?.[item.id]?.root || item.id, at = Date.parse(item.at || 0) || 0, previous = rows.get(root);
+      const rank = ['en curso', 'en cola'].includes(item.status) ? 1 : 0;
+      if (previous && (previous.rank > rank || (previous.rank === rank && previous.at >= at))) continue;
+      const upload = state.automaticUploads?.[item.id]?.state;
+      const status = auto.questions?.[item.id] ? ['Necesita tu respuesta', 'attention'] :
+        upload === 'published' ? ['En GitHub', 'done'] :
+        item.status === 'en curso' ? ['En curso', 'working'] : item.status === 'en cola' ? ['En cola', 'queued'] :
+        item.status === 'completado' ? ['Completado', 'done'] : item.status === 'borrador' ? (Date.now() - at < 6 * 3600_000 ? ['Mejorándose solo', 'working'] : ['Sin terminar', 'attention']) : null;
+      if (!status) continue;
+      rows.set(root, { at, rank, title: String(titles[root] || item.encargo || 'Encargo').replace(/\s+/g, ' ').slice(0, 140), status });
+    }
+    return [...rows.values()].sort((a, b) => b.at - a.at).slice(0, 5);
+  }
+  function openScope(app, area) {
+    window.dispatchEvent(new CustomEvent('terrace-chat-scope', { detail: { app: app.id, area, name: app.name } })); location.hash = 'chat';
+  }
   function render() {
     if (!catalog) return;
     renderHome();
+    const app = selectedApp();
+    const focused = document.activeElement?.closest?.('#app-management') ? document.activeElement.dataset.appPick || document.activeElement.dataset.focusKey : null;
+    // Lo escrito en «Pedir un cambio» no se pierde al refrescar el catálogo.
+    const typed = root.querySelector('[data-request-text]');
+    if (typed && root.querySelector('[data-catalog-app]')?.dataset.catalogApp === app?.id) drafts[app.id] = { text: typed.value, area: drafts[app.id]?.area };
+    // Mientras escribes una petición, la ficha no se redibuja: se actualiza el resto y se conserva el campo con el foco.
+    const current = root.querySelector('.apps-detail');
+    const keep = current?.dataset.catalogApp === app?.id && current.querySelector('.apps-request')?.contains(document.activeElement) ? current : null;
     root.replaceChildren();
-    const toolbar = el('div', 'app-management-toolbar');
+    const toolbar = el('div', 'apps-toolbar');
+    const connection = el('p', 'apps-connection' + (live ? ' is-live' : ''), live ? 'Administración conectada · accesos sincronizados con el dashboard online' : connectionMessage(connectionIssue));
+    connection.setAttribute('role', 'status');
+    const tools = el('div', 'apps-toolbar-actions');
+    tools.append(button('Actualizar', load));
+    if (!live) { const linkButton = button('Conectar administración', () => connect('Gestionar tus aplicaciones', async () => {})); linkButton.className = 'button secondary'; tools.append(linkButton); }
     const create = button('Crear aplicación', () => connectedAction('Crear una aplicación', newApp)); create.className = 'button primary'; create.disabled = saving;
-    toolbar.append(el('p', 'muted', live ? 'Accesos sincronizados con el dashboard online.' : connectionMessage(connectionIssue)), button('Actualizar', load), create);
-    if (!live) toolbar.append(button('Conectar administración', () => connect('Gestionar tus aplicaciones', async () => {})));
+    tools.append(create);
+    toolbar.append(connection, tools);
     root.append(toolbar);
-    const grid = el('div', 'managed-app-grid');
-    for (const app of catalog.apps) {
-      const card = el('article', 'card managed-app'); card.dataset.catalogApp = app.id;
-      const top = el('div', 'managed-app-heading'), monogram = el('span', 'managed-app-monogram', app.id === 'gadeos' ? 'G' : app.name.slice(0, 1));
-      top.append(monogram, el('h2', '', app.name)); card.append(top);
-      card.append(el('p', 'managed-app-state', live ? labels[app.state] + (app.state === 'privada' ? app.password_protected ? ' · Con contraseña' : ' · Cuentas autorizadas' : '') : 'Estado del servidor sin consultar'));
-      const states = el('div', 'app-state-switch');
-      states.setAttribute('role', 'group'); states.setAttribute('aria-label', 'Acceso de ' + app.name);
-      for (const [state, title] of Object.entries(labels)) {
-        const control = button(title, () => connectedAction('Cambiar acceso de ' + app.name, () => changeAccess(app.id, state)));
-        control.setAttribute('aria-pressed', String(live && app.state === state)); control.disabled = saving;
-        states.append(control);
-      }
-      card.append(states);
-      if (app.state === 'privada' && app.password_protected) card.append(button('Cambiar contraseña', () => connectedAction('Cambiar contraseña', () => changeAccess(app.id, 'privada'))));
-      const actions = el('div', 'managed-app-sections');
-      for (const [area, title] of (app.personal ? [['app', 'App']] : areas)) actions.append(button(title + ' →', () => {
-        window.dispatchEvent(new CustomEvent('terrace-chat-scope', { detail: { app: app.id, area, name: app.name } })); location.hash = 'chat';
-      }));
-      card.append(actions);
-      card.append(button('Revisar contenido', () => {
-        window.dispatchEvent(new CustomEvent('terrace-content-app', { detail: { app: app.id } })); location.hash = 'contenido';
-      }));
-      const footer = el('div', 'managed-app-footer');
-      if (app.path) { const open = el('a', 'text-link', 'Abrir app ↗'); open.href = 'https://educame.tech' + app.path; open.target = '_blank'; open.rel = 'noopener noreferrer'; footer.append(open); }
-      if (app.id === 'gadeos') footer.append(button('Editar contenido', () => connectedAction('Editar GADEOS', () => manageApp(app))));
-      const admin = el('a', 'text-link', 'Gestionar usuarios');
-      admin.href = '#gestion/' + app.id + '/usuarios'; footer.append(admin);
-      card.append(footer); grid.append(card);
+    if (!app) { root.append(el('p', 'muted', 'Todavía no hay apps. Crea la primera para empezar.')); return; }
+
+    const layout = el('div', 'apps-layout');
+    const rail = el('nav', 'apps-rail'); rail.setAttribute('aria-label', 'Tus apps');
+    const list = el('ul', 'apps-rail-list');
+    for (const item of catalog.apps) {
+      const pick = el('button', 'apps-pick'); pick.type = 'button'; pick.dataset.appPick = item.id;
+      if (item.id === app.id) pick.setAttribute('aria-current', 'true');
+      const copy = el('span', 'apps-pick-copy'); copy.append(el('strong', '', item.name));
+      const busy = work(item).filter(row => ['working', 'queued', 'attention'].includes(row.status[1]));
+      const attention = busy.some(row => row.status[1] === 'attention');
+      const note = [accessLine(item), busy.length ? attention ? 'Necesita atención' : busy.length + ' en marcha' : ''].filter(Boolean).join(' · ');
+      if (note) copy.append(el('small', 'apps-pick-state', note));
+      const dot = el('span', 'apps-pick-dot'); dot.dataset.access = live ? item.state : paused.includes(item.product) ? 'pausada' : 'desconocido'; dot.setAttribute('aria-hidden', 'true');
+      pick.append(mark(item), copy, dot);
+      pick.addEventListener('click', () => choose(item.id));
+      const row = el('li'); row.append(pick); list.append(row);
     }
-    root.append(grid);
+    rail.append(list);
+    const saved = el('a', 'text-link apps-saved-links', 'Accesos guardados →'); saved.href = '#enlaces';
+    rail.append(saved);
+    layout.append(rail, keep || detail(app));
+    root.append(layout);
+    if (keep) keep.querySelector('[data-request-text]')?.focus({ preventScroll: true });
+    else if (focused) root.querySelector(`[data-app-pick="${focused}"],[data-focus-key="${focused}"]`)?.focus();
+  }
+  const drafts = {};
+  function choose(id) {
+    try { localStorage.setItem(selectedKey, id); } catch {}
+    if (location.hash !== '#apps/' + id) history.replaceState(null, '', '#apps/' + id);
+    render();
+    root.querySelector(`[data-app-pick="${id}"]`)?.focus();
+    if (matchMedia('(max-width: 860px)').matches) root.querySelector('.apps-detail')?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+  function detail(app) {
+    const panel = el('article', 'apps-detail'); panel.dataset.catalogApp = app.id;
+    panel.setAttribute('aria-labelledby', 'apps-detail-title');
+
+    const hero = el('header', 'apps-hero');
+    const titles = el('div', 'apps-hero-copy');
+    const title = el('h2', '', app.name); title.id = 'apps-detail-title';
+    titles.append(title, el('p', 'apps-hero-state', accessLine(app) || 'Acceso sin consultar · conecta administración para verlo'));
+    const links = el('div', 'apps-hero-links');
+    const site = (label, path) => { const link = el('a', 'button secondary', label + ' ↗'); link.href = 'https://educame.tech' + path; link.target = '_blank'; link.rel = 'noopener noreferrer'; return link; };
+    if (app.path) links.append(site('Abrir app', app.path));
+    if (app.landing && !app.personal) links.append(site('Ver landing', app.landing));
+    hero.append(mark(app, 'large'), titles, links);
+    panel.append(hero);
+
+    // 1) Pedir un cambio: se envía a la cola de Encargos en su conversación (App, Landing o Redes).
+    const scopes = app.personal ? [['app', 'App']] : areas;
+    const draft = drafts[app.id] || {};
+    let area = scopes.some(([id]) => id === draft.area) ? draft.area : 'app';
+    const ask = el('form', 'card apps-request'); ask.setAttribute('aria-labelledby', 'apps-request-title');
+    const askTitle = el('h3', '', 'Pedir un cambio'); askTitle.id = 'apps-request-title';
+    const where = el('div', 'apps-area'); where.setAttribute('role', 'radiogroup'); where.setAttribute('aria-label', 'Parte de ' + app.name);
+    const areaButtons = scopes.map(([id, label]) => {
+      const option = el('button', 'apps-area-option', label); option.type = 'button'; option.setAttribute('role', 'radio'); option.dataset.area = id;
+      option.addEventListener('click', () => { area = id; drafts[app.id] = { ...drafts[app.id], area }; sync(); });
+      option.addEventListener('keydown', event => {
+        const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key]; if (!step) return;
+        event.preventDefault(); const next = areaButtons[(areaButtons.indexOf(option) + step + areaButtons.length) % areaButtons.length]; next.click(); next.focus();
+      });
+      return option;
+    });
+    where.append(...areaButtons);
+    where.hidden = areaButtons.length < 2; // las apps personales solo tienen App
+    const label = el('label', 'apps-request-field');
+    const placeholder = { app: 'Por ejemplo: añade un juego de repaso al tema 3', landing: 'Por ejemplo: explica mejor el precio en la portada', redes: 'Por ejemplo: prepara tres publicaciones para esta semana' };
+    const caption = el('span', '', '¿Qué quieres cambiar en ' + app.name + '?');
+    const text = el('textarea'); text.name = 'text'; text.rows = 3; text.maxLength = 4000; text.dataset.requestText = ''; text.value = draft.text || '';
+    text.addEventListener('input', () => { drafts[app.id] = { ...drafts[app.id], text: text.value }; send.disabled = !text.value.trim(); });
+    text.addEventListener('keydown', event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); ask.requestSubmit(); } });
+    label.append(caption, text);
+    const send = el('button', 'button primary', 'Enviar a Encargos'); send.type = 'submit'; send.disabled = !text.value.trim();
+    const history = el('button', 'text-link apps-history'); history.type = 'button';
+    history.addEventListener('click', () => openScope(app, area));
+    const actions = el('div', 'apps-request-actions'); actions.append(history, send);
+    ask.append(askTitle, where, label, actions);
+    function sync() {
+      for (const option of areaButtons) { const on = option.dataset.area === area; option.setAttribute('aria-checked', String(on)); option.tabIndex = on ? 0 : -1; }
+      text.placeholder = placeholder[area];
+      history.textContent = 'Ver la conversación de ' + scopes.find(([id]) => id === area)[1] + ' →';
+    }
+    sync();
+    ask.addEventListener('submit', event => {
+      event.preventDefault(); const value = text.value.trim(); if (!value) return;
+      drafts[app.id] = { area };
+      window.dispatchEvent(new CustomEvent('terrace-chat-send', { detail: { app: app.id, area, name: app.name, text: value } }));
+      location.hash = 'chat';
+    });
+    panel.append(ask);
+
+    // 2) Trabajo reciente de esta app.
+    const recent = el('section', 'card apps-work'); recent.setAttribute('aria-labelledby', 'apps-work-title');
+    const recentHead = el('div', 'apps-card-heading'); const recentTitle = el('h3', '', 'Trabajo reciente'); recentTitle.id = 'apps-work-title';
+    const all = el('a', 'text-link', 'Ver en Encargos →'); all.href = '#chat';
+    recentHead.append(recentTitle, all); recent.append(recentHead);
+    const rows = work(app);
+    if (!rows.length) recent.append(el('p', 'muted apps-empty', 'Sin encargos recientes para esta app.'));
+    else {
+      const items = el('ul', 'apps-work-list');
+      for (const row of rows) { const item = el('li'); const badge = el('span', 'apps-work-status', row.status[0]); badge.dataset.tone = row.status[1]; item.append(el('span', 'apps-work-title', row.title), badge); items.append(item); }
+      recent.append(items);
+    }
+
+    // 3) Acceso a la app, siempre con el estado del servidor.
+    const access = el('section', 'card apps-access'); access.setAttribute('aria-labelledby', 'apps-access-title');
+    const accessTitle = el('h3', '', 'Acceso'); accessTitle.id = 'apps-access-title'; access.append(accessTitle);
+    const states = el('div', 'app-state-switch');
+    states.setAttribute('role', 'group'); states.setAttribute('aria-label', 'Acceso de ' + app.name);
+    for (const [state, title] of Object.entries(labels)) {
+      const control = button(title, () => connectedAction('Cambiar acceso de ' + app.name, () => changeAccess(app.id, state)));
+      control.setAttribute('aria-pressed', String(live && app.state === state)); control.disabled = saving; control.dataset.focusKey = 'access-' + state;
+      states.append(control);
+    }
+    access.append(states, el('p', 'muted apps-access-copy', live ? accessCopy[app.state] || '' : 'Conecta administración para ver y cambiar el acceso real del servidor.'));
+    if (live && app.state === 'privada' && app.password_protected) access.append(button('Cambiar contraseña', () => connectedAction('Cambiar contraseña', () => changeAccess(app.id, 'privada'))));
+
+    // 4) Contenido, usuarios y edición propia.
+    const tools = el('section', 'card apps-tools'); tools.setAttribute('aria-labelledby', 'apps-tools-title');
+    const toolsTitle = el('h3', '', 'Contenido y usuarios'); toolsTitle.id = 'apps-tools-title'; tools.append(toolsTitle);
+    const toolList = el('div', 'apps-tool-list');
+    const review = button('Revisar contenido', () => { window.dispatchEvent(new CustomEvent('terrace-content-app', { detail: { app: app.id } })); location.hash = 'contenido'; });
+    review.className = 'button secondary';
+    toolList.append(review);
+    if (app.id === 'gadeos') { const edit = button('Editar contenido', () => connectedAction('Editar GADEOS', () => manageApp(app))); edit.className = 'button secondary'; toolList.append(edit); }
+    const admin = el('a', 'button secondary', 'Gestionar usuarios'); admin.href = '#gestion/' + app.id + '/usuarios';
+    toolList.append(admin);
+    tools.append(toolList);
+
+    const side = el('div', 'apps-detail-grid'); side.append(recent, access, tools);
+    panel.append(side);
+    return panel;
   }
   async function changeAccess(id, state) {
     const app = catalog.apps.find(item => item.id === id);
@@ -165,7 +329,7 @@ export function setupAppCatalog({ api, element: el, button, feedback }) {
     let custom = false; id.addEventListener('input', () => { custom = true; }); name.addEventListener('input', () => { if (!custom) id.value = name.value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 49); });
     form.append(el('p', 'muted', 'Se crea con acceso privado, cuentas propias y un espacio personal que se guarda. Después puedes pedir al agente que la adapte desde su sección App.'));
     const submit = el('button', 'button primary', 'Crear aplicación privada'); submit.type = 'submit'; form.append(submit);
-    form.addEventListener('submit', async event => { event.preventDefault(); if (saving) return; submit.disabled = true; try { await save('create-app', { name: name.value, id: id.value, state: 'privada', revision: catalog.revision }); dialog.close(); feedback('Aplicación creada. Pide cambios en App y gestiona sus usuarios en el dashboard online.'); } catch {} finally { submit.disabled = false; } });
+    form.addEventListener('submit', async event => { event.preventDefault(); if (saving) return; submit.disabled = true; try { await save('create-app', { name: name.value, id: id.value, state: 'privada', revision: catalog.revision }); dialog.close(); choose(id.value); feedback('Aplicación creada. Pide cambios en App y gestiona sus usuarios en el dashboard online.'); } catch {} finally { submit.disabled = false; } });
     body.append(form);
   }
   async function manageApp(app) {
@@ -432,10 +596,18 @@ export function setupAppCatalog({ api, element: el, button, feedback }) {
     const image = new Image(); image.src = url; await image.decode(); const scale = Math.min(1, 720 / image.width, 1000 / image.height), canvas = document.createElement('canvas'); canvas.width = Math.round(image.width * scale); canvas.height = Math.round(image.height * scale); canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height); const data = canvas.toDataURL('image/webp', .75);
     if (data.length > 260000) throw new Error('Reduce un poco la imagen para guardarla.'); return data;
   }
-  window.addEventListener('hashchange', () => { if (['#apps', '#inicio', ''].includes(location.hash)) load(); });
+  const onApps = () => location.hash === '#apps' || location.hash.startsWith('#apps/');
+  window.addEventListener('hashchange', () => { if (onApps() || ['#inicio', ''].includes(location.hash)) load(); });
+  // La cola se consulta cada 1,5 s: solo se redibuja si cambia el trabajo de alguna app.
+  let workSignature = '';
+  window.addEventListener('terrace-panel-state', () => {
+    if (!catalog || !onApps() || saving) return;
+    const next = JSON.stringify(catalog.apps.map(app => work(app).map(row => row.title + row.status[0])));
+    if (next !== workSignature) { workSignature = next; render(); }
+  });
   window.addEventListener('terrace-admin-changed', load);
   window.addEventListener('terrace-content-live', async () => { await load(); const app=catalog?.apps.find(item=>item.id==='gadeos'); if(app) connectedAction('Editar GADEOS',()=>manageApp(app)); });
   window.addEventListener('focus', () => { if (!saving) load(); });
-  setInterval(() => { if (!document.hidden && !saving && !dialog.open && ['#apps', '#inicio', ''].includes(location.hash)) load(); }, 30000);
+  setInterval(() => { if (!document.hidden && !saving && !dialog.open && (onApps() || ['#inicio', ''].includes(location.hash))) load(); }, 30000);
   load();
 }

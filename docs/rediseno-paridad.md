@@ -26,11 +26,15 @@ Leyenda: `[x]` comprobado en pantalla · `[x] (código)` presente en la interfaz
 ## Agentes y skills (`#equipo`)
 - [x] Chromium y WebKit comprueban el editor existente, la creación de agentes, las fichas y filtros del catálogo y la incorporación de una skill al borrador conservando lo escrito.
 
-## Apps (`#apps`)
-- [x] Catálogo con estado Pública / Privada / Pausada por app.
-- [x] **Crear aplicación**, **Actualizar**, accesos App / Landing / Redes sociales por app.
-- [x] **Editar contenido** y **Revisar contenido**; gestión de imágenes dentro del editor (código).
-- [x] **Conectar administración** y **Accesos guardados**; cambiar contraseña (código, `management.js`).
+## Apps (`#apps`, `#apps/{id}`)
+Rehecha el 8 de diciembre de 2026 (Claude): lista de apps a la izquierda (fila de fichas desplazable en móvil) y ficha de la app elegida con dirección propia.
+- [x] Lista con logo, acceso real del servidor y trabajo en marcha por app; la elección se conserva al recargar.
+- [x] **Pedir un cambio**: App / Landing / Redes sociales (solo App en apps personales) y **Enviar a Encargos**, que lo añade a la cola de esa conversación en un paso; **Ver la conversación de …** abre el subchat con su borrador.
+- [x] **Trabajo reciente** de la app (una fila por encargo, con sus iteraciones automáticas agrupadas).
+- [x] Acceso **Pública / Privada / Pausada** con el estado del servidor; cambiar contraseña.
+- [x] **Crear aplicación**, **Actualizar**, **Conectar administración**, **Accesos guardados**, **Abrir app ↗**, **Ver landing ↗**.
+- [x] **Revisar contenido**, **Gestionar usuarios** y **Editar contenido** (GADEOS) con su editor de imágenes.
+- [x] `tests/educame-app-catalog-browser.test.cjs` en Chromium (escritorio) y WebKit (móvil), con datos ficticios.
 
 ## Contenido (`#contenido`)
 - [x] Catálogo con filtros de app y tipo (Temario, Juegos, Interfaz, Landing) y buscador; editor con borrador local y versión actual al abrir una pieza (código).

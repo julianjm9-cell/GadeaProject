@@ -101,6 +101,19 @@ export function setupChat({ api, element, button, feedback, formMessage, getStat
     controls();
   }
   $('chat-general').addEventListener('click', () => switchScope(''));
+  // «Pedir un cambio» en Apps: abre la conversación de esa parte de la app y envía el texto a la cola.
+  // Si los modelos aún no están listos, el texto queda escrito y guardado para enviarlo con un clic.
+  window.addEventListener('terrace-chat-send', async event => {
+    const { app, area, name, text } = event.detail || {};
+    if (!app || !area || !String(text || '').trim()) return;
+    if (sending || uploading) { feedback('Hay un mensaje guardándose. Tu petición sigue en Apps; envíala en un momento.', true); return; }
+    if (!scopeApps.some(item => item.id === app)) scopeApps.push({ id: app, name: name || app });
+    if (scope !== app + '/' + area) switchScope(app + '/' + area);
+    replyTo = undefined; adjustment = undefined; input.value = String(text).trim(); saveDraft(); controls();
+    for (let wait = 0; submit.disabled && wait < 40; wait++) await pause(250);
+    if (submit.disabled || input.value.trim() !== String(text).trim()) { input.focus(); feedback('Revisa el motor y pulsa Añadir a la cola para enviarlo.'); return; }
+    form.requestSubmit();
+  });
   window.addEventListener('terrace-chat-scope', event => {
     if (!scopeApps.some(app => app.id === event.detail.app)) scopeApps.push({ id: event.detail.app, name: event.detail.name || event.detail.app });
     switchScope(event.detail.app + '/' + event.detail.area); input.focus();

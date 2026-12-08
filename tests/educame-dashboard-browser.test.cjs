@@ -1037,8 +1037,9 @@ for (const [name, engine, viewport] of [
     await page.getByRole('link', { name: 'Descargar MP4' }).waitFor();
     assert.equal(clips.length, 1);
     await navigate('Apps');
+    await page.locator('[data-app-pick="gadeos"]').click();
     await page.locator('[data-catalog-app="gadeos"]').getByRole('heading', { name: 'GADEOS', exact: true }).waitFor();
-    assert.equal(await page.locator('[data-catalog-app]').count(), 8);
+    assert.equal(await page.locator('[data-app-pick]').count(), 8);
     const manageUsers = page.locator('[data-catalog-app="gadeos"]').getByRole('link', { name: 'Gestionar usuarios' });
     assert.equal(await manageUsers.getAttribute('href'), '#gestion/gadeos/usuarios');
     await manageUsers.click();
