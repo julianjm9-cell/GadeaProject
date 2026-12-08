@@ -382,9 +382,14 @@ export async function createDashboard({
       const swap = await providers.fallback?.('codex').catch(() => null);
       if (swap) { engine = swap.provider; providerModel = swap.model; }
     }
-    // Claude sin cuota: el ajuste automático lo hace Codex si está conectado; si no, espera a que Claude se libere.
+    // Claude sin cuota o un motor atascado: la siguiente iteración la hace el otro motor si está conectado.
     if (auto && avoid === 'claude-local' && engine === 'claude-local' && (await providers.get?.('codex')?.status().catch(() => ({})))?.ready) {
       engine = 'codex'; providerModel = undefined;
+    } else if (auto && avoid === 'codex' && engine === 'codex') {
+      const claude = providers.get?.('claude-local');
+      const catalog = (await claude?.status().catch(() => ({})))?.ready ? await claude.models().catch(() => []) : [];
+      const model = catalog.find(item => item.recommended)?.id || catalog[0]?.id;
+      if (model) { engine = 'claude-local'; providerModel = model; }
     }
     // «Hazlo con Claude» (en tu respuesta o en los pendientes del agente) cambia el motor a Claude Code.
     const asksClaude = /\bclaude\b/i.test(auto ? (source.draft?.pendientes || []).join(' ') : note);

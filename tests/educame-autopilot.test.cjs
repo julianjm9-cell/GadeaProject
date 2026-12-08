@@ -9,12 +9,11 @@ function fakeStore(batches, board = { pushes: {}, reviews: {} }) {
 const finished = (id, taskId, extra = {}) => ({ id, mode: 'implementacion', state: 'finished', finishedAt: new Date().toISOString(),
   tasks: [{ id: taskId, encargo: 'Rehacer HazloTú' }], jobs: { [taskId]: { status: 'borrador', error: 'La revisión conserva puntos pendientes.' } }, ...extra });
 
-test('El piloto corrige solo dos veces y después pregunta; nunca deja un encargo sin salida', async () => {
+test('El encargo es un objetivo: itera con historial, cambia de motor si se atasca y solo pregunta sin avance', async () => {
   const { createAutopilot, maxRounds } = await import('../scripts/educame-dashboard/autopilot.mjs');
-  const deliveries = {
-    'implementacion/t1': { implementation: { base: 'abc', verified: false }, draft: { pendientes: ['Rehacer la v2 con Claude Code.'] },
-      checks: [{ passed: false, command: 'python -m pytest backend/tests/test_access_control.py' }, { passed: true, command: 'node --test a.cjs' }] },
-  };
+  const stuck = { provider: 'codex', implementation: { base: 'abc', verified: false }, draft: { pendientes: ['Rehacer la v2 con Claude Code.'] },
+    checks: [{ passed: false, command: 'python -m pytest backend/tests/test_access_control.py' }, { passed: true, command: 'node --test a.cjs' }] };
+  const deliveries = { 'implementacion/t1': stuck };
   const batches = [finished('b1', 't1')];
   const store = fakeStore(batches);
   const adjustments = [];
@@ -24,30 +23,66 @@ test('El piloto corrige solo dos veces y después pregunta; nunca deja un encarg
   assert.equal(adjustments.length, 1);
   assert.match(adjustments[0].taskId, /^auto-/);
   assert.equal(adjustments[0].key, 'implementacion/t1');
-  assert.match(adjustments[0].contexto, /Ajuste automático 1 de 2/);
+  assert.match(adjustments[0].contexto, new RegExp(`Iteración 1 de ${maxRounds}`));
+  assert.match(adjustments[0].contexto, /OBJETIVO\nRehacer HazloTú/);
   assert.match(adjustments[0].contexto, /Rehacer la v2 con Claude Code/);
   assert.match(adjustments[0].contexto, /test_access_control/);
   assert.doesNotMatch(adjustments[0].contexto, /a\.cjs/, 'solo menciona las pruebas que fallaron');
   assert.match(adjustments[0].contexto, /PREGUNTA:/);
+  assert.equal(adjustments[0].avoid, undefined);
   assert.equal(pilot.status().tasks[adjustments[0].taskId].round, 1);
-
-  // La segunda ronda también falla: tras maxRounds, una pregunta y ningún ajuste más.
-  let current = adjustments[0].taskId, previous = 't1';
-  for (let round = 2; round <= maxRounds + 1; round++) {
-    batches.push({ ...finished('b' + round, current), tasks: [{ id: current, encargo: 'Rehacer HazloTú', continuar: previous }] });
-    previous = current;
-    deliveries['implementacion/' + current] = deliveries['implementacion/t1'];
+  const next = async delivery => {
+    const previous = batches.at(-1).tasks[0].id, current = adjustments.at(-1).taskId;
+    batches.push({ ...finished('b' + batches.length, current), tasks: [{ id: current, encargo: 'Rehacer HazloTú', continuar: previous }] });
+    deliveries['implementacion/' + current] = delivery;
     await pilot.pump();
-    if (round <= maxRounds) current = adjustments.at(-1).taskId;
-  }
-  assert.equal(adjustments.length, maxRounds);
-  const question = pilot.status().questions[current];
-  assert.match(question.text, /Lo he intentado 2 veces/);
-  assert.match(question.text, /Dime cómo seguir/);
+    return current;
+  };
+
+  // Avanza: otra iteración con el mismo motor y el historial del intento anterior.
+  await next({ ...stuck, draft: { pendientes: ['Falta el calendario.'] } });
+  assert.equal(adjustments.length, 2);
+  assert.equal(adjustments[1].avoid, undefined);
+  assert.match(adjustments[1].contexto, /Intentos anteriores[\s\S]*Iteración 0 \(codex\): Rehacer la v2/);
+  // Acaba igual que la anterior: la siguiente la hace el otro motor.
+  await next({ ...stuck, draft: { pendientes: ['Falta el calendario.'] } });
+  assert.equal(adjustments.length, 3);
+  assert.equal(adjustments[2].avoid, 'codex');
+  // Tampoco avanza con el otro motor: una pregunta con el historial y nada más.
+  const last = await next({ ...stuck, provider: 'claude-local', draft: { pendientes: ['Falta el calendario.'] } });
+  assert.equal(adjustments.length, 3);
+  assert.match(pilot.status().questions[last].text, /las últimas acaban igual/);
+  assert.equal(pilot.status().goals.t1.iterations, 4);
   await pilot.pump();
-  assert.equal(adjustments.length, maxRounds, 'mientras espera tu respuesta no hace nada más');
-  pilot.answered(current);
-  assert.equal(pilot.status().questions[current], undefined);
+  assert.equal(adjustments.length, 3, 'mientras espera tu respuesta no hace nada más');
+  pilot.answered(last);
+  assert.equal(pilot.status().questions[last], undefined);
+  assert.equal(pilot.status().goals.t1.stalls, 0, 'tu respuesta reinicia el contador de atascos');
+});
+
+test('Mientras avanza, el objetivo itera hasta su presupuesto y el agente puede declararlo imposible', async () => {
+  const { createAutopilot, maxRounds } = await import('../scripts/educame-dashboard/autopilot.mjs');
+  const deliveries = { 'implementacion/t1': { implementation: { base: 'abc' }, draft: { pendientes: ['Paso 0'] } } };
+  const batches = [finished('b1', 't1')];
+  const adjustments = [];
+  const pilot = createAutopilot({ store: fakeStore(batches), readDelivery: async key => deliveries[key], automatic: { status: () => ({}) }, runner: {},
+    adjust: async input => { adjustments.push(input); } });
+  await pilot.pump();
+  let previous = 't1';
+  for (let round = 1; round <= maxRounds; round++) {
+    const current = adjustments.at(-1).taskId;
+    batches.push({ ...finished('b' + round, current), tasks: [{ id: current, encargo: 'x', continuar: previous }] });
+    deliveries['implementacion/' + current] = { implementation: { base: 'abc' }, draft: { pendientes: ['Paso ' + 'abcdefghijklmnop'[round]] } };
+    previous = current;
+    await pilot.pump();
+  }
+  assert.equal(adjustments.length, maxRounds, 'cada iteración con avance sigue sola');
+  assert.match(pilot.status().questions[previous].text, new RegExp(`He agotado las ${maxRounds} iteraciones`));
+
+  const impossible = createAutopilot({ store: fakeStore([finished('i', 'i1')]), automatic: { status: () => ({}) }, runner: {}, adjust: async () => assert.fail(),
+    readDelivery: async () => ({ implementation: { base: 'a' }, draft: { pendientes: ['IMPOSIBLE: la API externa no existe.'] } }) });
+  await impossible.pump();
+  assert.match(impossible.status().questions.i1.text, /no se puede cumplir así: la API externa no existe/);
 });
 
 test('El piloto pregunta lo que el agente marca como PREGUNTA, reintenta subidas pasajeras y retoma colas', async () => {
@@ -81,7 +116,7 @@ test('El piloto pregunta lo que el agente marca como PREGUNTA, reintenta subidas
 test('Las tarjetas con piloto muestran «Resolviéndolo solo» o una pregunta, sin reintentos manuales', async () => {
   const { queueEntries } = await import('../scripts/educame-dashboard/queue-view.js');
   const state = { history: [], board: { pushes: {}, reviews: {} }, automaticUploads: {},
-    autopilot: { maxRounds: 2, tasks: { 'auto-1': { round: 1 } }, questions: { t2: { text: '¿Quito esa parte?' } } },
+    autopilot: { maxRounds: 10, tasks: { 'auto-1': { round: 1 } }, questions: { t2: { text: '¿Quito esa parte?' } } },
     batches: [
       { id: 'a', mode: 'implementacion', state: 'finished', tasks: [{ id: 't1', encargo: 'Uno' }], jobs: { t1: { status: 'borrador', error: 'Pendientes' } } },
       { id: 'b', mode: 'implementacion', state: 'finished', tasks: [{ id: 't2', encargo: 'Dos' }], jobs: { t2: { status: 'borrador' } } },
@@ -92,7 +127,7 @@ test('Las tarjetas con piloto muestran «Resolviéndolo solo» o una pregunta, s
   assert.equal(rows.t2.status, 'question');
   assert.equal(rows.t2.detail, '¿Quito esa parte?');
   assert.equal(rows.t2.publicationRetry, false);
-  assert.match(rows['auto-1'].detail, /^Ajuste automático 1 de 2 · /);
+  assert.match(rows['auto-1'].detail, /^Objetivo · iteración 1 de 10 · /);
   assert.equal(queueEntries(state, [])[0].id, 't2', 'las preguntas van primero');
 });
 
