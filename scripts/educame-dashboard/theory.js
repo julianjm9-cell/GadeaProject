@@ -2,6 +2,7 @@ import { icon } from './icons.js';
 import { theoryLibrary } from './theory-library.js';
 import { developmentRoute } from './theory-development.js';
 import { lessonDepth, theoryPreviews, theoryFlows } from './theory-depth.js';
+import { setupTheoryMap } from './theory-map.js';
 import { appLogo } from './workspace.js';
 
 const progressKey = 'educame-theory-learned-v1';
@@ -13,6 +14,10 @@ export function setupTheory({ element }) {
   const categories = $('theory-categories');
   const content = $('theory-content');
   const progress = $('theory-progress');
+  const lessonIndex = new Map(
+    [...theoryLibrary, ...developmentRoute].flatMap(section => section.lessons.map(lesson => [lesson.id, { section, lesson }]))
+  );
+  const map = setupTheoryMap({ element, lessonIndex });
   let track;
   let selected;
   let learned = new Set();
@@ -166,7 +171,7 @@ export function setupTheory({ element }) {
         example.append(element('figcaption', '', caption), pre);
         body.append(example);
       }
-      body.append(exercise, actions);
+      body.append(exercise, map.related(lesson, section), actions);
       details.append(summary, body);
       list.append(details);
       return { details, lesson, index: searchable([section.title, lesson.title, lesson.summary, lesson.detail, lesson.practice, ...(depth || []), ...(lesson.files || [])].join(' ')) };
@@ -239,5 +244,22 @@ export function setupTheory({ element }) {
     selected = 'all';
     filter();
   });
-  return { openTrack };
+  function openRoute({ development, map: mapRoute, lessonId }) {
+    const study = $('theory-study');
+    const mapPanel = $('theory-map');
+    const enteringMap = mapPanel.hidden;
+    study.hidden = Boolean(mapRoute);
+    mapPanel.hidden = !mapRoute;
+    mapPanel.closest('[data-page]').setAttribute('aria-labelledby', mapRoute ? 'theory-map-heading' : 'theory-title');
+    if (mapRoute) {
+      const stepHeading = map.open(mapRoute[1], mapRoute[2]);
+      if (!mapRoute[2]) $('theory-map-heading').focus({ preventScroll: true });
+      else if (enteringMap) stepHeading.focus();
+      return;
+    }
+    const item = lessonIndex.get(lessonId);
+    openTrack(item ? developmentRoute.includes(item.section) : development);
+    if (item) openLesson(item.section, item.lesson);
+  }
+  return { openRoute };
 }

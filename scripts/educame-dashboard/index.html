@@ -182,8 +182,9 @@
     </section>
 
     <section data-page="teoria" aria-labelledby="theory-title" hidden>
+      <div id="theory-study">
       <header class="theory-hero">
-        <div><h1 id="theory-title">Teoría</h1><p>Aprende cómo funciona Educame con ejemplos de tus propias apps, a tu ritmo.</p></div>
+        <div><h1 id="theory-title">Teoría</h1><p>Aprende cómo funciona Educame con ejemplos de tus propias apps, a tu ritmo.</p><a class="button secondary" href="#teoria/mapa/cambios" data-icon="network">Abrir mapa de Educame</a></div>
         <img class="theory-art" src="/theory-cover.webp" width="1000" height="563" alt="" loading="lazy" decoding="async">
         <div class="theory-track">
           <span id="theory-progress-text" role="status"></span>
@@ -215,6 +216,20 @@
       <p class="muted theory-results" id="theory-results" role="status"></p>
       <div class="theory-content" id="theory-content"></div>
       <p class="card theory-empty" id="theory-empty" hidden>Prueba con otra palabra o elige una categoría.</p>
+      </div>
+      <div id="theory-map" hidden>
+        <div class="page-heading">
+          <h1 id="theory-map-heading" tabindex="-1">Mapa de Educame</h1>
+          <a class="button secondary" href="#teoria" data-icon="book">Volver a Teoría</a>
+        </div>
+        <nav id="theory-map-picker" class="theory-map-picker" aria-label="Mapas de Educame"></nav>
+        <section class="theory-map-banner" aria-labelledby="theory-map-title">
+          <div><h2 id="theory-map-title"></h2><p id="theory-map-description"></p></div>
+          <img id="theory-map-image" alt="" width="900" height="510" decoding="async">
+        </section>
+        <ol id="theory-map-path" class="theory-map-path" aria-label="Etapas del recorrido"></ol>
+        <section id="theory-map-detail" class="card theory-map-detail" aria-live="polite"></section>
+      </div>
     </section>
 
     <section data-page="apps" aria-labelledby="apps-title" hidden>
