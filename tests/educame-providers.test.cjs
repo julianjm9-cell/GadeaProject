@@ -336,3 +336,27 @@ test('un ajuste interrumpido por un reinicio se recupera desde su punto de conti
   assert.equal(recovered.uncertain, true);
   assert.deepEqual(recovered.implementation, { branch: recovered.implementation.branch, base, start: point });
 });
+
+test('una iteración que solo comprueba lo ya hecho entrega el trabajo de las anteriores en vez de quedarse sin cambios', { timeout: 30000 }, async t => {
+  const { createImplementation } = await import('../scripts/educame-dashboard/implementation.mjs');
+  const dir = await temporary(t), root = join(dir, 'repo');
+  for (const path of ['apps/profesor', 'tests']) await mkdir(join(root, path), { recursive: true });
+  await writeFile(join(root, 'apps/profesor/demo.js'), 'original\n');
+  await writeFile(join(root, 'tests/check.test.cjs'), "require('node:test')('pista', () => {});\n");
+  const git = (...args) => exec('git', args, { cwd: root, windowsHide: true }).then(({ stdout }) => stdout.trim());
+  await git('init', '-b', 'main'); await git('config', 'user.email', 'test@example.invalid'); await git('config', 'user.name', 'Test');
+  await git('add', '.'); await git('-c', 'commit.gpgsign=false', 'commit', '-m', 'Original');
+  const base = await git('rev-parse', 'HEAD');
+  await writeFile(join(root, 'apps/profesor/demo.js'), 'hecho en la iteración anterior\n');
+  await git('-c', 'commit.gpgsign=false', 'commit', '-am', 'Punto de continuación');
+  const point = await git('rev-parse', 'HEAD');
+  await git('reset', '--hard', base);
+  const implementation = createImplementation(root, join(dir, 'data'), { implement: async () =>
+    ({ draft, checks: [{ command: 'node --test tests/check.test.cjs', passed: true }] }) }, { localRemote: true });
+  const result = await implementation.execute({ id: 'solo-comprueba', app: 'profesor', agente: 'mantenimiento', encargo: 'Pista', fingerprint: 'f',
+    parentImplementation: { commit: point, base } }, base);
+  assert.equal(result.error, undefined);
+  assert.equal(result.implementation.verified, true);
+  assert.equal(result.implementation.start, base);
+  assert.deepEqual(result.implementation.files, ['apps/profesor/demo.js']);
+});

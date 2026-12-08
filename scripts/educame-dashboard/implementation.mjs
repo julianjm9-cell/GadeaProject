@@ -322,7 +322,16 @@ export function createImplementation(root, directory, codex, { localRemote = fal
       ...(await git(['diff', '--name-only', '--no-renames', '-z', 'HEAD'], cwd)).split('\0').filter(Boolean),
       ...(await git(['ls-files', '--others', '--exclude-standard', '-z'], cwd)).split('\0').filter(Boolean),
     ]);
-    const changes = await changedFiles();
+    let changes = await changedFiles();
+    // Una iteración que solo comprueba lo ya hecho no es «sin cambios»: entrega lo de las iteraciones anteriores
+    // desde la base, con las mismas comprobaciones de alcance, credenciales y pruebas.
+    if (!changes.size && sha.test(pending.base || '') && pending.start !== pending.base &&
+        await git(['merge-base', '--is-ancestor', pending.base, pending.start], cwd).then(() => true, () => false) &&
+        (await git(['diff', '--name-only', pending.base, pending.start], cwd)).trim()) {
+      await git(['reset', '--soft', pending.base], cwd);
+      pending = { ...pending, start: pending.base };
+      changes = await changedFiles();
+    }
     if (!changes.size) return reject('El agente entregó una revisión sin cambios de código.');
     const files = [...changes];
     if (task.contentEdit) {
