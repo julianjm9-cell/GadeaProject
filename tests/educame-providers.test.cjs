@@ -360,3 +360,23 @@ test('una iteración que solo comprueba lo ya hecho entrega el trabajo de las an
   assert.equal(result.implementation.start, base);
   assert.deepEqual(result.implementation.files, ['apps/profesor/demo.js']);
 });
+
+test('los finales de línea CRLF de un agente no bloquean la entrega en archivos guardados con LF', { timeout: 30000 }, async t => {
+  const { createImplementation } = await import('../scripts/educame-dashboard/implementation.mjs');
+  const dir = await temporary(t), root = join(dir, 'repo');
+  for (const path of ['apps/profesor', 'tests']) await mkdir(join(root, path), { recursive: true });
+  await writeFile(join(root, 'apps/profesor/demo.js'), 'uno\ndos\n');
+  await writeFile(join(root, 'tests/check.test.cjs'), "require('node:test')('pista', () => {});\n");
+  const git = (...args) => exec('git', args, { cwd: root, windowsHide: true }).then(({ stdout }) => stdout);
+  await git('init', '-b', 'main'); await git('config', 'user.email', 'test@example.invalid'); await git('config', 'user.name', 'Test');
+  await git('config', 'core.autocrlf', 'false');
+  await git('add', '.'); await git('-c', 'commit.gpgsign=false', 'commit', '-m', 'Original');
+  const implementation = createImplementation(root, join(dir, 'data'), { implement: async (_task, cwd) => {
+    await writeFile(join(cwd, 'apps/profesor/demo.js'), 'uno\r\ndos\r\ntres\r\n');
+    return { draft, checks: [{ command: 'node --test tests/check.test.cjs', passed: true }] };
+  } }, { localRemote: true });
+  const result = await implementation.execute({ id: 'crlf', app: 'profesor', agente: 'mantenimiento', encargo: 'Pista', fingerprint: 'f' }, await implementation.base());
+  assert.equal(result.error, undefined);
+  assert.equal(result.implementation.verified, true);
+  assert.equal(await git('show', result.implementation.commit + ':apps/profesor/demo.js'), 'uno\ndos\ntres\n');
+});

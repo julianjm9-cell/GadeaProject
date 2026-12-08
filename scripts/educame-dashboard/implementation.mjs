@@ -348,6 +348,15 @@ export function createImplementation(root, directory, codex, { localRemote = fal
         return reject('La entrega contiene un enlace, un archivo especial o un archivo demasiado grande.');
       }
     }
+    // Un agente en Windows puede escribir CRLF en archivos que el repositorio guarda con LF; Git lo marcaría como
+    // error de formato. Se respeta el final de línea que el archivo ya tiene (o LF si es nuevo).
+    for (const file of files) {
+      const content = await readFile(join(cwd, file)).catch(() => null);
+      if (!content || content.includes(0) || !content.includes('\r\n')) continue;
+      const previous = await git(['show', 'HEAD:' + file], cwd).catch(() => '');
+      if (previous.includes('\r\n')) continue;
+      await writeFile(join(cwd, file), content.toString('utf8').replace(/\r\n/g, '\n'));
+    }
     const literal = files.map(file => ':(literal)' + file);
     await git(['add', '-A', '--', ...literal], cwd);
     const staged = await git(['diff', '--cached', '--no-renames', '--unified=0', '--', ...literal], cwd);
