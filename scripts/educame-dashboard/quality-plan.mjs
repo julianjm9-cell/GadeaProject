@@ -14,9 +14,18 @@ export async function qualityCommands(cwd, app, files) {
   };
   const selected = [];
   for (const file of candidates[app] || []) if (await access(join(cwd, file)).then(() => true, () => false)) selected.push('node --test ' + file);
-  if (app === 'control' && files.some(file => /\.(?:css|html|js)$/.test(file)) &&
-      await access(join(cwd, 'tests/educame-dashboard-browser.test.cjs')).then(() => true, () => false)) {
-    selected.push('node --test --test-name-pattern="Chat|Memoria|Publicación" tests/educame-dashboard-browser.test.cjs');
+  const dashboardBrowser = 'tests/educame-dashboard-browser.test.cjs';
+  if (app === 'control') {
+    for (const file of new Set(files)) {
+      if (/^tests\/educame-[\w-]+-browser\.test\.cjs$/.test(file) &&
+          await access(join(cwd, file)).then(() => true, () => false)) {
+        selected.push('node --test --test-isolation=none ' + file);
+      }
+    }
+  }
+  if (app === 'control' && !files.includes(dashboardBrowser) && files.some(file => /\.(?:css|html|js)$/.test(file)) &&
+      await access(join(cwd, dashboardBrowser)).then(() => true, () => false)) {
+    selected.push('node --test --test-name-pattern="Chat|Memoria|Publicación" ' + dashboardBrowser);
   }
   if (app === 'profesor' && files.some(file => /\.(?:css|html|js)$/.test(file)) &&
       await access(join(cwd, 'tests/safari-compatibility-browser.test.cjs')).then(() => true, () => false)) {

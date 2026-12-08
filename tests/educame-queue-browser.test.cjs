@@ -5,7 +5,7 @@ const {mkdtemp,rm}=require('node:fs/promises');
 const {tmpdir}=require('node:os');
 const {join}=require('node:path');
 const {chromium,webkit}=require('./browser-runtime.cjs');
-for(const [name,engine,viewport] of [['Chromium',chromium,{width:1440,height:1000}],['WebKit',webkit,{width:390,height:844}]]) {
+for(const [name,engine,viewport] of [['Chromium',chromium,{width:1440,height:1000}],['WebKit',webkit,{width:375,height:844}]]) {
  test(`Responder conserva la petición al fallar el catálogo y la conexión en ${name}`,{timeout:35000},async t=>{
   const {createDashboard}=await import('../scripts/educame-dashboard.mjs');
   const directory=await mkdtemp(join(tmpdir(),'educame-reply-browser-'));
@@ -16,9 +16,17 @@ for(const [name,engine,viewport] of [['Chromium',chromium,{width:1440,height:100
     assert.match(input.text,/Software interesante/);assert.match(input.text,/LA TERRAZA/);await gate;
     return{plan:{action:'answer',reply:'Aclaración recibida sin duplicados.',tasks:[]}};}}});
   server.listen(0,'127.0.0.1');await once(server,'listening');
-  const browser=await engine.launch(name==='Chromium'?{channel:'msedge'}:{});
-  t.after(async()=>{release();await browser.close();await new Promise(resolve=>server.close(resolve));await rm(directory,{recursive:true,force:true});});
-  const page=await browser.newPage({viewport,reducedMotion:'reduce'}),base='http://127.0.0.1:'+server.address().port;
+  let browser;
+  t.after(async()=>{
+   release();
+   try { await browser?.close(); }
+   finally {
+    await new Promise(resolve=>server.close(resolve));
+    await rm(directory,{recursive:true,force:true});
+   }
+  });
+  browser=await engine.launch(name==='Chromium'?{channel:'msedge'}:{});
+  const page=await browser.newPage({viewport,reducedMotion:'reduce',isMobile:name==='WebKit',hasTouch:name==='WebKit'}),base='http://127.0.0.1:'+server.address().port;
   await page.goto(base+'/#chat');await page.waitForFunction(()=>!document.querySelector('#chat-form [type=submit]').disabled);
   await page.getByLabel('¿Qué quieres hacer?').fill('Añade Software interesante');await page.getByRole('button',{name:'Añadir a la cola',exact:true}).click();
   await page.getByRole('button',{name:'Responder',exact:true}).waitFor();catalogueOffline=true;
@@ -35,20 +43,44 @@ for(const [name,engine,viewport] of [['Chromium',chromium,{width:1440,height:100
   assert.equal(await page.locator('#chat-messages .order-status').textContent(),'Completado');
   assert.equal(await page.locator('#chat-messages h3').textContent(),'Añade Software interesante');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-  await page.screenshot({path:'.educame-agents/encargos-respuesta-'+name.toLowerCase()+'.png',fullPage:true});
  });
- test(`Encargos tiene una entrada, conserva borradores y muestra estados sin publicar a mano en ${name}`,{timeout:35000},async t=>{
+ test(`Encargos envía con motor y modelo, se recupera del catálogo vacío y conserva el foco con Tab en ${name}`,{timeout:35000},async t=>{
   const {createDashboard}=await import('../scripts/educame-dashboard.mjs');
   const directory=await mkdtemp(join(tmpdir(),'educame-queue-browser-'));
   let plans=0;
-  const server=await createDashboard({directory,apiKey:'',codex:{status:async()=>({ready:true}),models:async()=>[{id:'ensayo',label:'Modelo de ensayo',recommended:true}],
+  const server=await createDashboard({directory,apiKey:'',codex:{status:async()=>({ready:true}),models:async()=>[{id:'ensayo',label:'Modelo de ensayo',recommended:true},{id:'habitual',label:'Modelo habitual'}],
    coordinate:async()=>{plans++;return {plan:{action:'answer',reply:'Respuesta de ensayo, sin modificar aplicaciones.',tasks:[]},tokens:12};}}});
   server.listen(0,'127.0.0.1');await once(server,'listening');
-  t.after(async()=>{await new Promise(resolve=>server.close(resolve));await rm(directory,{recursive:true,force:true});});
-  const browser=await engine.launch(name==='Chromium'?{channel:'msedge'}:{});t.after(()=>browser.close());
-  const page=await browser.newPage({viewport}),errors=[];page.on('pageerror',e=>errors.push(e.message));
-  const submitted=[];let initialDisconnected=false;
-  await page.route('**/api/chat',async route=>{if(route.request().method()!=='POST'){if(!initialDisconnected){initialDisconnected=true;return route.abort();}return route.continue();}submitted.push(route.request().postDataJSON().id);if(submitted.length===1){await route.fetch();return route.abort();}return route.continue();});
+  let browser;
+  t.after(async()=>{
+   try { await browser?.close(); }
+   finally {
+    await new Promise(resolve=>server.close(resolve));
+    await rm(directory,{recursive:true,force:true});
+   }
+  });
+  browser=await engine.launch(name==='Chromium'?{channel:'msedge'}:{});
+  const page=await browser.newPage({viewport,reducedMotion:'reduce',isMobile:name==='WebKit',hasTouch:name==='WebKit'}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const requests=[];
+  let initialDisconnected=false;
+  await page.route('**/api/chat',async route=>{
+   if(route.request().method()!=='POST'){
+    if(initialDisconnected)return route.continue();
+    initialDisconnected=true;
+    return route.abort();
+   }
+   const body=route.request().postDataJSON();
+   requests.push(body);
+   if(requests.length===1){
+    await route.fetch();
+    return route.abort();
+   }
+   // Codex usa el coordinador ficticio del servidor. Claude se simula en HTTP.
+   if(body.provider==='claude-local')return route.fulfill({status:202,json:{messages:[]}});
+   return route.continue();
+  });
+  await page.route(url => url.pathname === '/api/chat/modelos' && url.searchParams.get('provider') === 'claude-local',
+    route => route.fulfill({json:{ready:true,models:[{id:'sonnet',label:'Sonnet',recommended:true},{id:'opus',label:'Opus'}]}}));
   const base='http://127.0.0.1:'+server.address().port;
   await page.goto(base+'/#agentes/publicar');
   await page.getByRole('heading',{name:'Encargos',exact:true}).waitFor();
@@ -62,9 +94,78 @@ for(const [name,engine,viewport] of [['Chromium',chromium,{width:1440,height:100
   await page.getByRole('button',{name:'Añadir a la cola',exact:true}).click();
   await page.locator('#chat-form [role=alert]').waitFor({state:'visible'});
   await page.getByRole('button',{name:'Añadir a la cola',exact:true}).click();
-  assert.equal(submitted.length,2);assert.equal(submitted[0],submitted[1],'el reintento usa el mismo recibo');
+  assert.equal(requests.length,2);assert.equal(requests[0].id,requests[1].id,'el reintento usa el mismo recibo');
   await page.getByText('Respuesta de ensayo, sin modificar aplicaciones.',{exact:true}).waitFor();
   assert.equal(await page.locator('#chat-messages .order-card').count(),1);assert.equal(plans,1);
+  assert.equal(requests[0].provider,'codex');assert.equal(requests[0].model,'ensayo');assert.equal(requests[0].explicitEngine,undefined);
+  const orderProvider=page.getByLabel('Motor del encargo'),orderModel=page.getByLabel('Modelo del encargo');
+  assert.equal(await orderProvider.inputValue(),'');
+  assert.equal(await orderModel.inputValue(),'');
+  await orderProvider.selectOption('claude-local');await orderModel.selectOption('opus');
+  await orderProvider.selectOption('codex');await orderModel.locator('option[value="ensayo"]').waitFor({state:'attached'});
+  assert.equal(await orderModel.inputValue(),'');
+  const codexCatalog = '**/api/chat/modelos?provider=codex&actualizar=1';
+  await page.route(codexCatalog, route => route.fulfill({ json: { ready: true, models: [], message: 'Catálogo de ensayo no disponible' } }));
+  await page.getByText('Motor y modelo',{exact:true}).click();
+  const refreshModels = page.getByRole('button',{name:'Actualizar modelos',exact:true});
+  await input.fill('Encargo de ensayo para Claude');
+  await refreshModels.click();
+  await page.locator('#order-model-status').filter({hasText:'Catálogo de ensayo no disponible'}).waitFor();
+  assert.deepEqual(await orderModel.locator('option').allTextContents(),['Predeterminado']);
+  assert.equal(await orderModel.isDisabled(),true);
+  const send = page.getByRole('button',{name:'Añadir a la cola',exact:true});
+  assert.equal(await send.isDisabled(),true);
+  assert.equal(await input.inputValue(),'Encargo de ensayo para Claude');
+  assert.equal(requests.length,2);
+  await page.waitForFunction(() => !document.querySelector('#chat-refresh-models').disabled &&
+    document.querySelector('#chat-model').options.length === 0);
+  await orderProvider.selectOption('claude-local');
+  await orderModel.locator('option[value="sonnet"]').waitFor({state:'attached'});
+  assert.equal(await orderModel.inputValue(),'');
+  await send.click();
+  await page.waitForFunction(()=>document.querySelector('#chat-form textarea').value==='');
+  assert.equal(requests[2].provider,'claude-local');assert.equal(requests[2].model,'sonnet');assert.equal(requests[2].explicitEngine,true);
+  await page.unroute(codexCatalog);
+  await refreshModels.click();
+  await page.locator('#chat-model option[value="habitual"]').waitFor({state:'attached'});
+  assert.equal(await page.evaluate(()=>localStorage.getItem('terrace-chat-provider')),null);
+  await orderProvider.selectOption('codex');
+  await orderModel.locator('option[value="habitual"]').waitFor({state:'attached'});
+  await page.locator('#chat-model').selectOption('habitual');
+  await input.focus();
+  await page.keyboard.press('Tab');
+  const hasVisibleFocus = el => {
+    const style = getComputedStyle(el);
+    return el === document.activeElement && el.matches(':focus-visible') &&
+      style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2;
+  };
+  assert.equal(await orderProvider.evaluate(hasVisibleFocus),true);
+  await page.keyboard.press('Tab');
+  assert.equal(await orderModel.evaluate(hasVisibleFocus),true);
+  await page.keyboard.press('Shift+Tab');
+  assert.equal(await orderProvider.evaluate(hasVisibleFocus),true);
+  const motorBox = await orderProvider.boundingBox(), modelBox = await orderModel.boundingBox();
+  assert.ok(motorBox && modelBox);
+  assert.ok([motorBox, modelBox].every(box => box.x >= 0 && box.x + box.width <= viewport.width + 1));
+  if (viewport.width <= 620) assert.ok(modelBox.y >= motorBox.y + motorBox.height);
+  else assert.ok(modelBox.x >= motorBox.x + motorBox.width);
+  await input.fill('Encargo de ensayo para Codex');await page.getByRole('button',{name:'Añadir a la cola',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('#chat-form textarea').value==='');
+  assert.equal(requests[3].provider,'codex');assert.equal(requests[3].model,'habitual');assert.equal(requests[3].explicitEngine,true);
+  assert.equal(await page.locator('#chat-model').inputValue(),'habitual');
+  await orderProvider.selectOption('claude-local');await orderModel.selectOption('opus');
+  await input.fill('Encargo de ensayo con Opus');await page.getByRole('button',{name:'Añadir a la cola',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('#chat-form textarea').value==='');
+  assert.equal(requests[4].provider,'claude-local');assert.equal(requests[4].model,'opus');
+  assert.equal(await page.locator('#chat-model').inputValue(),'habitual');
+  assert.equal(await orderProvider.inputValue(),'');
+  assert.equal(await orderModel.inputValue(),'');
+  await input.fill('Encargo de ensayo con las opciones habituales');
+  await send.click();
+  await page.waitForFunction(()=>document.querySelector('#chat-form textarea').value==='');
+  assert.equal(requests[5].provider,'codex');
+  assert.equal(requests[5].model,'habitual');
+  assert.equal(requests[5].explicitEngine,undefined);
   await page.getByRole('button',{name:'Gestionar agentes',exact:true}).click();
   await page.locator('#agent-editor').waitFor({state:'visible'});
   await page.locator('#close-agent-editor').click();
@@ -72,8 +173,6 @@ for(const [name,engine,viewport] of [['Chromium',chromium,{width:1440,height:100
   assert.equal(await page.getByRole('link',{name:'Ver en local',exact:true}).count(),0);
   assert.equal(await page.locator('#terrace-navigation a[href="#agentes"]').count(),0);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-  if(name==='Chromium') await page.screenshot({path:'.educame-agents/encargos-cola-escritorio.png',fullPage:true});
-  else await page.screenshot({path:'.educame-agents/encargos-cola-movil.png',fullPage:true});
   assert.deepEqual(errors,[]);
  });
 }

@@ -96,6 +96,7 @@ export function createChat({ store, codex, providers, runner, implementation, re
   async function send(body) {
     const { id, replyTo } = body;
     let { model, provider = 'codex' } = body;
+    const explicitEngine = body.explicitEngine === true && ['codex', 'claude-local'].includes(provider);
     // Una aclaración de consulta conserva su modo también fuera de la interfaz.
     const sourceMode = replyTo && entries().find(row => row.id === replyTo)?.mode;
     const requestedMode = body.mode || 'auto';
@@ -127,7 +128,7 @@ export function createChat({ store, codex, providers, runner, implementation, re
       selection = duplicate?.selection || await providers.choose(text, attachments);
       provider = selection.provider;
       model = selection.model;
-    } else if (provider === 'codex' && providers?.fallback && !attachments.length && (!duplicate || duplicate.selection?.fallbackFrom === 'codex')) {
+    } else if (!explicitEngine && provider === 'codex' && providers?.fallback && !attachments.length && (!duplicate || duplicate.selection?.fallbackFrom === 'codex')) {
       selection = duplicate?.selection || await providers.fallback(provider);
       if (selection) { provider = selection.provider; model = selection.model; }
     }
@@ -168,6 +169,7 @@ export function createChat({ store, codex, providers, runner, implementation, re
         { id, text, mode, model, provider, ...(scope ? { scope, scopeContext: `Aplicación: ${scopedApp.name} (${scopeApp}). Sección: ${scopeArea}. Ruta de la app: ${scopedApp.path || '/a/' + scopeApp}. ${scopedApp.personal ? 'Es una aplicación personal privada, sin landing ni campañas públicas. No publiques datos personales ni cartas privadas en el repositorio.' : ''} ${scopedApp.existing ? '' : 'Si la app no figura entre los destinos del coordinador, usa ecosistema y limita el cambio a apps/custom/' + scopeApp + '/ y a su integración explícita. No inventes un destino desconocido.'}` } : {}), ...(replyTo ? { replyTo, context, continuations } : {}), state: 'queued', taskId, at: new Date().toISOString() }]);
       if (attachments.length) write(entries().map(row => row.id === id ? { ...row, attachments } : row));
       if (selection) write(entries().map(row => row.id === id ? { ...row, selection } : row));
+      if (explicitEngine) write(entries().map(row => row.id === id ? { ...row, explicitEngine } : row));
       return rows;
     });
     if (!previous) return read();
