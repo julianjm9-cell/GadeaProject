@@ -1,11 +1,11 @@
-import { execFile } from 'node:child_process';
 import { access, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { promisify } from 'node:util';
 import { randomUUID } from 'node:crypto';
 import { OperationError } from './operations.mjs';
+import { runCommand } from './run-command.mjs';
 
-const exec = promisify(execFile);
+// Con tiempo límite para todo el árbol: un git colgado (fetch, credenciales) no bloquea la subida para siempre.
+const exec = runCommand;
 const stateKey = 'simple-publication-v1';
 const lastPublishedKey = stateKey + '-last-published';
 const queuedKey = stateKey + '-queued';
