@@ -144,6 +144,9 @@ test('los agentes nuevos y editados se guardan y se usan desde la cola y el enca
 });
 
 test('tras cerrar el proceso a la fuerza se conservan criterios y se retoma solo lo pendiente', { timeout: 30_000 }, async t => {
+  let finish;
+  const gate = new Promise(resolve => { finish = resolve; });
+  t.after(() => finish());
   const directory = await local(t);
   const task = id => ({ id, app: 'profesor', agente: 'juegos', encargo: 'Prueba de recuperación ' + id });
   const body = { mode: 'real', tasks: ['hecho', 'en-curso-1', 'en-curso-2', 'pendiente'].map(task) };
@@ -172,15 +175,14 @@ test('tras cerrar el proceso a la fuerza se conservan criterios y se retoma solo
   await exited;
 
   const called = [];
-  const base = await start(t, directory, { apiKey: 'fixture', generate: task => {
+  const generate = async task => {
     called.push(task);
+    await gate;
     return fakeDraft();
-  } });
-  const second = await start(t, directory, { apiKey: 'fixture', generate: task => {
-    called.push(task);
-    return fakeDraft();
-  } });
-  const resumed = await waitPanel(base, ({ batch }) => batch?.state === 'paused');
+  };
+  const base = await start(t, directory, { apiKey: 'fixture', generate });
+  const second = await start(t, directory, { apiKey: 'fixture', generate });
+  const resumed = await waitPanel(base, ({ batch }) => batch?.jobs.pendiente?.status === 'en curso');
   assert.equal(resumed.board.tasks[0].id, 'de-la-cola');
   assert.equal(resumed.board.memory[0].criterio, legacy.memory[0].criterio);
   assert.deepEqual(JSON.parse(await readFile(join(directory, 'panel.json'), 'utf8')), legacy);
@@ -192,9 +194,10 @@ test('tras cerrar el proceso a la fuerza se conservan criterios y se retoma solo
     profile: { ...gameProfile, draft: 'Criterio nuevo para próximos lotes.' } });
   assert.equal(modified.status, 200);
   assert.equal((await request(second, '/api/encargos', body).then(response => response.json())).id, id);
-  assert.deepEqual(called, []);
+  assert.deepEqual(called.map(task => task.id), ['pendiente'], 'el arranque retoma automáticamente solo el trabajo pendiente');
   const retries = await Promise.all([request(base, '/api/encargos/retomar', { id }), request(second, '/api/encargos/retomar', { id })]);
   assert.ok(retries.every(response => response.status === 202));
+  finish();
   const done = await waitPanel(base, ({ batch }) => batch?.state === 'finished');
   assert.deepEqual(called.map(task => task.id), ['pendiente']);
   assert.equal(called[0].agentProfile.draft, gameProfile.draft);
