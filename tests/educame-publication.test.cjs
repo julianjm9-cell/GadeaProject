@@ -1,4 +1,4 @@
-const { test } = require('node:test');
+const { describe, test } = require('node:test');
 const assert = require('node:assert/strict');
 const { execFile } = require('node:child_process');
 const { promisify } = require('node:util');
@@ -102,7 +102,9 @@ async function fixture(t) {
 }
 async function wait(request, path, predicate) {
   let latest;
-  for (let i = 0; i < 900; i++) {
+  // Plazo por reloj: un número fijo de sondeos se agotaba a los 18 s con Git lento.
+  const deadline = Date.now() + 90_000;
+  while (Date.now() < deadline) {
     const result = await request(path).then(response => response.json());
     latest = result;
     if (predicate(result)) return result;
@@ -115,6 +117,9 @@ async function order(request, id, encargo) {
     tasks: [{ id, app: 'ingles', agente: 'codex', encargo }] })).status, 202);
   return wait(request, '/api/panel', result => result.batch.state === 'finished');
 }
+
+// Cada caso usa su propio repositorio, datos y puerto. En paralelo, el archivo cabe en los 180 s de LA TERRAZA.
+describe('publicación con Git', { concurrency: 3 }, () => {
 
 test('comprueba, acepta y publica con el acceso Git existente y recupera el resultado sin duplicarlo', gitHeavy, async t => {
   const f = await fixture(t), request = await f.start(), key = 'implementacion/mejora';
@@ -310,4 +315,6 @@ test('un encargo incorrecto no se publica ni bloquea al siguiente de la cola aut
   assert.ok(['failed', 'attention'].includes(done.automaticUploads.roto.state));
   assert.equal(done.board.pushes['implementacion/roto'], undefined);
   assert.equal(f.count(), 3, 'implementación fallida, un intento de corrección y el siguiente encargo');
+});
+
 });
