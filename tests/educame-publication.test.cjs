@@ -8,6 +8,8 @@ const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 const { randomUUID } = require('node:crypto');
 const execute = promisify(execFile);
+// Cada caso lanza muchos procesos git: en Windows, con la batería completa en marcha, supera los 30 s.
+const gitHeavy = { timeout: 120_000 };
 
 test('las comprobaciones de apps y pytest se reconocen sin aceptar comandos arbitrarios', async () => {
   const { canRevalidate } = await import('../scripts/educame-dashboard/implementation.mjs');
@@ -114,7 +116,7 @@ async function order(request, id, encargo) {
   return wait(request, '/api/panel', result => result.batch.state === 'finished');
 }
 
-test('comprueba, acepta y publica con el acceso Git existente y recupera el resultado sin duplicarlo', { timeout: 30_000 }, async t => {
+test('comprueba, acepta y publica con el acceso Git existente y recupera el resultado sin duplicarlo', gitHeavy, async t => {
   const f = await fixture(t), request = await f.start(), key = 'implementacion/mejora';
   const panel = await order(request, 'mejora', 'Improved');
   assert.equal(panel.history[0].canRevalidate, true);
@@ -140,7 +142,7 @@ test('comprueba, acepta y publica con el acceso Git existente y recupera el resu
   assert.equal(f.count(), 1);
 });
 
-test('Subir integra conflictos y publica con una sola petición, incluso al repetirla o reiniciar', { timeout: 45_000 }, async t => {
+test('Subir integra conflictos y publica con una sola petición, incluso al repetirla o reiniciar', gitHeavy, async t => {
   const f = await fixture(t), request = await f.start(), key = 'implementacion/antigua';
   await order(request, 'antigua', 'Improved');
   await writeFile(join(f.root, 'apps/cambridge/index.html'), 'Current layout\n');
@@ -162,7 +164,7 @@ test('Subir integra conflictos y publica con una sola petición, incluso al repe
   assert.equal((await reopened('/api/publicacion').then(response => response.json())).state, 'published');
 });
 
-test('una entrega con fallos se conserva y el ajuste continúa desde su código sin volver a empezar', { timeout: 30_000 }, async t => {
+test('una entrega con fallos se conserva y el ajuste continúa desde su código sin volver a empezar', gitHeavy, async t => {
   const f = await fixture(t), request = await f.start(), key = 'implementacion/roto';
   await order(request, 'roto', 'Broken');
   await request('/api/publicacion/preparar', { keys: [key] });
@@ -183,7 +185,7 @@ test('una entrega con fallos se conserva y el ajuste continúa desde su código 
   assert.equal(await f.git('rev-parse', 'HEAD'), f.original);
 });
 
-test('una revisión nueva en GitHub invalida la aceptación y se conserva al volver a preparar', { timeout: 30_000 }, async t => {
+test('una revisión nueva en GitHub invalida la aceptación y se conserva al volver a preparar', gitHeavy, async t => {
   const f = await fixture(t), request = await f.start(), key = 'implementacion/cambio';
   await order(request, 'cambio', 'Improved');
   await request('/api/publicacion/preparar', { keys: [key] });
@@ -203,7 +205,7 @@ test('una revisión nueva en GitHub invalida la aceptación y se conserva al vol
 });
 
 
-test('Deshacer sube una revisión nueva con el contenido anterior y tolera doble pulsación', { timeout: 30_000 }, async t => {
+test('Deshacer sube una revisión nueva con el contenido anterior y tolera doble pulsación', gitHeavy, async t => {
   const f = await fixture(t), request = await f.start();
   await order(request, 'deshacer', 'Improved');
   await request('/api/publicacion/subir', { id: randomUUID(), keys: ['implementacion/deshacer'] });
@@ -225,7 +227,7 @@ test('Deshacer sube una revisión nueva con el contenido anterior y tolera doble
   assert.equal(await f.git('rev-parse', 'HEAD'), undone.candidate);
 });
 
-test('Subir corrige una entrega incompleta una vez y conserva el resultado al reabrir', { timeout: 45_000 }, async t => {
+test('Subir corrige una entrega incompleta una vez y conserva el resultado al reabrir', gitHeavy, async t => {
   const f = await fixture(t), request = await f.start();
   await order(request, 'corregible', 'Repairable');
   const payload = { id: randomUUID(), keys: ['implementacion/corregible'] };
@@ -240,7 +242,7 @@ test('Subir corrige una entrega incompleta una vez y conserva el resultado al re
   assert.equal(f.count(), 2);
 });
 
-test('un intento fallido no borra la última subida que se puede deshacer', { timeout: 45_000 }, async t => {
+test('un intento fallido no borra la última subida que se puede deshacer', gitHeavy, async t => {
   const f = await fixture(t), request = await f.start();
   await order(request, 'hecho', 'Improved');
   await request('/api/publicacion/subir', { id: randomUUID(), keys: ['implementacion/hecho'] });
@@ -255,7 +257,7 @@ test('un intento fallido no borra la última subida que se puede deshacer', { ti
   assert.equal(await f.git('rev-parse', 'HEAD^{tree}'), await f.git('rev-parse', f.original + '^{tree}'));
 });
 
-test('Subir espera al encargo activo, conserva la solicitud al reabrir y publica una sola vez', { timeout: 45000 }, async t => {
+test('Subir espera al encargo activo, conserva la solicitud al reabrir y publica una sola vez', gitHeavy, async t => {
   let release;
   const gate = new Promise(resolve => { release = resolve; });
   t.after(() => release());
@@ -278,7 +280,7 @@ test('Subir espera al encargo activo, conserva la solicitud al reabrir y publica
 });
 
 
-test('la cola implementa y sube sola, conserva recibos al reabrir y no vuelve a publicar lo deshecho', { timeout: 45000 }, async t => {
+test('la cola implementa y sube sola, conserva recibos al reabrir y no vuelve a publicar lo deshecho', gitHeavy, async t => {
   const f = await fixture(t), request = await f.start({ automaticPublication: true });
   const initial = await order(request, 'automatico', 'Improved');
   const batchId = initial.batch.id;
@@ -298,7 +300,7 @@ test('la cola implementa y sube sola, conserva recibos al reabrir y no vuelve a 
   assert.equal((await reopened('/api/panel').then(r => r.json())).automaticUploads.automatico.state, 'undone');
 });
 
-test('un encargo incorrecto no se publica ni bloquea al siguiente de la cola automática', { timeout: 45000 }, async t => {
+test('un encargo incorrecto no se publica ni bloquea al siguiente de la cola automática', gitHeavy, async t => {
   const f = await fixture(t), request = await f.start({ automaticPublication: true });
   await request('/api/encargos', { mode: 'implementacion', engine: 'codex', tasks: [
     { id: 'roto', app: 'ingles', agente: 'codex', encargo: 'Broken' },
