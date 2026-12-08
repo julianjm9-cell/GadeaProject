@@ -5,7 +5,7 @@ const {mkdtemp,rm}=require('node:fs/promises');
 const {tmpdir}=require('node:os');
 const {join}=require('node:path');
 const {chromium,webkit}=require('./browser-runtime.cjs');
-for(const [name,engine,viewport] of [['Chromium',chromium,{width:1440,height:1000}],['WebKit',webkit,{width:390,height:844}]]) {
+for(const [name,engine,viewport] of [['Chromium',chromium,{width:1440,height:1000}],['WebKit',webkit,{width:375,height:844}]]) {
  test(`Responder conserva la petición al fallar el catálogo y la conexión en ${name}`,{timeout:35000},async t=>{
   const {createDashboard}=await import('../scripts/educame-dashboard.mjs');
   const directory=await mkdtemp(join(tmpdir(),'educame-reply-browser-'));
@@ -26,7 +26,7 @@ for(const [name,engine,viewport] of [['Chromium',chromium,{width:1440,height:100
    }
   });
   browser=await engine.launch(name==='Chromium'?{channel:'msedge'}:{});
-  const page=await browser.newPage({viewport,reducedMotion:'reduce'}),base='http://127.0.0.1:'+server.address().port;
+  const page=await browser.newPage({viewport,reducedMotion:'reduce',isMobile:name==='WebKit',hasTouch:name==='WebKit'}),base='http://127.0.0.1:'+server.address().port;
   await page.goto(base+'/#chat');await page.waitForFunction(()=>!document.querySelector('#chat-form [type=submit]').disabled);
   await page.getByLabel('¿Qué quieres hacer?').fill('Añade Software interesante');await page.getByRole('button',{name:'Añadir a la cola',exact:true}).click();
   await page.getByRole('button',{name:'Responder',exact:true}).waitFor();catalogueOffline=true;
@@ -60,9 +60,25 @@ for(const [name,engine,viewport] of [['Chromium',chromium,{width:1440,height:100
    }
   });
   browser=await engine.launch(name==='Chromium'?{channel:'msedge'}:{});
-  const page=await browser.newPage({viewport,reducedMotion:'reduce'}),errors=[];page.on('pageerror',e=>errors.push(e.message));
-  const submitted=[],requests=[];let initialDisconnected=false;
-  await page.route('**/api/chat',async route=>{if(route.request().method()!=='POST'){if(!initialDisconnected){initialDisconnected=true;return route.abort();}return route.continue();}const body=route.request().postDataJSON();requests.push(body);submitted.push(body.id);if(submitted.length===1){await route.fetch();return route.abort();}if(submitted.length>=3)return route.fulfill({json:{messages:[]}});return route.continue();});
+  const page=await browser.newPage({viewport,reducedMotion:'reduce',isMobile:name==='WebKit',hasTouch:name==='WebKit'}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const requests=[];
+  let initialDisconnected=false;
+  await page.route('**/api/chat',async route=>{
+   if(route.request().method()!=='POST'){
+    if(initialDisconnected)return route.continue();
+    initialDisconnected=true;
+    return route.abort();
+   }
+   const body=route.request().postDataJSON();
+   requests.push(body);
+   if(requests.length===1){
+    await route.fetch();
+    return route.abort();
+   }
+   // Codex usa el coordinador ficticio del servidor. Claude se simula en HTTP.
+   if(body.provider==='claude-local')return route.fulfill({status:202,json:{messages:[]}});
+   return route.continue();
+  });
   await page.route(url => url.pathname === '/api/chat/modelos' && url.searchParams.get('provider') === 'claude-local',
     route => route.fulfill({json:{ready:true,models:[{id:'sonnet',label:'Sonnet',recommended:true},{id:'opus',label:'Opus'}]}}));
   const base='http://127.0.0.1:'+server.address().port;
@@ -78,7 +94,7 @@ for(const [name,engine,viewport] of [['Chromium',chromium,{width:1440,height:100
   await page.getByRole('button',{name:'Añadir a la cola',exact:true}).click();
   await page.locator('#chat-form [role=alert]').waitFor({state:'visible'});
   await page.getByRole('button',{name:'Añadir a la cola',exact:true}).click();
-  assert.equal(submitted.length,2);assert.equal(submitted[0],submitted[1],'el reintento usa el mismo recibo');
+  assert.equal(requests.length,2);assert.equal(requests[0].id,requests[1].id,'el reintento usa el mismo recibo');
   await page.getByText('Respuesta de ensayo, sin modificar aplicaciones.',{exact:true}).waitFor();
   assert.equal(await page.locator('#chat-messages .order-card').count(),1);assert.equal(plans,1);
   assert.equal(requests[0].provider,'codex');assert.equal(requests[0].model,'ensayo');assert.equal(requests[0].explicitEngine,undefined);
@@ -89,9 +105,11 @@ for(const [name,engine,viewport] of [['Chromium',chromium,{width:1440,height:100
   await orderProvider.selectOption('codex');await orderModel.locator('option[value="ensayo"]').waitFor({state:'attached'});
   assert.equal(await orderModel.inputValue(),'');
   const codexCatalog = '**/api/chat/modelos?provider=codex&actualizar=1';
-  await page.route(codexCatalog, route => route.fulfill({ json: { ready: false, models: [], message: 'Catálogo de ensayo no disponible' } }));
+  await page.route(codexCatalog, route => route.fulfill({ json: { ready: true, models: [], message: 'Catálogo de ensayo no disponible' } }));
+  await page.getByText('Motor y modelo',{exact:true}).click();
+  const refreshModels = page.getByRole('button',{name:'Actualizar modelos',exact:true});
   await input.fill('Encargo de ensayo para Claude');
-  await page.locator('#chat-refresh-models').evaluate(button => button.click());
+  await refreshModels.click();
   await page.locator('#order-model-status').filter({hasText:'Catálogo de ensayo no disponible'}).waitFor();
   assert.deepEqual(await orderModel.locator('option').allTextContents(),['Predeterminado']);
   assert.equal(await orderModel.isDisabled(),true);
@@ -108,12 +126,11 @@ for(const [name,engine,viewport] of [['Chromium',chromium,{width:1440,height:100
   await page.waitForFunction(()=>document.querySelector('#chat-form textarea').value==='');
   assert.equal(requests[2].provider,'claude-local');assert.equal(requests[2].model,'sonnet');assert.equal(requests[2].explicitEngine,true);
   await page.unroute(codexCatalog);
-  await page.locator('#chat-refresh-models').evaluate(button => button.click());
+  await refreshModels.click();
   await page.locator('#chat-model option[value="habitual"]').waitFor({state:'attached'});
   assert.equal(await page.evaluate(()=>localStorage.getItem('terrace-chat-provider')),null);
   await orderProvider.selectOption('codex');
   await orderModel.locator('option[value="habitual"]').waitFor({state:'attached'});
-  await page.getByText('Motor y modelo',{exact:true}).click();
   await page.locator('#chat-model').selectOption('habitual');
   await input.focus();
   await page.keyboard.press('Tab');
