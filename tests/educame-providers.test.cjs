@@ -271,7 +271,7 @@ test('un lote API en espera conserva modelo, memoria y revisor originales al ret
   assert.equal((await runner.start(request)).id, batch.id); assert.equal(received.length, 1);
 });
 
-test('el revisor recibe pruebas locales reales y resuelve EPERM sin ocultar pendientes funcionales', { timeout: 25000 }, async t => {
+test('el revisor recibe pruebas locales reales y resuelve EPERM sin ocultar pendientes funcionales', { timeout: 90000 }, async t => {
   const { createImplementation } = await import('../scripts/educame-dashboard/implementation.mjs');
   const dir = await temporary(t), root = join(dir, 'repo');
   for (const path of ['apps/profesor', 'tests']) await mkdir(join(root, path), { recursive: true });
@@ -288,9 +288,10 @@ test('el revisor recibe pruebas locales reales y resuelve EPERM sin ocultar pend
       assert.equal(task.revision.comprobaciones_locales[0].source, 'local');
       assert.match(task.contexto, /no las dejes pendientes/);
       assert.match(task.contexto, /Usa notas/);
-      return { draft: { ...draft, notas: ['La cola hará la subida a GitHub.', 'La revisión visual adicional es opcional.'], pendientes: task.id === 'bloqueo-real' ? ['Terminar el guardado de respuestas.'] : task.id === 'solo-sandbox' ? ['Los recorridos en Chromium y WebKit se detuvieron con spawn EPERM en el sandbox.'] : [] } };
+      return { draft: { ...draft, notas: ['La cola hará la subida a GitHub.', 'La revisión visual adicional es opcional.'], pendientes: task.id === 'bloqueo-real' ? ['Terminar el guardado de respuestas.'] : task.id === 'solo-sandbox' ? ['Los recorridos en Chromium y WebKit se detuvieron con spawn EPERM en el sandbox.'] : task.id === 'pide-pruebas' ? ['PREGUNTA: aquí piden aprobación. ¿Ejecutas `node --test --test-isolation=none tests/check.test.cjs` antes de subir o lo subo sin probar?'] : [] } };
     }
     await writeFile(join(cwd, 'apps/profesor/demo.js'), 'pista accesible\n');
+    if (task.id === 'pide-pruebas') return { draft: { ...draft, pendientes: ['PREGUNTA: aquí piden aprobación. ¿Ejecutas `node --test --test-isolation=none tests/check.test.cjs` antes de subir o lo subo sin probar?'] }, checks: [] };
     return { draft: { ...draft, pendientes: ['Repetir pruebas por spawn EPERM.', 'Revisión automática de la entrega.'] },
       checks: [{ command: 'node --test tests/check.test.cjs', passed: false }] };
   } }, { localRemote: true });
@@ -307,6 +308,10 @@ test('el revisor recibe pruebas locales reales y resuelve EPERM sin ocultar pend
   const sandbox = await implementation.execute({ ...task, id: 'solo-sandbox' }, await implementation.base());
   assert.equal(sandbox.implementation.verified, true); assert.deepEqual(sandbox.draft.pendientes, []);
   assert.match(sandbox.draft.notas.at(-1), /spawn EPERM/);
+  // Pide permiso para ejecutar una prueba que solo menciona: LA TERRAZA la ejecuta y, si pasa, la pregunta sobra.
+  const asked = await implementation.execute({ ...task, id: 'pide-pruebas' }, await implementation.base());
+  assert.ok(asked.quality.hostChecks.some(check => check.command === 'node --test --test-isolation=none tests/check.test.cjs' && check.passed));
+  assert.equal(asked.implementation.verified, true); assert.deepEqual(asked.draft.pendientes, []);
 });
 
 test('un ajuste interrumpido por un reinicio se recupera desde su punto de continuación', { timeout: 25000 }, async t => {

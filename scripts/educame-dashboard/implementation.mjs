@@ -20,6 +20,8 @@ const credential = /^\+(?!\+\+).*?(?:-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:sk-|g
 const github = /^(?:https:\/\/github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)([\w.-]+\/[\w.-]+?)(?:\.git)?\/?$/i;
 const testEnv = /^(path|pathext|systemroot|windir|comspec|home|userprofile|appdata|localappdata|temp|tmp|programfiles(?:\(x86\))?|programdata|playwright_browsers_path)$/i;
 
+const mentionedChecks = item => [...String(item).matchAll(/`([^`\n]{4,300})`/g)].map(match => match[1].trim()).filter(command => localTest(command));
+
 function localTest(command) {
   const parts = [];
   let token = '', quote = '', started = false;
@@ -55,7 +57,9 @@ function localTest(command) {
     const normalized = args.map(arg => /^tests\/test_[\w-]+\.py$/.test(arg) ? 'backend/' + arg : arg);
     if (normalized.length > 2 && normalized.slice(2).every((arg, index) => arg === '-q' ||
         (arg === '-p' && normalized[index + 3] === 'no:cacheprovider') ||
-        (arg === 'no:cacheprovider' && normalized[index + 1] === '-p') || /^backend\/tests(?:\/[\w-]+\.py)?$/.test(arg)) &&
+        (arg === 'no:cacheprovider' && normalized[index + 1] === '-p') ||
+        (arg === '-k' && /^[\w-]{1,60}$/.test(normalized[index + 3] || '')) || (normalized[index + 1] === '-k' && /^[\w-]{1,60}$/.test(arg)) ||
+        /^backend\/tests(?:\/[\w-]+\.py)?$/.test(arg)) &&
         normalized.some(arg => arg.startsWith('backend/tests'))) return [program, normalized];
   }
 }
@@ -186,8 +190,10 @@ export function createImplementation(root, directory, codex, { localRemote = fal
       };
       const beforeHost = await snapshot();
       if (!beforeHost) return { ...output, implementation: pending, error: 'La entrega contiene archivos fuera del ámbito permitido o enlaces. Conservamos la copia.' };
+      // Las pruebas que el agente no pudo lanzar y solo menciona en sus pendientes (`orden`) también se ejecutan aquí.
+      const mentioned = (output.draft.pendientes || []).flatMap(mentionedChecks);
       const initialCommands = [...new Set([...(await qualityCommands(cwd, task.app, await changed())),
-        ...(output.checks || []).map(check => check.command).filter(command => localTest(command))])];
+        ...(output.checks || []).map(check => check.command).filter(command => localTest(command)), ...mentioned])];
       // The reviewer must see host results, rather than treating sandbox EPERM as a product defect.
       const hostChecks = await runChecks(cwd, initialCommands, progress);
       const beforeReview = await snapshot();
@@ -195,7 +201,10 @@ export function createImplementation(root, directory, codex, { localRemote = fal
       const implementationPending = output.draft.pendientes || [];
       // Si LA TERRAZA ya pasó las pruebas fuera del sandbox, «no pude abrir el navegador (EPERM)» es una nota, no un bloqueo.
       const hostPassed = hostChecks.length > 0 && hostChecks.every(check => check.passed);
-      const sandboxOnly = item => hostPassed && /EPERM|sandbox/i.test(item) && !/^\s*PREGUNTA\s*:/i.test(item);
+      const ranHere = item => mentionedChecks(item).length > 0 && mentionedChecks(item).every(command => hostChecks.some(check => check.command === command && check.passed));
+      const sandboxOnly = item => hostPassed && ((/EPERM|sandbox/i.test(item) && !/^\s*PREGUNTA\s*:/i.test(item)) ||
+        // «¿Me autorizas a ejecutar `node --test …`?» ya está contestado: LA TERRAZA las ejecutó y pasaron.
+        (/aprobaci|autoriz|permis|ejecut|probad/i.test(item) && ranHere(item)));
       onProgress(task.id, 'Revisando el resultado y sus comprobaciones.');
       const review = await codex.implement({ ...task, agente: 'revision', agentProfile: task.reviewerProfile || defaultAgents.revision, qualityRequired: false,
         encargo: 'Revisa y corrige la entrega: ' + task.encargo,
@@ -213,7 +222,7 @@ export function createImplementation(root, directory, codex, { localRemote = fal
       if (!afterReview) return { ...output, implementation: pending, checks: hostChecks, error: 'La revisión contiene archivos fuera del ámbito permitido o enlaces. Conservamos la copia.' };
       const unchanged = afterReview === beforeReview;
       const commands = [...new Set([...(await qualityCommands(cwd, task.app, files)),
-        ...[...(output.checks || []), ...(review.checks || [])].map(check => check.command).filter(command => localTest(command))])];
+        ...[...(output.checks || []), ...(review.checks || [])].map(check => check.command).filter(command => localTest(command)), ...mentioned])];
       const usage = { input_tokens: (output.usage?.input_tokens || 0) + (review.usage?.input_tokens || 0),
         output_tokens: (output.usage?.output_tokens || 0) + (review.usage?.output_tokens || 0),
         total_tokens: (output.usage?.total_tokens || 0) + (review.usage?.total_tokens || 0) };
