@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>HazloTú · Asesoría y creación digital</title>
+  <link rel="icon" href="/assets/brand/hazlotu-logo.png">
+  <style>
+    :root{color-scheme:light;--navy:#071957;--blue:#0759cc;--muted:#4a5a82;--paper:#f4f8ff;--line:#d3e0f5;--focus:#a34a10}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--navy);font:1rem/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+    a{color:var(--blue);text-underline-offset:.2em}
+    :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+    h1,h2,h3,p,ul,ol{margin:0;padding:0}
+    h1,h2,h3{line-height:1.1;text-wrap:balance}
+    h1{font-size:clamp(2.4rem,6.5vw,4.4rem);letter-spacing:-.05em}
+    h2{font-size:clamp(1.8rem,4vw,2.6rem);letter-spacing:-.04em}
+    h3{font-size:1.15rem;letter-spacing:-.01em}
+    ul,ol{list-style:none}
+    section,#servicios{scroll-margin-top:1rem}
+    .wrap{width:min(70rem,calc(100% - 2rem));margin-inline:auto}
+    .skip{position:absolute;left:-999rem}
+    .skip:focus{left:1rem;top:.5rem;z-index:2;background:#fff;padding:.75rem;border-radius:.5rem}
+
+    header{background:#fff;border-bottom:1px solid var(--line)}
+    header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem 1rem;padding-block:.6rem}
+    .brand{display:flex;align-items:center;gap:.55rem;color:var(--navy);font-size:1.45rem;font-weight:900;letter-spacing:-.045em;text-decoration:none}
+    .symbol{position:relative;overflow:hidden;flex:0 0 48px;width:48px;height:48px}
+    .symbol img{position:absolute;width:115px;max-width:none;left:-34px;top:-23px}
+    nav{display:flex;flex-wrap:wrap;column-gap:1.25rem}
+    nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--navy);font-weight:650;text-decoration:none}
+    nav a:hover{color:var(--blue);text-decoration:underline}
+
+    .hero,.offer{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:clamp(1.5rem,5vw,4rem)}
+    .hero{align-items:center;padding-block:clamp(2.5rem,7vw,5.5rem)}
+    .hero>div>p{margin-block:1rem 1.75rem;max-width:32ch;color:var(--muted);font-size:1.2rem}
+    .button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.7rem 1.35rem;
+      background:var(--blue);color:#fff;border:0;border-radius:999px;font:inherit;font-weight:750;text-decoration:none;cursor:pointer}
+    .button:hover{background:#05479f}
+    button:disabled{opacity:.65;cursor:wait}
+
+    .steps{counter-reset:step;background:#fff;border:1px solid var(--line);border-radius:1.5rem;padding:.5rem 1.5rem;box-shadow:0 20px 50px #1441831a}
+    .steps li{counter-increment:step;display:grid;grid-template-columns:2.75rem 1fr;gap:1rem;align-items:center;padding-block:1.1rem}
+    .steps li+li{border-top:1px solid var(--line)}
+    .steps li::before{content:counter(step);display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:50%;background:#e5efff;color:var(--blue);font-weight:850}
+    .steps h2{font-size:1.2rem;letter-spacing:-.01em}
+    .steps p{color:var(--muted)}
+
+    .block{padding-block:clamp(2.5rem,6vw,4.5rem);border-top:1px solid var(--line)}
+    .block>h2{margin-bottom:1.5rem}
+    .offer{gap:1rem}
+    .offer article{padding:clamp(1.25rem,3vw,2rem);border-radius:1.25rem;background:#e5efff}
+    .offer article+article{background:#fff0dc}
+    .offer p{margin-top:.5rem}
+
+    .portfolio{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem;align-items:start}
+    .group{background:#fff;border:1px solid var(--line);border-top:.4rem solid var(--blue);border-radius:1rem;padding:1.25rem}
+    .group:nth-child(2){border-top-color:#0b7a6b}
+    .group:nth-child(3){border-top-color:#a34a10}
+    .group li{padding-block:.8rem;border-top:1px solid var(--line)}
+    .group h3{margin-bottom:.75rem}
+    .group li>:first-child{display:block;font-weight:750}
+    .group li a{padding-block:.6rem}
+    .group small{display:block;color:var(--muted);font-size:.9rem}
+
+    .booking{background:var(--navy);color:#fff;padding-block:clamp(2.5rem,6vw,4.5rem)}
+    .booking .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:clamp(1.5rem,5vw,4rem);align-items:start}
+    .booking .wrap>div{min-width:0}
+    .booking .lead{margin-top:.75rem;max-width:30ch;color:#d5e2ff;font-size:1.15rem}
+    form{display:grid;gap:1rem;padding:clamp(1rem,3vw,1.75rem);background:#fff;color:var(--navy);border-radius:1.25rem}
+    form[hidden]{display:none}
+    .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:1rem}
+    .fields>div{min-width:0}
+    label{display:block;margin-bottom:.3rem;font-weight:700}
+    input,select{width:100%;min-width:0;min-height:48px;padding:.55rem .7rem;background:#fff;color:var(--navy);border:1px solid #6d7da3;border-radius:.6rem;font:inherit}
+    .note{color:var(--muted);font-size:.9rem}
+    #appointment-status{min-height:1.5em;margin-top:1rem;font-size:1.15rem;font-weight:700}
+    .booking :focus-visible{outline-color:#ffc58f}
+    .booking form :focus-visible{outline-color:var(--focus)}
+
+    footer{padding-block:1.5rem}
+    @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+  </style>
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="/hazlo-tu" aria-label="HazloTú, cambiar a la versión original" title="Cambiar a la versión original">
+        <span class="symbol"><img src="/assets/brand/hazlotu-logo.png" alt=""></span>HazloTú
+      </a>
+      <nav aria-label="Navegación principal">
+        <a href="#servicios">Servicios</a>
+        <a href="#portafolio">Portafolio</a>
+        <a href="#citas">Llamada gratuita</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <div class="wrap hero">
+      <div>
+        <h1>De tu idea a algo que funciona.</h1>
+        <p>Asesoría, información y fabricación. Elige hasta dónde te acompaño.</p>
+        <a class="button" href="#citas">Solicitar llamada gratuita</a>
+      </div>
+      <ol class="steps" id="servicios">
+        <li><div><h2>Asesoría</h2><p>Aclaramos tu idea y por dónde empezar.</p></div></li>
+        <li><div><h2>Información</h2><p>Entiendes tus opciones antes de decidir.</p></div></li>
+        <li><div><h2>Fabricación</h2><p>Construimos y probamos tu web o herramienta.</p></div></li>
+      </ol>
+    </div>
+
+    <section class="wrap block">
+      <h2>Formación y mejora</h2>
+      <div class="offer">
+        <article><h3>Formación para empresas</h3><p>Tu equipo aprende con ejercicios de su trabajo diario.</p></article>
+        <article><h3>Análisis y mejora de creaciones</h3><p>Reviso lo que ya tienes y propongo mejoras concretas.</p></article>
+      </div>
+    </section>
+
+    <section class="wrap block" id="portafolio">
+      <h2>Portafolio</h2>
+      <div class="portfolio">
+        <div class="group">
+          <h3>Herramientas</h3>
+          <ul>
+            <li><a href="/profesor">Profesor Particular</a><small>Gestión de clases y práctica por código.</small></li>
+            <li><a href="/e25">ESO Adultos</a><small>Estudio y autocorrección.</small></li>
+            <li><a href="/cambridge-info">Inglés</a><small>Práctica por nivel.</small></li>
+            <li><a href="/diplomator">Diplomator</a><small>Preparación de pruebas orales.</small></li>
+            <li><span>Universidad +25</span><small>Preparación del acceso. En pausa.</small></li>
+            <li><span>Facturas OCR</span><small>Lectura y revisión de facturas. En pausa.</small></li>
+            <li><span>LA TERRAZA</span><small>Cuadro de mando de apps y encargos.</small></li>
+          </ul>
+        </div>
+        <div class="group">
+          <h3>Webs</h3>
+          <ul>
+            <li><a href="/">Educame Tech</a><small>Catálogo de aplicaciones.</small></li>
+            <li><a href="/hazlo-tu">HazloTú</a><small>Servicios y proyectos.</small></li>
+            <li><span>Web Óptica</span><small>Servicios y contacto. En desarrollo.</small></li>
+          </ul>
+        </div>
+        <div class="group">
+          <h3>Creativo</h3>
+          <ul>
+            <li><a href="/juegos-del-hambre">Juegos del Hambre</a><small>Juego narrativo. Acceso privado.</small></li>
+            <li><a href="/profesor/juegos-interactivos">Juegos educativos</a><small>Actividades de Profesor Particular.</small></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="booking" id="citas">
+      <div class="wrap">
+        <div>
+          <h2>Llamada gratuita</h2>
+          <p class="lead">Elige día y hora de Madrid. Te contactaré para confirmar la cita.</p>
+        </div>
+        <div>
+          <form id="appointment" hidden>
+            <div class="fields">
+              <div><label for="date">Fecha</label><input id="date" name="date" type="date" min="{{first}}" max="{{last}}" required></div>
+              <div><label for="time">Hora</label><select id="time" name="time" required><option value="">Elige una hora</option>{{hours}}</select></div>
+            </div>
+            <div class="fields">
+              <div><label for="mode">Modalidad</label><select id="mode" name="mode"><option value="phone">Teléfono</option><option value="video">Videollamada</option></select></div>
+              <div><label id="contact-label" for="contact">Teléfono de contacto</label><input type="tel" id="contact" name="contact" autocomplete="tel" maxlength="25" required></div>
+            </div>
+            <p class="note">De lunes a viernes. Usaré tu contacto para gestionar esta solicitud.</p>
+            <button class="button" type="submit">Enviar solicitud</button>
+          </form>
+          <p id="appointment-status" role="status"></p>
+          <noscript>Activa JavaScript para solicitar una llamada desde el calendario.</noscript>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><a href="/privacidad">Privacidad</a></footer>
+  <script>
+    const form = document.getElementById('appointment');
+    const {date, mode, contact} = form.elements;
+    const feedback = document.getElementById('appointment-status');
+    const button = form.querySelector('button');
+    let requestId, sentValues;
+    form.hidden = false;
+
+    date.addEventListener('change', () => {
+      const weekday = date.valueAsDate?.getUTCDay();
+      date.setCustomValidity(weekday === 0 || weekday === 6 ? 'Elige un día de lunes a viernes.' : '');
+    });
+    mode.addEventListener('change', () => {
+      const video = mode.value === 'video';
+      contact.type = video ? 'email' : 'tel';
+      contact.autocomplete = video ? 'email' : 'tel';
+      contact.maxLength = video ? 254 : 25;
+      contact.value = '';
+      document.getElementById('contact-label').textContent = video ? 'Correo de contacto' : 'Teléfono de contacto';
+    });
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (button.disabled) return;
+      const values = Object.fromEntries(new FormData(form));
+      const signature = JSON.stringify(values);
+      if (sentValues !== signature) {
+        requestId = crypto.randomUUID();
+        sentValues = signature;
+      }
+      for (const field of form.elements) field.disabled = true;
+      feedback.textContent = 'Enviando solicitud…';
+      try {
+        const response = await fetch('/hazlo-tu/citas', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({...values, request_id: requestId})
+        });
+        const result = await response.json().catch(() => null);
+        if (!response.ok) {
+          throw new Error(typeof result?.detail === 'string' ? result.detail : 'No se pudo enviar la solicitud. Inténtalo de nuevo.');
+        }
+        if (result?.status !== 'pending') throw new Error('No se pudo comprobar el envío. Inténtalo de nuevo.');
+        form.reset();
+        form.hidden = true;
+        feedback.textContent = 'Solicitud recibida. Tu cita queda pendiente de confirmación.';
+        feedback.tabIndex = -1;
+        feedback.focus();
+      } catch (error) {
+        feedback.textContent = error instanceof TypeError ? 'No se pudo conectar. Inténtalo de nuevo.' : error.message;
+      } finally {
+        for (const field of form.elements) field.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

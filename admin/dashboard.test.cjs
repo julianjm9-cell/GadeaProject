@@ -12,7 +12,7 @@ function loadDashboard() {
     if (!elements.has(id)) elements.set(id, {
       value: '', innerHTML: '', textContent: '', hidden: false,
       classList: { add() {}, remove() {}, toggle() {} },
-      setAttribute() {}, reset() {}, focus() {}, scrollIntoView() {}
+      setAttribute() {}, reset() {}, focus() {}, scrollIntoView() {}, replaceChildren() { this.innerHTML = ''; }
     });
     return elements.get(id);
   };
@@ -20,11 +20,38 @@ function loadDashboard() {
     document: { getElementById: element, querySelector: element, querySelectorAll: () => [] },
     localStorage: { getItem: () => '', removeItem() {} },
     window: { addEventListener() {} }, location: { hash: '' }, history: { replaceState() {} }, setTimeout: () => 0, clearTimeout() {},
-    console, Date, Math, JSON
+    console, Date, Math, JSON, setInterval: () => 0
   });
   vm.runInContext(script, context);
   return { context, element, run: source => vm.runInContext(source, context) };
 }
+
+test('HazloTú muestra el aviso de cita y limpia el contacto al cerrar sesión', async () => {
+  const {run, element} = loadDashboard();
+  run(`token='session-trial'; api=async path=>{
+    if(path!=='/admin/hazlotu-appointments') throw Error(path);
+    return {appointments:[{date:'2026-12-10',time:'16:00',mode:'video',contact:'demo@example.invalid'}]};
+  }`);
+  await run('loadHazlotuAppointments()');
+  assert.match(element('hazlotuAppointments').innerHTML, /10\/12\/2026 · 16:00/);
+  assert.match(element('hazlotuAppointments').innerHTML, /Videollamada · demo@example\.invalid/);
+  run('logout()');
+  assert.equal(element('hazlotuAppointments').innerHTML, '');
+});
+
+test('una consulta de citas anterior no bloquea la siguiente sesión', async () => {
+  const {run, element} = loadDashboard();
+  const previous = run(`token='previous-session';
+    api=()=>new Promise(resolve=>{globalThis.resolvePrevious=resolve;});
+    loadHazlotuAppointments()`);
+  await run(`logout(); token='next-session';
+    api=async()=>({appointments:[{date:'2026-12-10',time:'16:00',mode:'video',contact:'nueva@example.invalid'}]});
+    loadHazlotuAppointments()`);
+  run(`resolvePrevious({appointments:[{date:'2026-12-10',time:'10:00',mode:'video',contact:'anterior@example.invalid'}]})`);
+  await previous;
+  assert.match(element('hazlotuAppointments').innerHTML, /nueva@example\.invalid/);
+  assert.doesNotMatch(element('hazlotuAppointments').innerHTML, /anterior@example\.invalid/);
+});
 
 test('a late dashboard load cannot reopen a closed administrative session', async () => {
   const {run,element}=loadDashboard();
