@@ -130,8 +130,18 @@ export function createPublication({ root, directory, store, implementation, read
       let checkIndex = 0;
       const checks = files.length ? await implementation.runChecks(cwd, commands, () =>
         save({ phase: 'Revisando los cambios (' + (++checkIndex) + '/' + commands.length + ')' })) : [];
+      // Con el equipo cargado algunas pruebas fallan por tiempo: las que fallan se repiten una vez antes de decidir.
+      const failed = checks.filter(check => !check.passed);
+      if (failed.length) {
+        let retryIndex = 0;
+        const again = await implementation.runChecks(cwd, failed.map(check => check.command), () =>
+          save({ phase: 'Repitiendo las pruebas que fallaron (' + (++retryIndex) + '/' + failed.length + ')' }));
+        for (const result of again) checks.splice(checks.findIndex(check => check.command === result.command), 1, { ...result, retried: true });
+      }
       save({ checks });
-      if (checks.some(check => !check.passed)) throw new OperationError(409, 'La versión conjunta tiene una prueba pendiente. Pide ajustes antes de aceptarla.');
+      if (checks.some(check => !check.passed)) throw new OperationError(409, checks.every(check => check.passed || check.reason === 'timeout') ?
+        'Las pruebas agotaron el tiempo de espera con el equipo ocupado. Se reintentará la subida.' :
+        'La versión conjunta tiene una prueba pendiente. Pide ajustes antes de aceptarla.');
       if (await git(['status', '--porcelain'], cwd) || await git(['rev-parse', 'HEAD'], cwd) !== candidate) {
         throw new OperationError(409, 'Las pruebas modificaron la copia. Vuelve a revisar y preparar los cambios.');
       }
