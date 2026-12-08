@@ -30,4 +30,6 @@ Al recibir un encargo compartido, busca su identificador en `docs/relevos/` de l
 
 La [guía de agentes](docs/agentes-educame.md) explica la cola, la recuperación de lotes y la subida de entregas a GitHub. El dashboard online administra los productos. El Centro de mando local prepara encargos, implementa en copias Git aisladas y registra revisiones.
 
+Las guías de **Agentes y skills** viven en `.agents/skills/<nombre>/SKILL.md` y se sincronizan con Claude mediante `npm run skills`. Lee la guía si el encargo la menciona. Para diseñar juegos nuevos consulta `diseno-juego-educativo`; para verificar una subida o reversión, `verificar-publicacion`. Comprueba qué herramientas están disponibles antes de prometer datos o resultados externos.
+
 Para coordinar el estado y los encargos desde Dots, usa la skill `educame-terraza` y el [enlace local de Dots](docs/dots-terraza.md). Conserva un ID por envío y consulta la cola existente antes de delegar; no crees una segunda cola ni declares despliegues a partir de una subida a GitHub.

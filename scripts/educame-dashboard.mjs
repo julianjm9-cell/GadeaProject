@@ -38,6 +38,7 @@ import { hostingerOperations } from './educame-dashboard/hostinger-operations.mj
 import { adminOperations } from './educame-dashboard/admin-operations.mjs';
 import { managementAsset } from './educame-dashboard/admin-workspace.mjs';
 import { agentDirectory, agentEditor, defaultAgents, updateAgent } from './educame-dashboard/agent-profiles.mjs';
+import { readSkillCatalog } from './educame-dashboard/skill-catalog.mjs';
 
 const assets = new Map([
   ['/', ['index.html', 'text/html']],
@@ -69,6 +70,7 @@ const assets = new Map([
   ['/content-editor.js', ['content-editor.js', 'text/javascript']],
   ['/content-editor.css', ['content-editor.css', 'text/css']],
   ['/agent-editor.js', ['agent-editor.js', 'text/javascript']],
+  ['/factory-team.js', ['factory-team.js', 'text/javascript']],
   ['/icons.js', ['icons.js', 'text/javascript']],
   ['/icons.svg', ['icons.svg', 'image/svg+xml']],
   ['/theory.js', ['theory.js', 'text/javascript']],
@@ -854,6 +856,7 @@ export async function createDashboard({
           model, apiReady: Boolean(activeApiKey()), providerAvailability: { codex: true, openai: Boolean(activeApiKey()), claude: Boolean(connections.claudeKey()) },
           concurrency, maxTasks, fixture, projectProfiles, memoryTopics });
       }
+      if (request.method === 'GET' && path === '/api/skills') return json(200, await readSkillCatalog(repositoryRoot));
       if (request.method === 'PUT' && path === '/api/agentes') {
         if (request.headers.origin !== origin) throw new PanelError(403, 'Edita los agentes desde LA TERRAZA.');
         const payload = await bodyJson(request);

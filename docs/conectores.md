@@ -12,7 +12,9 @@ Actualizado el 4 de diciembre de 2026 (Claude). Qué tiene instalado cada agente
 
 ## Skills (compartidas por Codex y Claude)
 
-La fuente es `.agents/skills/` (Codex). `npm run skills` las copia a `.claude/skills/` (Claude); la prueba `tests/educame-skills.test.cjs` falla si difieren.
+En **LA TERRAZA → Agentes y skills** puedes consultar el catálogo, filtrar por categoría, ver las guías sugeridas de cada agente y añadir una guía a un borrador de Encargos. El editor de perfiles también se abre desde esta pantalla.
+
+La fuente es `.agents/skills/` (Codex). `npm run skills` las copia a `.claude/skills/` (Claude). La prueba `tests/educame-skills.test.cjs` verifica la sincronización y comprueba que las fichas del catálogo corresponden a archivos reales.
 
 | Skill | Para qué |
 | --- | --- |
@@ -24,6 +26,16 @@ La fuente es `.agents/skills/` (Codex). `npm run skills` las copia a `.claude/sk
 | `campana-app` | Preparar campañas con UTM y aprobación del propietario |
 | `cierre-entrega` | Commit firmado, pruebas y regla de despliegue |
 | `editor-video` | Montar un vídeo en bruto con el editor local |
+| `playwright-educame` | Explorar flujos y capturas con Playwright, y reproducir los fallos en pruebas |
+| `seo-audit` | Auditar landings y comprobar datos de indexación cuando Search Console está autorizado |
+| `analytics` | Definir embudos, eventos y medición verificable por app |
+| `performance-web` | Medir y corregir lentitud, recursos pesados y saltos de diseño |
+| `frontend-design-educame` | Diseñar sobre las referencias visuales y flujos vigentes de cada app |
+| `remotion-educame` | Preparar composiciones de vídeo repetibles con capturas reales |
+| `diseno-juego-educativo` | Diseñar mecánicas jugables que practican un objetivo del temario |
+| `verificar-publicacion` | Contrastar recibos, GitHub, Hostinger y progreso tras una reversión |
+
+Las guías adaptadas enlazan a su fuente original. El catálogo indica si su archivo está sincronizado con Claude. Playwright, Remotion, Search Console y las demás herramientas conservan su propia instalación o autorización. Las guías del proyecto se pueden leer en los encargos de API y su uso se puede solicitar desde el borrador.
 
 ## Plugins de Claude Code (proyecto, `.claude/settings.json`)
 

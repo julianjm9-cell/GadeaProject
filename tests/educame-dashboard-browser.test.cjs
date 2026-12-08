@@ -785,6 +785,48 @@ for (const [name, engine, viewport] of [
     if (process.env.EDUCAME_SCREENSHOT_DIR) await page.screenshot({ path: join(process.env.EDUCAME_SCREENSHOT_DIR, `cambios-${name.split(' ')[0]}.png`) });
   });
 
+  test(`Agentes y skills muestra el catálogo y prepara un encargo en ${name}`, { timeout: 45_000 }, async t => {
+    const directory = await mkdtemp(join(tmpdir(), 'educame-browser-'));
+    const server = await listen(t, directory, { codex: { status: async () => ({ ready: false }) } });
+    const browser = await engine.launch(name.startsWith('Chromium') ? { channel: 'msedge' } : {});
+    server.browserForTest = browser;
+    const page = await browser.newPage({ viewport, reducedMotion: 'reduce' });
+    const base = `http://127.0.0.1:${server.address().port}`;
+    await page.goto(base + '/#chat');
+    const composer = page.getByLabel('¿Qué quieres hacer?');
+    await composer.fill('Mi borrador de ensayo');
+    await page.goto(base + '/#equipo');
+    const games = page.locator('#factory-agents-list article').filter({ has: page.getByRole('heading', { name: 'Juegos', exact: true }) });
+    await games.getByRole('button', { name: 'Editar agente' }).click();
+    const dialog = page.getByRole('dialog');
+    assert.equal(await dialog.getByLabel('Nombre', { exact: true }).inputValue(), 'Juegos');
+    await dialog.getByRole('button', { name: 'Cerrar editor de agentes' }).click();
+    await page.locator('#factory-create-agent').click();
+    await dialog.getByLabel('Nombre', { exact: true }).fill('Agente de ensayo');
+    await dialog.getByLabel('Descripción breve').fill('Comprueba un recorrido.');
+    await dialog.getByRole('button', { name: 'Crear agente', exact: true }).click();
+    await dialog.getByText('Agente creado.', { exact: false }).waitFor();
+    await dialog.getByRole('button', { name: 'Cerrar editor de agentes' }).click();
+    await page.getByRole('heading', { name: 'Agente de ensayo' }).waitFor();
+    await games.getByRole('button', { name: 'Diseño de juegos educativos' }).press('Enter');
+    const skillList = page.locator('#factory-skills-list');
+    await skillList.getByRole('heading', { name: 'Diseño de juegos educativos' }).waitFor();
+    assert.equal(await skillList.locator('article').count(), 1);
+    await skillList.getByText('Codex y Claude · En el proyecto', { exact: true }).waitFor();
+    await page.getByLabel('Buscar skills').fill('');
+    await page.getByRole('combobox', { name: 'Categoría', exact: true }).selectOption('crecimiento');
+    await skillList.getByRole('heading', { name: 'Reels con Remotion' }).waitFor();
+    assert.equal(await skillList.getByRole('heading', { name: 'Diseño de juegos educativos' }).count(), 0);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    if (process.env.EDUCAME_SCREENSHOT_DIR) await page.screenshot({ path: join(process.env.EDUCAME_SCREENSHOT_DIR, `skills-${name.split(' ')[0]}.png`) });
+    await page.getByLabel('Buscar skills').fill('seo-audit');
+    await skillList.getByRole('button', { name: 'Usar en un encargo' }).click();
+    await page.waitForURL('**/#chat');
+    assert.match(await composer.inputValue(), /^Mi borrador de ensayo[\s\S]+\.agents\/skills\/seo-audit\/SKILL\.md/);
+    await page.reload();
+    assert.match(await composer.inputValue(), /Mi borrador de ensayo[\s\S]+seo-audit/);
+  });
+
   test(`Arquitectura de Teoría conserva el progreso y guía el aprendizaje en ${name}`, { timeout: 45_000 }, async t => {
     const directory = await mkdtemp(join(tmpdir(), 'educame-browser-'));
     const server = await listen(t, directory, { codex: { status: async () => ({ ready: false }) } });

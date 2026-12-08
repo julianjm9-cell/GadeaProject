@@ -15,7 +15,7 @@ const properties = {
 
 export async function createProviderTools({ cwd, allowed, writable = false, runChecks }) {
   const root = await realpath(cwd);
-  const readScopes = [...allowed, 'AGENTS.md', 'CLAUDE.md', 'docs/trabajo-codex-claude.md',
+  const readScopes = [...allowed, 'AGENTS.md', 'CLAUDE.md', '.agents/skills/', 'docs/trabajo-codex-claude.md',
     'docs/auditoria-ecosistema.md', 'docs/guia-desarrollo-educame.md', 'docs/relevos/'];
   const checks = new Map();
   const revision = text => createHash('sha256').update(text).digest('hex');

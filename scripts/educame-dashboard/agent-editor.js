@@ -83,12 +83,15 @@ export function setupAgentEditor({ api, button, formMessage, getState, apply, pr
       formMessage(form, error.message);
     } finally { saving = false; save.disabled = close.disabled = restore.disabled = use.disabled = false; }
   }
-  open.addEventListener('click', () => {
+  function openProfile(id) {
     const { profiles } = getState().agentEditor;
-    show(profiles.some(item => item.id === selected) ? selected : profiles[0].id);
+    if (id === '' && profiles.filter(item => !item.builtIn).length >= getState().agentEditor.customAgentLimit) return;
+    const profile = id === '' || profiles.some(item => item.id === id) ? id : profiles[0].id;
+    show(profile);
     dialog.showModal();
-    close.focus();
-  });
+    (profile ? close : fields.name).focus();
+  }
+  open.addEventListener('click', () => openProfile(selected || undefined));
   close.addEventListener('click', () => { if (canLeave()) dialog.close(); });
   dialog.addEventListener('cancel', event => { if (!canLeave()) event.preventDefault(); });
   create.addEventListener('click', () => {
@@ -108,5 +111,5 @@ export function setupAgentEditor({ api, button, formMessage, getState, apply, pr
     event.preventDefault();
     submit(selected ? 'edit' : 'create');
   });
-  return { ready() { open.disabled = false; } };
+  return { ready() { open.disabled = false; }, openProfile };
 }

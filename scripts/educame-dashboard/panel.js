@@ -7,6 +7,7 @@ import { setupSoftware } from './software.js';
 import { setupPending } from './pending.js';
 import { setupOperations } from './operations.js';
 import { setupAgentEditor } from './agent-editor.js';
+import { setupFactoryTeam } from './factory-team.js';
 import { setupChat } from './chat.js';
 import { setupWorkProgress } from './work-progress.js';
 import { setupPublication } from './publication.js';
@@ -152,6 +153,7 @@ function showPage() {
   if (page === 'gestion') management?.open();
   if ((deliveryId || hash === 'entregas') && state) refresh().then(openLinkedDelivery).catch(error => feedback(error.message, true));
   if (page === 'chat') chat.open();
+  if (page === 'equipo') factoryTeam.open();
   if (page === 'teoria') theory.openRoute({ development, architectureRoute: theoryArchitecture, map: theoryMapRoute, lessonId: theoryLesson });
   if (page === 'software') software.open();
   if (page === 'pendientes') pending.open();
@@ -281,6 +283,7 @@ function renderAgentProfiles() {
   if (Object.hasOwn(agents, selected)) select.value = selected;
   workspace.refreshAgents();
   agentEditor.ready();
+  factoryTeam.setAgents(state.agentEditor);
 }
 
 function render() {
@@ -753,6 +756,7 @@ setupAppCatalog({ api, element, button, feedback });
 setupContentEditor({ api, feedback });
 management=setupManagement({ api, feedback });
 const chat = setupChat({ api, element, button, feedback, formMessage, getState: () => state, openDelivery });
+const factoryTeam = setupFactoryTeam({ api, element, button, editAgent: agentEditor.openProfile, suggest: chat.suggest });
 const workProgress = setupWorkProgress({ element, button, badge, openDelivery, getState: () => state,
   upload: keys => publicationClient.upload(keys) });
 changes = setupChanges({ api, element });

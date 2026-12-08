@@ -343,5 +343,26 @@ export function setupChat({ api, element, button, feedback, formMessage, getStat
     finally { restart.disabled = false; restart.textContent = 'Cargar actualización'; }
   }
   restart.addEventListener('click', restartPanel);
-  return { restart: restartPanel, open() { load(); if (!catalog.length) loadModels(); } };
+  return {
+    restart: restartPanel,
+    open() { load(); if (!catalog.length) loadModels(); },
+    suggest(text) {
+      if (sending || uploading || pending || replyTo || adjustment) {
+        feedback('Termina el envío o la respuesta actual antes de incorporar la skill.', true);
+        return;
+      }
+      if (!input.value.includes(text)) {
+        const next = [input.value.trimEnd(), text].filter(Boolean).join('\n\n');
+        if (input.maxLength > 0 && next.length > input.maxLength) {
+          feedback('El borrador está al límite de longitud.', true);
+          return;
+        }
+        input.value = next;
+        saveDraft();
+        controls();
+      }
+      location.hash = 'chat';
+      requestAnimationFrame(() => input.focus());
+    },
+  };
 }

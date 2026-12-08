@@ -42,6 +42,11 @@ test('las herramientas API aíslan ámbitos, secretos, enlaces, lectura y comand
   assert.ok((await tools.execute('write_file', { path: handoff, content: 'otro' })).error);
   assert.ok((await tools.execute('replace_text', { path: handoff, old_text: 'prueba', new_text: 'otro', expected_revision: shared.revision })).error);
   assert.equal(await readFile(join(dir, handoff), 'utf8'), 'Relevo de prueba\n');
+  const skill = '.agents/skills/ensayo/SKILL.md';
+  await mkdir(join(dir, dirname(skill)), { recursive: true });
+  await writeFile(join(dir, skill), 'Skill de prueba\n');
+  assert.match((await tools.execute('read_file', { path: skill, start: 1, count: 1 })).text, /Skill de prueba/);
+  assert.ok((await tools.execute('write_file', { path: skill, content: 'otro' })).error);
   await writeFile(join(dir, 'AGENTS.md'), 'Reglas comunes\n');
   const guide = await tools.execute('read_file', { path: 'AGENTS.md', start: 1, count: 5 });
   assert.match(guide.text, /Reglas comunes/);

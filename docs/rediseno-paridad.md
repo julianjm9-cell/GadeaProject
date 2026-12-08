@@ -23,6 +23,9 @@ Leyenda: `[x]` comprobado en pantalla · `[x] (código)` presente en la interfaz
 - [x] (código) Cancelar ajuste (`chat.js`).
 - [x] **Deshacer última subida**.
 
+## Agentes y skills (`#equipo`)
+- [x] Chromium y WebKit comprueban el editor existente, la creación de agentes, las fichas y filtros del catálogo y la incorporación de una skill al borrador conservando lo escrito.
+
 ## Apps (`#apps`)
 - [x] Catálogo con estado Pública / Privada / Pausada por app.
 - [x] **Crear aplicación**, **Actualizar**, accesos App / Landing / Redes sociales por app.

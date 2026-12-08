@@ -26,6 +26,7 @@
       <div class="nav-cluster"><p class="nav-group">Espacio de trabajo</p>
         <a href="#inicio" data-icon="home">Inicio</a>
         <a href="#chat" data-icon="sparkles">Encargos</a>
+        <a href="#equipo" data-icon="network">Agentes y skills</a>
         <a href="#pendientes" data-icon="check">Pendientes</a>
       </div>
       <div class="nav-cluster"><p class="nav-group">Productos</p>
@@ -142,6 +143,32 @@
         <div id="codex-usage" class="quota-grid" aria-live="polite"><p class="muted">Consultando la sesión local…</p></div>
       </details>
 
+    </section>
+
+    <section data-page="equipo" aria-labelledby="factory-team-title" hidden>
+      <div class="page-heading heading-actions">
+        <h1 id="factory-team-title">Agentes y skills</h1>
+        <a class="button secondary" href="#chat" data-icon="sparkles">Ver encargos</a>
+      </div>
+      <div class="factory-tabs actions" role="group" aria-label="Catálogo de la fábrica">
+        <button type="button" class="button" id="factory-show-agents" aria-pressed="true" aria-controls="factory-agents-view" data-icon="network">Agentes <span id="factory-agent-total"></span></button>
+        <button type="button" class="button secondary" id="factory-show-skills" aria-pressed="false" aria-controls="factory-skills-view" data-icon="book">Skills <span id="factory-skill-total"></span></button>
+      </div>
+      <section id="factory-agents-view" aria-label="Agentes">
+        <div class="factory-tools">
+          <label>Buscar agentes<input type="search" id="factory-agent-search" placeholder="Nombre o función"></label>
+          <button type="button" class="button primary" id="factory-create-agent" data-icon="plus" disabled>Nuevo agente</button>
+        </div>
+        <div class="factory-grid" id="factory-agents-list"><p class="muted" role="status">Cargando agentes…</p></div>
+      </section>
+      <section id="factory-skills-view" aria-label="Skills" hidden>
+        <div class="factory-tools">
+          <label>Buscar skills<input type="search" id="factory-skill-search" placeholder="Nombre o utilidad"></label>
+          <label><span id="factory-skill-category-label">Categoría</span><select id="factory-skill-category" aria-labelledby="factory-skill-category-label"><option value="">Todas las categorías</option></select></label>
+        </div>
+        <p class="muted factory-status-note">Las guías se guardan en el proyecto para Codex y Claude. Las herramientas de cada guía dependen del motor y del entorno del encargo.</p>
+        <div class="factory-grid" id="factory-skills-list"><p class="muted" role="status">Cargando skills…</p></div>
+      </section>
     </section>
 
     <section data-page="memoria" aria-labelledby="memory-title" hidden>
