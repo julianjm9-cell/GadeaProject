@@ -26,6 +26,8 @@ La implementación, la revisión y las pruebas se hacen en copias aisladas. Una 
 
 **Deshacer última subida** publica un commit nuevo con el contenido anterior. Conserva el historial y comprueba que no haya cambios posteriores. La cola nunca vuelve a subir una entrega deshecha. Los enlaces antiguos a chat, agentes, cola o entregas abren ahora la misma pantalla Encargos.
 
+El historial de la subida queda en GitHub después de deshacerla.
+
 En **Motor y modelo** puedes elegir Codex local, OpenAI API o Claude API. La API tiene su propia facturación. Las claves permanecen en Conexiones y el proveedor no cambia sin indicarlo. **Gestionar agentes** conserva el editor de perfiles. El contexto, criterios, modelo y revisión se fijan al empezar el encargo y se conservan al retomarlo.
 
 El programa local sigue funcionando con la ventana cerrada mientras permanezca encendido el proceso de LA TERRAZA. Al publicar cambios del propio panel, se carga la versión nueva al quedar libre la cola. Subir a GitHub y desplegar en Hostinger siguen siendo operaciones distintas: el despliegue está en Operación.
