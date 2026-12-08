@@ -9,11 +9,14 @@ Leyenda: `[x]` comprobado en pantalla · `[x] (código)` presente en la interfaz
 **Regresión de Encargos (Codex).** `[x]` Responder con catálogo de modelos temporalmente caído, conservar el borrador al recargar, recuperar un envío cuya respuesta de red se pierde y mostrar una sola tarjeta con la petición original. `tests/educame-queue-browser.test.cjs`: 4/4 en Chromium de escritorio y WebKit móvil, con movimiento reducido y datos ficticios. Capturas locales `encargos-respuesta-chromium.png` y `encargos-respuesta-webkit.png` en `.educame-agents/`. Una primera ejecución concurrente agotó el tiempo de una prueba de WebKit; la repetición aislada aprobó los cuatro recorridos.
 
 ## Inicio (`#inicio`)
-- [x] Saludo («¿Qué quieres hacer hoy?») y botón **Crear un encargo**.
-- [x] Cabecera con Hostinger, uso de Codex, Codex conectado y Claude (tokens de hoy).
-- [x] Trabajo reciente con estado (Integrado en GitHub, Completado en GitHub).
-- [x] Accesos rápidos: Revisar cambios, Preparar publicación, Crear vídeo, Consultar estadísticas.
-- [x] Tus apps con enlace a cada una.
+Rehecho el 8 de diciembre de 2026 (Claude): solo lo que sirve para actuar. Se retiraron la foto, los accesos rápidos (la barra lateral ya los tiene) y el enlace «Aprender» (Teoría está en la barra lateral).
+- [x] Fecha, saludo y resumen («N encargos en marcha · N cosas necesitan tu atención» o «Todo al día»).
+- [x] Pedir algo desde Inicio: texto, **Para** (cualquier app o una concreta) y **Enviar a Encargos**; sin app va a la conversación general. Ctrl+Enter envía; el borrador se conserva al recargar.
+- [x] **Necesita tu atención**: preguntas de agentes y encargos con problemas (misma cola que Encargos, `queue-view.js`) y cambios en GitHub sin publicar en Hostinger, cada uno con su acción.
+- [x] **En marcha**: encargos en curso, subiendo, resolviéndose solos o en cola.
+- [x] **Terminado hace poco**: los 5 últimos completados con su fecha; enlace a Cambios.
+- [x] Cabecera con Hostinger, uso de Codex, Codex conectado y Claude (sin cambios).
+- [x] **Tus apps**: cada app abre su ficha en Apps (`#apps/{id}`) y el enlace ↗ abre la web publicada.
 
 ## Encargos (`#chat`, `#agentes/cola`)
 - [x] Crear encargo: mensaje, **Adjuntar imágenes**, **Motor y modelo** (Reparto automático, Codex local, Claude Code; OpenAI y Claude API cuando se configuran).
@@ -36,9 +39,21 @@ Rehecha el 8 de diciembre de 2026 (Claude): lista de apps a la izquierda (fila d
 - [x] **Revisar contenido**, **Gestionar usuarios** y **Editar contenido** (GADEOS) con su editor de imágenes.
 - [x] `tests/educame-app-catalog-browser.test.cjs` en Chromium (escritorio) y WebKit (móvil), con datos ficticios.
 
-## Contenido (`#contenido`)
-- [x] Catálogo con filtros de app y tipo (Temario, Juegos, Interfaz, Landing) y buscador; editor con borrador local y versión actual al abrir una pieza (código).
-- [x] (código) Aviso de borrador sin guardar y recuperación (`management-recovery.js`).
+## Contenido (`#contenido`, `#contenido/{id}`)
+Rehecha el 8 de diciembre de 2026 (Claude), con el mismo patrón que Apps: apps a la izquierda, piezas de la app y editor al lado (en pantallas estrechas el editor sustituye a la lista).
+- [x] Apps con su número de piezas, tipos (Todo, Temario, Juegos, Interfaz, Landing) con recuento y buscador; filtro recordado al recargar.
+- [x] Sin búsqueda se exploran las piezas principales (temas, juegos, pantallas) con las piezas que contienen; con búsqueda aparece cualquier pieza. **Mostrar más** pasa de 80 en 80.
+- [x] Editor en la página con dirección propia: campos marcados al cambiarlos, «Ver texto actual», pieza padre e hijas, borrador automático (navegador y LA TERRAZA), **Aplicar correcciones** y **Mejorar esta pieza con un agente**.
+- [x] Recarga en `#contenido/{id}` reabre la pieza con su borrador; **Editar planning y pruebas guardados** en GADEOS; revisión pendiente del agente.
+- [x] `tests/educame-content-browser.test.cjs` en Chromium y WebKit con datos ficticios.
+
+## Software interesante (`#software`, `#software/{id}`)
+Rehecha el 8 de diciembre de 2026 (Claude): biblioteca de herramientas con lista y ficha.
+- [x] Lista con buscador y estados **Todas / Por probar / La uso / Descartada** (con recuento); la elección se recuerda.
+- [x] Ficha con **Abrir ↗**, estado con un clic, resumen, usos y categoría; **Editar** en la propia ficha; **Borrar** con confirmación en la ficha.
+- [x] **Añadir herramienta**: el nombre se propone a partir del enlace; validación de campos y de enlaces `http(s)`.
+- [x] **Encargar una prueba en Educame** deja el encargo escrito en Encargos, sin enviarlo.
+- [x] Las fichas guardadas sin estado se muestran como «Por probar». `tests/educame-dashboard-browser.test.cjs` (Chromium escritorio y WebKit móvil) y `tests/educame-software.test.cjs`.
 
 ## Gestión (`#gestion`)
 - [x] Sesión administrativa activa con Resumen, Modelos de IA y Anuncios por app (vista embebida de la administración).

@@ -169,6 +169,8 @@ export function setupAppCatalog({ api, element: el, button, feedback, getState }
     rail.append(saved);
     layout.append(rail, keep || detail(app));
     root.append(layout);
+    // En móvil la lista es una fila desplazable: deja visible la app elegida.
+    const picked = list.querySelector('[aria-current]'); if (picked && list.scrollWidth > list.clientWidth) list.scrollLeft = picked.parentElement.offsetLeft - 8;
     if (keep) keep.querySelector('[data-request-text]')?.focus({ preventScroll: true });
     else if (focused) root.querySelector(`[data-app-pick="${focused}"],[data-focus-key="${focused}"]`)?.focus();
   }
@@ -311,15 +313,19 @@ export function setupAppCatalog({ api, element: el, button, feedback, getState }
     });
   }
   function renderHome() {
+    // Inicio: cada app abre su ficha en Apps; el enlace pequeño abre la web publicada.
     const host = document.getElementById('workspace-apps');
     host.replaceChildren(...catalog.apps.filter(app => app.path).map(app => {
-      const card = el('article', 'product-card'); card.dataset.homeApp = app.id; card.dataset.product = app.product || '';
-      const link = el('a', 'product-name'); link.href = 'https://educame.tech' + app.path; link.target = '_blank'; link.rel = 'noopener noreferrer';
+      const card = el('li', 'home-app'); card.dataset.homeApp = app.id; card.dataset.product = app.product || '';
+      const link = el('a', 'home-app-link'); link.href = '#apps/' + encodeURIComponent(app.id);
       const tile = el('span', 'tile-icon green'); tile.append(appLogo(app.id) || el('span', app.id === 'gadeos' ? 'gadeos-home-mark' : 'app-home-mark', app.id === 'gadeos' ? 'G' : app.name.slice(0, 1)));
-      const copy = el('span', 'product-copy'); copy.append(el('strong', '', app.name));
+      const copy = el('span', 'home-app-copy'); copy.append(el('strong', '', app.name));
       const status = live ? app.state : paused.includes(app.product) ? 'pausada' : null;
-      const badge = el('small', 'product-paused', status === 'privada' ? 'Privada' : 'En pausa'); badge.hidden = !['pausada', 'privada'].includes(status); copy.append(badge);
-      const arrow = icon('external'); arrow.classList.add('product-arrow'); link.append(tile, copy, arrow); card.append(link); return card;
+      copy.append(el('small', 'home-app-state', status === 'privada' ? 'Privada' : status === 'pausada' ? 'En pausa' : status === 'publica' ? 'Pública' : 'Ver ficha'));
+      link.append(tile, copy);
+      const web = el('a', 'home-app-web'); web.href = 'https://educame.tech' + app.path; web.target = '_blank'; web.rel = 'noopener noreferrer';
+      web.setAttribute('aria-label', 'Abrir ' + app.name + ' en una pestaña nueva'); web.append(icon('external'));
+      card.append(link, web); return card;
     }));
   }
   function newApp() {

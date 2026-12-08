@@ -105,10 +105,12 @@ export function setupChat({ api, element, button, feedback, formMessage, getStat
   // Si los modelos aún no están listos, el texto queda escrito y guardado para enviarlo con un clic.
   window.addEventListener('terrace-chat-send', async event => {
     const { app, area, name, text } = event.detail || {};
-    if (!app || !area || !String(text || '').trim()) return;
-    if (sending || uploading) { feedback('Hay un mensaje guardándose. Tu petición sigue en Apps; envíala en un momento.', true); return; }
-    if (!scopeApps.some(item => item.id === app)) scopeApps.push({ id: app, name: name || app });
-    if (scope !== app + '/' + area) switchScope(app + '/' + area);
+    if ((app && !area) || !String(text || '').trim()) return;
+    if (sending || uploading) { feedback('Hay un mensaje guardándose. Escríbelo de nuevo en un momento.', true); return; }
+    // Sin app, la petición va a la conversación general y LA TERRAZA decide a qué app afecta.
+    const next = app ? app + '/' + area : '';
+    if (app && !scopeApps.some(item => item.id === app)) scopeApps.push({ id: app, name: name || app });
+    if (scope !== next) switchScope(next);
     replyTo = undefined; adjustment = undefined; input.value = String(text).trim(); saveDraft(); controls();
     for (let wait = 0; submit.disabled && wait < 40; wait++) await pause(250);
     if (submit.disabled || input.value.trim() !== String(text).trim()) { input.focus(); feedback('Revisa el motor y pulsa Añadir a la cola para enviarlo.'); return; }

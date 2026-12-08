@@ -179,11 +179,32 @@ export function createContentCatalog({root,store,start}) {
     const positions=new Map();for(const field of fields)if(counts.get(field.label)>1){const name=field.label,index=(positions.get(name)||0)+1;positions.set(name,index);field.label=name+' '+index;}
     return {id:entry.id,app:entry.app,appName:products[entry.app]?.name||entry.app,file:entry.file,title:entry.title,category:entry.category,version:entry.version,fields};
   }
+  // Jerarquía del índice: piezas principales (sin otra pieza que las contenga) y número de piezas que contiene cada una.
+  const structure=new WeakMap();
+  function tree(data){
+    if(structure.has(data))return structure.get(data);
+    const byFile=new Map();for(const e of data.entries){if(!byFile.has(e.file))byFile.set(e.file,[]);byFile.get(e.file).push(e);}
+    const top=new Set(),inside=new Map();
+    for(const list of byFile.values()){
+      const sorted=[...list].sort((a,b)=>a.key<b.key?-1:a.key>b.key?1:0),stack=[];
+      for(const e of sorted){
+        while(stack.length&&!e.key.startsWith(stack.at(-1).key+'/'))stack.pop();
+        if(!stack.length)top.add(e.id);
+        for(const ancestor of stack)inside.set(ancestor.id,(inside.get(ancestor.id)||0)+1);
+        stack.push(e);
+      }
+    }
+    const result={top,inside};structure.set(data,result);return result;
+  }
   async function search(query){
     const data=await index(query.get('refresh')==='1'),app=query.get('app')||'',kind=query.get('kind')||'',q=normalize(query.get('q')||'');
-    const candidates=data.entries.filter(e=>(!app||e.app===app)&&(!kind||e.category===kind));
-    const found=candidates.filter(e=>!q||normalize(e.title+' '+e.file+' '+e.fields.map(f=>f.value).join(' ')).includes(q));
-    return {total:found.length,items:found.slice(0,80).map(e=>({id:e.id,app:e.app,title:e.title,category:e.category,fields:e.fields.length,preview:String(e.fields.find(f=>f.value!==e.title)?.value||'').slice(0,170)})),apps:[...new Set(data.entries.map(e=>e.app))].map(id=>({id,name:products[id]?.name||id,count:data.entries.filter(e=>e.app===id).length})),issues:data.issues.filter(e=>!app||owner(e.file)===app)};
+    const offset=Math.max(0,Math.min(100000,Number.parseInt(query.get('offset')||'0',10)||0)),{top,inside}=tree(data);
+    // Sin búsqueda se exploran las piezas principales (temas, juegos, pantallas); con búsqueda aparece cualquier pieza.
+    const browse=!q&&query.get('all')!=='1';
+    const inApp=data.entries.filter(e=>!app||e.app===app),kinds={};
+    for(const e of inApp)if(!browse||top.has(e.id))kinds[e.category]=(kinds[e.category]||0)+1;
+    const found=inApp.filter(e=>(!kind||e.category===kind)&&(!browse||top.has(e.id))&&(!q||normalize(e.title+' '+e.file+' '+e.fields.map(f=>f.value).join(' ')).includes(q)));
+    return {total:found.length,offset,browse,kinds,items:found.slice(offset,offset+80).map(e=>({id:e.id,app:e.app,title:e.title,category:e.category,fields:e.fields.length,inside:inside.get(e.id)||0,preview:String(e.fields.find(f=>f.value!==e.title)?.value||'').slice(0,170)})),apps:[...new Set(data.entries.map(e=>e.app))].map(id=>({id,name:products[id]?.name||id,count:data.entries.filter(e=>e.app===id).length})),issues:data.issues.filter(e=>!app||owner(e.file)===app)};
   }
   async function detail(id){
     const entry=await item(id),siblings=cache.entries.filter(other=>other.file===entry.file&&other.id!==id);

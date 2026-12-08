@@ -444,24 +444,18 @@ for (const [name, engine, viewport] of [
     page.setDefaultTimeout(8000);
     await page.goto('http://127.0.0.1:' + server.address().port + '/#inicio');
     const toggle = page.locator('#environment-name-toggle');
-    assert.equal(await page.locator('.terrace-photo').isVisible(), true);
     await page.getByRole('button', { name: 'Ocultar nombre del entorno', exact: true }).click();
     assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
-    assert.equal(await page.locator('.terrace-photo').isVisible(), false);
-    assert.ok(await page.locator('.terrace-welcome').evaluate(node =>
-      Math.abs(node.getBoundingClientRect().width - node.parentElement.clientWidth) <= 1));
     assert.equal(await page.title(), 'Cuadro de mando · Educame');
     assert.deepEqual(await page.locator('[data-environment-name]').allTextContents(), ['Cuadro de mando', 'Cuadro de mando']);
     assert.equal(new URL(page.url()).hash, '#inicio');
     await page.reload();
     await page.getByRole('button', { name: 'Mostrar nombre del entorno', exact: true }).waitFor();
-    assert.equal(await page.locator('.terrace-photo').isVisible(), false);
     assert.equal(await page.title(), 'Cuadro de mando · Educame');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
     await toggle.focus();
     await page.keyboard.press('Enter');
     assert.equal(await page.title(), 'LA TERRAZA · Educame');
-    assert.equal(await page.locator('.terrace-photo').isVisible(), true);
     await page.keyboard.press('Space');
     assert.equal(await page.title(), 'Cuadro de mando · Educame');
     await toggle.click();
@@ -922,7 +916,7 @@ for (const [name, engine, viewport] of [
       if (await menu.isVisible() && await menu.getAttribute('aria-expanded') === 'false') await menu.click();
       await page.getByRole('navigation').getByRole('link', { name: label, exact: true }).click();
     };
-    await page.getByRole('link', { name: 'Aprender' }).click();
+    await navigate('Teoría');
     await page.getByRole('heading', { name: 'Teoría', exact: true }).waitFor();
     await page.getByRole('heading', { name: 'Arquitectura de Educame', exact: true }).waitFor();
     await page.locator('#theory-overview').getByRole('link', { name: 'Guía de Educame' }).click();
@@ -1068,47 +1062,70 @@ for (const [name, engine, viewport] of [
     const page = await browser.newPage({ viewport }); page.setDefaultTimeout(8000);
     const errors = []; page.on('pageerror', error => errors.push(error.message));
     await page.goto('http://127.0.0.1:' + server.address().port + '/#software');
-    const form = page.locator('#software-form');
+    const form = page.locator('#software-form'), sheet = page.locator('#software-sheet');
+    const pick = toolName => page.locator('.software-card', { hasText: toolName }).click();
     await page.locator('.software-card').first().waitFor();
+    // La primera herramienta se abre sola y su dirección se conserva.
+    await sheet.getByRole('heading', { name: 'Google Vids', level: 2 }).waitFor();
+    assert.equal(new URL(page.url()).hash, '#software/google-vids');
+    await page.getByRole('button', { name: 'Añadir herramienta', exact: true }).click();
     await form.getByRole('button', { name: 'Guardar herramienta' }).click();
     assert.match(await form.locator('.form-message').textContent(), /Completa el nombre, el enlace, el resumen, los usos principales/);
-    await form.getByLabel('Nombre').fill('Herramienta ficticia');
     await form.getByLabel('Enlace').fill('javascript:alert(1)');
+    await form.getByLabel('Nombre').fill('Herramienta ficticia');
     await form.getByLabel('Resumen breve').fill('Resumen de prueba.');
     await form.getByLabel('Usos principales').fill('Uso uno\nUso dos');
+    await form.getByLabel('Categoría (opcional)').fill('Vídeo');
     await form.getByRole('button', { name: 'Guardar herramienta' }).click();
     assert.match(await form.locator('.form-message').textContent(), /https:\/\/ o http:\/\//);
     await form.getByLabel('Enlace').fill('https://ejemplo.test/herramienta');
     await form.getByRole('button', { name: 'Guardar herramienta' }).click();
-    await page.getByRole('heading', { name: 'Herramienta ficticia', level: 3 }).waitFor();
+    await sheet.getByRole('heading', { name: 'Herramienta ficticia', level: 2 }).waitFor();
+    assert.match(await sheet.textContent(), /ejemplo\.test · Vídeo/);
     for (const reload of [false, true]) {
       if (reload) { await page.reload(); await page.locator('.software-card').first().waitFor(); }
       assert.equal(await page.locator('.software-card').count(), 2);
       assert.equal(await page.locator('.software-card', { hasText: 'Google Vids' }).count(), 1);
-      const link = page.locator('.software-card', { hasText: 'Google Vids' }).getByRole('link');
+      await pick('Google Vids');
+      const link = sheet.getByRole('link', { name: 'Abrir Google Vids en una pestaña nueva' });
       assert.equal(await link.getAttribute('href'), 'https://workspace.google.com/products/vids/');
       assert.equal(await link.getAttribute('target'), '_blank');
       assert.match(await link.getAttribute('rel'), /noopener/);
     }
+    // Estado con un clic: pasa a «La uso», se filtra y se conserva al recargar.
+    await sheet.getByRole('button', { name: 'La uso', exact: true }).click();
+    await page.locator('.software-card', { hasText: 'Google Vids' }).getByText('La uso', { exact: true }).waitFor();
+    await page.getByRole('radiogroup', { name: 'Estado de las herramientas' }).getByRole('radio', { name: /^La uso/ }).click();
+    assert.equal(await page.locator('.software-card').count(), 1);
+    await page.getByRole('radiogroup', { name: 'Estado de las herramientas' }).getByRole('radio', { name: /^Todas/ }).click();
+    await page.getByLabel('Buscar herramientas').fill('ficticia');
+    assert.equal(await page.locator('.software-card').count(), 1);
+    await page.getByLabel('Buscar herramientas').fill('');
     // Editar: corrige el texto de Google Vids y conserva el cambio tras recargar.
     await page.getByRole('button', { name: 'Editar Google Vids', exact: true }).click();
     assert.equal(await form.getByLabel('Nombre').inputValue(), 'Google Vids');
     await form.getByLabel('Resumen breve').fill('Resumen corregido por el propietario.');
     await form.getByRole('button', { name: 'Guardar cambios' }).click();
-    await page.locator('.software-card', { hasText: 'Resumen corregido' }).waitFor();
+    await sheet.getByText('Resumen corregido por el propietario.', { exact: true }).waitFor();
     await page.reload(); await page.locator('.software-card').first().waitFor();
-    assert.equal(await page.locator('.software-card', { hasText: 'Resumen corregido por el propietario.' }).count(), 1);
-    // Borrar: cancelar conserva la ficha; aceptar la elimina y no reaparece al recargar.
-    const dialogs = [];
-    page.on('dialog', dialog => { dialogs.push(dialog.message()); dialog.dismiss(); });
+    await sheet.getByText('Resumen corregido por el propietario.', { exact: true }).waitFor();
+    assert.equal(await page.locator('.software-card', { hasText: 'Google Vids' }).getByText('La uso', { exact: true }).count(), 1);
+    // Encargar una prueba deja el encargo escrito en Encargos, sin enviarlo.
+    await sheet.getByRole('button', { name: 'Encargar una prueba en Educame', exact: true }).click();
+    await page.waitForFunction(() => location.hash === '#chat');
+    assert.match(await page.getByLabel('¿Qué quieres hacer?').inputValue(), /^Evalúa Google Vids \(https:\/\/workspace\.google\.com\/products\/vids\/\)/);
+    await page.getByLabel('¿Qué quieres hacer?').fill('');
+    await page.goto('http://127.0.0.1:' + server.address().port + '/#software/google-vids');
+    await sheet.getByRole('heading', { name: 'Google Vids', level: 2 }).waitFor();
+    // Borrar: cancelar conserva la ficha; confirmar la elimina y no reaparece al recargar.
     await page.getByRole('button', { name: 'Borrar Google Vids', exact: true }).click();
+    await sheet.getByRole('button', { name: 'Cancelar', exact: true }).click();
     assert.equal(await page.locator('.software-card').count(), 2);
-    page.removeAllListeners('dialog');
-    page.once('dialog', dialog => { dialogs.push(dialog.message()); dialog.accept(); });
     await page.getByRole('button', { name: 'Borrar Google Vids', exact: true }).click();
+    assert.match(await sheet.getByRole('alertdialog').textContent(), /Google Vids/);
+    await sheet.getByRole('button', { name: 'Sí, borrar', exact: true }).click();
     await page.locator('.software-card', { hasText: 'Google Vids' }).waitFor({ state: 'detached' });
-    assert.equal(dialogs.length, 2);
-    assert.match(dialogs[0], /Google Vids/);
+    await sheet.getByRole('heading', { name: 'Herramienta ficticia', level: 2 }).waitFor();
     await page.reload(); await page.locator('.software-card').first().waitFor();
     assert.equal(await page.locator('.software-card').count(), 1);
     assert.equal(await page.locator('.software-card', { hasText: 'Google Vids' }).count(), 0);

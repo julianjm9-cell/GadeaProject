@@ -3,6 +3,8 @@ import { randomUUID } from 'node:crypto';
 const key = 'software';
 const maxItems = 100;
 const limits = { name: 80, summary: 280, uses: 400 };
+// Estado de cada herramienta en tu biblioteca. Las fichas antiguas sin estado se muestran como «Por probar».
+export const softwareStatuses = ['por-probar', 'la-uso', 'descartada'];
 export const initialSoftware = [{
   id: 'google-vids',
   name: 'Google Vids',
@@ -36,7 +38,12 @@ export function validateTool(input) {
   if (!url || !['http:', 'https:'].includes(url.protocol) || url.username || url.password || input.url.length > 1500) {
     throw new SoftwareError('Introduce un enlace completo que empiece por https:// o http://.');
   }
-  return { name, url: url.href, summary, uses };
+  const status = input.status === undefined || input.status === '' ? 'por-probar' : input.status;
+  if (!softwareStatuses.includes(status)) throw new SoftwareError('Elige un estado válido para la herramienta.');
+  if (input.category !== undefined && typeof input.category !== 'string') throw new SoftwareError('Revisa la categoría.');
+  const category = String(input.category || '').replace(/\s+/g, ' ').trim();
+  if (category.length > 40) throw new SoftwareError('La categoría admite hasta 40 caracteres.');
+  return { name, url: url.href, summary, uses, status, category };
 }
 
 // La ficha inicial se siembra una sola vez; la marca "seeded" evita que vuelva si se borra o se reinicia el panel.

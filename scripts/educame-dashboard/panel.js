@@ -19,6 +19,7 @@ import { setupDots } from './dots.js';
 import { setupVideoEditor } from './video-editor.js';
 import { setupAbuela } from './abuela.js';
 import { setupCarrera } from './carrera.js';
+import { setupHome } from './home.js';
 
 const agents = Object.create(null);
 const agentName = item => item.agentName || agents[item.agente]?.name || item.agente;
@@ -137,7 +138,7 @@ function showPage() {
   const operation = /^control\/(github|hostinger|admin)(?:\/([a-f0-9]+))?$/.exec(hash);
   const deliveryId = /^entregas\/([a-z0-9][a-z0-9-]{0,63})$/.exec(hash)?.[1];
   const work = deliveryId || ['entregas', 'flujos', 'operaciones'].includes(hash) || hash.startsWith('agentes/');
-  const requested = hash==='gestion'||hash.startsWith('gestion/') ? 'gestion' : hash.startsWith('apps/') ? 'apps' : development || theoryGuide || theoryArchitecture || theoryMapRoute || theoryLesson ? 'teoria' : operation ? 'control' : work ? 'agentes' : hash;
+  const requested = hash==='gestion'||hash.startsWith('gestion/') ? 'gestion' : hash.startsWith('apps/') ? 'apps' : hash.startsWith('contenido/') ? 'contenido' : hash.startsWith('software/') ? 'software' : development || theoryGuide || theoryArchitecture || theoryMapRoute || theoryLesson ? 'teoria' : operation ? 'control' : work ? 'agentes' : hash;
   const page = [...document.querySelectorAll('[data-page]')].some(node => node.dataset.page === requested) ? requested : 'inicio';
   document.querySelectorAll('[data-page]').forEach(node => { node.hidden = node.dataset.page !== page; });
   navigation.querySelectorAll('a').forEach(node => {
@@ -340,23 +341,6 @@ function render() {
       (mode === 'implementacion' && (!ready || tasks.every(task => task.agente === 'copiador'))) ||
       (mode === 'real' && (!researchers || !ready || engine === 'claude'));
   });
-  const activity = history.slice(0, 3).map(delivery => {
-    const row = element('button', 'activity-row');
-    row.type = 'button';
-    const copy = element('span', 'activity-copy');
-    copy.append(element('strong', '', delivery.externalCompletion?.summary || delivery.draft?.resumen || delivery.encargo),
-      element('small', '', [agentName(delivery), delivery.mode === 'prueba' ? 'Simulación' : delivery.model].filter(Boolean).join(' · ')));
-    row.append(copy, workProgress.statusBadge(delivery, state.board));
-    row.addEventListener('click', () => openDelivery(delivery));
-    return row;
-  });
-  if (running) {
-    const progress = element('a', 'activity-progress', 'Hay un encargo en curso →');
-    progress.href = '#agentes';
-    activity.unshift(progress);
-  }
-  if (!activity.length) activity.push(element('p', 'empty', 'Tus encargos aparecerán aquí cuando haya resultados.'));
-  document.querySelector('#home-activity').replaceChildren(...activity);
   renderHistory();
   renderLinks();
   memory.render();
@@ -754,6 +738,7 @@ const agentEditor = setupAgentEditor({ api, button, formMessage, getState: () =>
   },
 });
 setupAppCatalog({ api, element, button, feedback, getState: () => state });
+setupHome({ api, element, getState: () => state });
 setupContentEditor({ api, feedback });
 management=setupManagement({ api, feedback });
 const chat = setupChat({ api, element, button, feedback, formMessage, getState: () => state, openDelivery });

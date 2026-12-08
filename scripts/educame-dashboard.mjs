@@ -66,6 +66,7 @@ const assets = new Map([
   ['/video-editor.js', ['video-editor.js', 'text/javascript']],
   ['/chat-attachments.js', ['chat-attachments.js', 'text/javascript']],
   ['/queue-view.js', ['queue-view.js', 'text/javascript']],
+  ['/home.js', ['home.js', 'text/javascript']],
   ['/app-catalog.js', ['app-catalog.js', 'text/javascript']],
   ['/content-editor.js', ['content-editor.js', 'text/javascript']],
   ['/content-editor.css', ['content-editor.css', 'text/css']],
