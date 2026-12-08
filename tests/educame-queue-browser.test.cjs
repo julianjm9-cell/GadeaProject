@@ -46,10 +46,11 @@ for(const [name,engine,viewport] of [['Chromium',chromium,{width:1440,height:100
   server.listen(0,'127.0.0.1');await once(server,'listening');
   t.after(async()=>{await new Promise(resolve=>server.close(resolve));await rm(directory,{recursive:true,force:true});});
   const browser=await engine.launch(name==='Chromium'?{channel:'msedge'}:{});t.after(()=>browser.close());
-  const page=await browser.newPage({viewport}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const page=await browser.newPage({viewport,reducedMotion:'reduce'}),errors=[];page.on('pageerror',e=>errors.push(e.message));
   const submitted=[],requests=[];let initialDisconnected=false;
   await page.route('**/api/chat',async route=>{if(route.request().method()!=='POST'){if(!initialDisconnected){initialDisconnected=true;return route.abort();}return route.continue();}const body=route.request().postDataJSON();requests.push(body);submitted.push(body.id);if(submitted.length===1){await route.fetch();return route.abort();}if(submitted.length>=3)return route.fulfill({json:{messages:[]}});return route.continue();});
-  await page.route('**/api/chat/modelos?provider=claude-local',route=>route.fulfill({json:{ready:true,models:[{id:'sonnet',label:'Sonnet',recommended:true},{id:'opus',label:'Opus'}]}}));
+  await page.route(url => url.pathname === '/api/chat/modelos' && url.searchParams.get('provider') === 'claude-local',
+    route => route.fulfill({json:{ready:true,models:[{id:'sonnet',label:'Sonnet',recommended:true},{id:'opus',label:'Opus'}]}}));
   const base='http://127.0.0.1:'+server.address().port;
   await page.goto(base+'/#agentes/publicar');
   await page.getByRole('heading',{name:'Encargos',exact:true}).waitFor();
@@ -71,13 +72,23 @@ for(const [name,engine,viewport] of [['Chromium',chromium,{width:1440,height:100
   await orderProvider.selectOption('claude-local');await orderModel.selectOption('opus');
   await orderProvider.selectOption('codex');await orderModel.locator('option[value="ensayo"]').waitFor({state:'attached'});
   assert.equal(await orderModel.inputValue(),'');
-  await orderProvider.selectOption('claude-local');await orderModel.locator('option[value="sonnet"]').waitFor({state:'attached'});
   const codexCatalog = '**/api/chat/modelos?provider=codex&actualizar=1';
   await page.route(codexCatalog, route => route.fulfill({ json: { ready: false, models: [], message: 'Catálogo de ensayo no disponible' } }));
+  await input.fill('Encargo de ensayo para Claude');
   await page.locator('#chat-refresh-models').evaluate(button => button.click());
+  await page.locator('#order-model-status').filter({hasText:'Catálogo de ensayo no disponible'}).waitFor();
+  assert.deepEqual(await orderModel.locator('option').allTextContents(),['Predeterminado']);
+  assert.equal(await orderModel.isDisabled(),true);
+  const send = page.getByRole('button',{name:'Añadir a la cola',exact:true});
+  assert.equal(await send.isDisabled(),true);
+  assert.equal(await input.inputValue(),'Encargo de ensayo para Claude');
+  assert.equal(requests.length,2);
   await page.waitForFunction(() => !document.querySelector('#chat-refresh-models').disabled &&
     document.querySelector('#chat-model').options.length === 0);
-  await input.fill('Encargo de ensayo para Claude');await page.getByRole('button',{name:'Añadir a la cola',exact:true}).click();
+  await orderProvider.selectOption('claude-local');
+  await orderModel.locator('option[value="sonnet"]').waitFor({state:'attached'});
+  assert.equal(await orderModel.inputValue(),'');
+  await send.click();
   await page.waitForFunction(()=>document.querySelector('#chat-form textarea').value==='');
   assert.equal(requests[2].provider,'claude-local');assert.equal(requests[2].model,'sonnet');assert.equal(requests[2].explicitEngine,true);
   await page.unroute(codexCatalog);
@@ -98,6 +109,8 @@ for(const [name,engine,viewport] of [['Chromium',chromium,{width:1440,height:100
   assert.equal(await orderProvider.evaluate(hasVisibleFocus),true);
   await page.keyboard.press('Tab');
   assert.equal(await orderModel.evaluate(hasVisibleFocus),true);
+  await page.keyboard.press('Shift+Tab');
+  assert.equal(await orderProvider.evaluate(hasVisibleFocus),true);
   const motorBox = await orderProvider.boundingBox(), modelBox = await orderModel.boundingBox();
   assert.ok(motorBox && modelBox);
   assert.ok([motorBox, modelBox].every(box => box.x >= 0 && box.x + box.width <= viewport.width + 1));
