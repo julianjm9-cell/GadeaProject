@@ -313,7 +313,7 @@ test('el formulario de Encargos usa el catálogo y aplica la selección solo al 
       const engine = new URLSearchParams(path.split('?')[1]).get('provider');
       const claude = engine === 'claude-local';
       if (claude && claudeCatalogOffline) throw Error('Catálogo de ensayo no disponible');
-      if (engine === 'codex' && codexCatalogOffline) throw Error('Catálogo de ensayo no disponible');
+      if (engine === 'codex' && codexCatalogOffline) return { ready: false, models: [], message: 'Catálogo de ensayo no disponible' };
       if (claude && releaseClaude === null) await new Promise(resolve => { releaseClaude = resolve; });
       return { ready: true, models: engine === 'automatic' ? [{ id: 'automatic', label: 'Automático' }] : claude ? claudeModels : codexModels };
     }
@@ -354,6 +354,7 @@ test('el formulario de Encargos usa el catálogo y aplica la selección solo al 
   releaseClaude = null;
   await select(orderProvider, 'claude-local');
   assert.equal(submit.disabled, true);
+  assert.equal(get('chat-model').required, false);
   await select(orderProvider, 'codex');
   releaseClaude();
   await settle();
@@ -371,6 +372,7 @@ test('el formulario de Encargos usa el catálogo y aplica la selección solo al 
   assert.equal(input.value, 'Encargo de ensayo');
   assert.equal(get('chat-model').options.length, 0);
   await select(orderProvider, 'claude-local');
+  assert.equal(get('chat-model').required, false);
   await send('claude-local', 'sonnet', true);
   codexCatalogOffline = false;
   get('chat-refresh-models').dispatchEvent(new Event('click'));

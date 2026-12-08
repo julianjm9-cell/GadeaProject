@@ -16,9 +16,16 @@ for(const [name,engine,viewport] of [['Chromium',chromium,{width:1440,height:100
     assert.match(input.text,/Software interesante/);assert.match(input.text,/LA TERRAZA/);await gate;
     return{plan:{action:'answer',reply:'Aclaración recibida sin duplicados.',tasks:[]}};}}});
   server.listen(0,'127.0.0.1');await once(server,'listening');
-  t.after(async()=>{release();await new Promise(resolve=>server.close(resolve));await rm(directory,{recursive:true,force:true});});
-  const browser=await engine.launch(name==='Chromium'?{channel:'msedge'}:{});
-  t.after(()=>browser.close());
+  let browser;
+  t.after(async()=>{
+   release();
+   try { await browser?.close(); }
+   finally {
+    await new Promise(resolve=>server.close(resolve));
+    await rm(directory,{recursive:true,force:true});
+   }
+  });
+  browser=await engine.launch(name==='Chromium'?{channel:'msedge'}:{});
   const page=await browser.newPage({viewport,reducedMotion:'reduce'}),base='http://127.0.0.1:'+server.address().port;
   await page.goto(base+'/#chat');await page.waitForFunction(()=>!document.querySelector('#chat-form [type=submit]').disabled);
   await page.getByLabel('¿Qué quieres hacer?').fill('Añade Software interesante');await page.getByRole('button',{name:'Añadir a la cola',exact:true}).click();
@@ -37,15 +44,22 @@ for(const [name,engine,viewport] of [['Chromium',chromium,{width:1440,height:100
   assert.equal(await page.locator('#chat-messages h3').textContent(),'Añade Software interesante');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  });
- test(`Encargos tiene una entrada, conserva borradores y muestra estados sin publicar a mano en ${name}`,{timeout:35000},async t=>{
+ test(`Encargos envía con motor y modelo, se recupera del catálogo vacío y conserva el foco con Tab en ${name}`,{timeout:35000},async t=>{
   const {createDashboard}=await import('../scripts/educame-dashboard.mjs');
   const directory=await mkdtemp(join(tmpdir(),'educame-queue-browser-'));
   let plans=0;
   const server=await createDashboard({directory,apiKey:'',codex:{status:async()=>({ready:true}),models:async()=>[{id:'ensayo',label:'Modelo de ensayo',recommended:true},{id:'habitual',label:'Modelo habitual'}],
    coordinate:async()=>{plans++;return {plan:{action:'answer',reply:'Respuesta de ensayo, sin modificar aplicaciones.',tasks:[]},tokens:12};}}});
   server.listen(0,'127.0.0.1');await once(server,'listening');
-  t.after(async()=>{await new Promise(resolve=>server.close(resolve));await rm(directory,{recursive:true,force:true});});
-  const browser=await engine.launch(name==='Chromium'?{channel:'msedge'}:{});t.after(()=>browser.close());
+  let browser;
+  t.after(async()=>{
+   try { await browser?.close(); }
+   finally {
+    await new Promise(resolve=>server.close(resolve));
+    await rm(directory,{recursive:true,force:true});
+   }
+  });
+  browser=await engine.launch(name==='Chromium'?{channel:'msedge'}:{});
   const page=await browser.newPage({viewport,reducedMotion:'reduce'}),errors=[];page.on('pageerror',e=>errors.push(e.message));
   const submitted=[],requests=[];let initialDisconnected=false;
   await page.route('**/api/chat',async route=>{if(route.request().method()!=='POST'){if(!initialDisconnected){initialDisconnected=true;return route.abort();}return route.continue();}const body=route.request().postDataJSON();requests.push(body);submitted.push(body.id);if(submitted.length===1){await route.fetch();return route.abort();}if(submitted.length>=3)return route.fulfill({json:{messages:[]}});return route.continue();});
@@ -69,6 +83,8 @@ for(const [name,engine,viewport] of [['Chromium',chromium,{width:1440,height:100
   assert.equal(await page.locator('#chat-messages .order-card').count(),1);assert.equal(plans,1);
   assert.equal(requests[0].provider,'codex');assert.equal(requests[0].model,'ensayo');assert.equal(requests[0].explicitEngine,undefined);
   const orderProvider=page.getByLabel('Motor del encargo'),orderModel=page.getByLabel('Modelo del encargo');
+  assert.equal(await orderProvider.inputValue(),'');
+  assert.equal(await orderModel.inputValue(),'');
   await orderProvider.selectOption('claude-local');await orderModel.selectOption('opus');
   await orderProvider.selectOption('codex');await orderModel.locator('option[value="ensayo"]').waitFor({state:'attached'});
   assert.equal(await orderModel.inputValue(),'');
@@ -125,6 +141,14 @@ for(const [name,engine,viewport] of [['Chromium',chromium,{width:1440,height:100
   await page.waitForFunction(()=>document.querySelector('#chat-form textarea').value==='');
   assert.equal(requests[4].provider,'claude-local');assert.equal(requests[4].model,'opus');
   assert.equal(await page.locator('#chat-model').inputValue(),'habitual');
+  assert.equal(await orderProvider.inputValue(),'');
+  assert.equal(await orderModel.inputValue(),'');
+  await input.fill('Encargo de ensayo con las opciones habituales');
+  await send.click();
+  await page.waitForFunction(()=>document.querySelector('#chat-form textarea').value==='');
+  assert.equal(requests[5].provider,'codex');
+  assert.equal(requests[5].model,'habitual');
+  assert.equal(requests[5].explicitEngine,undefined);
   await page.getByRole('button',{name:'Gestionar agentes',exact:true}).click();
   await page.locator('#agent-editor').waitFor({state:'visible'});
   await page.locator('#close-agent-editor').click();
