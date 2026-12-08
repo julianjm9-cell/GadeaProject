@@ -22,7 +22,7 @@ for(const [name,engine,viewport] of [['Chromium',chromium,{width:1440,height:100
    try { await browser?.close(); }
    finally {
     await new Promise(resolve=>server.close(resolve));
-    await rm(directory,{recursive:true,force:true});
+    await rm(directory,{recursive:true,force:true,maxRetries:10,retryDelay:100});
    }
   });
   browser=await engine.launch(name==='Chromium'?{channel:'msedge'}:{});
@@ -37,7 +37,11 @@ for(const [name,engine,viewport] of [['Chromium',chromium,{width:1440,height:100
   const ids=[];
   await page.route('**/api/chat',async route=>{if(route.request().method()!=='POST')return route.continue();ids.push(route.request().postDataJSON().id);if(ids.length===1){await route.fetch();return route.abort();}return route.continue();});
   await page.getByRole('button',{name:'Enviar respuesta',exact:true}).click();await page.locator('#chat-form [role=alert]').waitFor({state:'visible'});
-  await page.getByRole('button',{name:'Enviar respuesta',exact:true}).click();assert.equal(ids.length,2);assert.equal(ids[0],ids[1]);
+  await Promise.all([
+   page.waitForResponse(response=>response.url()===base+'/api/chat'&&response.request().method()==='POST'),
+   page.getByRole('button',{name:'Enviar respuesta',exact:true}).click(),
+  ]);
+  assert.equal(ids.length,2);assert.equal(ids[0],ids[1]);
   release();await page.getByText('Aclaración recibida sin duplicados.',{exact:true}).waitFor();
   assert.equal(calls,2);assert.equal(await page.locator('#chat-messages .order-card').count(),1);
   assert.equal(await page.locator('#chat-messages .order-status').textContent(),'Completado');
@@ -56,7 +60,7 @@ for(const [name,engine,viewport] of [['Chromium',chromium,{width:1440,height:100
    try { await browser?.close(); }
    finally {
     await new Promise(resolve=>server.close(resolve));
-    await rm(directory,{recursive:true,force:true});
+    await rm(directory,{recursive:true,force:true,maxRetries:10,retryDelay:100});
    }
   });
   browser=await engine.launch(name==='Chromium'?{channel:'msedge'}:{});
@@ -93,7 +97,10 @@ for(const [name,engine,viewport] of [['Chromium',chromium,{width:1440,height:100
   assert.equal(await input.inputValue(),'Explícame el sistema de cola de Inglés');
   await page.getByRole('button',{name:'Añadir a la cola',exact:true}).click();
   await page.locator('#chat-form [role=alert]').waitFor({state:'visible'});
-  await page.getByRole('button',{name:'Añadir a la cola',exact:true}).click();
+  await Promise.all([
+   page.waitForResponse(response=>response.url()===base+'/api/chat'&&response.request().method()==='POST'),
+   page.getByRole('button',{name:'Añadir a la cola',exact:true}).click(),
+  ]);
   assert.equal(requests.length,2);assert.equal(requests[0].id,requests[1].id,'el reintento usa el mismo recibo');
   await page.getByText('Respuesta de ensayo, sin modificar aplicaciones.',{exact:true}).waitFor();
   assert.equal(await page.locator('#chat-messages .order-card').count(),1);assert.equal(plans,1);
