@@ -6,6 +6,7 @@ import { products } from './changes.mjs';
 import { qualityCommands, specialistAcceptance, checkTimeout } from './quality-plan.mjs';
 import { suggestionsFrom } from './impeccable.mjs';
 import { defaultAgents } from './agent-profiles.mjs';
+import { combinedUsage } from './execution-usage.mjs';
 
 const sha = /^[a-f0-9]{40}$/;
 const safeId = /^[a-z0-9][a-z0-9-]{0,63}$/;
@@ -83,7 +84,7 @@ export class ImplementationError extends Error {
   }
 }
 
-export function createImplementation(root, directory, codex, { localRemote = false, onProgress = () => {} } = {}) {
+export function createImplementation(root, directory, codex, { localRemote = false, onProgress = () => {}, onIntegrationUsage } = {}) {
   const worktrees = join(directory, 'worktrees');
   const hooks = join(directory, 'agent-empty-hooks');
   const git = (args, cwd = root, timeout = 60_000) => exec('git', ['-c', 'core.hooksPath=' + hooks,
@@ -224,6 +225,7 @@ export function createImplementation(root, directory, codex, { localRemote = fal
           'Usa notas para información que no bloquea: falta de publicación posterior, aprobación visual no exigida o funciones fuera del encargo. No las conviertas en nuevos requisitos. ' +
           'No elimines pruebas ni rebajes requisitos para aprobar la entrega.',
         revision: { encargo: task.encargo, borrador: output.draft, comprobaciones_locales: hostChecks } }, cwd, allowed);
+      output = { ...output, ...combinedUsage(output, review, task.contentEdit && !output.usage && !output.executionQuota && !output.quotaReceipts) };
       if (!review.draft || review.error || review.uncertain) return { ...output, implementation: pending,
         checks: hostChecks, error: review.error || 'La revisión independiente no terminó. Conservamos el trabajo para continuar.', quality: { reviewed: false } };
       const files = await changed();
@@ -232,10 +234,7 @@ export function createImplementation(root, directory, codex, { localRemote = fal
       const unchanged = afterReview === beforeReview;
       const commands = [...new Set([...(await qualityCommands(cwd, task.app, files)),
         ...[...(output.checks || []), ...(review.checks || [])].map(check => check.command).filter(command => localTest(command)), ...mentioned])];
-      const usage = { input_tokens: (output.usage?.input_tokens || 0) + (review.usage?.input_tokens || 0),
-        output_tokens: (output.usage?.output_tokens || 0) + (review.usage?.output_tokens || 0),
-        total_tokens: (output.usage?.total_tokens || 0) + (review.usage?.total_tokens || 0) };
-      output = { ...output, usage, quality: { reviewed: true, reviewer: task.reviewerProfile?.name || defaultAgents.revision.name,
+      output = { ...output, quality: { reviewed: true, reviewer: task.reviewerProfile?.name || defaultAgents.revision.name,
         provider: task.provider || 'codex', model: task.providerModel || task.codexModel, summary: review.draft.resumen,
         reviewResponseId: review.responseId, hostChecks },
         draft: { ...output.draft, comprobaciones: [...output.draft.comprobaciones || [], ...review.draft.comprobaciones || []],
@@ -283,12 +282,13 @@ export function createImplementation(root, directory, codex, { localRemote = fal
   async function resolveMerge(cwd, delivery) {
     const start = await ref('HEAD', cwd);
     const allowed = pathsFor(delivery.app);
-    const output = await codex.implement({ app: delivery.app, agente: 'codex', provider: delivery.provider, providerModel: delivery.providerModel, codexModel: delivery.codexModel, integration: true,
+    const output = await codex.implement({ id: delivery.id, app: delivery.app, agente: 'codex', provider: delivery.provider, providerModel: delivery.providerModel, codexModel: delivery.codexModel, integration: true,
       encargo: 'Integra la entrega en la versión actual sin perder cambios existentes.',
       contexto: 'Resuelve los conflictos del merge en curso. Conserva las funcionalidades y pruebas de ambas versiones. ' +
         'El encargo que se integra es: ' + delivery.encargo + '\n' + (delivery.draft?.entrega || '') +
         '\nEdita los archivos en conflicto; no hagas commits, no publiques ni cambies de revisión. No elimines pruebas para hacerlas pasar.'
     }, cwd, allowed);
+    if (delivery.id) await onIntegrationUsage?.(delivery, output);
     if (output.error || output.uncertain || await ref('HEAD', cwd) !== start) {
       throw new ImplementationError(409, 'No se pudo integrar esta entrega automáticamente. Su código sigue guardado.');
     }
@@ -394,11 +394,11 @@ export function createImplementation(root, directory, codex, { localRemote = fal
     if (name !== branch(delivery.id) || !sha.test(base) || !sha.test(start)) {
       throw new ImplementationError(409, 'No se puede verificar el origen de esta copia.');
     }
-    const { draft, responseId, usage, checks, quality } = delivery;
+    const { draft, responseId, usage, tokens, executionQuota, quotaReceipts, checks, quality } = delivery;
     if (delivery.qualityRequired && (!quality?.reviewed || draft.pendientes?.length)) {
-      return complete(delivery, { draft, responseId, usage, checks }, { base, branch: name, start });
+      return complete(delivery, { draft, responseId, usage, tokens, executionQuota, quotaReceipts, checks }, { base, branch: name, start });
     }
-    return finalize(delivery, { draft, responseId, usage, checks, quality }, { base, branch: name, start },
+    return finalize(delivery, { draft, responseId, usage, tokens, executionQuota, quotaReceipts, checks, quality }, { base, branch: name, start },
       cwd => runChecks(cwd, checks.map(check => check.command)));
   }
 
@@ -408,13 +408,16 @@ export function createImplementation(root, directory, codex, { localRemote = fal
         await ref('HEAD', worktree(delivery.id)) !== start) throw new ImplementationError(409, 'La copia cambió; se conserva para revisión.');
     const checks = (delivery.checks || []).filter(check => localTest(check.command));
     if (!checks.length) throw new ImplementationError(409, 'El encargo necesita una comprobación compatible.');
-    const result = await codex.implement({ ...delivery, agente: delivery.agente || 'codex', repair: true,
+    let result = await codex.implement({ ...delivery, agente: delivery.agente || 'codex', repair: true,
       encargo: 'Completa y corrige este encargo: ' + delivery.encargo,
       contexto: 'Continúa el código existente. Completa el objetivo original y corrige las pruebas que fallan sin eliminarlas. ' +
         'No hagas commits ni publiques. Las pruebas se ejecutarán también fuera del sandbox.\n' +
         JSON.stringify(checks.filter(check => !check.passed).map(({ command, diagnostic, reason }) => ({ command, diagnostic, reason })))
     }, worktree(delivery.id), pathsFor(delivery.app));
-    if (result.error || result.uncertain || !result.draft) return { ...delivery, error: result.error || 'No se pudo terminar la corrección automática.' };
+    result = { ...result, ...combinedUsage(delivery, result) };
+    if (result.error || result.uncertain || !result.draft) return { ...delivery,
+      usage: result.usage, tokens: result.tokens, executionQuota: result.executionQuota, quotaReceipts: result.quotaReceipts,
+      error: result.error || 'No se pudo terminar la corrección automática.' };
     if (delivery.qualityRequired) return complete(delivery, { ...result, checks: [...checks, ...(result.checks || [])] }, { base, branch: name, start });
     const commands = [...new Set([...checks, ...(result.checks || [])].map(check => check.command).filter(command => localTest(command)))];
     return finalize(delivery, result, { base, branch: name, start }, cwd => runChecks(cwd, commands));

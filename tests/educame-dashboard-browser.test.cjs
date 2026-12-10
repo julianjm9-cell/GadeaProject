@@ -3,7 +3,7 @@ const { once } = require('node:events');
 const { mkdtemp, rm, readFile } = require('node:fs/promises');
 const { tmpdir } = require('node:os');
 const { join, relative, resolve } = require('node:path');
-const { test } = require('node:test');
+const { describe, test } = require('node:test');
 const { chromium, webkit } = require('./browser-runtime.cjs');
 
 async function listen(t, directory, options) {
@@ -21,10 +21,12 @@ async function listen(t, directory, options) {
   return server;
 }
 
+// Los dos navegadores avanzan a la vez: en serie, la suite superaba los 3 minutos de LA TERRAZA.
+describe('LA TERRAZA en navegador', { concurrency: 2 }, () => {
 for (const [name, engine, viewport] of [
   ['Chromium escritorio', chromium, { width: 1440, height: 950 }],
   ['WebKit móvil', webkit, { width: 390, height: 844 }],
-]) {
+]) describe(name, { concurrency: 1 }, () => {
   test(`Postiz conecta perfiles por app y programa desde LA TERRAZA en ${name}`, { timeout: 40000 }, async t => {
     const directory = await mkdtemp(join(tmpdir(), 'educame-browser-'));
     const rows = [], posts = []; let returnUrl;
@@ -234,10 +236,19 @@ for (const [name, engine, viewport] of [
     const future = Math.floor(Date.now() / 1000) + 3600;
     let limits = { checkedAt: new Date().toISOString(), windows: [
       { name: 'five_hour', usedPercent: 22, resetsAt: future }, { name: 'seven_day', usedPercent: 41, resetsAt: future }] };
+    let activeExecutions = [];
+    await page.route('**/api/panel', async route => {
+      const response = await route.fetch();
+      await route.fulfill({ response, json: { ...await response.json(), activeExecutions } });
+    });
     await page.route('**/api/claude-code/estado', route => route.fulfill({ json: { ready: true, message: 'Sesión activa', limits, usage: null, sessions: null } }));
     await page.goto(base + '/');
     const chip = page.locator('#claude-code-header-status'), tooltip = page.locator('#claude-quota-tooltip');
-    await page.getByRole('link', { name: 'Claude · 59 % disponible' }).waitFor();
+    await page.getByRole('link', { name: 'Claude · 59 % disponible Disponible', exact: true }).waitFor();
+    activeExecutions = [{ id: 'ensayo', mode: 'implementacion', provider: 'claude-local' }];
+    await chip.getByText('Trabajando', { exact: true }).waitFor();
+    assert.equal(await chip.getAttribute('data-activity'), 'working');
+    await page.locator('#codex-quota-chip').getByText('Disponible', { exact: true }).waitFor();
     assert.equal(await chip.getAttribute('title'), null);
     await chip.hover();
     await tooltip.waitFor({ state: 'visible' });
@@ -251,9 +262,11 @@ for (const [name, engine, viewport] of [
     await tooltip.waitFor({ state: 'hidden' });
     await page.mouse.move(0, 0);
     await chip.blur();
+    activeExecutions = [];
+    await chip.getByText('Disponible', { exact: true }).waitFor();
     limits = null;
     await page.reload();
-    await page.getByRole('link', { name: 'Claude · conectado' }).waitFor();
+    await page.getByRole('link', { name: 'Claude · conectado Disponible', exact: true }).waitFor();
     assert.equal(await chip.getAttribute('title'), null);
     await chip.hover();
     await tooltip.waitFor({ state: 'visible' });
@@ -646,7 +659,7 @@ for (const [name, engine, viewport] of [
       return route.fulfill({ json: { revision, command: 'bash infra/deploy-hostinger.sh' } });
     });
     await page.goto(base + '/#entregas/cambio-ensayo');
-    await page.getByRole('link', { name: 'Codex · 78 % disponible' }).waitFor();
+    await page.getByRole('link', { name: 'Codex · 78 % disponible Disponible', exact: true }).waitFor();
     assert.equal(await page.locator('#codex-quota-chip').getAttribute('title'), null);
     const quotaText = await page.locator('#codex-quota-tooltip').textContent();
     assert.match(quotaText, /Límite de 5 h · 78 % disponible · Se renueva el/);
@@ -698,7 +711,7 @@ for (const [name, engine, viewport] of [
     assert.equal(await page.getByRole('button', { name: 'Crear cuenta', exact: true }).count(), 0);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
 
-    await page.getByRole('link', { name: 'Codex · 78 % disponible' }).click();
+    await page.getByRole('link', { name: 'Codex · 78 % disponible Disponible', exact: true }).click();
     await page.getByText('Uso disponible de Codex', { exact: true }).waitFor();
     await page.getByText('Total informado por Codex').waitFor();
     assert.equal(await page.getByText('Encargos de Educame', { exact: true }).count(), 0);
@@ -1049,12 +1062,12 @@ for (const [name, engine, viewport] of [
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.deepEqual(failures, []);
   });
-}
+});
 
 for (const [name, engine, viewport] of [
   ['Chromium escritorio', chromium, { width: 1440, height: 950 }],
   ['WebKit móvil', webkit, { width: 390, height: 844 }],
-]) {
+]) describe(name, { concurrency: 1 }, () => {
   test(`Software interesante añade fichas, valida el formulario y conserva Google Vids una vez en ${name}`, { timeout: 40000 }, async t => {
     const directory = await mkdtemp(join(tmpdir(), 'educame-browser-'));
     const server = await listen(t, directory, { codex: { status: async () => ({ ready: true }) } });
@@ -1132,4 +1145,5 @@ for (const [name, engine, viewport] of [
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.deepEqual(errors, []);
   });
-}
+});
+});

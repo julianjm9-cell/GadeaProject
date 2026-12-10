@@ -3,6 +3,7 @@ import { writeFile, readFile, rename, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { OperationError } from './operations.mjs';
 import { agentDirectory } from './agent-profiles.mjs';
+import { taskLineage, taskReceipt } from './task-lineage.mjs';
 
 const connectionKey = 'dots-connection-v1';
 const receiptKey = 'dots-receipts-v1';
@@ -12,18 +13,20 @@ const clock = () => new Date().toISOString();
 const allowed = new Set(['estado', 'cola', 'encargo', 'encargar']);
 const isWork = row => row.taskIds?.length || row.mode === 'change' || (row.mode === 'auto' && row.plan?.action !== 'answer');
 const rowView = (row, board, app) => ({
-  id: row.id, app: app || row.scope?.split('/')[0] || 'ecosistema', state: row.state,
+  id: row.id, app: app || row.scope?.split('/')[0] || 'ecosistema', state: row.answeredBy && row.state === 'question' ? 'answered' : row.state,
+  ...(row.answeredBy ? { answeredBy: row.answeredBy } : {}),
+  ...(row.resolutionTaskIds ? { resolutionTaskIds: row.resolutionTaskIds } : {}),
   request: row.text,
   createdAt: row.at, provider: row.provider, model: row.model,
   taskIds: row.taskIds || (row.taskId ? [row.taskId] : []),
   tasks: (row.progress || []).map(task => ({ id: task.id, app: task.app, state: task.status })),
   results: (row.proposals || []).map(proposal => ({ taskId: proposal.taskId, summary: proposal.summary })),
   // Only an integrated receipt proves publication; a model's prose does not.
-  published: (row.taskIds || (row.taskId ? [row.taskId] : [])).map(id => {
+  published: row.publicationReceipts || (row.taskIds || (row.taskId ? [row.taskId] : [])).map(id => {
     const push = board.pushes?.['implementacion/' + id];
-    return push?.integratedRevision ? { taskId: id, revision: push.integratedRevision } : null;
+    return push?.integratedRevision ? { taskId: id, revision: push.integratedRevision, ...(push.undoneRevision ? { undoneRevision: push.undoneRevision } : {}) } : null;
   }).filter(Boolean),
-  ...(row.state === 'question' ? { question: row.reply } : {}),
+  ...(row.state === 'question' && !row.answeredBy ? { question: row.reply } : {}),
   ...(row.state === 'error' ? { error: row.reply } : {}),
   ...(row.state === 'answer' ? { reply: row.reply } : {}),
 });
@@ -82,11 +85,14 @@ export function createDots({ directory, store, chat, providers, appCatalog, depl
   async function queue() {
     await chat.read(); // Reconcile persisted results using the same queue as the UI.
     const owned = receipts(), board = store.board();
+    const batches = store.batches(), lineage = taskLineage(batches);
     return { checkedAt: clock(), source: 'LA TERRAZA · cola persistente',
       items: rows().filter(row => owned[row.id] || isWork(row)).map(row => rowView(row, board, owned[row.id]?.app)),
       // Older/direct agent jobs can exist without a chat message. Report their
       // existing task IDs, never synthesize another request from them.
-      batches: store.batches().filter(batch => batch.state !== 'finished').map(batch => ({ id: batch.id, state: batch.state,
+      batches: batches.filter(batch => batch.state !== 'finished' || batch.mode === 'implementacion' && (batch.tasks || []).some(task =>
+        !lineage.children.has(task.id) && !taskReceipt(task.id, lineage, board) && ['borrador', 'fallido', 'interrumpido', 'bloqueado'].includes(batch.jobs?.[task.id]?.status)))
+        .map(batch => ({ id: batch.id, state: batch.state,
         tasks: (batch.tasks || []).map(task => ({ id: task.id, app: task.app, agent: task.agente,
           state: batch.jobs?.[task.id]?.status || 'pendiente' })) })),
       drafts: (board.tasks || []).map(task => ({ id: task.id, app: task.app, request: task.encargo, agent: task.agente })),

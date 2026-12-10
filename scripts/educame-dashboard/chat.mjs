@@ -1,6 +1,8 @@
 import { OperationError } from './operations.mjs';
 import { normalizeCoordination } from './coordinator.mjs';
 import { imageIds } from './chat-images.mjs';
+import { taskLineage, taskReceipt } from './task-lineage.mjs';
+import { executionUsage } from './execution-usage.mjs';
 
 const key = 'terrace-chat-v1';
 const messageId = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
@@ -12,6 +14,7 @@ export function createChat({ store, codex, providers, runner, implementation, re
   let pumping = false;
   let closed = false;
   let activeId;
+  let activeProvider;
   let pumpDone = Promise.resolve();
   const entries = () => store.operation(key) || [];
   const write = rows => store.writeOperation(key, rows);
@@ -24,9 +27,22 @@ export function createChat({ store, codex, providers, runner, implementation, re
   });
 
   async function reconcile() {
+    const lineage = taskLineage(store.batches?.() || []);
     for (const row of entries()) {
       if (row.id === activeId) continue;
       const ids = row.taskIds || (row.taskId ? [row.taskId] : []);
+      const terminalIds = [...new Set(ids.flatMap(id => lineage.leaves(id)))];
+      const receipts = terminalIds.map(id => taskReceipt(id, lineage, store.board?.() || {}));
+      if (receipts.length && receipts.every(Boolean)) {
+        const published = receipts.filter(item => !item.cancelled);
+        const reply = !published.length ? 'Quitado de la cola sin ejecutarse.' :
+          published.every(item => item.undoneRevision) ? 'Se ha deshecho esta subida. El historial y las copias se conservan.' :
+          'Cambios aplicados y subidos a GitHub.';
+        const next = { state: 'answer', waiting: false, reply, resolutionTaskIds: terminalIds, publicationReceipts: published };
+        if (row.state === 'error') next.previousError = row.previousError || { reply: row.reply };
+        if (Object.entries(next).some(([name, value]) => JSON.stringify(row[name]) !== JSON.stringify(value))) update(row.id, next, row.state);
+        continue;
+      }
       const jobs = row.batchId && store.batch?.(row.batchId)?.jobs;
       if (ids.length && ids.every(id => /^[a-f0-9]{40}$/.test(jobs?.[id]?.externalCompletion?.revision || '') && typeof jobs[id].externalCompletion.summary === 'string')) {
         const completions = ids.map(id => jobs[id].externalCompletion);
@@ -210,10 +226,12 @@ export function createChat({ store, codex, providers, runner, implementation, re
           const context = await contextSnapshot?.();
           const knowledge = context ? { revision: context.ecosistema?.revision,
             apps: Object.entries(context).map(([app, info]) => ({ app, accepted: info.accepted.slice(0, 2).map(fact => ({ summary: fact.summary, commit: fact.commit })) })) } : undefined;
+          activeProvider = provider;
           const result = await adapter.coordinate({ model, text: [row.scopeContext, row.context, text].filter(Boolean).join('\n\n'), history, board: store.board(), knowledge, attachments: row.attachments });
+          activeProvider = undefined;
           plan = normalizeCoordination(result.plan, { ...row, context: [row.scopeContext, row.context].filter(Boolean).join('\n\n') }, store.board());
           // Persist the interpreted request BEFORE any implementation can start.
-          update(id, { plan, tokens: result.tokens }, 'working');
+          update(id, { plan, tokens: result.tokens, consumption: executionUsage(result) }, 'working');
         }
         if (plan.action !== 'implement') {
           update(id, { state: plan.action === 'clarify' ? 'question' : 'answer', reply: plan.reply }, 'working');
@@ -223,8 +241,9 @@ export function createChat({ store, codex, providers, runner, implementation, re
           update(id, { batchId: batch.id, taskIds: plan.tasks.map(task => task.id), reply: plan.reply, waiting: batch.state === 'queued' }, 'working');
         }
       } else if (mode === 'ask') {
+        activeProvider = provider;
         const result = await adapter.ask({ model, text: [row.scopeContext, row.context, text].filter(Boolean).join('\n\n'), history, attachments: row.attachments });
-        update(id, { state: result.action === 'clarify' ? 'question' : 'answer', reply: result.answer, tokens: result.tokens }, 'working');
+        update(id, { state: result.action === 'clarify' ? 'question' : 'answer', reply: result.answer, tokens: result.tokens, consumption: executionUsage(result) }, 'working');
       } else {
         const context = history.map(item => 'Mensaje anterior\n' + item.message + '\nRespuesta\n' + item.answer).join('\n\n').slice(-7600);
         const batch = await runner.start({ mode: 'implementacion', engine: provider, codexModel: provider === 'codex' ? model : undefined,
@@ -240,7 +259,7 @@ export function createChat({ store, codex, providers, runner, implementation, re
         return;
       }
       update(id, { state: 'error', reply: error.status ? error.message : 'Codex no completó este mensaje. Puedes volver a enviarlo.' }, 'working');
-      }).finally(() => { active = null; activeId = undefined; });
+      }).finally(() => { active = null; activeId = undefined; activeProvider = undefined; });
     } finally { pumping = false; done(); }
   }
 
@@ -254,7 +273,7 @@ export function createChat({ store, codex, providers, runner, implementation, re
     return { row, artifact: delivery.implementation };
   }
 
-  return { read, send, pump, close() { closed = true; }, async wait() { await pumpDone; await active; },
+  return { read, send, pump, activeProvider: () => activeProvider, close() { closed = true; }, async wait() { await pumpDone; await active; },
     async review(id) {
       const { artifact } = await proposal(id);
       return implementation.reviewTerrace(artifact);

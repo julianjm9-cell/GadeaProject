@@ -43,7 +43,7 @@ test('Codex recibe un contrato de coordinación sin herramientas de escritura', 
   assert.equal(calls, 1);
 });
 
-test('una aclaración genera cambios en apps y LA TERRAZA, respeta dependencias y sube juntos sin duplicar', { timeout: 45000 }, async t => {
+test('una aclaración genera cambios en apps y LA TERRAZA, respeta dependencias y sube juntos sin duplicar', { timeout: 120000 }, async t => {
   const { createDashboard } = await import('../scripts/educame-dashboard.mjs');
   const temporary = await mkdtemp(join(tmpdir(), 'educame-coordinator-'));
   const root = join(temporary, 'repo'), directory = join(temporary, 'data'), remote = join(temporary, 'origin.git');

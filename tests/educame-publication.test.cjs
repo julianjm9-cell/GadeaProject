@@ -79,13 +79,13 @@ async function fixture(t) {
         if (task.integration) {
           assert.match(await readFile(join(cwd, 'apps/cambridge/index.html'), 'utf8'), /<<<<<<< /);
           await writeFile(join(cwd, 'apps/cambridge/index.html'), 'Improved with current layout\n');
-          return { draft: { resumen: 'Integrado', entrega: 'Conservadas ambas versiones.' } };
+          return { draft: { resumen: 'Integrado', entrega: 'Conservadas ambas versiones.' }, usage: { total_tokens: 13 } };
         }
         if (task.continuar) assert.match(await readFile(join(cwd, 'apps/cambridge/index.html'), 'utf8'), /Needs adjustment/);
         await writeFile(join(cwd, 'apps/cambridge/index.html'), task.encargo === 'Broken' ||
           (task.encargo === 'Repairable' && !task.repair) ? 'Needs adjustment\n' : 'Improved\n');
         return { draft: { resumen: task.encargo, entrega: 'Cambio de ensayo.', comprobaciones: [], pendientes: [] },
-          checks: [{ command, passed: false }] };
+          checks: [{ command, passed: false }], usage: { total_tokens: 27 } };
       } } });
     server.listen(0, '127.0.0.1');
     await once(server, 'listening');
@@ -167,6 +167,8 @@ test('Subir integra conflictos y publica con una sola petición, incluso al repe
   assert.equal((await reopened('/api/publicacion/subir', payload)).status, 202);
   assert.equal(f.count(), 2);
   assert.equal((await reopened('/api/publicacion').then(response => response.json())).state, 'published');
+  const panel = await reopened('/api/panel').then(response => response.json());
+  assert.deepEqual(panel.executionRecords[key].consumption, { tokens: 40, partial: false });
 });
 
 test('una entrega con fallos se conserva y el ajuste continúa desde su código sin volver a empezar', gitHeavy, async t => {

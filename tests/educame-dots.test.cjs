@@ -80,6 +80,10 @@ test('Dots recupera un envío interrumpido antes del chat y responde una aclarac
   await f.dots.call({ tool: 'encargar', input: answer }); await f.chat.wait();
   assert.equal(f.batches.length, 1);
   assert.equal(f.store.operation(fixtureKey).find(row => row.id === input.id).answeredBy, answer.id);
+  const resolvedQuestion = await f.dots.call({ tool: 'encargo', input: { id: input.id } });
+  assert.equal(resolvedQuestion.state, 'answered');
+  assert.equal(resolvedQuestion.answeredBy, answer.id);
+  assert.equal(resolvedQuestion.question, undefined);
   // Persisted intent but no chat entry: the same retry must finish submitting once.
   const retry = { id: randomUUID(), app: 'ingles', text: 'Intento pendiente' };
   const fingerprint = require('node:crypto').createHash('sha256').update(JSON.stringify({ ...retry, provider: 'automatic' })).digest('hex');

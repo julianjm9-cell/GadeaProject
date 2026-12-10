@@ -10,6 +10,24 @@ const { once } = require('node:events');
 const exec = promisify(execFile);
 const draft = { resumen: 'Pista revisada', entrega: 'Se corrigió la pista.', comprobaciones: ['Regresión comprobada'], pendientes: [], aprendizaje: null };
 const json = value => new Response(JSON.stringify(value), { headers: { 'Content-Type': 'application/json' } });
+
+test('Codex distingue una entrega sin medición de un turno interrumpido', async () => {
+  const { createCodex } = await import('../scripts/educame-dashboard/codex.mjs');
+  const { executionUsage } = await import('../scripts/educame-dashboard/execution-usage.mjs');
+  const events = [{ type: 'item.completed', item: { type: 'agent_message', text: JSON.stringify(draft) } }];
+  const codex = createCodex({ executable: 'codex-ensayo', execute: async () => ({
+    code: 0, stdout: events.map(event => JSON.stringify(event)).join('\n'),
+  }) });
+  const task = { id: 'ensayo', agente: 'codex', app: 'control', encargo: 'Revisa la pista' };
+  assert.ok((await codex.generate(task)).error);
+  events.push({ type: 'turn.completed' });
+  const unmeasured = await codex.generate(task);
+  assert.equal(unmeasured.draft.resumen, draft.resumen);
+  assert.equal(executionUsage(unmeasured), null);
+  events.at(-1).usage = { input_tokens: 0, output_tokens: 0 };
+  assert.deepEqual(executionUsage(await codex.generate(task)), { tokens: 0, partial: false });
+});
+
 function reply(provider, name, args, id = 'call-1') {
   return provider === 'claude' ? { id: 'msg-test', content: [{ type: 'tool_use', id, name, input: args }], stop_reason: 'tool_use', usage: { input_tokens: 10, output_tokens: 5 } } :
     { id: 'resp-test', output: [{ type: 'function_call', call_id: id, name, arguments: JSON.stringify(args) }], status: 'completed', usage: { input_tokens: 10, output_tokens: 5 } };

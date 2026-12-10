@@ -297,9 +297,18 @@ test('implementa en copias separadas, revisa sobre el cambio y sube solo la revi
   assert.equal((await request(base, '/api/encargos/publicar', { ...payload, commit: initial }, opts)).status, 409);
   assert.equal((await request(base, '/api/encargos/publicar', payload, opts)).status, 200);
   assert.equal((await request(base, '/api/encargos/verificar-publicacion', payload, opts)).status, 409);
+  const closure = { key, taskId: 'pack-revisado' };
+  assert.equal((await request(base, '/api/encargos/reconciliar', closure)).status, 403);
+  assert.equal((await request(base, '/api/encargos/reconciliar', closure, opts)).status, 409, 'la prosa no sustituye main real');
+  assert.equal((await request(base, '/api/encargos/reconciliar', { key, taskId: 'sin-prueba' }, opts)).status, 409, 'no cierra otro objetivo');
   await git(root, 'push', 'origin', pushed.commit + ':main');
   const release = await request(base, '/api/encargos/verificar-publicacion', payload, opts).then(response => response.json());
   assert.equal(release.revision, pushed.commit);
+  const closed = await request(base, '/api/encargos/reconciliar', closure, opts).then(response => response.json());
+  assert.equal(closed.commit, pushed.commit);
+  assert.deepEqual(await request(base, '/api/encargos/reconciliar', closure, opts).then(response => response.json()), closed);
+  const reconciled = await request(base, '/api/panel').then(response => response.json());
+  assert.deepEqual(reconciled.batches.find(batch => batch.id === panel.batch.id).jobs['pack-revisado'].externalCompletion, closed);
 });
 
 test('recupera la misma copia con pruebas locales y vuelve a pedir aprobación para el commit', { timeout: 30_000 }, async t => {

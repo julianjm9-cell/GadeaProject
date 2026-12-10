@@ -164,7 +164,7 @@ export function createAutopilot({ store, readDelivery, automatic, runner, adjust
 
   return {
     pump,
-    status: () => { const data = read(); return { tasks: data.tasks, questions: data.questions, maxRounds,
+    status: () => { const data = read(); return { since: data.since, tasks: data.tasks, questions: data.questions, maxRounds,
       goals: Object.fromEntries(Object.entries(data.goals || {}).map(([root, goal]) => [root, { iterations: goal.log.length, stalls: goal.stalls || 0,
         pending: goal.log.at(-1)?.pendientes?.length || 0 }])) }; },
     // La respuesta del propietario cierra la pregunta y empieza un ajuste con sus palabras (ronda nueva).

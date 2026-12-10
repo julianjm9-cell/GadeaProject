@@ -68,6 +68,11 @@ main { width: min(100%, 1440px); padding: 20px clamp(20px, 3.5vw, 52px) 42px; }
 .terrace-location > span + span { border-inline-start: 1px solid #c6c6b9; padding-inline-start: 10px; color: var(--ink); }
 .status-chip { min-height: 29px; background: #ebe9df; color: #3d5346; }
 .status-chip.ready, .badge.ready { background: #e2ede1; color: #23523d; }
+.status-chip[data-activity="available"] { background: #e2ede1; color: #23523d; }
+.status-chip[data-activity="working"] { background: #ffe8ad; color: #623700; }
+.engine-status { font-weight: 700; }
+/* El chip es flex y descarta el espacio inicial: la separación tiene que venir del estilo. */
+.engine-status:not(:empty) { margin-inline-start: 7px; padding-inline-start: 7px; border-inline-start: 1px solid currentColor; }
 .page-heading { margin-bottom: 19px; }
 .page-heading h1, .theory-hero h1 {
   font: 500 clamp(1.95rem, 4vw, 2.85rem)/1.08 var(--serif);

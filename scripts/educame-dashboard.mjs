@@ -13,7 +13,9 @@ import { createDeploymentStatus } from './educame-dashboard/deployment-status.mj
 import { createPreviews } from './educame-dashboard/preview.mjs';
 import { cleanRule, memoryTopics, projectProfiles } from './educame-dashboard/project-context.mjs';
 import { openPanelStore } from './educame-dashboard/store.mjs';
-import { createRunner, RunnerError } from './educame-dashboard/runner.mjs';
+import { createRunner, publicBatch, RunnerError } from './educame-dashboard/runner.mjs';
+import { combinedUsage, executionUsage } from './educame-dashboard/execution-usage.mjs';
+import { taskLineage } from './educame-dashboard/task-lineage.mjs';
 import { canRevalidate, createImplementation, ImplementationError } from './educame-dashboard/implementation.mjs';
 import { createChat } from './educame-dashboard/chat.mjs';
 import { createDots } from './educame-dashboard/dots.mjs';
@@ -67,6 +69,8 @@ const assets = new Map([
   ['/chat-attachments.js', ['chat-attachments.js', 'text/javascript']],
   ['/queue-view.js', ['queue-view.js', 'text/javascript']],
   ['/home.js', ['home.js', 'text/javascript']],
+  ['/execution-usage.mjs', ['execution-usage.mjs', 'text/javascript']],
+  ['/task-lineage.mjs', ['task-lineage.mjs', 'text/javascript']],
   ['/app-catalog.js', ['app-catalog.js', 'text/javascript']],
   ['/content-editor.js', ['content-editor.js', 'text/javascript']],
   ['/content-editor.css', ['content-editor.css', 'text/css']],
@@ -213,7 +217,7 @@ async function readDeliveries(directory, mode) {
       });
       if (record?.id !== file.name.slice(0, -5) || !['borrador', 'fallido', 'completado', 'interrumpido'].includes(record.status) ||
           typeof record.finishedAt !== 'string' || !Number.isFinite(Date.parse(record.finishedAt))) return null;
-      return { ...record, agentName: record.agentName || defaultAgents[record.agente]?.name, mode, key: `${mode}/${record.id}`,
+      return { ...record, mode, key: `${mode}/${record.id}`,
         canRevalidate: mode === 'implementacion' && canRevalidate(record) };
     }));
   return records.filter(Boolean);
@@ -289,8 +293,19 @@ export async function createDashboard({
   const privateMaterials = createPrivateMaterials({ directory, store, admin });
   const providers = createProviders({ codex, connections, apiKey, root: repositoryRoot, fetchImpl, store, images,
     runChecks: (cwd, commands) => implementation.runChecks(cwd, commands) });
-  const implementation = createImplementation(repositoryRoot, directory, providers, {
+  const activeExecutions = new Set();
+  async function trackExecution(task, run, mode = 'implementacion') {
+    const execution = { id: task.id, mode, provider: task.provider || 'codex',
+      agentName: task.agentProfile?.name || (task.repair || task.integration ? defaultAgents[task.agente]?.name : undefined) };
+    activeExecutions.add(execution);
+    try { return await run(); }
+    finally { activeExecutions.delete(execution); }
+  }
+  const implementation = createImplementation(repositoryRoot, directory, {
+    implement: (task, cwd, allowed) => trackExecution(task, () => providers.implement(task, cwd, allowed)),
+  }, {
     ...implementationOptions, onProgress: (id, message) => runner.progress(id, message),
+    onIntegrationUsage: (delivery, result) => saveDelivery(delivery, combinedUsage(delivery, result)),
   });
   // El editor de vídeo usa el primer motor local listo (Claude Haiku o el modelo recomendado de Codex) para el plan.
   async function videoEngine() {
@@ -317,7 +332,7 @@ export async function createDashboard({
     readDelivery: key => implementationDelivery(key) });
   const content = createContentCatalog({ root: repositoryRoot, store, start: request => runner.start(request) });
   const runner = createRunner(store, directory, {
-    automaticPublication,
+    automaticPublication, trackExecution,
     model, baseRevision: implementation.base, recoverImplementation: async task => implementation.recover(task, task.continuar ?
       (await implementationDelivery('implementacion/' + task.continuar).catch(() => null))?.implementation : undefined),
     contextSnapshot: revision => knowledge.snapshot(revision),
@@ -495,7 +510,7 @@ export async function createDashboard({
   }
   async function saveDelivery(delivery, result) {
     const updated = { ...delivery, ...result, error: result.error,
-      status: result.implementation.verified ? 'completado' : 'borrador' };
+      status: (result.implementation ?? delivery.implementation).verified ? 'completado' : 'borrador' };
     const path = implementationPath(delivery.id);
     const temporary = path + '.' + randomUUID() + '.tmp';
     await writeFile(temporary, JSON.stringify(updated, null, 2) + '\n', { flush: true });
@@ -650,6 +665,28 @@ export async function createDashboard({
       if (request.method === 'GET' && path === '/api/encargos/diferencias') {
         const delivery = await implementationDelivery(url.searchParams.get('key'));
         return json(200, { ...await implementation.review(delivery.implementation), commit: delivery.implementation.commit });
+      }
+      if (request.method === 'POST' && path === '/api/encargos/reconciliar') {
+        if (request.headers.origin !== origin) throw new OperationError(403, 'Realiza esta acción desde LA TERRAZA.');
+        const { key, taskId } = await bodyJson(request);
+        const delivery = await implementationDelivery(key);
+        const lineage = taskLineage(store.batches());
+        const target = lineage.tasks.get(taskId);
+        if (!delivery.implementation?.verified || !target || target.batch.mode !== 'implementacion' ||
+            target.batch.state !== 'finished' || !lineage.ancestors(taskId).includes(delivery.id) ||
+            store.board().pushes?.[key]?.undoneRevision || [...activeExecutions].some(item => item.id === taskId)) {
+          throw new PanelError(409, 'El cierre necesita una entrega verificada del mismo encargo y ningún intento en curso.');
+        }
+        const { revision } = await changes.integrated(delivery.implementation.commit);
+        const completion = { revision, commit: delivery.implementation.commit, sourceTaskId: delivery.id,
+          summary: delivery.draft?.resumen || 'Entrega comprobada e integrada en GitHub.' };
+        store.transaction(() => {
+          const batch = store.batch(target.batch.id);
+          if (batch.state !== 'finished') throw new PanelError(409, 'El encargo ha vuelto a trabajar.');
+          batch.jobs[taskId] = { ...batch.jobs[taskId], externalCompletion: completion };
+          store.update(batch);
+        });
+        return json(200, completion);
       }
       if (request.method === 'POST' && path === '/api/encargos/verificar-publicacion') {
         if (request.headers.origin !== origin) throw new OperationError(403, 'Realiza esta acción desde LA TERRAZA.');
@@ -847,11 +884,17 @@ export async function createDashboard({
       }
       if (request.method === 'GET' && path === '/api/panel') {
         const batch = runner.latest();
-        const batches = runner.recent();
+        const batches = store.batches().reverse().map(publicBatch);
         for (const item of batches) for (const task of item.tasks) if (task.attachments?.length) task.attachmentPreviews = images.previews(task.attachments);
         const history = await deliveries();
+        const executionRecords = Object.fromEntries(history.map(delivery => [delivery.key, {
+          consumption: executionUsage(delivery), provider: delivery.provider, agentName: delivery.agentName,
+          verified: delivery.implementation?.verified,
+          commit: delivery.implementation?.commit,
+        }]));
         const board = store.board();
         return json(200, { board, agentEditor: agentEditor(board.agentEdits), history: history.slice(0, 100), batch, batches, pendingBatches: runner.queued(),
+          executionRecords, activeExecutions: [...activeExecutions], chatProvider: chat.activeProvider(),
           terraceNeedsRestart, automaticPublication, automaticUploads: automatic?.status() || {}, autopilot: autopilot?.status() || null, publication: publication.status(),
           currentRevision: await implementation.base().catch(() => null),
           model, apiReady: Boolean(activeApiKey()), providerAvailability: { codex: true, openai: Boolean(activeApiKey()), claude: Boolean(connections.claudeKey()) },

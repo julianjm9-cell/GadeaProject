@@ -149,8 +149,9 @@ test('las preguntas automáticas se responden aunque otro agente esté implement
  const directory=await mkdtemp(join(tmpdir(),'educame-chat-queue-'));
  let release;
  const gate=new Promise(resolve=>{release=resolve;});
- const server=await createDashboard({directory,apiKey:'',codex:{status:async()=>({ready:true}),models:async()=>[{id:'modelo'}],
-  generate:async()=>{await gate;return{draft:{resumen:'Terminado',entrega:'Ensayo',comprobaciones:[],pendientes:[]}};},
+ const server=await createDashboard({directory,apiKey:'',codex:{
+  status:async()=>({ready:true}),models:async()=>[{id:'modelo'}],
+  generate:async()=>{await gate;return{draft:{resumen:'Terminado',entrega:'Ensayo',comprobaciones:[],pendientes:[]},usage:{total_tokens:42}};},
   coordinate:async()=>({plan:{action:'answer',reply:'Puedes seguir preguntando.',tasks:[]}})
  }});
  server.listen(0,'127.0.0.1');await once(server,'listening');
@@ -159,7 +160,13 @@ test('las preguntas automáticas se responden aunque otro agente esté implement
  const get=path=>fetch(base+path).then(response=>response.json());
  const post=(path,body)=>fetch(base+path,{method:'POST',headers:{Origin:base,'Content-Type':'application/json'},body:JSON.stringify(body)});
  await post('/api/encargos',{mode:'real',engine:'codex',tasks:[{id:'trabajando',app:'profesor',agente:'juegos',encargo:'Otro trabajo'}]});
- assert.equal((await get('/api/panel')).batch.state,'running');
+ let panel;
+ for(let i=0;i<60;i++){
+  panel=await get('/api/panel');if(panel.activeExecutions.length)break;
+  await new Promise(resolve=>setTimeout(resolve,25));
+ }
+ assert.equal(panel.batch.state,'running');
+ assert.deepEqual(panel.activeExecutions,[{id:'trabajando',mode:'real',provider:'codex',agentName:panel.batch.tasks[0].agentName}]);
  await post('/api/chat',{id:randomUUID(),model:'modelo',text:'¿Qué es una copia aislada?'});
  for(let i=0;i<60;i++){
   const chat=await get('/api/chat');
@@ -168,6 +175,15 @@ test('las preguntas automáticas se responden aunque otro agente esté implement
  }
  assert.equal((await get('/api/chat')).messages[0].reply,'Puedes seguir preguntando.');
  assert.equal((await get('/api/panel')).batch.state,'running');
+ release();
+ for(let i=0;i<60;i++){
+  panel=await get('/api/panel');if(panel.batch.state==='finished')break;
+  await new Promise(resolve=>setTimeout(resolve,25));
+ }
+ assert.deepEqual(panel.activeExecutions,[]);
+ assert.deepEqual(panel.executionRecords['real/trabajando'].consumption,{tokens:42,partial:false});
+ const { queueEntries } = await import('../scripts/educame-dashboard/queue-view.js');
+ assert.equal(queueEntries(panel).find(row => row.id === 'trabajando').status, 'completed');
 });
 
 test('el chat actualiza una entrega reparada y publicada sin reenviar agentes ni perder el error anterior', async t => {
@@ -193,4 +209,63 @@ test('el chat actualiza una entrega reparada y publicada sin reenviar agentes ni
  assert.match(published.reply,/subidos a GitHub/);assert.equal(published.proposals.length,1);
  const before=writes;await chat.read();assert.equal(writes,before,'no reescribe estados idénticos');
  await chat.wait();assert.equal(calls,0);
+});
+test('Encargos atribuye motor y consumo a sus propios recibos', async () => {
+  const { queueEntries } = await import('../scripts/educame-dashboard/queue-view.js');
+  const { combinedUsage, executionUsage } = await import('../scripts/educame-dashboard/execution-usage.mjs');
+  const tasks = [{ id: 'a', encargo: 'En marcha', agentName: 'Agente asignado' },
+    { id: 'b', encargo: 'Histórico' }];
+  const state = {
+    board: { pushes: { 'implementacion/b': { integratedRevision: 'abc', commit: 'version-publicada' } } }, history: [],
+    batches: [{ id: 'lote', mode: 'implementacion', state: 'running', engine: 'claude-local', tasks,
+      jobs: { a: { status: 'en curso' }, b: { status: 'completado' } } }],
+    activeExecutions: [{ id: 'a', mode: 'implementacion', provider: 'claude-local', agentName: 'Revisión de ensayo' }],
+    executionRecords: { 'implementacion/b': { consumption: { tokens: 320, partial: false },
+      provider: 'claude-local', agentName: 'Agente histórico', verified: true, commit: 'version-publicada' } },
+  };
+  const [active, done] = queueEntries(state, [{ id: 'mensaje', batchId: 'lote', provider: 'codex', tokens: 100 }]);
+  assert.equal(active.engine, 'claude-local');
+  assert.equal(active.agent, 'Revisión de ensayo');
+  assert.equal(done.status, 'completed');
+  assert.deepEqual(done.consumption, { tokens: 320, partial: false });
+  state.executionRecords['implementacion/b'].commit = 'version-pendiente';
+  state.batches[0].state = 'finished';
+  assert.equal(queueEntries(state).find(row => row.id === 'b').status, 'publishing');
+  state.batches[0].state = 'running';
+  state.batches[0].jobs.a.status = 'fallido';
+  state.activeExecutions[0] = { id: 'a', mode: 'implementacion', provider: 'codex' };
+  const [repair] = queueEntries(state);
+  assert.equal(repair.status, 'running');
+  assert.equal(repair.engine, 'codex');
+  assert.equal(repair.agent, undefined);
+  const historical = queueEntries({ ...state, batches: [] }, [
+    { id: 'sin-lote', text: 'Encargo histórico', state: 'answer', taskIds: ['b'], provider: 'codex' },
+    { id: 'cero-antiguo', text: 'Consulta antigua', state: 'answer', tokens: 0 },
+    { id: 'cero-verificado', text: 'Consulta nueva', state: 'answer', tokens: 0, consumption: { tokens: 0, partial: false } },
+  ]);
+  assert.equal(historical.find(row => row.id === 'sin-lote').engine, 'claude-local');
+  assert.equal(historical.find(row => row.id === 'sin-lote').agent, 'Agente histórico');
+  assert.deepEqual(historical.find(row => row.id === 'sin-lote').consumption, { tokens: 320, partial: false });
+  assert.equal(historical.find(row => row.id === 'cero-antiguo').consumption, undefined);
+  assert.deepEqual(historical.find(row => row.id === 'cero-verificado').consumption, { tokens: 0, partial: false });
+  assert.equal(executionUsage({ limits: { usedPercent: 70 }, usage: { total_tokens: 0 }, quality: { reviewed: true } }), null);
+  assert.equal(executionUsage({ usage: { total_tokens: 0, calls: 1 } }), null);
+  assert.deepEqual(executionUsage({ usage: { total_tokens: 0, calls: 1, partial: false } }), { tokens: 0, partial: false });
+  const weekly = { window: 'weekly', percent: 0.4 };
+  assert.deepEqual(executionUsage(combinedUsage({ executionQuota: weekly }, {}, false)), { quotas: [weekly] });
+  assert.deepEqual(executionUsage(combinedUsage({ tokens: 10 }, {}, false)), { tokens: 10, partial: true });
+});
+
+test('el historial conserva los fallos antiguos con su tarjeta y consumo sin duplicar el recibo', async () => {
+  const { queueEntries } = await import('../scripts/educame-dashboard/queue-view.js');
+  const batch = (id, jobs, mode = 'real') => ({ id, mode, state: 'finished', engine: 'codex', jobs,
+    tasks: Object.keys(jobs).map(task => ({ id: task, encargo: task })) });
+  const recent = Array.from({ length: 12 }, (_, index) => batch('reciente-' + index, { ['tarea-' + index]: { status: 'borrador' } }));
+  const old = batch('antiguo', { hecho: { status: 'borrador', consumption: { tokens: 7, partial: false } } });
+  const failed = batch('antiguo-fallido', { roto: { status: 'fallido' } });
+  const state = { board: {}, history: [], batches: [...recent, old, failed] };
+  const rows = queueEntries(state, [{ id: 'recibo', batchId: failed.id, text: 'Recibo antiguo', state: 'error', reply: 'No terminó' }]);
+  assert.deepEqual(rows.find(row => row.id === 'hecho').consumption, { tokens: 7, partial: false });
+  assert.equal(rows.find(row => row.id === 'roto').status, 'attention');
+  assert.equal(rows.filter(row => row.id === 'recibo').length, 0);
 });

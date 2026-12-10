@@ -14,7 +14,7 @@ for(const [name,engine,viewport] of [['Chromium',chromium,{width:1440,height:100
   const server=await createDashboard({directory,apiKey:'',codex:{status:async()=>({ready:true}),models:async()=>{if(catalogueOffline)throw Error('Catálogo temporalmente no disponible');return[{id:'ensayo',label:'Modelo de ensayo',recommended:true}];},
    coordinate:async input=>{calls++;if(calls===1)return{plan:{action:'clarify',reply:'¿En qué app quieres la sección?',tasks:[]}};
     assert.match(input.text,/Software interesante/);assert.match(input.text,/LA TERRAZA/);await gate;
-    return{plan:{action:'answer',reply:'Aclaración recibida sin duplicados.',tasks:[]}};}}});
+    return{plan:{action:'answer',reply:'Aclaración recibida sin duplicados.',tasks:[]},tokens:32};}}});
   server.listen(0,'127.0.0.1');await once(server,'listening');
   let browser;
   t.after(async()=>{
@@ -42,7 +42,20 @@ for(const [name,engine,viewport] of [['Chromium',chromium,{width:1440,height:100
    page.getByRole('button',{name:'Enviar respuesta',exact:true}).click(),
   ]);
   assert.equal(ids.length,2);assert.equal(ids[0],ids[1]);
+  const codexChip = page.locator('#codex-quota-chip');
+  await codexChip.getByText('Trabajando', { exact: true }).waitFor();
+  assert.equal(await codexChip.getAttribute('data-activity'), 'working');
+  await page.locator('#claude-code-header-status').getByText('Disponible', { exact: true }).waitFor();
+  await page.route('**/api/panel', route => route.fulfill({
+    status: 503, json: { error: 'Panel temporalmente no disponible' },
+  }), { times: 1 });
+  await page.getByText('Panel temporalmente no disponible', { exact: true }).waitFor();
   release();await page.getByText('Aclaración recibida sin duplicados.',{exact:true}).waitFor();
+  await codexChip.getByText('Disponible', { exact: true }).waitFor();
+  assert.equal(await codexChip.getAttribute('data-activity'), 'available');
+  await page.getByText('Consumo · 32 tokens', { exact: true }).waitFor();
+  await page.reload();
+  await page.getByText('Consumo · 32 tokens', { exact: true }).waitFor();
   assert.equal(calls,2);assert.equal(await page.locator('#chat-messages .order-card').count(),1);
   assert.equal(await page.locator('#chat-messages .order-status').textContent(),'Completado');
   assert.equal(await page.locator('#chat-messages h3').textContent(),'Añade Software interesante');

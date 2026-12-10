@@ -75,8 +75,10 @@ export function createClaudeLocal({ root, store, executable = () => localExecuta
     }
     const limits = events.findLast(event => event.type === 'rate_limit_event')?.rate_limit_info?.unifiedWindows;
     const final = events.findLast(event => event.type === 'result');
-    const usage = final?.usage && { ...final.usage, total_tokens: (final.usage.input_tokens || 0) +
-      (final.usage.output_tokens || 0) + (final.usage.cache_read_input_tokens || 0) + (final.usage.cache_creation_input_tokens || 0) };
+    const counts = final?.usage;
+    const tokens = [counts?.input_tokens, counts?.output_tokens, counts?.cache_read_input_tokens ?? 0, counts?.cache_creation_input_tokens ?? 0];
+    const usage = tokens.every(value => Number.isSafeInteger(value) && value >= 0)
+      ? { ...counts, total_tokens: tokens.reduce((sum, value) => sum + value, 0) } : undefined;
     if (store && final) store.transaction(() => {
       const previous = store.operation('claude-local-usage') || { tokens: 0, calls: 0 };
       store.writeOperation('claude-local-usage', { tokens: previous.tokens + (usage?.total_tokens || 0), calls: previous.calls + 1,
@@ -98,7 +100,8 @@ export function createClaudeLocal({ root, store, executable = () => localExecuta
       if (delivered) return { ...delivered, checks: [...checks, ...delivered.checks] };
     }
     if (result.code !== 0 || result.error || final?.is_error || !final?.structured_output) {
-      throw new Error(result.error || 'Claude no completó la entrega estructurada. La copia se conserva para continuar.');
+      throw Object.assign(new Error(result.error || 'Claude no completó la entrega estructurada. La copia se conserva para continuar.'),
+        { usage, responseId: final?.session_id });
     }
     return { value: final.structured_output, usage, responseId: final.session_id, checks };
   }
@@ -119,7 +122,7 @@ export function createClaudeLocal({ root, store, executable = () => localExecuta
         prompt: instructions + '\nTrabaja en esta copia aislada. Las rutas editables son ' + JSON.stringify(allowed || []) +
           '. Conserva los datos privados. La cola hace commits, GitHub y despliegues. En Windows ejecuta npm.cmd test o node --test con los archivos pertinentes. Si no existen guías en esta copia de ensayo, usa los criterios incluidos en el encargo. Entrega el resultado estructurado.\n' + JSON.stringify(input) });
       return { draft: parseDraft(JSON.stringify(result.value)), usage: result.usage, responseId: result.responseId, checks: result.checks };
-    } catch (error) { return { error: error.message, uncertain: Boolean(allowed) }; }
+    } catch (error) { return { error: error.message, uncertain: Boolean(allowed), usage: error.usage, responseId: error.responseId }; }
   }
   return { status, models, ask, coordinate: ask, generate, implement: generate };
 }

@@ -95,10 +95,22 @@ function badge(status) {
   return element('span', `badge ${color}`, label);
 }
 
+let pageReads = new AbortController();
+window.addEventListener('pagehide', () => {
+  clearTimeout(poll);
+  pageReads.abort();
+});
+window.addEventListener('pageshow', event => {
+  if (!event.persisted) return;
+  pageReads = new AbortController();
+  refresh().catch(error => feedback(error.message, true));
+});
+
 async function api(path, method = 'GET', payload) {
   const response = await fetch(path, {
     method, headers: payload ? { 'Content-Type': 'application/json' } : undefined,
     body: payload ? JSON.stringify(payload) : undefined,
+    signal: method === 'GET' ? pageReads.signal : undefined,
   });
   const result = await response.json();
   if (!response.ok) throw Object.assign(new Error(result.error), { status: response.status });
@@ -301,11 +313,21 @@ function render() {
   apiStatus.textContent = !codex ? 'Comprobando Codex' : codex.ready ? 'Codex conectado' : 'Conectar Codex ↗';
   apiStatus.classList.toggle('ready', Boolean(codex?.ready));
   apiStatus.hidden = Boolean(codex?.ready);
+  const activeProviders = new Set([state.chatProvider, ...(state.activeExecutions || []).map(item => item.provider)]);
+  for (const [id, providers] of [['codex-quota-chip', ['codex']], ['claude-code-header-status', ['claude-local', 'claude']]]) {
+    const chip = document.getElementById(id);
+    const working = providers.some(provider => activeProviders.has(provider));
+    const ready = id === 'codex-quota-chip' ? codex?.ready : chip.classList.contains('ready');
+    chip.dataset.activity = working ? 'working' : ready ? 'available' : 'unavailable';
+    const label = chip.querySelector('.engine-status');
+    const activity = working ? ' Trabajando' : ready ? ' Disponible' : '';
+    if (label.textContent !== activity) label.textContent = activity;
+  }
   document.querySelector('#run-status').textContent = running ? 'Los agentes están trabajando. Puedes añadir encargos para después.'
     : paused ? 'Un trabajo necesita atención. Puedes retomarlo o enviar otros encargos.'
       : tasks.length ? 'Pulsa Empezar cola para ejecutar los encargos preparados.' : 'Prepara un encargo para empezar.';
   document.querySelector('[data-resume-batch]').hidden = !paused;
-  const runs = (state.batches || []).map(run => {
+  const runs = (state.batches || []).slice(0, 12).map(run => {
     const detail = element('details', 'memory-detail');
     const kind = run.mode === 'implementacion' ? 'Implementación' : run.mode === 'prueba' ? 'Simulación' : 'Borrador';
     const label = run.state === 'queued' ? 'En espera' : run.state === 'running' ? 'En curso' : run.state === 'paused' ? 'Interrumpido' : 'Finalizado';
@@ -350,17 +372,26 @@ function render() {
 }
 
 async function refresh() {
-  const next = await api('/api/panel');
-  if (state && state.board.revision > next.board.revision) {
-    next.board = state.board;
-    next.agentEditor = state.agentEditor;
+  const reads = pageReads;
+  try {
+    const next = await api('/api/panel');
+    if (reads.signal.aborted) return;
+    if (state && state.board.revision > next.board.revision) {
+      next.board = state.board;
+      next.agentEditor = state.agentEditor;
+    }
+    state = next;
+    deploymentStatus?.update();
+    render();
+    window.dispatchEvent(new Event('terrace-panel-state'));
+  } catch (error) {
+    if (!reads.signal.aborted) throw error;
+  } finally {
+    if (!reads.signal.aborted) {
+      clearTimeout(poll);
+      poll = setTimeout(() => refresh().catch(error => feedback(error.message, true)), 1500);
+    }
   }
-  state = next;
-  deploymentStatus?.update();
-  render();
-  window.dispatchEvent(new Event('terrace-panel-state'));
-  clearTimeout(poll);
-  poll = setTimeout(() => refresh().catch(error => feedback(error.message, true)), 1500);
 }
 
 async function saveBoard(changes) {
