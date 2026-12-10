@@ -56,10 +56,12 @@ export function createChat({ store, codex, providers, runner, implementation, re
         (row.batchId && row.taskIds && ['error', 'proposal'].includes(row.state))) || row.id === activeId) continue;
       if (row.batchId || row.mode === 'change') {
         const ids = row.taskIds || [row.taskId];
+        // Capture the batch before reading files: a last delivery can be saved
+        // while those reads are in flight, then mark the batch finished.
+        const batch = row.batchId && store.batch(row.batchId);
         const deliveries = (await Promise.all(ids.map(readDelivery))).filter(Boolean);
         const delivery = deliveries[0];
         if (row.taskIds) {
-          const batch = row.batchId && store.batch(row.batchId);
           const jobs = batch?.jobs || {};
           const proposals = deliveries.filter(item => item.implementation?.verified).map(item => ({
             taskId: item.id, app: item.app, commit: item.implementation.commit, files: item.implementation.files,

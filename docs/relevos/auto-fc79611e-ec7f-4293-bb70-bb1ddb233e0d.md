@@ -1,5 +1,9 @@
 # Relevo auto-fc79611e: pruebas de publicación de la entrega de HazloTú
 
+Estado: cerrado
+
+Cierre contrastado el 10/12/2026: [estado común y recibos](terraza-alineacion-2026-12-10.md). El contenido siguiente conserva el corte histórico; no es una orden de repetir estos encargos.
+
 ## Resultado
 
 La v2 de HazloTú rehecha con Claude Code se conserva sin cambios.

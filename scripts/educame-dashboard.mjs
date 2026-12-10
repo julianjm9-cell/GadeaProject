@@ -679,13 +679,14 @@ export async function createDashboard({
         }
         const { revision } = await changes.integrated(delivery.implementation.commit);
         const completion = { revision, commit: delivery.implementation.commit, sourceTaskId: delivery.id,
-          summary: delivery.draft?.resumen || 'Entrega comprobada e integrada en GitHub.' };
+          summary: 'Entrega verificada e integrada en GitHub. Se conserva el historial del intento anterior.' };
         store.transaction(() => {
           const batch = store.batch(target.batch.id);
           if (batch.state !== 'finished') throw new PanelError(409, 'El encargo ha vuelto a trabajar.');
           batch.jobs[taskId] = { ...batch.jobs[taskId], externalCompletion: completion };
           store.update(batch);
         });
+        autopilot?.answered(taskId);
         return json(200, completion);
       }
       if (request.method === 'POST' && path === '/api/encargos/verificar-publicacion') {

@@ -466,6 +466,11 @@ for (const [name, engine, viewport] of [
     await page.getByRole('button', { name: 'Mostrar nombre del entorno', exact: true }).waitFor();
     assert.equal(await page.title(), 'Cuadro de mando · Educame');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    await page.locator('#home-app').evaluate(select => {
+      select.add(new Option('Aplicación de demostración con un nombre largo para comprobar el ajuste móvil', 'ancho-ensayo'));
+      select.value = 'ancho-ensayo';
+    });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'el selector de Inicio se ajusta incluso con nombres largos');
     await toggle.focus();
     await page.keyboard.press('Enter');
     assert.equal(await page.title(), 'LA TERRAZA · Educame');

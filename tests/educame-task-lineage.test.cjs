@@ -60,3 +60,21 @@ test('un ajuste fallido y una pregunta contestada no se convierten en éxito ni 
     { id: 'r', state: 'error', replyTo: 'q', text: 'Aclaración', reply: 'Falló la prueba' }]);
   assert.equal(rows.length, 1); assert.equal(rows[0].status, 'attention'); assert.equal(rows[0].title, 'Original');
 });
+
+test('una lectura concurrente al último resultado espera antes de ofrecer una propuesta parcial', async t => {
+  const { createChat } = await import('../scripts/educame-dashboard/chat.mjs');
+  let batch = { id: 'b', state: 'running', jobs: {} };
+  let rows = [{ id: 'message', state: 'working', batchId: 'b', taskIds: ['a', 'b'],
+    plan: { reply: 'Trabajando', tasks: [{ id: 'a' }, { id: 'b' }] } }];
+  let saved = false;
+  const store = { operation: () => rows, writeOperation: (_, value) => { rows = value; }, transaction: fn => fn(),
+    board: () => ({}), batch: () => structuredClone(batch) };
+  const chat = createChat({ store, assertIdle() {}, readDelivery: async id => {
+    if (id === 'b' && !saved) { saved = true; batch.state = 'finished'; return null; }
+    return { id, implementation: { verified: true, commit: 'a'.repeat(40), files: [] } };
+  } });
+  t.after(async () => { chat.close(); await chat.wait(); });
+  assert.equal((await chat.read()).messages[0].state, 'working');
+  const next = (await chat.read()).messages[0];
+  assert.equal(next.state, 'proposal'); assert.equal(next.proposals.length, 2);
+});

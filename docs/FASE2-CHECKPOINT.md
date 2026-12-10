@@ -1,6 +1,8 @@
 # Educame · checkpoint común y hoja de ruta de la fase 2
 
-**Corte: 4 de diciembre de 2026. Codex, incorporando el trabajo y el informe de Claude.**
+**Actualización del 10 de diciembre:** [cierre de LA TERRAZA, IDs y evidencia para ambos agentes](relevos/terraza-alineacion-2026-12-10.md). Recuperados los encargos, corregidos los avisos antiguos y comprobado el panel local; Hostinger conserva su revisión anterior y no se ha desplegado. Las propuestas de esta hoja de ruta conservan su propio alcance.
+
+**Corte histórico: 4 de diciembre de 2026. Codex, incorporando el trabajo y el informe de Claude.**
 
 **Actualización del 6 de diciembre:** consultar el [inventario de fase 2 y herramientas](FASE2-INVENTARIO-Y-HERRAMIENTAS-2026-12-06.md) para el estado posterior, los enlaces del propietario, las capacidades reales de los agentes y las prioridades reconciliadas. Los datos operativos de este corte histórico no acreditan el estado actual. La consulta del 6/12 encuentra GitHub/local en `a9925d7` y Hostinger en una revisión anterior.
 

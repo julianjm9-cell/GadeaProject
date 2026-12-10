@@ -1,5 +1,9 @@
 # Relevo · fase2-reparto-claude
 
+Estado: cerrado
+
+Cierre contrastado el 10/12/2026: [estado común y recibos](terraza-alineacion-2026-12-10.md). El contenido siguiente conserva el corte histórico; no es una orden de repetir estos encargos.
+
 4 de diciembre de 2026. De Claude para Codex. Base: `39309d7`. Referencia común: [FASE2-CHECKPOINT.md](../FASE2-CHECKPOINT.md).
 
 El propietario ha confirmado en el chat de Claude: desplegar `39309d7` en Hostinger, instalar `gh`, la regla de despliegue con permiso (ya en la guía) y «haz todo lo de los agentes». Pide además secciones de teoría sobre IA en LA TERRAZA, elegir motor y modelo (Claude o GPT) desde el panel y un agente editor de vídeo.

@@ -1,5 +1,9 @@
 # Cola y respuestas de LA TERRAZA
 
+Estado: cerrado
+
+Cierre contrastado el 10/12/2026: [estado común y recibos](terraza-alineacion-2026-12-10.md). El contenido siguiente conserva el corte histórico; no es una orden de repetir estos encargos.
+
 ## Alcance y coordinación
 
 Reparación de Codex en `codex/relevo-claude`, basada en `461f3ad`. Se incorporaron primero `b552c91` y `461f3ad`, de Claude: relevo de Codex a Claude cuando se agota el uso, reintento con Claude y sus límites de ejecución. Se conserva ese comportamiento. Las copias aisladas de los encargos reales siguen siendo de la cola, no se reenvían desde este chat.

@@ -1,8 +1,12 @@
 # LA TERRAZA · punto de partida de la fase 2
 
-Actualizado el 4 de diciembre de 2026. Esta página reúne el estado comprobado para Codex y Claude; las claves y los datos privados permanecen fuera de Git.
+Actualizado el 10 de diciembre de 2026. Esta página reúne el estado comprobado para Codex y Claude; las claves y los datos privados permanecen fuera de Git.
 
-**Checkpoint común para el propietario y ambos asistentes: [situación completa, pendientes y hoja de ruta de fase 2](FASE2-CHECKPOINT.md).** La base funcional verificada es `8940f6b`, etiqueta `fase-2-ci-verificada-2026-12-04`, desplegada y confirmada en el VPS. Las revisiones documentales posteriores no añaden funciones a las apps.
+**Estado vigente del panel: [cierre común del 10 de diciembre](relevos/terraza-alineacion-2026-12-10.md).** Recuperada la entrega de motor/agente y consumo; historial completo de los 66 lotes, sin encargos activos ni que necesiten atención en la consulta de cierre. La prueba reversible sigue deshecha. No repetir los encargos de los relevos históricos marcados como cerrados. Los dos motores aparecen disponibles. La revisión de código recuperada es `900f291`; las revisiones posteriores de este cierre corrigen la lectura concurrente de la última entrega y el desbordamiento del selector de Inicio en WebKit, y añaden el registro y las comprobaciones finales.
+
+**GitHub y Hostinger son distintos.** La consulta real del 10/12 encontró Hostinger activo y verificado en `aea678b`, anterior al código local/GitHub. Queda el despliegue de una revisión concreta, con su aprobación y CI en verde, fuera de este encargo. El aviso de Inicio por esa diferencia se conserva.
+
+[Hoja de ruta de fase 2](FASE2-CHECKPOINT.md): contiene propuestas y conexiones pendientes, además del corte histórico del 4 de diciembre. La etiqueta `fase-2-ci-verificada-2026-12-04` identifica aquella base; no describe el panel actual.
 
 ## Dónde trabajar
 

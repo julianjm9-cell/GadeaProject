@@ -1,5 +1,9 @@
 # Pendientes de fase 2 en LA TERRAZA
 
+Estado: cerrado
+
+Cierre contrastado el 10/12/2026: [estado común y recibos](terraza-alineacion-2026-12-10.md). El contenido siguiente conserva el corte histórico; no es una orden de repetir estos encargos.
+
 6 de diciembre de 2026 · Codex. Base `7e199a5`.
 
 El propietario pide reunir el informe en una sección nueva para acumular ideas. Se añade `#pendientes`: 25 líneas iniciales organizadas por bloques, consulta completa del informe por desplegables, formulario de alta/edición, búsqueda y estados pendiente/para después/completado. No envía trabajos a la cola.

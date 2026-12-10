@@ -1,5 +1,9 @@
 # Verificación · dots-fase2-01
 
+Estado: cerrado
+
+Cierre contrastado el 10/12/2026: [estado común y recibos](terraza-alineacion-2026-12-10.md). El contenido siguiente conserva el corte histórico; no es una orden de repetir estos encargos.
+
 4 de diciembre de 2026. Evidencia de Codex para el propietario, Dots y Claude. Continúa [la conexión de Dots](../dots-terraza.md) y el [reparto de Claude](fase2-reparto-claude.md).
 
 ## Prueba real cerrada

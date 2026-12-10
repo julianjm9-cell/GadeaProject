@@ -1,7 +1,7 @@
 // Bitácora común de Claude y Codex: `npm run bitacora` (o `node scripts/bitacora.mjs 40`).
 // Lee el historial de Git y muestra quién hizo cada cambio, qué zona tocó y qué relevos siguen abiertos.
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -26,6 +26,12 @@ export function areaOf(files) {
   return [...areas].slice(0, 4).join(', ');
 }
 
+export function isOpenHandoff(name, names, content = '') {
+  return !/-(respuesta|cierre)\.md$/.test(name) &&
+    !names.includes(name.replace(/\.md$/, '-cierre.md')) &&
+    !/^Estado:\s*cerrado\s*$/im.test(content);
+}
+
 function main() {
   const limit = Math.min(200, Number(process.argv[2]) || 25);
   const log = git('log', '-' + limit, '--name-only', '--format=%x1e%h%x1f%ad%x1f%s%x1f%(trailers:only,unfold)%x1f', '--date=short');
@@ -45,8 +51,7 @@ function main() {
   const folder = new URL('../docs/relevos/', import.meta.url);
   if (existsSync(folder)) {
     const files = readdirSync(folder).filter(name => name.endsWith('.md'));
-    const open = files.filter(name => !/-(respuesta|cierre)\.md$/.test(name) &&
-      !files.includes(name.replace(/\.md$/, '-cierre.md')));
+    const open = files.filter(name => isOpenHandoff(name, files, readFileSync(new URL(name, folder), 'utf8')));
     console.log('\nRelevos abiertos: ' + (open.length ? open.join(', ') : 'ninguno'));
   }
   console.log('Estado y próximos bloques: docs/FASE2-PUNTO-PARTIDA.md');
