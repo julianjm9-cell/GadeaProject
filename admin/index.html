@@ -313,8 +313,8 @@
       <div class="app-form" style="max-width:580px">
         <p id="hazlotuAccessStatus" class="muted" aria-live="polite">Comprobando estado…</p>
         <form class="form-grid" onsubmit="saveHazlotuAccess(event)">
-          <div><label for="hazlotuPassword">Nueva contraseña</label><input id="hazlotuPassword" type="password" minlength="10" maxlength="72" autocomplete="new-password" required placeholder="Mínimo 10 caracteres"></div>
-          <div><label for="hazlotuPasswordConfirm">Repite la contraseña</label><input id="hazlotuPasswordConfirm" type="password" minlength="10" maxlength="72" autocomplete="new-password" required></div>
+          <div><label for="hazlotuPassword">Nueva contraseña</label><input id="hazlotuPassword" type="password" minlength="6" maxlength="72" autocomplete="new-password" required placeholder="Mínimo 6 caracteres"></div>
+          <div><label for="hazlotuPasswordConfirm">Repite la contraseña</label><input id="hazlotuPasswordConfirm" type="password" minlength="6" maxlength="72" autocomplete="new-password" required></div>
           <div class="form-actions"><button class="primary">Guardar contraseña</button></div>
         </form>
       </div>
@@ -409,7 +409,7 @@ async function loadHazlotuAppointments() {
   }
 }
 setInterval(() => { if (view === 'hazlotu') loadHazlotuAppointments(); }, 30000);
-async function saveHazlotuAccess(event){event.preventDefault();const password=$('hazlotuPassword').value;if(password!==$('hazlotuPasswordConfirm').value)return toast('Las contraseñas no coinciden.');try{hazlotuAccess=await api('/admin/hazlotu-access',{method:'POST',body:JSON.stringify({password})});$('hazlotuPassword').value='';$('hazlotuPasswordConfirm').value='';renderAll();toast('Contraseña de HazloTú actualizada.')}catch(e){toast(e.message)}}
+async function saveHazlotuAccess(event){event.preventDefault();const password=$('hazlotuPassword').value;if(password!==$('hazlotuPasswordConfirm').value)return toast('Las contraseñas no coinciden.');try{hazlotuAccess=await api('/admin/hazlotu-access',{method:'POST',body:JSON.stringify({password})});$('hazlotuPassword').value='';$('hazlotuPasswordConfirm').value='';await window.managedApps?.load();renderAll();toast('Contraseña de HazloTú actualizada.')}catch(e){toast(e.message)}}
 function metric(label,value){return `<div class="metric"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>`}
 const aiTestResults={};
 function accountForUser(user){return accounts.find(account=>account.id===user.id)||{...user,accesses:[]}}

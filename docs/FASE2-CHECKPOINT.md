@@ -2,6 +2,8 @@
 
 **Actualización del 10 de diciembre:** [cierre de LA TERRAZA, IDs y evidencia para ambos agentes](relevos/terraza-alineacion-2026-12-10.md). Recuperados los encargos, corregidos los avisos antiguos y comprobado el panel local. Después se desplegó `284fff6` con autorización del propietario y se confirmó la sincronización (recibo `6798d041-3080-4fdc-b71a-b8c65532bcc3`, etiqueta `hostinger-sincronizado-2026-12-10`). La [corrección del acceso de HazloTú](relevos/hazlotu-acceso-origen-2026-12-10.md) es posterior y conserva su propio despliegue. Las propuestas de esta hoja de ruta conservan su propio alcance.
 
+**HazloTú, contraseña única:** [cambio y comprobaciones](relevos/hazlotu-clave-unica-2026-12-10.md). El acceso y los editores administrativos comparten una clave; el despliegue y la configuración efectiva conservan su propio recibo.
+
 **Corte histórico: 4 de diciembre de 2026. Codex, incorporando el trabajo y el informe de Claude.**
 
 **Actualización del 6 de diciembre:** consultar el [inventario de fase 2 y herramientas](FASE2-INVENTARIO-Y-HERRAMIENTAS-2026-12-06.md) para el estado posterior, los enlaces del propietario, las capacidades reales de los agentes y las prioridades reconciliadas. Los datos operativos de este corte histórico no acreditan el estado actual. La consulta del 6/12 encuentra GitHub/local en `a9925d7` y Hostinger en una revisión anterior.

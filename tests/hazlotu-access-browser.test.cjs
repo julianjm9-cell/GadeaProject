@@ -10,7 +10,7 @@ const { chromium, webkit } = require('./browser-runtime.cjs');
 for (const [name, engine, viewport] of [
   ['Chromium', chromium, { width: 1440, height: 900 }],
   ['WebKit', webkit, { width: 375, height: 844 }],
-]) test(`HazloTú conserva el origen al entrar con contraseña en ${name}`, { timeout: 60000 }, async t => {
+]) test(`HazloTú entra con una sola contraseña y permite cambiarla en ${name}`, { timeout: 60000 }, async t => {
   const directory = await mkdtemp(join(tmpdir(), 'educame-hazlotu-access-'));
   const backend = spawn(process.env.PYTHON || 'python', ['tests/private-apps-browser-server.py'], {
     cwd: resolve(__dirname, '..'), windowsHide: true,
@@ -53,21 +53,11 @@ for (const [name, engine, viewport] of [
   browser = await engine.launch(name === 'Chromium' ? { channel: 'msedge' } : {});
   const page = await browser.newPage({ viewport, reducedMotion: 'reduce', hasTouch: name === 'WebKit' });
   await page.goto(base + '/hazlo-tu/v2');
+  await page.getByLabel('Contraseña de acceso').fill('incorrecta');
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click();
+  await page.getByRole('alert').getByText(/contraseña no es correcta/).waitFor();
   await page.getByLabel('Contraseña de acceso').fill('portal-demo-2026');
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
-  await page.locator('form[action="/hazlo-tu/unlock"]').waitFor();
-
-  // This is a real native form submission, including the browser's Origin header.
-  await page.getByLabel('Contraseña de acceso').fill('incorrecta');
-  const wrong = await Promise.all([
-    page.waitForResponse(r => r.url() === base + '/hazlo-tu/unlock'),
-    page.getByRole('button', { name: /Entrar/ }).click(),
-  ]).then(([response]) => response);
-  assert.equal(wrong.status(), 303, 'el origen real fue ' + wrong.request().headers().origin);
-  assert.equal(wrong.request().headers().origin, base);
-  await page.getByRole('alert').getByText(/Contraseña incorrecta/).waitFor();
-  await page.getByLabel('Contraseña de acceso').fill('hazlotu-demo-2026');
-  await page.getByRole('button', { name: /Entrar/ }).click();
   await page.locator('#appointment').waitFor();
   await page.reload();
   await page.locator('#appointment').waitFor();
@@ -81,6 +71,15 @@ for (const [name, engine, viewport] of [
       headers: { Origin: origin }, form: { password: 'hazlotu-demo-2026', version: '2' },
     })).status(), 403);
   }
+  assert.equal((await fetch(base + '/admin/hazlotu-access', { method: 'POST', headers,
+    body: JSON.stringify({ password: 'demo1234' }) })).status, 200);
+  await page.reload();
+  await page.getByLabel('Contraseña de acceso').fill('portal-demo-2026');
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click();
+  await page.getByRole('alert').getByText(/contraseña no es correcta/).waitFor();
+  await page.getByLabel('Contraseña de acceso').fill('demo1234');
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click();
+  await page.locator('#appointment').waitFor();
   if (process.env.EDUCAME_SCREENSHOT_DIR) {
     await mkdir(process.env.EDUCAME_SCREENSHOT_DIR, { recursive: true });
     await page.screenshot({ path: join(process.env.EDUCAME_SCREENSHOT_DIR, 'hazlotu-access-' + name + '.png') });

@@ -941,14 +941,17 @@ def test_hazlotu_access_is_admin_managed_and_rotation_revokes_cookies(client):
     assert response.json() == {"configured": True}
     assert "password" not in test_client.get("/admin/hazlotu-access", headers=headers).text
     with db_factory() as db:
-        assert db.get(AppSetting, "hazlotu_access_password_hash").value != "hazlotu-privado-2026"
-    assert "Contraseña de acceso" in test_client.get("/hazlo-tu").text
+        from app.services.app_registry import registry
+        assert db.get(AppSetting, "hazlotu_access_password_hash") is None
+        app = next(item for item in registry(db, include_secrets=True)["apps"] if item["id"] == "hazlotu")
+        assert app["access_password_hash"] != "hazlotu-privado-2026"
+    assert "Contraseña de acceso" in test_client.get("/hazlo-tu", headers={"Accept": "text/html"}).text
     wrong = test_client.post("/hazlo-tu/unlock", data={"password": "incorrecta"}, follow_redirects=False)
     assert wrong.status_code == 303
     assert "hazlotu_access" not in wrong.cookies
     right = test_client.post("/hazlo-tu/unlock", data={"password": "hazlotu-privado-2026"}, follow_redirects=False)
     assert right.status_code == 303
-    assert right.cookies.get("hazlotu_access")
+    assert right.cookies.get("educame_gate_hazlotu")
     assert "Tu idea, tu herramienta" in test_client.get("/hazlo-tu").text
     assert 'href="/hazlo-tu/v2"' in test_client.get("/hazlo-tu").text
     version_two = test_client.get("/hazlo-tu/v2")
@@ -959,11 +962,11 @@ def test_hazlotu_access_is_admin_managed_and_rotation_revokes_cookies(client):
     assert logo.status_code == 200
     assert logo.headers["content-type"].startswith("image/")
     assert test_client.post("/admin/hazlotu-access", json={"password": "nueva-clave-privada"}, headers=headers).status_code == 200
-    assert "Contraseña de acceso" in test_client.get("/hazlo-tu").text
+    assert "Contraseña de acceso" in test_client.get("/hazlo-tu", headers={"Accept": "text/html"}).text
     assert 'id="appointment"' not in test_client.get("/hazlo-tu/v2").text
 
 
-def test_hazlotu_managed_password_gate_preserves_native_form_origin(client, monkeypatch):
+def test_hazlotu_single_password_and_compatibility_form_preserve_origin(client, monkeypatch):
     test_client, db_factory = client
     monkeypatch.setattr(auth_api.get_settings(), "public_base_url", "http://testserver")
     seed_user(db_factory, role="superadmin", email="admin@example.com")
@@ -979,7 +982,8 @@ def test_hazlotu_managed_password_gate_preserves_native_form_origin(client, monk
         assert test_client.get(path, headers={"Accept": "text/html"}).headers["Referrer-Policy"] == "same-origin"
     assert test_client.post("/api/app-access/hazlotu/unlock", json={"password": "portal-demo-2026"}).status_code == 200
     gate = test_client.get("/hazlo-tu/v2")
-    assert 'action="/hazlo-tu/unlock"' in gate.text
+    assert 'id="appointment"' in gate.text
+    assert 'type="password"' not in gate.text
     assert gate.headers["Referrer-Policy"] == "same-origin"
     for origin in ("null", "https://otro.example"):
         denied = test_client.post("/hazlo-tu/unlock", headers={"Origin": origin},
@@ -987,12 +991,19 @@ def test_hazlotu_managed_password_gate_preserves_native_form_origin(client, monk
         assert denied.status_code == 403
         assert "hazlotu_access" not in denied.cookies
     unlocked = test_client.post("/hazlo-tu/unlock", headers={"Origin": "http://testserver"},
-                                 data={"password": "hazlotu-demo-2026", "version": "2"}, follow_redirects=False)
+                                 data={"password": "portal-demo-2026", "version": "2"}, follow_redirects=False)
     assert unlocked.status_code == 303
     assert unlocked.headers["location"] == "/hazlo-tu/v2"
-    assert unlocked.cookies.get("hazlotu_access")
+    assert unlocked.cookies.get("educame_gate_hazlotu")
     assert 'id="appointment"' in test_client.get("/hazlo-tu/v2").text
     assert test_client.get("/admin/hazlotu-access", headers=headers).headers["Referrer-Policy"] == "no-referrer"
+    # Both administration editors rotate the single catalogue password.
+    assert test_client.post("/admin/hazlotu-access", headers=headers, json={"password": "demo1234"}).status_code == 200
+    assert test_client.get("/hazlo-tu/v2", headers={"Accept": "text/html"}).status_code == 401
+    assert test_client.post("/api/app-access/hazlotu/unlock", json={"password": "portal-demo-2026"}).status_code == 403
+    assert test_client.post("/api/app-access/hazlotu/unlock", json={"password": "demo1234"}).status_code == 200
+    assert 'id="appointment"' in test_client.get("/hazlo-tu/v2").text
+
 
 
 def test_hazlotu_appointments_require_access_and_persist_without_duplicates(client):
@@ -1720,3 +1731,21 @@ def test_retired_products_are_hidden(client, monkeypatch):
         assert app_availability.is_app_paused(db, "UNIVERSIDAD_ADULTOS") is True
         assert app_availability.is_app_paused(db, "OCR_FACTURAS") is True
         assert app_availability.is_app_paused(db, "ESO_ADULTOS") is False
+
+
+def test_hazlotu_legacy_password_is_adopted_without_public_access(client):
+    from app.services.app_registry import registry, save_app
+    from app.security.passwords import hash_password
+    test_client, db_factory = client
+    with db_factory() as db:
+        db.add(AppSetting(key="hazlotu_access_password_hash", value=hash_password("legacy-demo-2026")))
+        db.commit()
+    assert test_client.get("/hazlo-tu/v2", headers={"Accept": "text/html"}).status_code == 401
+    assert test_client.post("/api/app-access/hazlotu/unlock", json={"password": "legacy-demo-2026"}).status_code == 200
+    assert 'id="appointment"' in test_client.get("/hazlo-tu/v2").text
+    with db_factory() as db:
+        current = registry(db)
+        save_app(db, {"id": "hazlotu", "state": "privada", "revision": current["revision"]})
+        db.commit()
+        assert db.get(AppSetting, "hazlotu_access_password_hash") is None
+    assert 'id="appointment"' in test_client.get("/hazlo-tu/v2").text

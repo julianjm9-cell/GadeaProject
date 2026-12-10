@@ -14,6 +14,7 @@ from app.services import gadeos
 from app.security.passwords import hash_password
 
 REGISTRY_KEY = "managed_app_registry:v1"
+HAZLOTU_LEGACY_PASSWORD_KEY = "hazlotu_access_password_hash"
 DEFAULTS = [
     {"id": "profesor", "name": "Profesor Particular", "product": "PROFESOR_PARTICULAR", "path": "/profesor-particular", "landing": "/profesor", "prefixes": ["/profesor", "/api/profesor/", "/auth/profesor/"]},
     {"id": "eso", "name": "ESO Adultos", "product": "ESO_ADULTOS", "path": "/eso-adultos", "landing": "/e25", "prefixes": ["/eso-adultos", "/e25", "/auth/eso/"]},
@@ -35,6 +36,12 @@ def registry(db: Session, *, include_secrets=False) -> dict:
     apps = [{"state": "publica", "template": "existing", **app, **overrides.pop(app["id"], {})} for app in DEFAULTS]
     apps.extend(overrides.values())
     for app in apps:
+        # Older installations used a separate HazloTú password. Adopt it until
+        # the first catalogue update, without ever reopening the private page.
+        if app["id"] == "hazlotu" and not app.get("access_password_hash"):
+            legacy = db.get(AppSetting, HAZLOTU_LEGACY_PASSWORD_KEY)
+            if legacy and legacy.value:
+                app.update(state="privada", access_password_hash=legacy.value)
         if app["id"] == "gadeos":
             app["path"] = gadeos.PUBLIC_PATH
         app["visibility"] = app["state"]
@@ -123,6 +130,11 @@ def save_app(db: Session, payload: dict, *, create: bool = False) -> dict:
         else:
             db.add(AppSetting(key="app_paused:" + app["product"], value="1" if state == "pausada" else "0"))
     db.flush()
+    if app_id == "hazlotu" and app.get("access_password_hash"):
+        legacy = db.get(AppSetting, HAZLOTU_LEGACY_PASSWORD_KEY)
+        if legacy:
+            db.delete(legacy)
+            db.flush()
     return app
 
 
@@ -158,6 +170,9 @@ def require_product_password(request, db, product):
 def enforce_managed_access(request: Request, db: Session = Depends(get_db)):
     """Global route dependency: changing a label never grants private access."""
     path = request.url.path
+    # Compatibility form exchanges the same password for the same gate cookie.
+    if path == "/hazlo-tu/unlock":
+        return
     if not path.startswith(("/admin", "/api/app-access/", "/auth/")):
         candidate = known_app_for_path(path)
         app_id = candidate["id"] if candidate else None

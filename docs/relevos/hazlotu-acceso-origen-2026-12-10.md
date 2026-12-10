@@ -1,6 +1,6 @@
 # HazloTú: error «Origen no permitido» al entrar
 
-Estado: pendiente de despliegue
+Estado: cerrado
 
 Base: `284fff6`, desplegada en Hostinger mediante el recibo `6798d041-3080-4fdc-b71a-b8c65532bcc3`. El propietario comunica el error de `/hazlo-tu/unlock` con una captura y pide corregirlo.
 
@@ -25,3 +25,5 @@ Solo las respuestas privadas de `/hazlo-tu` y `/hazlo-tu/v2` usan `Referrer-Poli
 ## Publicación
 
 La corrección se prepara y sube con su CI. El despliegue conserva la aprobación para su revisión concreta, según la guía. El permiso anterior correspondía a `284fff6`; ese despliegue sí terminó sincronizado. Este relevo no da por reparada la página pública antes de desplegar la corrección.
+
+Desplegado `f4c037e` con CI verde y autorización explícita: recibo `1c38db2a-e738-44bf-9f66-68615fca7afa`, etiqueta `hazlotu-acceso-publicado-2026-12-10`. Local, GitHub y revisión pública/verificada coincidieron; Chromium y WebKit enviaron el origen correcto. El encargo posterior de contraseña única tiene su propio relevo.

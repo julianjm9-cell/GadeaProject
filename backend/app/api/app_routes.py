@@ -3,7 +3,6 @@ from app.services.ai_config import app_ai_override
 
 import base64
 import hashlib
-import hmac
 import json
 import logging
 import os
@@ -30,7 +29,6 @@ from app.models import AppSetting, ClientState, Conversation, Document, License,
 from app.services import profesor_state_history as state_history
 from app.services import profesor_entitlements as entitlements
 from app.security.sessions import authenticated_session
-from app.security.passwords import verify_password
 from app.services.ai_config import (
     DIPLOMATOR_POINT_MODELS,
     GEMINI_CHAT_DEFAULT,
@@ -635,30 +633,6 @@ def teacher_board_terms_page():
     return marketing_file("profesor-condiciones.html", "text/html")
 
 
-HAZLOTU_PASSWORD_KEY = "hazlotu_access_password_hash"
-HAZLOTU_COOKIE = "hazlotu_access"
-HAZLOTU_ACCESS_SECONDS = 60 * 60 * 12
-
-
-def hazlotu_access_token(password_hash: str, issued: int) -> str:
-    fingerprint = hashlib.sha256(password_hash.encode()).hexdigest()[:16]
-    payload = f"{issued}.{fingerprint}"
-    signature = hmac.new(get_settings().jwt_secret.encode(), payload.encode(), hashlib.sha256).hexdigest()
-    return f"{payload}.{signature}"
-
-
-def hazlotu_access_valid(token: str, password_hash: str) -> bool:
-    try:
-        issued_text, fingerprint, signature = token.split(".")
-        issued = int(issued_text)
-    except (ValueError, TypeError):
-        return False
-    if issued > time.time() or time.time() - issued > HAZLOTU_ACCESS_SECONDS:
-        return False
-    expected = hazlotu_access_token(password_hash, issued)
-    return hmac.compare_digest(token, expected)
-
-
 def hazlotu_gate(error: bool = False, configured: bool = True, version: str = "1") -> HTMLResponse:
     message = '<p class="error" role="alert">Contraseña incorrecta. Inténtalo de nuevo.</p>' if error else ""
     form = ('<form action="/hazlo-tu/unlock" method="post"><label for="password">Contraseña de acceso</label>'
@@ -677,10 +651,11 @@ def hazlatu_public_page(request: Request, db: Session = Depends(get_db)):
     if request.url.path not in {"/hazlo-tu", "/hazlo-tu/v2"}:
         return RedirectResponse("/hazlo-tu", status_code=308)
     require_app_available(db, "HAZLOTU")
-    password_hash = setting_value(db, HAZLOTU_PASSWORD_KEY)
+    from app.services.app_registry import registry
+    app = next(item for item in registry(db, include_secrets=True)["apps"] if item["id"] == "hazlotu")
     version_two = request.url.path == "/hazlo-tu/v2"
-    if not password_hash or not hazlotu_access_valid(request.cookies.get(HAZLOTU_COOKIE, ""), password_hash):
-        return hazlotu_gate(request.query_params.get("error") == "1", bool(password_hash), "2" if version_two else "1")
+    if not app.get("access_password_hash"):
+        return hazlotu_gate(configured=False, version="2" if version_two else "1")
     if version_two:
         first, last = appointment_window()
         template = (STATIC_DIR / "hazlotu-v2.html").read_text(encoding="utf-8")
@@ -702,19 +677,25 @@ async def hazlotu_unlock(request: Request, db: Session = Depends(get_db)):
     fields = parse_qs(body.decode("utf-8", errors="replace"))
     password = fields.get("password", [""])[0]
     target = "/hazlo-tu/v2" if fields.get("version") == ["2"] else "/hazlo-tu"
-    password_hash = setting_value(db, HAZLOTU_PASSWORD_KEY)
-    if not password_hash or not verify_password(password, password_hash):
-        return RedirectResponse(f"{target}?error=1", status_code=303, headers={"Cache-Control": "no-store"})
+    from app.api.app_access import AccessPassword, unlock
     response = RedirectResponse(target, status_code=303, headers={"Cache-Control": "no-store"})
-    response.set_cookie(HAZLOTU_COOKIE, hazlotu_access_token(password_hash, int(time.time())), max_age=HAZLOTU_ACCESS_SECONDS, secure=get_settings().cookie_secure, httponly=True, samesite="lax", path="/hazlo-tu")
+    if len(password) > 72:
+        return RedirectResponse(f"{target}?error=1", status_code=303)
+    try:
+        unlock("hazlotu", AccessPassword(password=password), request, response, db)
+    except HTTPException as error:
+        if error.status_code != 403:
+            raise
+        return RedirectResponse(f"{target}?error=1", status_code=303, headers={"Cache-Control": "no-store"})
     return response
 
 
 @router.post("/hazlo-tu/citas", status_code=202)
 def request_hazlotu_appointment(payload: AppointmentRequest, request: Request, db: Session = Depends(get_db)):
     require_app_available(db, "HAZLOTU")
-    password_hash = setting_value(db, HAZLOTU_PASSWORD_KEY)
-    if not password_hash or not hazlotu_access_valid(request.cookies.get(HAZLOTU_COOKIE, ""), password_hash):
+    from app.services.app_registry import registry
+    app = next(item for item in registry(db, include_secrets=True)["apps"] if item["id"] == "hazlotu")
+    if not app.get("access_password_hash"):
         raise HTTPException(401, "Vuelve a entrar en HazloTú para enviar la solicitud.")
     if request.headers.get("content-type", "").split(";")[0].strip().lower() != "application/json":
         raise HTTPException(415, "Envía la solicitud desde el calendario.")
