@@ -27,6 +27,7 @@ for(const [name,engine,viewport] of [['Chromium',chromium,{width:1440,height:100
   });
   browser=await engine.launch(name==='Chromium'?{channel:'msedge'}:{});
   const page=await browser.newPage({viewport,reducedMotion:'reduce',isMobile:name==='WebKit',hasTouch:name==='WebKit'}),base='http://127.0.0.1:'+server.address().port;
+  await page.route('**/api/claude-code/estado',route=>route.fulfill({json:{ready:true,message:'Claude ficticio disponible'}}));
   await page.goto(base+'/#chat');await page.waitForFunction(()=>!document.querySelector('#chat-form [type=submit]').disabled);
   await page.getByLabel('¿Qué quieres hacer?').fill('Añade Software interesante');await page.getByRole('button',{name:'Añadir a la cola',exact:true}).click();
   await page.getByRole('button',{name:'Responder',exact:true}).waitFor();catalogueOffline=true;

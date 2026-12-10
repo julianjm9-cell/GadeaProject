@@ -33,6 +33,8 @@ Pendientes contiene propuestas de evolución y conexiones que requieren cuentas 
 - Reconciliación real: HTTP 200 para `auto-3ca0ad74-d97d-4f53-8b2f-d581c9d8fffb`, fuente `auto-c678d3d2-2aba-47d1-a3ad-e695bc5b0877`, commit `126f957`, confirmado en main `900f291`. No se reenvió el encargo al modelo. El error y todas las copias se conservan.
 - Cola real observada tras reconciliar: 35 completados, 1 deshecho, 3 retirados; cero en cola, en curso o que necesiten atención. Inicio conserva únicamente el aviso de Hostinger anterior.
 - La primera CI Linux [48616946440](https://github.com/julianjm9-cell/GadeaProject/actions/runs/48616946440) aprobó unitarias y backend/seguridad, pero detectó desbordamiento de Inicio en WebKit al cambiar el nombre del entorno. Se reprodujo con una opción larga del selector nativo, que propagaba ancho aunque el control se viera recortado. Se contiene ese desbordamiento dejando espacio al foco; el caso ampliado pasa en Chromium y WebKit. Consultar la CI de la revisión final antes de desplegar.
+- La CI de `ae71837` aprobó el caso móvil corregido, unitarias y backend/seguridad; encontró después que el ensayo de la etiqueta de Claude dependía de tener su cliente instalado. El ensayo ahora simula esa disponibilidad por HTTP, igual en Windows y Linux, sin presentar un motor no instalado como disponible en el producto. Las cuatro pruebas de Encargos repitieron con ese proveedor simulado y pasaron (4/4).
+- Vídeos de la abuela: 2/2 recorridos adicionales aprobados con archivos y ejecutor ficticios, escritorio y móvil.
 - Pendientes: Fábrica fiable y Dos motores marcados como completados mediante su API con revisión; las propuestas restantes no se borran ni se dan por hechas.
 
 ## Siguiente paso común
