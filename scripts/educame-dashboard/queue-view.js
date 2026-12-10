@@ -1,8 +1,24 @@
+import { executionUsage } from './execution-usage.mjs';
+
 const failing = new Set(['fallido', 'bloqueado', 'interrumpido', 'borrador']);
+const engines = { codex: 'Codex local', 'claude-local': 'Claude Code', openai: 'OpenAI API', claude: 'Claude API' };
+
+function consumptionLabel(consumption) {
+  const number = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 4 });
+  if (consumption?.tokens !== undefined) {
+    return number.format(consumption.tokens) + ' tokens' + (consumption.partial ? ' (registro parcial)' : '');
+  }
+  return consumption?.quotas?.map(({ percent, window }) =>
+    number.format(percent) + ' % de la cuota ' + (window === 'daily' ? 'diaria' : 'semanal')).join(' · ') || 'Sin datos';
+}
 export function queueEntries(state, messages = []) {
   if (!state) return [];
   const entries = [], seen = new Set();
   const continued = new Set((state.batches || []).flatMap(batch => batch.tasks.map(task => task.continuar)).filter(Boolean));
+  // Los lotes llegan del más nuevo al más antiguo. Tras los 12 recientes, el historial
+  // solo aporta lo completado: no reabre avisos antiguos que ya habían salido de la cola.
+  const archived = new Set((state.batches || []).slice(12).filter(batch => batch.state === 'finished').map(batch => batch.id));
+  const omitted = new Set();
   function original(message) {
     const seen = new Set();
     while (message?.replyTo && !seen.has(message.id)) {
@@ -18,10 +34,13 @@ export function queueEntries(state, messages = []) {
     seen.add(task.id);
     const source = messages.find(message => message.batchId === batch.id) || (task.continuar && messages.find(message => message.taskIds?.includes(task.continuar) || message.taskId === task.continuar));
     const delivery = state.history.find(item => item.id === task.id && item.mode === batch.mode);
+    const record = state.executionRecords?.[batch.mode + '/' + task.id];
     const push = state.board.pushes?.['implementacion/' + task.id];
-    const uploaded = push?.integratedRevision && (!delivery || push.commit === delivery.implementation?.commit);
+    const uploaded = push?.integratedRevision &&
+      (!(record || delivery) || push.commit === (record ? record.commit : delivery.implementation?.commit));
     const attempt = state.automaticUploads?.[task.id];
     const job = batch.jobs[task.id];
+    const draftReady = batch.mode === 'real' && job?.status === 'borrador';
     const external = job?.externalCompletion;
     const resolved = /^[a-f0-9]{40}$/.test(external?.revision || '') && typeof external.summary === 'string';
     let status = 'queued', detail = 'Empezará automáticamente cuando llegue su turno.';
@@ -32,28 +51,50 @@ export function queueEntries(state, messages = []) {
     else if (uploaded) { status = push.undoneRevision ? 'undone' : 'completed'; detail = push.undoneRevision ? 'Se ha deshecho esta subida.' : 'Guardado en GitHub · ' + push.integratedRevision.slice(0, 7); }
     else if (['failed', 'attention'].includes(attempt?.state)) { status = 'attention'; detail = attempt.message; }
     else if (attempt?.state === 'uploading') { status = 'publishing'; detail = 'Comprobando e integrando los cambios para subirlos a GitHub.'; }
+    else if (draftReady) { status = 'completed'; detail = 'Resultado disponible.'; }
     else if (batch.state === 'paused' || failing.has(job?.status)) { status = 'attention'; detail = job?.error || batch.error || delivery?.error || 'El encargo necesita una corrección. Su copia sigue guardada.'; }
     else if (batch.state === 'finished') {
       if (batch.mode !== 'implementacion') { status = 'completed'; detail = 'Resultado disponible.'; }
-      else if (delivery?.implementation?.verified) { status = 'publishing'; detail = 'Se está preparando la subida automática a GitHub.'; }
+      else if (record?.verified ?? delivery?.implementation?.verified) { status = 'publishing'; detail = 'Se está preparando la subida automática a GitHub.'; }
       else { status = 'attention'; detail = delivery?.error || 'No se ha podido completar el encargo. Su copia sigue guardada.'; }
     } else if (job?.status === 'en curso' || (job?.status === 'completado' && batch.state === 'running')) { status = 'running'; detail = 'El agente está implementando y comprobando el encargo.'; }
     if (status === 'running' && job?.progress?.message) detail = job.progress.message;
-    entries.push({ id: task.id, title: task.encargo, app: task.app, agent: task.agentName || task.agente,
+    const execution = state.activeExecutions?.find(item => item.id === task.id && item.mode === batch.mode);
+    if (execution && status === 'attention') {
+      status = 'running';
+      detail = 'El agente está corrigiendo el encargo.';
+    }
+    if (archived.has(batch.id) && !execution && !['completed', 'undone'].includes(status)) {
+      omitted.add(batch.id);
+      continue;
+    }
+    entries.push({ id: task.id, title: task.encargo, app: task.app,
+      agent: execution ? execution.agentName : record?.agentName || delivery?.agentName || task.agentName,
+      engine: batch.mode === 'prueba' ? undefined : execution?.provider || record?.provider || delivery?.provider || batch.engine,
+      consumption: batch.mode === 'prueba' ? null : record ? record.consumption : delivery ? executionUsage(delivery) : job?.consumption,
       status, detail, at: batch.queuedAt || batch.startedAt, batch, delivery, source, attachmentPreviews: task.attachmentPreviews,
       clarification: source?.replyTo ? source.text : undefined, progressAt: status === 'running' ? job?.progress?.at : undefined,
       // Un encargo ya completado (en GitHub o cerrado desde el repositorio) no ofrece reintentar su subida fallida.
       publicationRetry: attempt?.state === 'failed' && !['completed', 'undone', 'cancelled'].includes(status) });
   }
   for (const message of messages) {
-    if (message.batchId && (state.batches || []).some(batch => batch.id === message.batchId)) continue;
+    // Un lote antiguo omitido conserva su recibo de chat, como antes.
+    if (message.batchId && !omitted.has(message.batchId) && (state.batches || []).some(batch => batch.id === message.batchId)) continue;
     // Una pregunta ya respondida sigue en la tarjeta de su respuesta; no pide nada más.
     if (message.state === 'question' && message.answeredBy) continue;
     // Older chat receipts remain visible even after their batch leaves the recent window.
     const ids = message.taskIds || (message.proposal ? [message.taskId] : []);
     if (ids.length && ids.every(id => continued.has(id))) continue;
     const published = ids.length && ids.every(id => state.board.pushes?.['implementacion/' + id]?.integratedRevision);
+    const record = ids.length === 1 ? state.executionRecords?.['implementacion/' + ids[0]] : undefined;
+    const legacyDelivery = ids.length === 1 ? state.history.find(item => item.key === 'implementacion/' + ids[0]) : undefined;
+    // Older chat adapters could store zero even when the response had no usage.
+    const chatConsumption = message.consumption === undefined && message.tokens !== 0
+      ? executionUsage(message) : message.consumption;
     entries.push({ id: message.id, title: original(message).text, source: message, at: message.at,
+      agent: record?.agentName || legacyDelivery?.agentName,
+      engine: record?.provider || legacyDelivery?.provider || message.provider || 'codex',
+      consumption: message.batchId || ids.length ? record ? record.consumption : executionUsage(legacyDelivery) : chatConsumption,
       clarification: message.replyTo ? message.text : undefined,
       status: published ? (ids.some(id => state.board.pushes['implementacion/' + id].undoneRevision) ? 'undone' : 'completed') :
         ({ queued: 'queued', working: 'running', question: 'question', error: 'attention', answer: 'completed' })[message.state] || 'attention',
@@ -77,8 +118,7 @@ export function renderQueue({ state, messages, host, element, button, respond, r
     card.dataset.orderId = row.id;
     const heading = element('div', 'order-heading'), copy = element('div');
     copy.append(element('small', 'order-meta', [state?.projectProfiles?.[row.app]?.name || row.app,
-      row.agent, ({ codex: 'Codex local', 'claude-local': 'Claude Code', openai: 'OpenAI API', claude: 'Claude API' })[
-        row.batch?.engine || row.source?.provider || 'codex'],
+      row.agent, engines[row.engine] || (row.status === 'running' ? 'Motor sin datos' : ''),
       row.at && new Date(row.at).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })].filter(Boolean).join(' · ')),
       element('h3', '', row.title));
     heading.append(copy, element('span', 'order-status', labels[row.status]));
@@ -87,6 +127,7 @@ export function renderQueue({ state, messages, host, element, button, respond, r
     else if (/^Falta la entrega de /.test(detailText || '')) detailText = 'Depende de otro encargo que todavía necesita una corrección.';
     else if (/La revisión conserva puntos pendientes/.test(detailText || '')) detailText = 'Quedan ajustes pendientes. Pide al agente que los resuelva desde esta tarjeta.';
     card.append(heading, element('p', 'order-detail', detailText));
+    if (['completed', 'undone'].includes(row.status)) card.append(element('p', 'order-meta', 'Consumo · ' + consumptionLabel(row.consumption)));
     if (row.clarification) card.append(element('p', 'muted', 'Tu respuesta: ' + row.clarification));
     if (row.progressAt) card.append(element('small', 'order-meta', 'Último avance: ' + new Date(row.progressAt).toLocaleTimeString('es-ES')));
     if (row.source?.selection) card.append(element('p', 'muted', row.source.selection.reason));

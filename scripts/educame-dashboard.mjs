@@ -13,7 +13,8 @@ import { createDeploymentStatus } from './educame-dashboard/deployment-status.mj
 import { createPreviews } from './educame-dashboard/preview.mjs';
 import { cleanRule, memoryTopics, projectProfiles } from './educame-dashboard/project-context.mjs';
 import { openPanelStore } from './educame-dashboard/store.mjs';
-import { createRunner, RunnerError } from './educame-dashboard/runner.mjs';
+import { createRunner, publicBatch, RunnerError } from './educame-dashboard/runner.mjs';
+import { combinedUsage, executionUsage } from './educame-dashboard/execution-usage.mjs';
 import { canRevalidate, createImplementation, ImplementationError } from './educame-dashboard/implementation.mjs';
 import { createChat } from './educame-dashboard/chat.mjs';
 import { createDots } from './educame-dashboard/dots.mjs';
@@ -63,6 +64,7 @@ const assets = new Map([
   ['/video-editor.js', ['video-editor.js', 'text/javascript']],
   ['/chat-attachments.js', ['chat-attachments.js', 'text/javascript']],
   ['/queue-view.js', ['queue-view.js', 'text/javascript']],
+  ['/execution-usage.mjs', ['execution-usage.mjs', 'text/javascript']],
   ['/app-catalog.js', ['app-catalog.js', 'text/javascript']],
   ['/content-editor.js', ['content-editor.js', 'text/javascript']],
   ['/content-editor.css', ['content-editor.css', 'text/css']],
@@ -189,7 +191,7 @@ async function readDeliveries(directory, mode) {
       });
       if (record?.id !== file.name.slice(0, -5) || !['borrador', 'fallido', 'completado', 'interrumpido'].includes(record.status) ||
           typeof record.finishedAt !== 'string' || !Number.isFinite(Date.parse(record.finishedAt))) return null;
-      return { ...record, agentName: record.agentName || defaultAgents[record.agente]?.name, mode, key: `${mode}/${record.id}`,
+      return { ...record, mode, key: `${mode}/${record.id}`,
         canRevalidate: mode === 'implementacion' && canRevalidate(record) };
     }));
   return records.filter(Boolean);
@@ -264,8 +266,19 @@ export async function createDashboard({
   const privateMaterials = createPrivateMaterials({ directory, store, admin });
   const providers = createProviders({ codex, connections, apiKey, root: repositoryRoot, fetchImpl, store, images,
     runChecks: (cwd, commands) => implementation.runChecks(cwd, commands) });
-  const implementation = createImplementation(repositoryRoot, directory, providers, {
+  const activeExecutions = new Set();
+  async function trackExecution(task, run, mode = 'implementacion') {
+    const execution = { id: task.id, mode, provider: task.provider || 'codex',
+      agentName: task.agentProfile?.name || (task.repair || task.integration ? defaultAgents[task.agente]?.name : undefined) };
+    activeExecutions.add(execution);
+    try { return await run(); }
+    finally { activeExecutions.delete(execution); }
+  }
+  const implementation = createImplementation(repositoryRoot, directory, {
+    implement: (task, cwd, allowed) => trackExecution(task, () => providers.implement(task, cwd, allowed)),
+  }, {
     ...implementationOptions, onProgress: (id, message) => runner.progress(id, message),
+    onIntegrationUsage: (delivery, result) => saveDelivery(delivery, combinedUsage(delivery, result)),
   });
   // El editor de vídeo usa el primer motor local listo (Claude Haiku o el modelo recomendado de Codex) para el plan.
   async function videoEngine() {
@@ -292,7 +305,7 @@ export async function createDashboard({
     readDelivery: key => implementationDelivery(key) });
   const content = createContentCatalog({ root: repositoryRoot, store, start: request => runner.start(request) });
   const runner = createRunner(store, directory, {
-    automaticPublication,
+    automaticPublication, trackExecution,
     model, baseRevision: implementation.base, recoverImplementation: implementation.recover,
     contextSnapshot: revision => knowledge.snapshot(revision),
     async readiness(mode, engine) {
@@ -423,7 +436,7 @@ export async function createDashboard({
   }
   async function saveDelivery(delivery, result) {
     const updated = { ...delivery, ...result, error: result.error,
-      status: result.implementation.verified ? 'completado' : 'borrador' };
+      status: (result.implementation ?? delivery.implementation).verified ? 'completado' : 'borrador' };
     const path = implementationPath(delivery.id);
     const temporary = path + '.' + randomUUID() + '.tmp';
     await writeFile(temporary, JSON.stringify(updated, null, 2) + '\n', { flush: true });
@@ -778,11 +791,17 @@ export async function createDashboard({
       }
       if (request.method === 'GET' && path === '/api/panel') {
         const batch = runner.latest();
-        const batches = runner.recent();
+        const batches = store.batches().reverse().map(publicBatch);
         for (const item of batches) for (const task of item.tasks) if (task.attachments?.length) task.attachmentPreviews = images.previews(task.attachments);
         const history = await deliveries();
+        const executionRecords = Object.fromEntries(history.map(delivery => [delivery.key, {
+          consumption: executionUsage(delivery), provider: delivery.provider, agentName: delivery.agentName,
+          verified: delivery.implementation?.verified,
+          commit: delivery.implementation?.commit,
+        }]));
         const board = store.board();
         return json(200, { board, agentEditor: agentEditor(board.agentEdits), history: history.slice(0, 100), batch, batches, pendingBatches: runner.queued(),
+          executionRecords, activeExecutions: [...activeExecutions], chatProvider: chat.activeProvider(),
           terraceNeedsRestart, automaticPublication, automaticUploads: automatic?.status() || {}, publication: publication.status(),
           currentRevision: await implementation.base().catch(() => null),
           model, apiReady: Boolean(activeApiKey()), providerAvailability: { codex: true, openai: Boolean(activeApiKey()), claude: Boolean(connections.claudeKey()) },

@@ -2,7 +2,8 @@ import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { readGuidance, runBatch } from '../educame-agents.mjs';
 import { contextSettings } from './project-context.mjs';
-import { agentDirectory, defaultAgents } from './agent-profiles.mjs';
+import { agentDirectory } from './agent-profiles.mjs';
+import { executionUsage } from './execution-usage.mjs';
 
 export class RunnerError extends Error {
   constructor(status, message) {
@@ -21,10 +22,10 @@ export function publicBatch(batch) {
   if (!batch) return null;
   const { id, mode, engine, startedAt, finishedAt, state, tasks, jobs, error, agents, queuedAt, providerModel, automaticPublication, cancelled } = batch;
   return { id, mode, engine, providerModel, startedAt, finishedAt, state, automaticPublication, ...(cancelled ? { cancelled: true } : {}), running: state === 'running',
-    queuedAt, tasks: tasks.map(({ id, agente, encargo, app, despues, continuar, attachments }) => ({ id, agente, encargo, app, despues, continuar, ...(attachments?.length ? { attachments } : {}), agentName: (agents?.[agente] || defaultAgents[agente])?.name })), jobs, error };
+    queuedAt, tasks: tasks.map(({ id, agente, encargo, app, despues, continuar, attachments }) => ({ id, agente, encargo, app, despues, continuar, ...(attachments?.length ? { attachments } : {}), agentName: agents?.[agente]?.name })), jobs, error };
 }
 
-export function createRunner(store, directory, { model, readiness, generator, baseRevision, recoverImplementation, contextSnapshot, automaticPublication = false }) {
+export function createRunner(store, directory, { model, readiness, generator, baseRevision, recoverImplementation, contextSnapshot, trackExecution, automaticPublication = false }) {
   let active;
   let pumping;
   let closed = false;
@@ -48,14 +49,17 @@ export function createRunner(store, directory, { model, readiness, generator, ba
 
   function launch(batch, prior) {
     const save = () => store.update(batch);
+    const generate = generator(batch);
     active = runBatch(batch.tasks, {
       directory: output(batch.mode), model: batch.model, memory: batch.memory, guidance: batch.guidance, settings: batch.settings,
       prior, agents: batch.agents, codexModel: batch.codexModel, provider: batch.engine, providerModel: batch.providerModel, qualityRequired: batch.qualityRequired,
       base: batch.base, recover: batch.mode === 'implementacion' ? recoverImplementation : undefined,
-      generate: generator(batch),
+      generate: batch.mode === 'real' && trackExecution ? task => trackExecution(task, () => generate(task), batch.mode) : generate,
       onStart: (id, fingerprint) => { batch.jobs[id] = { status: 'en curso', fingerprint, progress: { message: 'Preparando el encargo.', at: new Date().toISOString() } }; save(); },
-      report: ({ id, status, error, reused, fingerprint }) => {
-        batch.jobs[id] = { status, error, reused, fingerprint: fingerprint || batch.jobs[id].fingerprint };
+      report: result => {
+        const { id, status, error, reused, fingerprint } = result;
+        batch.jobs[id] = { status, error, reused, fingerprint: fingerprint || batch.jobs[id].fingerprint,
+          consumption: executionUsage(result) };
         save();
       },
     }).then(() => {

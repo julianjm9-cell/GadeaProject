@@ -106,7 +106,8 @@ export function createCodex({ executable = () => localExecutable('codex'), execu
       if (!board && (!['answer', 'clarify'].includes(value?.action) || typeof value.answer !== 'string' || !value.answer.trim())) {
         throw new Error('Codex no devolvió una respuesta válida.');
       }
-      return { ...(board ? { plan: value } : { action: value.action, answer: value.answer.trim().slice(0, 16000) }), tokens: usage ? (usage.input_tokens || 0) + (usage.output_tokens || 0) : null };
+      return { ...(board ? { plan: value } : { action: value.action, answer: value.answer.trim().slice(0, 16000) }),
+        tokens: Number.isSafeInteger(usage?.input_tokens) && Number.isSafeInteger(usage?.output_tokens) ? usage.input_tokens + usage.output_tokens : null };
     } finally { await unlink(join(folder, 'plan.json')).catch(() => {}); await rmdir(folder).catch(() => {}); }
   }
 
@@ -144,6 +145,7 @@ ${JSON.stringify(input)}${references.length ? '\n' + imageReferenceInstruction :
       let responseId;
       let usage;
       let message;
+      let completed = false;
       let searched = false;
       const checks = new Map();
       for (const line of result.stdout.split(/\r?\n/)) {
@@ -156,10 +158,14 @@ ${JSON.stringify(input)}${references.length ? '\n' + imageReferenceInstruction :
           const command = testCommand(event.item.command || '');
           if (command) checks.set(command, { command: command.slice(0, 320), passed: event.item.exit_code === 0 });
         }
-        if (event.type === 'turn.completed') usage = event.usage;
+        if (event.type === 'turn.completed') {
+          completed = true;
+          usage = event.usage;
+        }
       }
-      const total = usage ? { ...usage, total_tokens: (usage.input_tokens || 0) + (usage.output_tokens || 0) } : undefined;
-      if (result.code !== 0 || !usage) return { responseId, uncertain: implement, error: implement ?
+      const total = Number.isSafeInteger(usage?.input_tokens) && Number.isSafeInteger(usage?.output_tokens)
+        ? { ...usage, total_tokens: usage.input_tokens + usage.output_tokens } : undefined;
+      if (result.code !== 0 || !completed) return { responseId, usage: total, uncertain: implement, error: implement ?
         'Codex interrumpió el encargo. Comprueba su sesión y la copia aislada antes de repetirlo.' : 'Codex interrumpió el encargo. Comprueba su sesión antes de repetirlo.' };
       try {
         if (research) return { responseId, usage: total, ...parseResearch(message, task, { searched }) };

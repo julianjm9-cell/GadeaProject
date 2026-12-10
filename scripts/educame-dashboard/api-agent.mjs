@@ -65,6 +65,8 @@ export function createApiAgent({ provider, key, fetchImpl = fetch, root, runChec
       ...references.map(image => ({ type: 'input_image', image_url: `data:${image.type};base64,${image.bytes.toString('base64')}` })),
     ] : JSON.stringify(input) }];
     const usage = { input_tokens: 0, output_tokens: 0, total_tokens: 0, calls: 0 };
+    let measuredCalls = 0;
+    const reportedUsage = () => measuredCalls ? { ...usage, partial: measuredCalls !== usage.calls } : undefined;
     const processed = new Map();
     let responseId;
     try {
@@ -76,8 +78,20 @@ export function createApiAgent({ provider, key, fetchImpl = fetch, root, runChec
           tools: definitions.map(tool => ({ type: 'function', ...tool, strict: true })) });
         responseId = result.id;
         const count = value => Number.isSafeInteger(value) && value >= 0 ? value : 0;
-        const inputTokens = count(result.usage?.input_tokens), outputTokens = count(result.usage?.output_tokens);
-        usage.input_tokens += inputTokens; usage.output_tokens += outputTokens; usage.total_tokens += inputTokens + outputTokens; usage.calls++;
+        const reported = result.usage;
+        const inputTokens = count(reported?.input_tokens) + (provider === 'claude'
+          ? count(reported?.cache_read_input_tokens) + count(reported?.cache_creation_input_tokens) : 0);
+        const outputTokens = count(reported?.output_tokens);
+        const total = reported?.total_tokens;
+        if (Number.isSafeInteger(total) && total >= 0) {
+          usage.total_tokens += total;
+          measuredCalls++;
+        } else if (Number.isSafeInteger(reported?.input_tokens) && reported.input_tokens >= 0 &&
+            Number.isSafeInteger(reported.output_tokens) && reported.output_tokens >= 0) {
+          usage.total_tokens += inputTokens + outputTokens;
+          measuredCalls++;
+        }
+        usage.input_tokens += inputTokens; usage.output_tokens += outputTokens; usage.calls++;
         onUsage({ provider, model, taskId, input_tokens: inputTokens, output_tokens: outputTokens, responseId });
         if (result.stop_reason === 'max_tokens' || result.status === 'incomplete') throw new OperationError(502, label + ' alcanzó el límite de salida. Conservamos la copia para continuar.');
         const calls = provider === 'claude' ? (result.content || []).filter(item => item.type === 'tool_use') :
@@ -90,7 +104,7 @@ export function createApiAgent({ provider, key, fetchImpl = fetch, root, runChec
           const args = provider === 'claude' ? call.input : JSON.parse(call.arguments);
           if (call.name === 'finish') {
             if (calls.length !== 1) throw new OperationError(502, 'La entrega final debe llegar después de las herramientas, en una llamada separada.');
-            return { value: args, usage, responseId, checks: tools?.checks() || [] };
+            return { value: args, usage: reportedUsage(), responseId, checks: tools?.checks() || [] };
           }
           const id = provider === 'claude' ? call.id : call.call_id;
           const signature = JSON.stringify([call.name, args]);
@@ -103,13 +117,13 @@ export function createApiAgent({ provider, key, fetchImpl = fetch, root, runChec
         if (outputs.length) claudeMessages.push({ role: 'user', content: outputs });
       }
       throw new OperationError(503, 'El encargo alcanzó su límite de 24 pasos o 120.000 tokens. La copia se conserva para continuar.');
-    } catch (error) { error.usage = usage; error.responseId = responseId; throw error; }
+    } catch (error) { error.usage = reportedUsage(); error.responseId = responseId; throw error; }
   }
   async function ask({ model, text, history, board, knowledge, attachments }) {
     const result = await run({ model, instructions: board ? coordinationPrompt(board) : 'Responde en español con claridad. No atribuyas cambios o accesos que no conoces.',
       input: { mensaje: text, historial: history, contexto_verificado: knowledge }, schema: board ? coordinationSchema : answerSchema, attachments });
     if (!board && typeof result.value?.answer !== 'string') throw new OperationError(502, label + ' no devolvió una respuesta válida.');
-    return { ...(board ? { plan: result.value } : { answer: result.value.answer.slice(0, 16000) }), tokens: result.usage.total_tokens, usage: result.usage };
+    return { ...(board ? { plan: result.value } : { answer: result.value.answer.slice(0, 16000) }), tokens: result.usage?.total_tokens, usage: result.usage };
   }
   async function generate(task, cwd = root, allowed) {
     const model = task.providerModel || task.codexModel;

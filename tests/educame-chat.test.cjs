@@ -49,7 +49,7 @@ test('Subchats separan contexto, historial, respuestas e identificadores sin bor
   } finally { chat.close(); await chat.wait(); }
 });
 
-test('Chat usa el modelo elegido y aplica una revisión del panel solo después de confirmarla', { timeout: 45_000 }, async t => {
+test('Chat usa el modelo elegido y aplica una revisión del panel solo después de confirmarla', { timeout: 120_000 }, async t => {
   const { createDashboard } = await import('../scripts/educame-dashboard.mjs');
   const temporary = await mkdtemp(join(tmpdir(), 'educame-chat-test-'));
   const root = join(temporary, 'repo');

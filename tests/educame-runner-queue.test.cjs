@@ -104,3 +104,19 @@ test('un fallo de una tarea no impide completar la tarea independiente de otra a
   assert.equal(batch.jobs.malo.status, 'fallido');
   assert.equal(batch.jobs.bueno.status, 'borrador');
 });
+
+test('el recibo de cuota de una ejecución se conserva tras reabrir la cola', async t => {
+  const f = await fixture(t);
+  f.options.generator = () => async () => ({
+    draft: { resumen: 'Ensayo', entrega: 'Hecho', comprobaciones: [], pendientes: [] },
+    executionQuota: { window: 'daily', percent: 0.25 },
+    limits: { usedPercent: 70 },
+  });
+  await f.reopen();
+  const batch = await f.runner.start(request('con-cuota'));
+  await f.runner.wait();
+  await f.reopen();
+  assert.deepEqual(f.runner.latest().jobs['con-cuota'].consumption,
+    { quotas: [{ window: 'daily', percent: 0.25 }] });
+  assert.equal(f.runner.latest().id, batch.id);
+});

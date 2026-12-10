@@ -255,7 +255,7 @@ export function setupOperations({ api, element, button, feedback, openCommand })
       const meter = $('codex-usage');
       const windows = result.windows || [];
       const used = windows[0]?.usedPercent;
-      message($('codex-quota-chip'), used === undefined ? 'Uso de Codex' :
+      message($('codex-quota-label'), used === undefined ? 'Uso de Codex' :
         (result.limitsFresh ? 'Codex · ' : 'Último dato · ') + number.format(100 - used) + ' % disponible');
       const summary = [300, 10080].map(duration => {
         const item = windows.find(window => window.durationMinutes === duration);
@@ -291,7 +291,7 @@ export function setupOperations({ api, element, button, feedback, openCommand })
     return quotaQuery;
   }
   const refreshQuota = () => quota().catch(() => {
-    message($('codex-quota-chip'), 'Uso de Codex sin actualizar');
+    message($('codex-quota-label'), 'Uso de Codex sin actualizar');
     $('codex-quota-tooltip').textContent = 'No se pudieron actualizar los límites de Codex. Abre Uso de Codex para consultar el último dato.';
   });
   $('codex-usage-refresh').addEventListener('click', event => busy(event.currentTarget, () => quota(true)));

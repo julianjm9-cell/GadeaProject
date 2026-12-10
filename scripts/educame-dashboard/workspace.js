@@ -401,7 +401,7 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
       const remaining = windows.length ? Math.min(...windows.map(item => 100 - item.usedPercent)) : null;
       const sessions = status.sessions;
       const compact = value => new Intl.NumberFormat('es-ES', { notation: 'compact', maximumFractionDigits: 1 }).format(value);
-      headerClaude.textContent = !status.ready ? 'Conectar Claude' : remaining !== null ?
+      $('#claude-quota-label').textContent = !status.ready ? 'Conectar Claude' : remaining !== null ?
         'Claude · ' + Math.round(remaining) + ' % disponible' :
         sessions?.today.tokens ? 'Claude · ' + compact(sessions.today.tokens) + ' tokens hoy' : 'Claude · conectado';
       const usageSummary = [status.message, windows.length ? 'Último dato · ' + status.limits.checkedAt :

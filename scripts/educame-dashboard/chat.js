@@ -141,7 +141,8 @@ export function setupChat({ api, element, button, feedback, formMessage, getStat
 
   function render(data) {
     clearTimeout(timer);
-    const published = JSON.stringify([getState()?.board.pushes, getState()?.batches, getState()?.automaticUploads, getState()?.history]);
+    const published = JSON.stringify([getState()?.board.pushes, getState()?.batches, getState()?.automaticUploads,
+      getState()?.history, getState()?.executionRecords, getState()?.activeExecutions]);
     const changed = JSON.stringify(snapshot?.messages) !== JSON.stringify(data.messages) || publications !== published;
     publications = published;
     snapshot = data;
