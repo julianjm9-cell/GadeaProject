@@ -963,6 +963,38 @@ def test_hazlotu_access_is_admin_managed_and_rotation_revokes_cookies(client):
     assert 'id="appointment"' not in test_client.get("/hazlo-tu/v2").text
 
 
+def test_hazlotu_managed_password_gate_preserves_native_form_origin(client, monkeypatch):
+    test_client, db_factory = client
+    monkeypatch.setattr(auth_api.get_settings(), "public_base_url", "http://testserver")
+    seed_user(db_factory, role="superadmin", email="admin@example.com")
+    token = login(test_client, email="admin@example.com").json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+    assert test_client.post("/admin/hazlotu-access", headers=headers,
+                            json={"password": "hazlotu-demo-2026"}).status_code == 200
+    revision = test_client.get("/admin/apps", headers=headers).json()["revision"]
+    assert test_client.patch("/admin/apps/hazlotu", headers=headers, json={
+        "id": "hazlotu", "state": "privada", "access_password": "portal-demo-2026", "revision": revision,
+    }).status_code == 200
+    for path in ("/hazlo-tu", "/hazlo-tu/v2"):
+        assert test_client.get(path, headers={"Accept": "text/html"}).headers["Referrer-Policy"] == "same-origin"
+    assert test_client.post("/api/app-access/hazlotu/unlock", json={"password": "portal-demo-2026"}).status_code == 200
+    gate = test_client.get("/hazlo-tu/v2")
+    assert 'action="/hazlo-tu/unlock"' in gate.text
+    assert gate.headers["Referrer-Policy"] == "same-origin"
+    for origin in ("null", "https://otro.example"):
+        denied = test_client.post("/hazlo-tu/unlock", headers={"Origin": origin},
+                                  data={"password": "hazlotu-demo-2026", "version": "2"})
+        assert denied.status_code == 403
+        assert "hazlotu_access" not in denied.cookies
+    unlocked = test_client.post("/hazlo-tu/unlock", headers={"Origin": "http://testserver"},
+                                 data={"password": "hazlotu-demo-2026", "version": "2"}, follow_redirects=False)
+    assert unlocked.status_code == 303
+    assert unlocked.headers["location"] == "/hazlo-tu/v2"
+    assert unlocked.cookies.get("hazlotu_access")
+    assert 'id="appointment"' in test_client.get("/hazlo-tu/v2").text
+    assert test_client.get("/admin/hazlotu-access", headers=headers).headers["Referrer-Policy"] == "no-referrer"
+
+
 def test_hazlotu_appointments_require_access_and_persist_without_duplicates(client):
     from datetime import date
     from uuid import uuid4

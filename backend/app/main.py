@@ -91,7 +91,9 @@ async def protect_ads(request, call_next):
             response.headers["Content-Security-Policy"] = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
     if private_data or getattr(request.state, 'managed_private', False):
         response.headers["Cache-Control"] = "private, no-store"
-        response.headers["Referrer-Policy"] = "no-referrer"
+        # Native password forms need their same-site Origin. Chrome sends
+        # Origin: null for navigations from a no-referrer document.
+        response.headers["Referrer-Policy"] = "same-origin" if path in {"/hazlo-tu", "/hazlo-tu/v2"} else "no-referrer"
         response.headers["X-Robots-Tag"] = "noindex, nofollow"
     return response
 

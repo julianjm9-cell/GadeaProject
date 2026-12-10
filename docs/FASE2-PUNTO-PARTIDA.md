@@ -4,7 +4,7 @@ Actualizado el 10 de diciembre de 2026. Esta página reúne el estado comprobado
 
 **Estado vigente del panel: [cierre común del 10 de diciembre](relevos/terraza-alineacion-2026-12-10.md).** Recuperada la entrega de motor/agente y consumo; historial completo de los 66 lotes, sin encargos activos ni que necesiten atención en la consulta de cierre. La prueba reversible sigue deshecha. No repetir los encargos de los relevos históricos marcados como cerrados. Los dos motores aparecen disponibles. La revisión de código recuperada es `900f291`; las revisiones posteriores de este cierre corrigen la lectura concurrente de la última entrega y el desbordamiento del selector de Inicio en WebKit, y añaden el registro y las comprobaciones finales.
 
-**GitHub y Hostinger son distintos.** La consulta real del 10/12 encontró Hostinger activo y verificado en `aea678b`, anterior al código local/GitHub. Queda el despliegue de una revisión concreta, con su aprobación y CI en verde, fuera de este encargo. El aviso de Inicio por esa diferencia se conserva.
+**Último despliegue autorizado:** `284fff6`, completado y sincronizado el 10/12 mediante el recibo `6798d041-3080-4fdc-b71a-b8c65532bcc3`; etiqueta `hostinger-sincronizado-2026-12-10`. La corrección posterior del acceso de HazloTú tiene [su propio relevo y comprobaciones](relevos/hazlotu-acceso-origen-2026-12-10.md). Consultar el estado vivo del panel antes de afirmar qué revisión funciona en Hostinger.
 
 [Hoja de ruta de fase 2](FASE2-CHECKPOINT.md): contiene propuestas y conexiones pendientes, además del corte histórico del 4 de diciembre. La etiqueta `fase-2-ci-verificada-2026-12-04` identifica aquella base; no describe el panel actual.
 

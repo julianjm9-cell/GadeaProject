@@ -1,6 +1,6 @@
 # Educame · checkpoint común y hoja de ruta de la fase 2
 
-**Actualización del 10 de diciembre:** [cierre de LA TERRAZA, IDs y evidencia para ambos agentes](relevos/terraza-alineacion-2026-12-10.md). Recuperados los encargos, corregidos los avisos antiguos y comprobado el panel local; Hostinger conserva su revisión anterior y no se ha desplegado. Las propuestas de esta hoja de ruta conservan su propio alcance.
+**Actualización del 10 de diciembre:** [cierre de LA TERRAZA, IDs y evidencia para ambos agentes](relevos/terraza-alineacion-2026-12-10.md). Recuperados los encargos, corregidos los avisos antiguos y comprobado el panel local. Después se desplegó `284fff6` con autorización del propietario y se confirmó la sincronización (recibo `6798d041-3080-4fdc-b71a-b8c65532bcc3`, etiqueta `hostinger-sincronizado-2026-12-10`). La [corrección del acceso de HazloTú](relevos/hazlotu-acceso-origen-2026-12-10.md) es posterior y conserva su propio despliegue. Las propuestas de esta hoja de ruta conservan su propio alcance.
 
 **Corte histórico: 4 de diciembre de 2026. Codex, incorporando el trabajo y el informe de Claude.**
 
