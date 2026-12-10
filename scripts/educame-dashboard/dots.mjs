@@ -19,7 +19,9 @@ const rowView = (row, board, app) => ({
   request: row.text,
   createdAt: row.at, provider: row.provider, model: row.model,
   taskIds: row.taskIds || (row.taskId ? [row.taskId] : []),
-  tasks: (row.progress || []).map(task => ({ id: task.id, app: task.app, state: task.status })),
+  tasks: row.publicationReceipts?.length ? row.publicationReceipts.map(receipt => ({ id: receipt.taskId,
+    app: app || row.scope?.split('/')[0] || 'ecosistema', state: receipt.undoneRevision ? 'deshecho' : 'completado' })) :
+    (row.progress || []).map(task => ({ id: task.id, app: task.app, state: task.status })),
   results: (row.proposals || []).map(proposal => ({ taskId: proposal.taskId, summary: proposal.summary })),
   // Only an integrated receipt proves publication; a model's prose does not.
   published: row.publicationReceipts || (row.taskIds || (row.taskId ? [row.taskId] : [])).map(id => {

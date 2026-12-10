@@ -33,6 +33,8 @@ test('un objetivo conserva su resultado, reversión y título tras más de doce 
   assert.equal(queue.items[0].state, 'answer');
   assert.equal(queue.items[0].published[0].taskId, 't15');
   assert.equal(queue.items[0].published[0].revision, revision);
+  assert.equal(queue.items[0].tasks[0].id, 't15');
+  assert.equal(queue.items[0].tasks[0].state, 'completado');
   assert.deepEqual(queue.batches, [], 'no exporta intentos sustituidos como trabajo pendiente');
   let rows = queueEntries({ batches: batches.toReversed(), board: store.board(), history: [], autopilot: { tasks: {}, questions: {} } }, messages);
   assert.equal(rows.length, 1); assert.equal(rows[0].title, 'Petición original'); assert.equal(rows[0].status, 'completed');
