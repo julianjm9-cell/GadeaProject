@@ -951,6 +951,7 @@ function workshopMarkup(owner,draft,st){
 }
 function setupWorkshop(owner,draft,st){
  const form=$('form'),dialog=$('dialog');
+ const workshopButton=$('workshopManual');
  dialog.classList.add('material-studio','catalog-studio','studio-renewed');
  dialog.addEventListener('close',()=>dialog.classList.remove('material-studio','catalog-studio','studio-renewed'),{once:true});
  $('workshopStudent').value=draft.studentId??owner;
@@ -960,6 +961,7 @@ function setupWorkshop(owner,draft,st){
  const suggestTopics=()=>{$('workshopTopics').innerHTML=(window.PROFESOR_TEMARIO?.[$('workshopCourse').value]?.[$('workshopSubject').value]||[]).map(t=>'<option value="'+esc(t.title)+'"></option>').join('')};
  const refreshArtwork=()=>form.querySelectorAll('[data-activity-art]').forEach(img=>{img.src=activityArtworkUrl(img.dataset.activityArt,$('workshopCourse').value,$('workshopSubject').value)});
  const refresh=(updateStatus=true)=>{
+  if(!workshopButton.isConnected)return;
   let total=0,photos=0;
   form.querySelectorAll('[data-exercise]').forEach(tile=>{
    const type=tile.dataset.exercise,field=$('count-'+type);
@@ -1509,7 +1511,7 @@ init();
 <script src="./profesor-uploaded-topics.js?v=20261008-1"></script>
 <link rel="stylesheet" href="./assets/profesor-uploaded-topics.css?v=20261008-1">
 <link rel="stylesheet" href="./assets/profesor-generator.css?v=20261010-1">
-<script src="./profesor-generator.js?v=20261020-courses-1"></script>
+<script src="./profesor-generator.js?v=20261213-workshop-1"></script>
 <link rel="stylesheet" href="./assets/profesor-access.css?v=20261026-empty-action-1">
 <link rel="stylesheet" href="./assets/profesor-dashboard.css?v=20261018-account-1">
 <style>

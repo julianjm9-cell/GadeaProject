@@ -14,6 +14,12 @@ Base publicada `d0b97b9` · [PR 1 y comprobaciones de cada revisión](https://gi
 - En una prueba adicional de la demo con FastAPI, SQLite de ensayo y una sola conexión se completaron dos materiales con error, corrección y recarga. Chromium de escritorio recibió 208 respuestas y WebKit móvil 200, sin errores HTTP. El guion de materiales de la CI comprueba la interfaz con almacenamiento local.
 - El cierre diferido del diálogo de confirmación podía quitar el código de la nueva sesión en `apps/profesor/profesor-live.js`. Se reprodujo antes de corregirlo. La prueba de sesión envía un cierre atrasado y comprueba que el código sobrevive, que se retira al cerrar de verdad y que el alumno usa el mismo código con una API simulada.
 
+## Seguimiento del editor
+
+En la primera ejecución de la [CI de cb702de](https://github.com/julianjm9-cell/GadeaProject/actions/runs/49143597400), Chromium terminó la actividad pero registró un error de JavaScript. Retrasar la entrega del evento de cierre permitió reproducirlo en Chromium y WebKit. El selector anterior intentaba recalcular cantidades cuando el editor ya había sustituido sus campos. La corrección comprueba que el botón original sigue conectado antes de actualizar la selección y los tamaños. El test reproduce ese orden de eventos.
+
+Además, en FastAPI local con SQLite temporal se creó una cuenta ficticia Premium. Se guardó material en Chromium y se abrió en WebKit. El reintento tras un corte conservó la edición nueva y el intento de guardar desde la versión anterior mostró conflicto. Un alumno sin cuenta entró por código en WebKit móvil, falló, corrigió, recargó tras la segunda respuesta y acabó con 3 de 3 correctas. El profesor vio la misma nota. Es una comprobación técnica adicional, separada del test automatizado de sesión simulada y de una validación con usuarios.
+
 ## Cómo repetir
 
 Desde el proyecto con dependencias instaladas, usar `npm.cmd test`, `npm.cmd run test:browser:gestion`, `npm.cmd run test:browser:estudio` y `node --test --test-concurrency=1 tests/profesor-material-end-to-end-browser.cjs tests/profesor-session-code-browser.cjs`. Crear previamente `tmp/` para las capturas. Con entorno de ensayo y `PYTHONPATH=backend`, ejecutar `python -m pytest backend/tests/test_access_control.py -k "profesor_public_routes or assets_release"`. Consultar la ejecución de GitHub de la revisión que se quiera integrar.

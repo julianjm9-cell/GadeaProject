@@ -13,7 +13,7 @@ for (const [engine, name, viewport] of [
   const page = await browser.newPage({ viewport, hasTouch: name === 'WebKit', reducedMotion: 'reduce' });
   page.setDefaultTimeout(10000);
   const errors = [];
-  page.on('pageerror', error => errors.push(error.message));
+  page.on('pageerror', error => errors.push(error.stack || error.message));
   const button = name => page.getByRole('button', { name, exact: true });
   const dialog = page.getByRole('dialog');
   async function create(topic, family, type) {
@@ -25,7 +25,22 @@ for (const [engine, name, viewport] of [
     const tile = dialog.locator('[data-exercise="' + type + '"]');
     await tile.click();
     for (let i = 0; i < 3; i++) await tile.locator('[data-step="-1"]').click();
+    // Reproduce a pending size refresh after the dialog has switched to the
+    // editor, before the original workshop's close handlers have run.
+    await page.evaluate(() => {
+      document.addEventListener('close', event => {
+        event.stopImmediatePropagation();
+        window.finishWorkshopClose = () => event.target.dispatchEvent(new Event('close'));
+      }, { capture: true, once: true });
+    });
     await button('Generar manual').click();
+    await page.locator('#q-0').waitFor({state:'attached'});
+    await page.waitForFunction(() => !!window.finishWorkshopClose);
+    await page.evaluate(() => {
+      document.getElementById('form').dispatchEvent(new Event('workshop:refresh'));
+      window.finishWorkshopClose();
+      delete window.finishWorkshopClose;
+    });
   }
   async function finish(score) {
     await button('Terminar').click();

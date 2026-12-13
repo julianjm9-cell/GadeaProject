@@ -52,6 +52,7 @@
  setupWorkshop=function(owner,draft,st){
   originalSetup(owner,draft,st);
   const form=$('form'),controller=new AbortController();
+  const workshopButton=$('workshopManual');
   const sizes={...(draft.activitySizes||{})};
   for(const type of Object.keys(activityLabels)){
    const input=document.createElement('input');
@@ -72,6 +73,8 @@
    });
   }
   function refreshSizes(){
+   // The editor reuses the form before the workshop's close event runs.
+   if(!workshopButton.isConnected||controller.signal.aborted)return;
    const selectedTypes=Object.keys(activityLabels).filter(type=>Number($('count-'+type).value)>0);
    for(const type of Object.keys(activityLabels)){
     const tile=form.querySelector(`[data-exercise="${type}"]`),selected=selectedTypes.includes(type),size=Number($('size-'+type).value);

@@ -38,7 +38,9 @@ Abrir [Profesor Particular en modo demo](https://educame.tech/profesor/demo). El
 | 4 · Antes de invitar a más personas | Completar el correo de cuentas con un remitente autorizado. Probar alta, recuperación, enlace caducado y segundo uso. Ensayar por separado una restauración de servidor en un entorno desechable. | Correo recibido por una cuenta de ensayo, enlace de un solo uso, acceso recuperado y restauración documentada sin tocar datos activos. |
 | 5 · Siguiente producto | Elegir ESO Adultos o Inglés según el primer usuario disponible. Repetir un único recorrido de la tabla inferior. Mantener Diplomator si hay demanda o una incidencia. | Un problema observado, un cambio verificable y una persona que pueda probarlo. |
 
-**Texto para retomar la primera sesión** · «Continúa el paso 1 de PLAN-EDUCAME.md. Comprueba qué revisión está publicada. Con datos ficticios, sigue una actividad de Profesor Particular desde crearla hasta abrirla en un segundo navegador. Corrige el primer obstáculo verificable, repite el recorrido y deja una prueba. Conserva los cambios ajenos y las cuentas. No amplíes el panel».
+**Avance del 13/12** · En la API local con datos ficticios se completó el recorrido de los pasos 1 y 2 hasta que profesor y alumno vieron 3/3. Se probó reintento tras cortar la petición de guardado, conflicto desde otro navegador y recarga del alumno. La edición simultánea se simuló invocando el guardado de la app. Faltan la comprobación publicada, un código caducado en ese mismo ensayo y una sesión con un docente real.
+
+**Texto para retomar** · «Continúa el piloto de PLAN-EDUCAME.md desde el último recibo de Hostinger. Comprueba qué versión se está sirviendo y revisa la evidencia de profesor y alumno. Convierte el ensayo entre navegadores en una prueba repetible para la cuenta ficticia, incluyendo un código caducado. Prepara una demostración breve para un docente y recoge el primer obstáculo. Conserva los cambios ajenos y las cuentas. No amplíes el panel».
 
 ## Qué hacer con cada producto
 
@@ -46,7 +48,7 @@ Las rutas se consultaron sin iniciar sesión. «Pública» indica que el product
 
 | Producto | Situación observada | Próxima comprobación útil |
 | --- | --- | --- |
-| [Profesor Particular](https://educame.tech/profesor) | Pública, con demo. Dos materiales manuales con corrección y recarga en local. La prueba independiente del código usa respuestas simuladas. | Unir ambos recorridos con persistencia real de ensayo. |
+| [Profesor Particular](https://educame.tech/profesor) | Pública, con demo. Dos materiales con corrección y recarga en local. Hubo un ensayo adicional con API y cuenta ficticia además de las pruebas automáticas. | Pasar de la prueba técnica con dos navegadores a una demostración con un docente. |
 | [ESO Adultos](https://educame.tech/e25) | Pública. Biblioteca, juego y recuperación de apuntes sin conexión probados en local. | Abrir tema, escribir nota, practicar, salir y retomar en otro dispositivo. |
 | [Inglés](https://educame.tech/cambridge-info) | Pública. La ruta de entrada conduce a la presentación. Hay pruebas locales de ruta, audio, estudio y misiones. | Completar una sesión de audio y verificar que al volver propone el siguiente paso. |
 | [Diplomator](https://educame.tech/diplomator) | Pública. Se ha probado la recuperación de sesión con respuestas simuladas en dos tamaños. | Probar una tarea completa con una cuenta nueva y contenido ficticio. |
