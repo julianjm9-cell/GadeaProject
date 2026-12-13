@@ -9,7 +9,7 @@ for(const [name,engine,viewport]of [['Chromium',chromium,{width:1440,height:1000
     let output='',errors='';backend.stderr.on('data',data=>errors+=data);
     let local,browser;
     t.after(async()=>{if(browser)await browser.close();if(local){await new Promise(resolve=>{local.close(resolve);local.closeAllConnections();});await new Promise(resolve=>setTimeout(resolve,100));}if(backend.exitCode===null){backend.kill();await once(backend,'exit',{signal:AbortSignal.timeout(5000)}).catch(()=>{});}assert.match(relative(resolve(tmpdir()),resolve(directory)),/^educame-management-[\w-]+$/);await rm(directory,{recursive:true,force:true,maxRetries:5,retryDelay:100});});
-    const base=await new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(Error(errors)),15000);backend.once('error',reject);backend.stdout.on('data',data=>{output+=data;const line=output.split(/\r?\n/).find(row=>row.startsWith('{"url"'));if(line){clearTimeout(timeout);resolve(JSON.parse(line).url);}});});
+    const base=await new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(Error(errors||'FastAPI de ensayo no inició en 30 segundos')),30000);backend.once('error',reject);backend.stdout.on('data',data=>{output+=data;const line=output.split(/\r?\n/).find(row=>row.startsWith('{"url"'));if(line){clearTimeout(timeout);resolve(JSON.parse(line).url);}});});
     for(let i=0;i<60;i++){try{if((await fetch(base+'/health')).ok)break;}catch{}await new Promise(resolve=>setTimeout(resolve,100));}
     const {createDashboard}=await import('../scripts/educame-dashboard.mjs');const forwarded=[];
     local=await createDashboard({directory:join(directory,'local'),apiKey:'',fetchImpl:(url,options)=>{const target=new URL(url);assert.equal(target.origin,'https://educame.tech');forwarded.push(target.pathname);return fetch(base+target.pathname+target.search,options);},codex:{status:async()=>({ready:true}),models:async()=>[],coordinate:async()=>({plan:{action:'answer',reply:'Ensayo',tasks:[]}})}});
@@ -50,7 +50,30 @@ for(const [name,engine,viewport]of [['Chromium',chromium,{width:1440,height:1000
     await frame.locator('#model-chat').selectOption('__custom');await frame.locator('#custom-chat').fill('modelo-ensayo-local');await frame.locator('#saveAppAIButton').click();await frame.locator('#saveAppAIButton').waitFor({state:'visible'});
     await page.locator('#management-refresh').click();await frame.locator('#model-chat').getByText('modelo-ensayo-local',{exact:true}).waitFor({state:'attached'});assert.equal(await frame.locator('#model-chat').inputValue(),'modelo-ensayo-local');
     for(const [app,role]of [['profesor','PROFESOR_PREMIUM'],['facturas','admin']]){
-      await page.getByRole('combobox',{name:'Aplicación que gestionar',exact:true}).selectOption(app);await frame.locator('#appTitle').getByText(app==='profesor'?'Profesor Particular':'Lector Facturas',{exact:true}).waitFor();await frame.getByRole('button',{name:'+ Nuevo usuario',exact:true}).click();await frame.locator('#newEmail').fill(student.email);if(app==='facturas')await frame.locator('#newOcrRole').selectOption('user');await frame.getByRole('button',{name:'Crear o dar acceso',exact:true}).click();await frame.locator('#appUsersTable').getByText(student.email,{exact:true}).waitFor();await frame.locator('#toast').getByText('Usuario añadido a esta app.',{exact:true}).waitFor();
+      await page.getByRole('combobox',{name:'Aplicación que gestionar',exact:true}).selectOption(app);
+      await frame.locator('#appTitle').getByText(app==='profesor'?'Profesor Particular':'Lector Facturas',{exact:true}).waitFor();
+      await frame.getByRole('button',{name:'+ Nuevo usuario',exact:true}).click();
+      await frame.locator('#newEmail').fill(student.email);
+      await frame.locator('#newAccountHint').getByText(/Esta cuenta ya existe/).waitFor();
+      if(app==='facturas')await frame.locator('#newOcrRole').selectOption('user');
+      // Reproduce a refresh finishing between typing and submitting.
+      await frame.locator('body').evaluate(async()=>{
+        await api('/admin/apps');
+        window.dispatchEvent(new CustomEvent('terrace-admin-loading',{detail:{loading:false}}));
+      });
+      assert.equal(await frame.locator('#management-recovery').isVisible(),false);
+      const product=app==='profesor'?'PROFESOR_PARTICULAR':'OCR_FACTURAS';
+      const [saved]=await Promise.all([
+        page.waitForResponse(response=>{
+          if(response.url()!==origin+'/api/operacion/admin/bridge')return false;
+          const body=response.request().postDataJSON();
+          return body.method==='POST'&&body.path==='/admin/licenses'&&body.data?.product_code===product&&body.data.user_id===student.id;
+        }),
+        frame.getByRole('button',{name:'Crear o dar acceso',exact:true}).click(),
+      ]);
+      assert.ok(saved.ok(),app+' · guardar licencia: HTTP '+saved.status());
+      await frame.locator('#appUsersTable').getByText(student.email,{exact:true}).waitFor();
+      await frame.locator('#createdBox').getByText('Acceso creado para '+student.email+'.',{exact:true}).waitFor();
       await frame.locator('#appUsersTable').getByRole('button',{name:'Editar',exact:true}).click();await frame.locator(app==='profesor'?'#editProfesorPlan':'#editOcrRole').selectOption(role);assert.equal(await frame.locator(app==='profesor'?'#editProfesorPlan':'#editOcrRole').inputValue(),role);await frame.getByRole('button',{name:'Guardar cambios',exact:true}).click();await frame.locator('#editUserForm').waitFor({state:'hidden'}).catch(async error=>{throw Error(error.message+JSON.stringify(await frame.locator('body').evaluate(()=>({toast:document.getElementById('toast').textContent,selectedUserId,currentApp,invalid:[...document.querySelectorAll('#editUserForm :invalid')].map(input=>({id:input.id,message:input.validationMessage,value:input.value}))}))));});
       const access=(await accounts()).find(row=>row.id===student.id).accesses.find(a=>a.product_code===(app==='profesor'?'PROFESOR_PARTICULAR':'OCR_FACTURAS'));assert.equal(app==='profesor'?access.plan:access.access_role,role);
     }

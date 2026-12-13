@@ -1,6 +1,6 @@
 /* Local, tab-scoped administrative drafts. Passwords and provider keys are excluded. */
 (() => {
-  const prefix='terrace-management-draft:',ownerKey='terrace-management-owner';let restoring=false,loading=false,timer;
+  const prefix='terrace-management-draft:',ownerKey='terrace-management-owner';let restoring=false,loading=false,editing=false;
   const scope=new URLSearchParams(location.search),suffix=(scope.get('app')||'todas')+'/'+(scope.get('area')||'resumen');
   const owner=()=>sessionStorage.getItem(ownerKey)||'existing-session';
   const key=()=>prefix+owner()+':'+suffix;
@@ -15,12 +15,13 @@
       fields[input.id]=input.type==='checkbox'?input.checked:input.value;
     }
     if(!Object.keys(fields).length)return;
+    editing=true;
     const previous=read(),data={form:form.id,fields,pending:true,at:Date.now(),selected:typeof selectedUserId==='string'?selectedUserId:'',aiDrafts:typeof aiDrafts==='object'?aiDrafts:undefined};
     if(previous?.form===data.form)data.fields={...previous.fields,...fields};write(data);
   }
   function show(){
     const banner=document.getElementById('management-recovery'),data=read(),page=document.getElementById('adminPage');
-    if(banner)banner.hidden=!data?.pending||!page||page.hidden;
+    if(banner)banner.hidden=editing||!data?.pending||!page||page.hidden;
     const button=document.getElementById('management-recover-button');if(button)button.disabled=loading;
   }
   function restore(){
@@ -44,8 +45,11 @@
   window.addEventListener('terrace-admin-loading',event=>{loading=event.detail.loading;show();});
   window.addEventListener('message',event=>{if(event.origin===location.origin&&event.source===parent&&event.data?.type==='terrace-admin-forget-drafts')forget();});
   window.addEventListener('terrace-admin-request',event=>{
-    const data=read();if(data&&event.detail.method!=='GET'){data.pending=!event.detail.ok;write(data);}
-    clearTimeout(timer);timer=setTimeout(show,200);
+    // A background read must not insert a recovery banner above the form
+    // currently being typed into. A failed write or a reload can recover it.
+    if(event.detail.method==='GET')return;
+    const data=read();if(data){data.pending=!event.detail.ok;write(data);}
+    editing=false;show();
   });
   document.addEventListener('input',capture);
   document.addEventListener('change',capture);

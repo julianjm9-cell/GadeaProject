@@ -30,12 +30,25 @@ jobs:
           cache: pip
           cache-dependency-path: backend/requirements.txt
       - run: python -m pip install -r backend/requirements.txt
-      - name: Use the official Ubuntu package archive
-        run: sudo sed -i -E 's#https?://azure.archive.ubuntu.com/ubuntu#https://archive.ubuntu.com/ubuntu#g' /etc/apt/sources.list.d/ubuntu.sources
-      - run: npx playwright install --with-deps ${{ matrix.suite == 'test' && 'chromium' || 'chromium webkit' }}
+      - name: Install Playwright from signed Ubuntu dependencies
         timeout-minutes: 10
+        run: |
+          # A third-party repository on the hosted image can fail apt update
+          # even though no browser dependency comes from that repository.
+          sources=/etc/apt/sources.list.d/ubuntu.sources
+          test -s "$sources"
+          config=/etc/apt/apt.conf.d/99educame-playwright
+          trap 'sudo rm -f "$config"' EXIT
+          sudo sed -i -E 's#https?://azure.archive.ubuntu.com/ubuntu#https://archive.ubuntu.com/ubuntu#g' "$sources"
+          sudo tee "$config" >/dev/null <<'APT'
+          Dir::Etc::sourcelist "/etc/apt/sources.list.d/ubuntu.sources";
+          Dir::Etc::sourceparts "-";
+          APT
+          npx playwright install --with-deps ${{ matrix.suite == 'test' && 'chromium' || 'chromium webkit' }}
       - run: mkdir -p tmp
       - run: npm run ${{ matrix.suite }}
+      - run: node --test --test-concurrency=1 tests/profesor-material-end-to-end-browser.cjs tests/profesor-session-code-browser.cjs
+        if: matrix.suite == 'test:browser:estudio'
       - run: node tests/profesor-ads-contact-browser.cjs
         if: matrix.suite == 'test:browser:gestion'
       - run: CAMBRIDGE_BROWSER=webkit node tests/run-browser.cjs ruta-webkit

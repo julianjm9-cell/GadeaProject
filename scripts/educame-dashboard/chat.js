@@ -45,6 +45,18 @@ export function setupChat({ api, element, button, feedback, formMessage, getStat
   let loading;
   let loadError;
   let timer;
+  let leaving = false;
+  function stopPolling() {
+    leaving = true;
+    clearTimeout(timer);
+  }
+  window.addEventListener('beforeunload', stopPolling);
+  window.addEventListener('pagehide', stopPolling);
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return;
+    leaving = false;
+    if (visible()) load();
+  });
   let publications;
   let replyTo;
   let adjustment;
@@ -200,7 +212,7 @@ export function setupChat({ api, element, button, feedback, formMessage, getStat
       });
     }
     controls();
-    if (visible()) timer = setTimeout(load, 1500);
+    if (!leaving && visible()) timer = setTimeout(load, 1500);
   }
   async function action(path, body) {
     try { await api(path, 'POST', body); await load(); }
@@ -208,11 +220,13 @@ export function setupChat({ api, element, button, feedback, formMessage, getStat
   }
 
   function load() {
+    if (leaving) return;
     if (!loading) loading = api('/api/chat').then(data => {
       if (loadError && form.querySelector('.form-message')?.textContent === loadError) formMessage(form);
       loadError = undefined;
       render(data);
     }).catch(error => {
+      if (leaving) return;
       loadError = error.message;
       formMessage(form, error.message);
       if (visible()) timer = setTimeout(load, 2400);

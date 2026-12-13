@@ -96,10 +96,13 @@ function badge(status) {
 }
 
 let pageReads = new AbortController();
-window.addEventListener('pagehide', () => {
+function stopPageReads() {
   clearTimeout(poll);
   pageReads.abort();
-});
+}
+// Stop the polling requests before WebKit tears down the old document on reload.
+window.addEventListener('beforeunload', stopPageReads);
+window.addEventListener('pagehide', stopPageReads);
 window.addEventListener('pageshow', event => {
   if (!event.persisted) return;
   pageReads = new AbortController();
