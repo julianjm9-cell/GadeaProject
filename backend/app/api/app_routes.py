@@ -982,6 +982,7 @@ def profesor_study_room(request: Request):
 
 
 @router.get("/assets/games/{filename}")
+@router.get("/profesor/assets/games/{filename}", include_in_schema=False)
 def profesor_game_illustration(filename: str, request: Request):
     base_files = {
         "access-session.svg",

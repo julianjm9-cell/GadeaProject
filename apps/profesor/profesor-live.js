@@ -285,7 +285,22 @@
       }
       const resume=()=>{if(!document.hidden&&!stopped){clearTimeout(watcher);poll()}};
       document.addEventListener('visibilitychange',resume);window.addEventListener('online',resume);watcher=setTimeout(poll,2500);
-      dialog.addEventListener('close',()=>{stopped=true;clearTimeout(watcher);document.removeEventListener('visibilitychange',resume);window.removeEventListener('online',resume);dialog.classList.remove('live-watch-dialog');joinCode?.remove()},{once:true});
+      const watchRoot=$('liveWatch');
+      function stopWatching(){
+        // The confirmation form shares this dialog. Its queued close event
+        // can arrive after the new session and its code are already visible.
+        if(dialog.open&&$('liveWatch')===watchRoot)return;
+        dialog.removeEventListener('close',stopWatching);
+        stopped=true;
+        document.removeEventListener('visibilitychange',resume);
+        window.removeEventListener('online',resume);
+        if($('liveWatch')===watchRoot||!dialog.open){
+          clearTimeout(watcher);
+          dialog.classList.remove('live-watch-dialog');
+        }
+        joinCode?.remove();
+      }
+      dialog.addEventListener('close',stopWatching);
     }
     document.addEventListener('click',async event=>{
       const button=event.target.closest('[data-action="sendLiveMaterial"],[data-action="liveSessionList"],[data-live-teacher]');if(!button)return;

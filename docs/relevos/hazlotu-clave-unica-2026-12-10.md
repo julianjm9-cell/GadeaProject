@@ -1,6 +1,6 @@
 # HazloTú: una sola contraseña administrada desde LA TERRAZA
 
-Estado: pendiente de despliegue
+Estado: cerrado
 
 Base: `f4c037e`, desplegada y verificada. El propietario pide retirar la doble contraseña, poder editarla desde LA TERRAZA y fijar una nueva clave. Su valor no se incluye en Git.
 
@@ -19,4 +19,6 @@ Las instalaciones que solo tienen el hash antiguo lo adoptan sin abrir la web al
 
 ## Publicación y siguiente paso
 
-Publicar esta revisión solo con aprobación concreta del propietario y CI verde, según la guía. Establecer la clave solicitada con el servicio administrativo del servidor y comprobar la entrada real en producción. Conservar cuentas, datos y copias. El recibo y la revisión pública/verificada se registrarán en una etiqueta operativa de esta misma revisión, sin crear un commit posterior que vuelva a separar local, GitHub y Hostinger.
+Publicado el 10/12/2026 tras aprobación y CI verde. Recibo `7e78ecb4-e680-4eba-a773-91fd9aeec69a`, revisión `d0b97b9`, etiqueta `hazlotu-clave-unica-publicada-2026-12-10`. Revalidado el 13/12. En producción se comprobaron clave incorrecta y correcta, acceso único, recarga, ambas versiones y calendario en Chromium de escritorio y WebKit móvil. Se conservaron cuentas, licencias, progreso, documentos y citas.
+
+La clave ya está configurada. Para cambios futuros usar LA TERRAZA. No repetir el despliegue ni la rotación por este relevo.

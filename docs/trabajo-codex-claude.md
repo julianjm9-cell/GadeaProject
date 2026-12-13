@@ -9,10 +9,11 @@ En la tarjeta de **Claude Code**, abre **Relevo con Codex → Enviar primer enca
 | Qué quieres hacer | Dónde | Cómo llega el cambio a GitHub |
 | --- | --- | --- |
 | Usar tu suscripción y trabajar con Claude directamente mientras Codex hace otro encargo | Claude Code, abierto desde Conexiones | La sesión tiene su rama. Cuando quieras integrarla, pide que pruebe el cambio, suba esa rama y prepare una solicitud de cambios con destino a `main`. |
-| Encargar un trabajo automático a Claude, con revisión, recuperación y subida de LA TERRAZA | Conexiones → Claude API. Guarda una clave de Claude Console vinculada a un espacio de trabajo. En Encargos → Motor y modelo elige Claude API. | La cola conserva encargo, modelo y recibos. La publicación automática confirma el commit en el remoto. |
+| Encargar un trabajo a Claude con tu sesión local | Encargos → Motor → Claude Code · suscripción | La cola conserva el encargo y gestiona revisión, recuperación y entrega a GitHub. |
+| Usar Claude API si ya has decidido usar ese servicio | Conexiones → Claude API y después el perfil correspondiente en Encargos | La cola conserva encargo, modelo y recibos. El consumo de API se gestiona por separado. |
 | Mantener tu flujo actual con Codex | Encargos → Codex local | La misma cola gestiona pruebas, publicación y última subida reversible. |
 
-La suscripción da acceso a Claude Code según el plan. El consumo de la API se gestiona en Claude Console. Algunos planes también ofrecen créditos API con condiciones propias. En **Encargos** puedes alternar entre **Codex local** y **Claude API** desde **Motor y modelo**. Los dos usan la conversación reciente del mismo subchat, incluso tras recargar. Cada mensaje en curso conserva el motor que elegiste al enviarlo. [Uso de Claude Code con un plan](https://support.claude.com/en/articles/11145838-using-claude-code-with-your-pro-or-max-plan) · [Créditos API por plan](https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans)
+Para trabajar con las sesiones locales basta con tener los clientes autenticados y disponibles. La cola procesa un lote activo a la vez, con un motor de implementación por lote. Para avanzar en paralelo desde sesiones independientes, asigna objetivos y archivos separados y usa una copia Git por sesión. Para revisar el mismo cambio, pasa la revisión Git exacta y el recorrido que hay que comprobar. [Uso de Claude Code con un plan](https://support.claude.com/en/articles/11145838-using-claude-code-with-your-pro-or-max-plan) · [Créditos API por plan](https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans)
 
 ## Qué comparten
 

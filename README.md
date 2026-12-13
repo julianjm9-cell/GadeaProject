@@ -2,7 +2,7 @@
 
 Suite SaaS multiapp para vender y administrar productos educativos con login, licencias, consumo IA, recursos oficiales centralizados, dashboard de negocio y despliegue Docker.
 
-Para incorporarte al proyecto, empieza por el [informe del ecosistema](docs/auditoria-ecosistema.md) y la [guía de trabajo simultáneo con Codex y Claude](docs/trabajo-codex-claude.md). La administración diaria está en Gestión de LA TERRAZA y el dashboard online sigue disponible como respaldo.
+Empieza por el [diagnóstico y el siguiente trabajo de Educame](docs/PLAN-EDUCAME.md). El [informe del ecosistema](docs/auditoria-ecosistema.md) sirve para localizar código y pruebas. La [guía de Codex y Claude](docs/trabajo-codex-claude.md) explica cómo repartirse el trabajo. La administración diaria está en Gestión de LA TERRAZA y el dashboard online sigue disponible como respaldo.
 
 ## Estructura final
 

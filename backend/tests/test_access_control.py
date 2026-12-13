@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+import json
 import re
 from urllib.parse import parse_qs, urlparse
 from uuid import UUID
@@ -47,6 +48,53 @@ def client(monkeypatch):
         test_client.account_mail = sent
         yield test_client, TestingSessionLocal
     app.dependency_overrides.clear()
+
+
+def test_profesor_assets_release_access_connection_before_sending(tmp_path, monkeypatch):
+    """A slow stylesheet download must not block a script or a visibility change."""
+    from sqlalchemy.pool import QueuePool
+    from starlette.responses import FileResponse
+    from app.services.app_registry import REGISTRY_KEY
+
+    engine = create_engine("sqlite:///" + (tmp_path / "assets.sqlite").as_posix(),
+                           poolclass=QueuePool, pool_size=1, max_overflow=0, pool_timeout=1,
+                           connect_args={"check_same_thread": False})
+    factory = sessionmaker(bind=engine)
+    AppSetting.__table__.create(engine)
+
+    def database():
+        with factory() as db:
+            yield db
+
+    sent = []
+    send_file = FileResponse.__call__
+
+    async def observe(response, scope, receive, send):
+        sent.append((scope["path"], engine.pool.checkedout()))
+        return await send_file(response, scope, receive, send)
+
+    monkeypatch.setitem(app.dependency_overrides, get_db, database)
+    monkeypatch.setattr(FileResponse, "__call__", observe)
+    paths = ["/assets/profesor-final.css", "/profesor-challenge-games.js"]
+    try:
+        with TestClient(app) as browser:
+            for path in paths:
+                assert browser.get(path).status_code == 200
+            assert sent == [(path, 0) for path in paths]
+            with factory.begin() as db:
+                db.add(AppSetting(key=REGISTRY_KEY, value=json.dumps({
+                    "revision": 1, "apps": [{"id": "profesor", "state": "privada",
+                                             "access_password_hash": "test-only"}]
+                })))
+            for path in paths:
+                assert browser.get(path).status_code == 401
+            with factory.begin() as db:
+                db.add(AppSetting(key="app_paused:PROFESOR_PARTICULAR", value="1"))
+            assert browser.get(paths[0]).status_code == 503
+            assert len(sent) == 2
+            assert engine.pool.checkedout() == 0
+    finally:
+        engine.dispose()
 
 
 def seed_user(db_factory, *, org_status="active", user_active=True, license_status="active", expires_delta_days=30, role="user", email="cliente@example.com", product_codes=("DIPLOMATOR",), ocr_access_role="user"):
@@ -184,6 +232,10 @@ def test_profesor_public_routes_and_landing_links(client):
     assert "https://educame.tech/sitemap.xml" in test_client.get("/robots.txt").text
     assert test_client.get("/profesor/login").status_code == 200
     assert test_client.get("/profesor/demo").status_code == 200
+    artwork = test_client.get("/profesor/assets/games/basic-gaps.webp")
+    assert artwork.status_code == 200
+    assert artwork.content == test_client.get("/assets/games/basic-gaps.webp").content
+    assert test_client.get("/profesor/assets/games/unknown.webp").status_code == 404
 
 
 def test_profesor_registration_and_admin_access_management(client):

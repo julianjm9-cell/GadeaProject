@@ -37,7 +37,13 @@ const assert=require('node:assert/strict');
     await teacher.locator('[data-live-teacher="choose-material"]').first().click();
     await teacher.getByRole('button',{name:'Crear sesión y código'}).click();
     await teacher.locator('.live-join-code').waitFor();
-    assert.match(await teacher.locator('.live-join-code').innerText(),/NEWC234567/);
+    // The browser can deliver the previous modal's queued close after reuse.
+    await teacher.locator('#dialog').evaluate(dialog=>dialog.dispatchEvent(new Event('close')));
+    assert.equal(await teacher.locator('.live-join-code').isVisible(),true);
+    const joinCode=await teacher.locator('.live-join-code strong').innerText();
+    assert.equal(joinCode,'NEWC234567');
+    await teacher.locator('#dialog').evaluate(dialog=>dialog.close());
+    await teacher.locator('.live-join-code').waitFor({state:'detached'});
 
     const pupil=await browser.newPage({viewport:{width:390,height:844}});
     pupil.on('pageerror',error=>errors.push(error.message));
@@ -48,18 +54,21 @@ const assert=require('node:assert/strict');
       const file=key==='/profesor/alumno'?'backend/app/static/profesor-alumno.html':scripts.has(key)?'apps/profesor/'+key.slice(1):key==='/assets/profesor-live.css'?'apps/profesor/assets/profesor-live.css':null;
       if(file)return route.fulfill({status:200,contentType:file.endsWith('.html')?'text/html':file.endsWith('.css')?'text/css':'text/javascript',body:fs.readFileSync(path.resolve(file))});
       if(key==='/auth/profesor/student-me')return route.fulfill({status:joined?200:401,contentType:'application/json',body:JSON.stringify(joined?{student:{name:'María',course:'3.º ESO'},teacher:{name:'Profesor'},meet_uri:''}:{detail:'Sin sesión'})});
-      if(key==='/auth/profesor/student-join'){joined=true;return route.fulfill({status:200,contentType:'application/json',body:'{"ok":true}'});}
+      if(key==='/auth/profesor/student-join'){
+        joined=route.request().postDataJSON().code===joinCode;
+        return route.fulfill({status:joined?200:401,contentType:'application/json',body:JSON.stringify({ok:joined})});
+      }
       if(key==='/api/profesor/student-material-sessions')return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({sessions:[{id:'session1',title:'Sumas',subject:'Matemáticas',count:1,status:'pending'}]})});
       if(key==='/api/profesor/student-material-sessions/session1')return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({session:{id:'session1',title:'Sumas',subject:'Matemáticas',status:'pending',revision:0,questions:[{type:'quiz',prompt:'¿Cuánto es 2 + 2?',options:['3','4']}],progress:{current_index:0,responses:{}}}})});
       return route.fulfill({status:404,body:''});
     });
     await pupil.goto('http://educa.test/profesor/alumno');
     await pupil.locator('#studentJoinGate:visible').waitFor();
-    await pupil.locator('#studentJoinCode').fill('ABCD234567');
+    await pupil.locator('#studentJoinCode').fill(joinCode);
     await pupil.getByRole('button',{name:'Entrar en la sesión'}).click();
     await pupil.locator('#studentJoinGate').waitFor({state:'hidden'});
     await pupil.getByRole('button',{name:/Sumas/}).click();
-    assert.match(await pupil.locator('#studentMaterials').innerText(),/Empezar/);
+    await pupil.locator('#studentMaterials').getByText(/Empezar/).waitFor();
     assert.equal(await pupil.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     await pupil.screenshot({path:'tmp/session-code-student.png'});
     assert.deepEqual(errors,[]);

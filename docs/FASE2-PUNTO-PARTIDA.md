@@ -1,10 +1,10 @@
 # LA TERRAZA · punto de partida de la fase 2
 
-Actualizado el 10 de diciembre de 2026. Esta página reúne el estado comprobado para Codex y Claude; las claves y los datos privados permanecen fuera de Git.
+Actualizado el 13 de diciembre de 2026. Para elegir el siguiente encargo, consulta el [diagnóstico y plan de Educame](PLAN-EDUCAME.md). Las claves y los datos privados permanecen fuera de Git.
 
 **Estado vigente del panel: [cierre común del 10 de diciembre](relevos/terraza-alineacion-2026-12-10.md).** Recuperada la entrega de motor/agente y consumo; historial completo de los 66 lotes, sin encargos activos ni que necesiten atención en la consulta de cierre. La prueba reversible sigue deshecha. No repetir los encargos de los relevos históricos marcados como cerrados. Los dos motores aparecen disponibles. La revisión de código recuperada es `900f291`; las revisiones posteriores de este cierre corrigen la lectura concurrente de la última entrega y el desbordamiento del selector de Inicio en WebKit, y añaden el registro y las comprobaciones finales.
 
-**Último despliegue autorizado:** `284fff6`, completado y sincronizado el 10/12 mediante el recibo `6798d041-3080-4fdc-b71a-b8c65532bcc3`; etiqueta `hostinger-sincronizado-2026-12-10`. La corrección posterior del acceso de HazloTú tiene [su propio relevo y comprobaciones](relevos/hazlotu-acceso-origen-2026-12-10.md). Consultar el estado vivo del panel antes de afirmar qué revisión funciona en Hostinger.
+**Última publicación comprobada el 13/12/2026** · `d0b97b9` en Hostinger, la copia principal y las dos ramas remotas de publicación. Incluye la [corrección del origen](relevos/hazlotu-acceso-origen-2026-12-10.md) y la [clave única de HazloTú](relevos/hazlotu-clave-unica-2026-12-10.md). Antes de publicar de nuevo, consultar el estado vivo del panel y el recibo más reciente.
 
 [Hoja de ruta de fase 2](FASE2-CHECKPOINT.md): contiene propuestas y conexiones pendientes, además del corte histórico del 4 de diciembre. La etiqueta `fase-2-ci-verificada-2026-12-04` identifica aquella base; no describe el panel actual.
 

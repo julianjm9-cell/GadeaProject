@@ -169,7 +169,17 @@ def require_product_password(request, db, product):
 
 def enforce_managed_access(request: Request, db: Session = Depends(get_db)):
     """Global route dependency: changing a label never grants private access."""
+    # FastAPI keeps the request session until the response is sent. A page
+    # loads dozens of assets in parallel. Return the connection in this same
+    # worker before serving the file, even when access is denied. Keep route
+    # writes separate and recheck visibility on every request.
+    with Session(bind=db.get_bind(), autoflush=False) as access_db:
+        _check_managed_access(request, access_db)
+
+
+def _check_managed_access(request: Request, db: Session):
     path = request.url.path
+    gated = None
     # Compatibility form exchanges the same password for the same gate cookie.
     if path == "/hazlo-tu/unlock":
         return
@@ -195,7 +205,10 @@ def enforce_managed_access(request: Request, db: Session = Depends(get_db)):
     candidate = known_app_for_path(path)
     if not candidate and not (code and path.startswith("/api/")):
         return
-    app = app_definition(db, candidate["id"]) if candidate else next(item for item in registry(db)["apps"] if item["product"] == code)
+    if candidate:
+        app = gated if gated and gated["id"] == candidate["id"] else app_definition(db, candidate["id"])
+    else:
+        app = next(item for item in registry(db)["apps"] if item["product"] == code)
     if app["state"] == "publica" or (app["state"] == "pausada" and app["visibility"] == "publica"):
         return
     if path.endswith("/login") or path.endswith("/signup-settings"):

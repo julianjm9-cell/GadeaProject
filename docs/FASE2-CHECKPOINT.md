@@ -1,5 +1,7 @@
 # Educame · checkpoint común y hoja de ruta de la fase 2
 
+**13 de diciembre de 2026** · [Diagnóstico, prioridades y prueba con Profesor Particular](PLAN-EDUCAME.md). Publicación verificada en `d0b97b9`. Los cortes anteriores se conservan como historial. Las propuestas de herramientas siguen pendientes de una necesidad de producto que las justifique.
+
 **Actualización del 10 de diciembre:** [cierre de LA TERRAZA, IDs y evidencia para ambos agentes](relevos/terraza-alineacion-2026-12-10.md). Recuperados los encargos, corregidos los avisos antiguos y comprobado el panel local. Después se desplegó `284fff6` con autorización del propietario y se confirmó la sincronización (recibo `6798d041-3080-4fdc-b71a-b8c65532bcc3`, etiqueta `hostinger-sincronizado-2026-12-10`). La [corrección del acceso de HazloTú](relevos/hazlotu-acceso-origen-2026-12-10.md) es posterior y conserva su propio despliegue. Las propuestas de esta hoja de ruta conservan su propio alcance.
 
 **HazloTú, contraseña única:** [cambio y comprobaciones](relevos/hazlotu-clave-unica-2026-12-10.md). El acceso y los editores administrativos comparten una clave; el despliegue y la configuración efectiva conservan su propio recibo.
