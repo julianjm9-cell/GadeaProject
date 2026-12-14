@@ -299,34 +299,7 @@ def eso_signup_settings(db: Session = Depends(get_db)):
 
 @router.post("/eso/register", status_code=201)
 def register_eso(payload: EsoRegisterRequest, request: Request, response: Response, db: Session = Depends(get_db)):
-    settings = get_settings()
-    if not settings.eso_signup_enabled:
-        raise HTTPException(status_code=403, detail="El registro gratuito está cerrado temporalmente.")
-    if not mail_enabled():
-        raise HTTPException(503, "El registro por correo no está disponible. Puedes entrar con Google o contactar con soporte.")
-    email = str(payload.email).strip().lower()
-    # Allow shared connections/proxies while limiting repeated attempts per email.
-    rate_limit_key(f"register-ip:{request.client.host if request.client else 'unknown'}", limit=60)
-    rate_limit_key(f"register-email:{email}")
-    if len(payload.password.encode("utf-8")) > 72 or not payload.full_name.strip():
-        raise HTTPException(status_code=422, detail="Revisa el nombre y la longitud de la contraseña.")
-    if db.scalar(select(User).where(User.email == email)):
-        raise HTTPException(status_code=409, detail="Este correo ya tiene cuenta. Inicia sesión para acceder a ESO.")
-    try:
-        org = Organization(name=f"ESO Adultos - {email}"[:200], status="active")
-        db.add(org)
-        db.flush()
-        user = User(organization_id=org.id, email=email, full_name=payload.full_name.strip(), password_hash=hash_password(payload.password), role="user", is_active=True, requires_email_verification=True)
-        db.add(user)
-        db.flush()
-        token = account_token(db, user, "verify", "ESO_ADULTOS")
-        deliver_account_link(email, token, "verify")
-        audit(db, actor=user, organization_id=org.id, action="eso_user_registered", entity_type="user", entity_id=str(user.id), metadata={"credits": settings.eso_signup_credits})
-        db.commit()
-    except IntegrityError:
-        db.rollback()
-        raise HTTPException(status_code=409, detail="Este correo ya tiene cuenta. Inicia sesión para acceder a ESO.")
-    return {"ok": True, "verification_required": True, "message": "Revisa tu correo para activar la cuenta. El enlace caduca en 30 minutos."}
+    return register_by_email(payload, request, db, "ESO_ADULTOS")
 
 
 @router.get("/profesor/signup-settings")
@@ -339,34 +312,48 @@ def profesor_signup_settings(db: Session = Depends(get_db)):
 
 @router.post("/profesor/register", status_code=201)
 def register_profesor(payload: EsoRegisterRequest, request: Request, response: Response, db: Session = Depends(get_db)):
+    return register_by_email(payload, request, db, "PROFESOR_PARTICULAR")
+
+
+def register_by_email(payload, request, db, product):
     settings = get_settings()
-    if not settings.profesor_signup_enabled:
-        raise HTTPException(status_code=403, detail="El registro gratuito está cerrado temporalmente.")
+    teacher = product == "PROFESOR_PARTICULAR"
+    name = "Profesor Particular" if teacher else "ESO Adultos"
+    enabled = settings.profesor_signup_enabled if teacher else settings.eso_signup_enabled
+    credits = settings.profesor_signup_credits if teacher else settings.eso_signup_credits
+    if not enabled or not product_is_public(db, product):
+        raise HTTPException(403, "El registro gratuito está cerrado temporalmente.")
     if not mail_enabled():
-        raise HTTPException(503, "El registro por correo no está disponible. Puedes entrar con Google o contactar con soporte.")
+        raise HTTPException(503, "El registro por correo no está disponible. Contacta con soporte.")
     email = str(payload.email).strip().lower()
-    # Allow shared connections/proxies while limiting repeated attempts per email.
     rate_limit_key(f"register-ip:{request.client.host if request.client else 'unknown'}", limit=60)
     rate_limit_key(f"register-email:{email}")
-    if len(payload.password.encode("utf-8")) > 72 or not payload.full_name.strip():
-        raise HTTPException(status_code=422, detail="Revisa el nombre y la longitud de la contraseña.")
+    if len((payload.password or "").encode("utf-8")) > 72 or not payload.full_name.strip():
+        raise HTTPException(422, "Revisa el nombre y la longitud de la contraseña.")
+    duplicate = "Este correo ya tiene cuenta. Inicia sesión o solicita otro enlace en Recuperar acceso."
     if db.scalar(select(User).where(User.email == email)):
-        raise HTTPException(status_code=409, detail="Este correo ya tiene cuenta. Inicia sesión para acceder a Profesor Particular.")
+        raise HTTPException(409, duplicate)
     try:
-        org = Organization(name=f"Profesor Particular - {email}"[:200], status="active")
+        org = Organization(name=f"{name} - {email}"[:200], status="active")
         db.add(org)
         db.flush()
-        user = User(organization_id=org.id, email=email, full_name=payload.full_name.strip(), password_hash=hash_password(payload.password), role="user", is_active=True, requires_email_verification=True)
+        user = User(organization_id=org.id, email=email, full_name=payload.full_name.strip(),
+                    password_hash=hash_password(payload.password or secrets.token_urlsafe(32)), role="user",
+                    is_active=True, requires_email_verification=True)
         db.add(user)
         db.flush()
-        token = account_token(db, user, "verify", "PROFESOR_PARTICULAR")
+        token = account_token(db, user, "verify", product)
+        audit(db, actor=user, organization_id=org.id,
+              action="profesor_user_registered" if teacher else "eso_user_registered",
+              entity_type="user", entity_id=str(user.id), metadata={"credits": credits})
+        db.flush()
         deliver_account_link(email, token, "verify")
-        audit(db, actor=user, organization_id=org.id, action="profesor_user_registered", entity_type="user", entity_id=str(user.id), metadata={"credits": settings.profesor_signup_credits})
         db.commit()
     except IntegrityError:
         db.rollback()
-        raise HTTPException(status_code=409, detail="Este correo ya tiene cuenta. Inicia sesión para acceder a Profesor Particular.")
-    return {"ok": True, "verification_required": True, "message": "Revisa tu correo para activar la cuenta. El enlace caduca en 30 minutos."}
+        raise HTTPException(409, duplicate)
+    return {"ok": True, "verification_required": True,
+            "message": "Revisa tu correo y elige una contraseña desde el enlace. Caduca en 30 minutos."}
 
 
 @router.post("/login", response_model=TokenResponse)
@@ -418,6 +405,54 @@ def google_login(next: str = "/apps", db: Session = Depends(get_db)):
     return google_auth_redirect("login", next_path)
 
 
+ACCOUNT_LOGINS = {
+    "PROFESOR_PARTICULAR": "/profesor/login", "ESO_ADULTOS": "/e25/login",
+    "CAMBRIDGE": "/cambridge-info/login", "DIPLOMATOR": "/diplomator/login",
+}
+
+
+def pending_product(db, user):
+    # The worker purges expired tokens. The registration audit still identifies
+    # the original product even if the user requests a link several days later.
+    from app.models import AccountToken, AuditLog
+    product = db.scalar(select(AccountToken.product_code).where(
+        AccountToken.user_id == user.id, AccountToken.purpose == "verify"
+    ).order_by(AccountToken.created_at.desc()).limit(1))
+    if product in {"PROFESOR_PARTICULAR", "ESO_ADULTOS"}:
+        return product
+    products = {"eso_user_registered": "ESO_ADULTOS", "profesor_user_registered": "PROFESOR_PARTICULAR"}
+    action = db.scalar(select(AuditLog.action).where(
+        AuditLog.entity_type == "user", AuditLog.entity_id == str(user.id),
+        AuditLog.action.in_(list(products))
+    ).order_by(AuditLog.created_at.desc()).limit(1))
+    return products.get(action, "")
+
+
+def send_requested_link(bind, email, app):
+    purpose = "request"
+    try:
+        with Session(bind=bind, autoflush=False) as db, db.begin():
+            user = db.scalar(select(User).where(User.email == email).with_for_update())
+            if not user or not user.is_active:
+                return
+            purpose = "verify" if user.requires_email_verification else "reset"
+            # A reset only selects the return page. A verification may issue
+            # a licence and must always use the original registration.
+            product = pending_product(db, user) if purpose == "verify" else (
+                app if app in ACCOUNT_LOGINS else "")
+            token = account_token(db, user, purpose, product)
+            db.flush()
+            send_account_mail(email, token, purpose)
+    except Exception:
+        # Roll back supersession too. An SMTP error must not kill the last link.
+        logger.error("account_mail_delivery_failed purpose=%s", purpose)
+
+
+@router.get("/account/status")
+def account_status():
+    return {"email_enabled": mail_enabled()}
+
+
 @router.post("/account/request-link")
 def request_account_link(payload: AccountEmailRequest, request: Request, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
     if not mail_enabled():
@@ -425,22 +460,8 @@ def request_account_link(payload: AccountEmailRequest, request: Request, backgro
     email = str(payload.email).lower().strip()
     rate_limit_key("account-link-ip:" + (request.client.host if request.client else "unknown"), 30)
     rate_limit_key("account-link:" + email, 3)
-    user = db.scalar(select(User).where(User.email == email))
-    if user and user.is_active:
-        purpose = "verify" if user.requires_email_verification else "reset"
-        # Pending new registrations have no licence before verification.
-        from app.models import AccountToken
-        old = db.scalar(select(AccountToken).where(AccountToken.user_id == user.id, AccountToken.purpose == "verify").order_by(AccountToken.created_at.desc()))
-        product = old.product_code if old else "PROFESOR_PARTICULAR"
-        token = account_token(db, user, purpose, product)
-        db.commit()
-        def deliver():
-            try:
-                send_account_mail(email, token, purpose)
-            except Exception:
-                logger.error("account_mail_delivery_failed purpose=%s", purpose)
-        background_tasks.add_task(deliver)
-    return {"ok": True, "message": "Si el correo corresponde a una cuenta activa, recibirás un enlace para recuperar el acceso. Revisa también la carpeta de spam."}
+    background_tasks.add_task(send_requested_link, db.get_bind(), email, payload.app)
+    return {"ok": True, "message": "Si el correo corresponde a una cuenta activa, recibirás un enlace. Revisa también la carpeta de spam."}
 
 
 @router.post("/account/verify")
@@ -457,9 +478,12 @@ def verify_account(payload: PasswordResetRequest, db: Session = Depends(get_db))
     user.email_verified_at = datetime.now(timezone.utc)
     user.requires_email_verification = False
     revoke_sessions(db, user.id)
-    ensure_google_access(db, user, (row.product_code,))
+    product = row.product_code
+    if product in {"PROFESOR_PARTICULAR", "ESO_ADULTOS"}:
+        ensure_google_access(db, user, (product,))
     db.commit()
-    return {"ok": True, "message": "Correo verificado. Ya puedes entrar con tu contraseña."}
+    return {"ok": True, "message": "Correo verificado. Ya puedes entrar con tu contraseña.",
+            "login_path": ACCOUNT_LOGINS.get(product, "/login")}
 
 
 @router.post("/account/reset-password")
@@ -474,8 +498,10 @@ def reset_account_password(payload: PasswordResetRequest, db: Session = Depends(
     user.password_hash = hash_password(payload.new_password)
     user.email_verified_at = datetime.now(timezone.utc)
     revoke_sessions(db, user.id)
+    login_path = ACCOUNT_LOGINS.get(row.product_code, "/login")
     db.commit()
-    return {"ok": True, "message": "Contraseña actualizada y sesiones anteriores cerradas. Entra de nuevo para continuar."}
+    return {"ok": True, "message": "Contraseña actualizada y sesiones anteriores cerradas. Entra de nuevo para continuar.",
+            "login_path": login_path}
 
 
 @router.get("/google/status")

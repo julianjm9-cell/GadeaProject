@@ -27,6 +27,8 @@ services:
     env_file:
       - path: ${ENV_FILE:-.env}
         required: false
+      - path: .env.account-mail
+        required: false
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-educa_suite}:${POSTGRES_PASSWORD:-educa_suite}@postgres:5432/${POSTGRES_DB:-educa_suite}
       # Only private Docker/host peers can supply proxy headers. Public ports bind to loopback.

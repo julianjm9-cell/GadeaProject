@@ -1,5 +1,21 @@
 # Actualizar la suite en Hostinger
 
+## Correo de cuentas
+
+Tras desplegar la versión que incorpora `infra/activar-correo-gmail.py`, verifica el remitente con el propietario del buzón educamesuite@gmail.com. Usa la verificación en dos pasos y una [contraseña de aplicación de Google](https://support.google.com/accounts/answer/185833?hl=es) creada para Educame. Si Google no ofrece esa opción, deja el envío desactivado hasta acordar otra vía. No copies credenciales en mensajes, argumentos, capturas ni documentos.
+
+Desde PowerShell, con el alias SSH habitual, ejecuta
+
+```powershell
+ssh -t educame-terraza "cd /opt/educa-suite && python3 infra/activar-correo-gmail.py"
+```
+
+Introduce la contraseña de aplicación solo en la entrada oculta. La prueba envía un código al propio buzón. Verifica que llega, teclea el código en esa terminal y escribe `ACTIVAR` para recrear solo el backend. Cancelar antes conserva la instalación. Comprueba que `/auth/account/status` devuelve `email_enabled` activo. Eso acredita la configuración, la entrega real de enlaces se prueba por separado.
+
+Usa una dirección de ensayo autorizada sin cuenta previa. Prueba [alta y recuperación](../docs/PILOTO-PROFESOR.md) y registra solo el resultado. Nunca restablezcas una cuenta de administración para ensayar. La configuración privada queda en `.env.account-mail` con permisos 0600. El despliegue la incluye en la copia privada como `account-mail.env`. Para revertir el alta del remitente, retira ese archivo de configuración a un lugar privado fuera de la instalación, recrea el backend con `docker compose up -d --no-deps --no-build --force-recreate --wait backend`, verifica el estado y revoca la contraseña de aplicación en Google. No compartas copias ni vuelques variables de entorno.
+
+## Actualización del servidor
+
 Desde la carpeta donde está instalado este repositorio en el VPS, con Docker Compose v2 y la configuración `.env` existente:
 
 ```bash

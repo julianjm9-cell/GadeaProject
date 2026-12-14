@@ -17,6 +17,7 @@ backups/
 license_server/.env
 license_server/data/
 .env
+.env.account-mail
 .educame-agents/
 /.claude/worktrees/
 /.claude/settings.local.json

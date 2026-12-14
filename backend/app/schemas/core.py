@@ -21,7 +21,8 @@ class LoginRequest(BaseModel):
 class EsoRegisterRequest(BaseModel):
     email: EmailStr = Field(max_length=255)
     full_name: str = Field(min_length=1, max_length=200)
-    password: str = Field(min_length=8, max_length=72)
+    # Older clients still submit this. Only the mailbox owner sets a password.
+    password: str | None = Field(default=None, min_length=8, max_length=72)
 
 
 class PasswordChangeRequest(BaseModel):
@@ -31,6 +32,7 @@ class PasswordChangeRequest(BaseModel):
 
 class AccountEmailRequest(BaseModel):
     email: EmailStr = Field(max_length=255)
+    app: str = Field(default="", max_length=30)
 
 
 class AccountTokenRequest(BaseModel):

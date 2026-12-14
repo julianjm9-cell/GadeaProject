@@ -4,6 +4,7 @@ from decimal import Decimal
 import shutil
 from sqlalchemy import func, select
 from app.config import get_settings
+from app.services.account_mail import mail_enabled
 from app.models import AppSetting, ProviderCall, ProfesorGenerationJob
 from app.models.core import utcnow
 from app.services.profesor_state_history import BACKUP_ZONE, SCHEDULE_KEY
@@ -50,7 +51,7 @@ def signals(db, *, at=None):
     if unknown:alert('unpriced_provider_calls','Hay llamadas sin coste estimable. Configura tarifas por modelo y contrasta la factura del proveedor; no se cuentan como coste cero.')
     if settings.ai_monthly_budget_usd and cost>=Decimal(str(settings.ai_monthly_budget_usd)):
         alert('ai_budget','El coste estimado registrado alcanza el umbral mensual configurado.',True)
-    if not settings.smtp_host or not settings.smtp_from:alert('account_mail','Falta correo saliente. Las altas por correo y la recuperación están desactivadas; las cuentas existentes y Google siguen disponibles.')
+    if not mail_enabled(settings):alert('account_mail','Falta configurar el correo saliente. Las altas por correo y la recuperación están desactivadas.')
     return {'checked_at':now.isoformat(),'ok':not any(row['severity']=='critical' for row in alerts),'alerts':alerts,
         'workers':workers,'backup_schedule_day':schedule.value if schedule else None,
         'disk':{'free_bytes':disk.free,'free_percent':round(free_pct,1)},

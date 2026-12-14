@@ -47,6 +47,9 @@ docker compose up -d --wait --wait-timeout 120 postgres
 mkdir -p backups
 BACKUP_DIR="$(mktemp -d "$ROOT/backups/deploy-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX")"
 cp -- .env "$BACKUP_DIR/environment.env"
+if [[ -f .env.account-mail ]]; then
+  cp -- .env.account-mail "$BACKUP_DIR/account-mail.env"
+fi
 if [[ -n "${ENV_FILE:-}" && "$ENV_FILE" != .env ]]; then
   cp -- "$ENV_FILE" "$BACKUP_DIR/backend-environment.env"
 fi

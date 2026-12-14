@@ -335,7 +335,7 @@ body[data-login-app="profesor"] .eyebrow{color:#1463df}.google-button[hidden],.d
         <a href="mailto:julianjm9@gmail.com">Email</a>
       </div>
     </div>
-  <p><a href="/cuenta">Recuperar acceso o verificar correo</a></p></form>
+  <p><a id="recover" href="/cuenta">Recuperar acceso o verificar correo</a></p></form>
 </main>
 <script>
 const LOGIN_TARGETS = {
@@ -442,6 +442,7 @@ function applyLoginBrand() {
 }
 function applyLoginLinks() {
   const next = nextPath();
+  if (next === '/cambridge') document.getElementById('recover').href = '/cuenta?app=CAMBRIDGE';
   const googleLogin = document.getElementById('googleLogin');
   googleLogin.href = `/auth/google/login?next=${encodeURIComponent(next)}`;
   if (location.hostname.includes('ngrok') || location.hostname.includes('trycloudflare')) {

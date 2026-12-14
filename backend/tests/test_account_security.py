@@ -37,6 +37,72 @@ def test_new_accounts_need_mailbox_ownership_and_owner_chosen_password(client, m
         assert db.query(License).one().plan=='PROFESOR_FREE'
 
 
+def test_registration_resend_after_cleanup_keeps_eso_product(client, mailbox):
+    web, factory = client
+    email = "alumna@example.com"
+    assert web.post("/auth/eso/register", json={"email": email, "full_name": "Alumna"}).status_code == 201
+    with factory.begin() as db:
+        db.query(AccountToken).delete()
+    result = web.post("/auth/account/request-link", json={"email": email, "app": "PROFESOR_PARTICULAR"})
+    assert result.status_code == 200 and len(mailbox) == 2
+    verified = web.post("/auth/account/verify", json={"token": mailbox[-1][1], "new_password": "Prueba-123"})
+    assert verified.json()["login_path"] == "/e25/login"
+    with factory() as db:
+        assert db.query(License).one().product_code == "ESO_ADULTOS"
+
+
+def test_failed_mail_keeps_previous_link_and_no_partial_signup(client, mailbox, monkeypatch):
+    web, factory = client
+    email = "pending@example.com"
+    assert web.post("/auth/profesor/register", json={"email": email, "full_name": "Profe"}).status_code == 201
+
+    def offline(*_):
+        raise OSError("mail offline")
+
+    monkeypatch.setattr(auth, "send_account_mail", offline)
+    link = web.post("/auth/account/request-link", json={"email": email})
+    missing = web.post("/auth/account/request-link", json={"email": "missing@example.com"})
+    assert link.json() == missing.json()
+    failed = web.post("/auth/eso/register", json={"email": "other@example.com", "full_name": "Otra"})
+    assert failed.status_code == 503
+    with factory() as db:
+        assert db.query(User).count() == 1
+        assert db.query(AccountToken).count() == 1
+        assert db.query(License).count() == 0
+    assert web.post("/auth/account/verify", json={
+        "token": mailbox[0][1], "new_password": "Primera-clave"
+    }).status_code == 200
+
+
+def test_registration_mail_disabled_and_incomplete_gmail(client, monkeypatch):
+    web, _ = client
+    settings = auth.get_settings()
+    monkeypatch.setattr(settings, "smtp_host", "smtp.gmail.com")
+    monkeypatch.setattr(settings, "smtp_username", "sender@example.com")
+    monkeypatch.setattr(settings, "smtp_password", "")
+    for path in ["/auth/account/status", "/auth/profesor/signup-settings", "/auth/eso/signup-settings"]:
+        assert web.get(path).json()["email_enabled"] is False
+    assert web.post("/auth/account/request-link", json={"email": "owner@example.com"}).status_code == 503
+    assert web.post("/auth/profesor/register", json={
+        "email": "owner@example.com", "full_name": "Test"
+    }).status_code == 503
+
+
+def test_reset_does_not_add_licence_or_allow_arbitrary_redirect(client, mailbox):
+    web, factory = client
+    seed_user(factory, product_codes=("ESO_ADULTOS",))
+    for app, path in (("ESO_ADULTOS", "/e25/login"), ("https://example.com", "/login")):
+        assert web.post("/auth/account/request-link", json={
+            "email": "cliente@example.com", "app": app
+        }).status_code == 200
+        reset = web.post("/auth/account/reset-password", json={
+            "token": mailbox[-1][1], "new_password": "Restablecida123"
+        })
+        assert reset.json()["login_path"] == path
+    with factory() as db:
+        assert db.query(License).one().product_code == "ESO_ADULTOS"
+
+
 def test_google_claim_revokes_prior_unverified_password_and_sessions(client):
     web,factory=client
     _,user_id=seed_user(factory,product_codes=('PROFESOR_PARTICULAR',))

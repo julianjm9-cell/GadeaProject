@@ -1,5 +1,7 @@
 # LA TERRAZA · punto de partida de la fase 2
 
+**14/12/2026** · [Publicación comprobada en dcd764b](relevos/educame-reencauzar-2026-12-13-cierre.md) y [prueba con un docente](PILOTO-PROFESOR.md). Los cortes anteriores se conservan como historial.
+
 Actualizado el 13 de diciembre de 2026. Para elegir el siguiente encargo, consulta el [diagnóstico y plan de Educame](PLAN-EDUCAME.md). Las claves y los datos privados permanecen fuera de Git.
 
 **Estado vigente del panel: [cierre común del 10 de diciembre](relevos/terraza-alineacion-2026-12-10.md).** Recuperada la entrega de motor/agente y consumo; historial completo de los 66 lotes, sin encargos activos ni que necesiten atención en la consulta de cierre. La prueba reversible sigue deshecha. No repetir los encargos de los relevos históricos marcados como cerrados. Los dos motores aparecen disponibles. La revisión de código recuperada es `900f291`; las revisiones posteriores de este cierre corrigen la lectura concurrente de la última entrega y el desbordamiento del selector de Inicio en WebKit, y añaden el registro y las comprobaciones finales.
