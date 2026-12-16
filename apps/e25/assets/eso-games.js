@@ -47,13 +47,29 @@
 
   function topicQuiz(topic, module, modelUnits = {}) {
     const authored = practiceQuizzes[topic.id] || modelUnits[topic.id]?.questions || [];
-    if (authored.length >= 3) return authored.slice(0, 4).map(([prompt, choices, correct, explanation], index) => ({
-      prompt: String(prompt),
-      choices: [...choices].map(String),
-      correct: Number(correct),
-      explanation: String(explanation || topic.note || ''),
-      id: `${topic.id}:authored:${index}`,
-    }));
+    if (authored.length >= 3) {
+      // Distribute correct positions across the quiz. Keep each option tied
+      // to its source index, and leave the lesson and its saved evidence intact.
+      const positions = new Map();
+      return authored.slice(0, 4).map(([prompt, choices, correct, explanation], index) => {
+        const ids = choices.map((_, i) => i);
+        if (!positions.get(ids.length)?.length) {
+          positions.set(ids.length, shuffle(ids, `${topic.id}:positions:${index}`));
+        }
+        const slot = positions.get(ids.length).pop();
+        const order = shuffle(ids, `${topic.id}:choices:${index}`);
+        const source = order.indexOf(Number(correct));
+        if (source < 0) throw new Error(`Respuesta no válida en ${topic.id}, pregunta ${index + 1}`);
+        [order[slot], order[source]] = [order[source], order[slot]];
+        return {
+          prompt: String(prompt),
+          choices: order.map(i => String(choices[i])),
+          correct: slot,
+          explanation: String(explanation || topic.note || ''),
+          id: `${topic.id}:authored:${index}`,
+        };
+      });
+    }
 
     const peers = companions(topic, module, 3);
     const rounds = [

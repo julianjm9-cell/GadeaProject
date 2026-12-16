@@ -12,6 +12,10 @@ En `2b35468` la consulta mantiene la versión del editor y bloquea escrituras ob
 
 En `f0de854` se sustituyen cuatro preguntas de reconocimiento del temario por cálculos de temperatura, tiempo, compra y envío. Se conserva el identificador de juego y se mantienen las preguntas de las lecciones vinculadas a evidencias anteriores. En móvil se separó el botón de avance del asistente.
 
+La comprobación posterior de los 65 temas detectó que en los otros 64 retos siempre se acertaba pulsando A. El juego reparte ahora las soluciones entre las tres posiciones y mantiene el vínculo con el texto correcto. La auditoría de las 260 preguntas dio 82 respuestas en A, 90 en B y 88 en C. Coinciden los 256 textos correctos originales y los cuatro cálculos nuevos. El orden se mantiene estable al volver a un tema.
+
+En 44 retos todavía hay una pregunta sobre la primera lección del tema. Es una limitación pedagógica. Antes de rehacer todo el catálogo, observar si el reto de cálculo ayuda a practicar y elegir el siguiente tema según el uso.
+
 | Ensayo | Resultado |
 | --- | --- |
 | Chromium con teclado, WebKit táctil a 375 px y API local con SQLite | El móvil abrió la nota creada en el ordenador. La edición móvil sobrevivió al conflicto, la recarga y la navegación. |
