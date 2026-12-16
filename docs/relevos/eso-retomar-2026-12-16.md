@@ -21,6 +21,7 @@ En 44 retos todavía hay una pregunta sobre la primera lección del tema. Es una
 | Chromium con teclado, WebKit táctil a 375 px y API local con SQLite | El móvil abrió la nota creada en el ordenador. La edición móvil sobrevivió al conflicto, la recarga y la navegación. |
 | Reto con error, aciertos y explicación | 3 de 4 en ordenador y 4 de 4 en móvil. Mejor marca del 100 % y una recompensa. |
 | Recarga durante otra partida | Se conservaron la nota y la marca del 75 %. La partida sin terminar empieza de nuevo. |
-| Pruebas automáticas | 283 pruebas generales y 12 específicas de guardado, catálogo, biblioteca y recuperación. |
+| Catálogo de retos | En Chromium y WebKit se recorrieron los 65 temas acertando por contenido y repitiendo por separado A, B y C. 520 partidas en conjunto con persistencia simulada. Repetir una letra dio como máximo el 50 %. |
+| Pruebas automáticas | Suite general y 12 pruebas específicas de guardado, catálogo, biblioteca y recuperación. Se conserva el orden de las preguntas con claves ya variadas. |
 
 La cuenta y los textos eran ficticios. El ensayo técnico no evalúa el uso real. En la siguiente prueba con una persona adulta, pedirle que anote un ejemplo, juegue y vuelva a buscarlo en otro dispositivo sin indicarle los botones. Anotar dónde pide ayuda. No recoger contraseñas ni datos académicos.

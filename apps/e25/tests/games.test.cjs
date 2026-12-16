@@ -37,6 +37,15 @@ test('las preguntas redactadas se usan antes que el reto derivado del tema', () 
   assert.equal(rounds[1].correct, 1);
 });
 
+test('un reto con todas las claves en la misma posición conserva la respuesta y reparte los aciertos', () => {
+  const questions = Array.from({length:4}, (_,i) => ['Pregunta '+i, ['Uno','Dos','Tres'], 1, 'Por dos']);
+  const rounds = topicQuiz(moduleData.tasks[0], moduleData, {a:{questions}});
+  assert.equal(new Set(rounds.map(q=>q.correct)).size,3);
+  assert.ok(rounds.every(q=>q.choices[q.correct]==='Dos'));
+  assert.ok(questions.every(q=>q[1][1]==='Dos'));
+  assert.deepEqual(rounds,topicQuiz(moduleData.tasks[0], moduleData, {a:{questions}}));
+});
+
 test('las parejas tienen correspondencia única y puntúan los intentos', () => {
   const cards = topicPairs(moduleData.tasks[0], moduleData);
   assert.equal(cards.length, 8);
