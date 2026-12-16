@@ -1,12 +1,14 @@
 # LA TERRAZA · punto de partida de la fase 2
 
+**16/12/2026** · [Cuentas publicadas en 14b949f y restauración verificada](relevos/piloto-cuentas-2026-12-14.md). El propietario ha aplazado Gmail. [Prueba de ESO en dos dispositivos](relevos/eso-retomar-2026-12-16.md). Sigue pendiente observar al docente en la demo.
+
 **14/12/2026** · [Publicación comprobada en dcd764b](relevos/educame-reencauzar-2026-12-13-cierre.md) y [prueba con un docente](PILOTO-PROFESOR.md). Los cortes anteriores se conservan como historial.
 
 Actualizado el 13 de diciembre de 2026. Para elegir el siguiente encargo, consulta el [diagnóstico y plan de Educame](PLAN-EDUCAME.md). Las claves y los datos privados permanecen fuera de Git.
 
 **Estado vigente del panel: [cierre común del 10 de diciembre](relevos/terraza-alineacion-2026-12-10.md).** Recuperada la entrega de motor/agente y consumo; historial completo de los 66 lotes, sin encargos activos ni que necesiten atención en la consulta de cierre. La prueba reversible sigue deshecha. No repetir los encargos de los relevos históricos marcados como cerrados. Los dos motores aparecen disponibles. La revisión de código recuperada es `900f291`; las revisiones posteriores de este cierre corrigen la lectura concurrente de la última entrega y el desbordamiento del selector de Inicio en WebKit, y añaden el registro y las comprobaciones finales.
 
-**Última publicación comprobada el 13/12/2026** · `d0b97b9` en Hostinger, la copia principal y las dos ramas remotas de publicación. Incluye la [corrección del origen](relevos/hazlotu-acceso-origen-2026-12-10.md) y la [clave única de HazloTú](relevos/hazlotu-clave-unica-2026-12-10.md). Antes de publicar de nuevo, consultar el estado vivo del panel y el recibo más reciente.
+**Historial de HazloTú** · `d0b97b9` incluye la [corrección del origen](relevos/hazlotu-acceso-origen-2026-12-10.md) y la [clave única de HazloTú](relevos/hazlotu-clave-unica-2026-12-10.md). Antes de publicar de nuevo, consultar el estado vivo del panel y el recibo más reciente.
 
 [Hoja de ruta de fase 2](FASE2-CHECKPOINT.md): contiene propuestas y conexiones pendientes, además del corte histórico del 4 de diciembre. La etiqueta `fase-2-ci-verificada-2026-12-04` identifica aquella base; no describe el panel actual.
 
