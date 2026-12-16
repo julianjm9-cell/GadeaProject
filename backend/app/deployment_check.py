@@ -206,6 +206,7 @@ def check_deployment(base: str = "http://127.0.0.1:8000", admin: str = "http://a
         "/app-notifications.js": b"data-app-notifications",
         "/app-session.js": b"educa-session-refresh",
         "/assets/eso-state-recovery.js": b"eso.pending.",
+        "/assets/eso-lesson-checks.js": b"EsoLessonChecks",
         "/assets/app-notifications.css": b"app-notifications-dialog",
         "/profesor-subjects.js": b"teacherAllowsSubject",
         "/profesor-profile.js": b"teacher-settings-dialog",

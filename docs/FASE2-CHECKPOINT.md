@@ -1,5 +1,7 @@
 # Educame · checkpoint común y hoja de ruta de la fase 2
 
+**16/12/2026** · [ESO Adultos · 45 unidades](relevos/eso-unidades-2026-12-16.md). Los retos rápidos de `2cf16f1` se publicaron con copia y verificación. La revisión de los mini retos y tests de las lecciones tiene su propia comprobación y su despliegue es independiente.
+
 **16/12/2026** · [ESO Adultos](relevos/eso-practica-2026-12-16.md) · Se verificó `b1a3f47` en Hostinger. La siguiente revisión sustituye los 44 retos que preguntaban por el índice. Falta observar una sesión real con una persona adulta.
 
 **16 de diciembre de 2026** · [Cuentas y restauración](relevos/piloto-cuentas-2026-12-14.md) verificadas en la publicación `14b949f`. Gmail queda aplazado por decisión del propietario. En paralelo al piloto docente se ha [ensayado ESO en ordenador y móvil](relevos/eso-retomar-2026-12-16.md) con una cuenta ficticia.

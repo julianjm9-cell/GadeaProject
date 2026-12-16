@@ -932,7 +932,13 @@
     return Math.max(0, 100 - Math.max(0, mistakes) * 20);
   }
 
-  const api = {topicQuiz, topicPairs, topicQuest, topicArt, englishScene, missionFor, missionBoard, pairsScore, questScore};
+  // Las lecciones guardan índices de respuesta. Usar el orden de autoría,
+  // independiente del orden visual que se sortea para cada partida.
+  function practiceForLessons(topicId) {
+    return practiceQuizzes[topicId]?.map(([prompt, choices, correct, reason]) =>
+      [prompt, [...choices], correct, reason]);
+  }
+  const api = {topicQuiz, topicPairs, topicQuest, topicArt, englishScene, missionFor, missionBoard, pairsScore, questScore, practiceForLessons};
   root.EsoAdultGames = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window === 'undefined' ? globalThis : window);

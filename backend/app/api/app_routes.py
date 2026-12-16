@@ -826,6 +826,7 @@ def diplomator_refresh_styles():
 @router.get("/assets/eso-english-mission-scenes.css")
 @router.get("/assets/eso-mission-boards.css")
 @router.get("/assets/eso-games.js")
+@router.get("/assets/eso-lesson-checks.js")
 @router.get("/assets/eso-state-recovery.js")
 @router.get("/assets/eso-english-missions.js")
 @router.get("/assets/eso-math-missions.js")
