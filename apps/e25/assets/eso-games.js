@@ -26,8 +26,27 @@
     return ordered.slice(0, count);
   }
 
+  // Lesson evidence is keyed by its original prompts. Keep quick practice
+  // separate so a new set of calculations preserves earlier lesson answers.
+  const practiceQuizzes = {
+    'mat-numeros': [
+      ['A las 7 de la mañana hay −3 °C. La temperatura sube 8 grados. ¿Qué marca el termómetro?',
+        ['−11 °C', '5 °C', '11 °C'], 1,
+        'Desde −3 °C necesitas subir 3 grados para llegar a cero. Quedan 5 grados de subida, así que terminas en 5 °C.'],
+      ['Has usado tres cuartos de una hora de aparcamiento. ¿Cuántos minutos has usado?',
+        ['15 minutos', '40 minutos', '45 minutos'], 2,
+        'Una hora son 60 minutos. Cada cuarto dura 60 ÷ 4 = 15 minutos. Tres cuartos duran 3 × 15 = 45 minutos.'],
+      ['Compras 2,5 kg de manzanas a 1,80 € el kilo. ¿Cuánto pagas?',
+        ['4,50 €', '3,60 €', '4,30 €'], 0,
+        'Dos kilos cuestan 3,60 € y medio kilo cuesta 0,90 €. Al sumar ambas cantidades pagas 4,50 €.'],
+      ['El envío cuesta 3 € por pedido. Pides dos libros de 5 € cada uno. ¿Cuánto pagas en total?',
+        ['10 €', '13 €', '16 €'], 1,
+        'Primero calcula el precio de los libros con 2 × 5 = 10 €. El envío se cobra una sola vez. En total son 10 + 3 = 13 €.']
+    ]
+  };
+
   function topicQuiz(topic, module, modelUnits = {}) {
-    const authored = modelUnits[topic.id]?.questions || [];
+    const authored = practiceQuizzes[topic.id] || modelUnits[topic.id]?.questions || [];
     if (authored.length >= 3) return authored.slice(0, 4).map(([prompt, choices, correct, explanation], index) => ({
       prompt: String(prompt),
       choices: [...choices].map(String),
@@ -283,6 +302,12 @@
 
 if (typeof window !== 'undefined') {
   let gameSubject = null;
+  // Keep the original topic strings used to match saved lesson answers.
+  const gameTitles = new Map([
+    ['matematicas','Matemáticas'], ['mat-numeros','Números y operaciones'],
+    ['ingles','Inglés'], ['geografia','Geografía']
+  ]);
+  const gameTitle = item => gameTitles.get(item.id) || item.title;
   let gameRun = null;
   const dockVerbs = {
     document:'Sellar el documento', map:'Marcar en el mapa', dialogue:'Enviar el mensaje',
@@ -360,12 +385,12 @@ if (typeof window !== 'undefined') {
     const subjects = MODULES.filter(module => !['exam', 'oficial'].includes(module.id));
     const visible = subjects.filter(module => gameSubject === 'all' || module.id === gameSubject);
     const completed = Object.values(state.gameResults || {}).reduce((sum, results) => sum + ['quiz', 'pairs', 'quest'].filter(kind => results?.[kind]).length, 0);
-    root.innerHTML = `${window.LighthouseMission?.card('adult', currentUser?.id || '') || ''}<div class="eso-games-filters" role="group" aria-label="Filtrar juegos por asignatura"><strong>Asignaturas</strong><button type="button" class="${gameSubject === 'all' ? 'active' : ''}" aria-pressed="${gameSubject === 'all'}" onclick="filterGames('all')">Todas</button>${subjects.map(module => `<button type="button" class="${gameSubject === module.id ? 'active' : ''}" aria-pressed="${gameSubject === module.id}" onclick="filterGames('${module.id}')">${escapeHtml(module.title)}</button>`).join('')}</div>
-      <div class="eso-games-groups">${visible.map(module => `<section class="eso-game-subject" style="--subject-color:${moduleColor(module.id)}"><div class="eso-game-subject-head"><span class="subject-symbol" aria-hidden="true">${escapeHtml(topicVisual({}, module.id))}</span><div><h3>${escapeHtml(module.title)}</h3><small>${module.tasks.length} temas · tres juegos propios y uno externo por tema</small></div></div><div class="eso-game-cards">${module.tasks.map((topic, index) => {
+    root.innerHTML = `${window.LighthouseMission?.card('adult', currentUser?.id || '') || ''}<div class="eso-games-filters" role="group" aria-label="Filtrar juegos por asignatura"><strong>Asignaturas</strong><button type="button" class="${gameSubject === 'all' ? 'active' : ''}" aria-pressed="${gameSubject === 'all'}" onclick="filterGames('all')">Todas</button>${subjects.map(module => `<button type="button" class="${gameSubject === module.id ? 'active' : ''}" aria-pressed="${gameSubject === module.id}" onclick="filterGames('${module.id}')">${escapeHtml(gameTitle(module))}</button>`).join('')}</div>
+      <div class="eso-games-groups">${visible.map(module => `<section class="eso-game-subject" style="--subject-color:${moduleColor(module.id)}"><div class="eso-game-subject-head"><span class="subject-symbol" aria-hidden="true">${escapeHtml(topicVisual({}, module.id))}</span><div><h3>${escapeHtml(gameTitle(module))}</h3><small>${module.tasks.length} temas · tres juegos propios y uno externo por tema</small></div></div><div class="eso-game-cards">${module.tasks.map((topic, index) => {
         const results = state.gameResults?.[topic.id] || {};
         const scores = [results.quiz?.best, results.pairs?.best, results.quest?.best].filter(Number.isFinite);
         const external = window.EsoExternalGames?.forTopic(topic.id);
-        return `<article class="eso-game-card ${module.id === 'ingles' ? 'eso-english-game-card' : ''}"><img class="game-card-art" src="${EsoAdultGames.topicArt(topic,module)}" alt="" loading="lazy" width="640" height="360"><div class="game-card-top"><span class="game-card-index">${String(index + 1).padStart(2, '0')}</span><span class="game-card-best">${scores.length ? `Mejor: ${Math.max(...scores)} %` : 'Por descubrir'}</span></div><h4>${escapeHtml(topic.title)}</h4><p>${escapeHtml(topic.detail)}</p><div class="game-card-actions"><button type="button" onclick="startGame('${topic.id}','quiz')">Reto rápido</button><button type="button" onclick="startGame('${topic.id}','pairs')">Parejas</button><button type="button" onclick="startGame('${topic.id}','quest')">${EsoAdultGames.missionFor(topic,module) ? 'Misión del tema' : 'Mapa del tema'} ✦</button>${external ? `<a class="eso-external-game" href="${escapeHtml(external.url)}" target="_blank" rel="noopener noreferrer" aria-label="Abrir juego externo de ${escapeHtml(topic.title)} en ${escapeHtml(external.provider)}, se abre en otra pestaña">Juego externo ↗<small>${escapeHtml(external.provider)}</small></a>` : ''}</div></article>`;
+        return `<article class="eso-game-card ${module.id === 'ingles' ? 'eso-english-game-card' : ''}"><img class="game-card-art" src="${EsoAdultGames.topicArt(topic,module)}" alt="" loading="lazy" width="640" height="360"><div class="game-card-top"><span class="game-card-index">${String(index + 1).padStart(2, '0')}</span><span class="game-card-best">${scores.length ? `Mejor: ${Math.max(...scores)} %` : 'Por descubrir'}</span></div><h4>${escapeHtml(gameTitle(topic))}</h4><p>${escapeHtml(topic.detail)}</p><div class="game-card-actions"><button type="button" onclick="startGame('${topic.id}','quiz')">Reto rápido</button><button type="button" onclick="startGame('${topic.id}','pairs')">Parejas</button><button type="button" onclick="startGame('${topic.id}','quest')">${EsoAdultGames.missionFor(topic,module) ? 'Misión del tema' : 'Mapa del tema'} ✦</button>${external ? `<a class="eso-external-game" href="${escapeHtml(external.url)}" target="_blank" rel="noopener noreferrer" aria-label="Abrir juego externo de ${escapeHtml(gameTitle(topic))} en ${escapeHtml(external.provider)}, se abre en otra pestaña">Juego externo ↗<small>${escapeHtml(external.provider)}</small></a>` : ''}</div></article>`;
       }).join('')}</div></section>`).join('')}</div><p class="eso-games-empty">${completed} juegos completados · puedes repetirlos cuando quieras.</p>`;
   };
 
@@ -393,7 +418,7 @@ if (typeof window !== 'undefined') {
     const label = run.kind === 'quiz' ? 'Reto rápido' : run.kind === 'pairs' ? 'Parejas de conceptos' : run.quest?.mode === 'story' ? 'Misión del tema' : 'Mapa del tema';
     const total = run.kind === 'quiz' ? run.questions.length : run.kind === 'pairs' ? run.cards.length / 2 : run.quest.stations.length;
     const progress = run.kind === 'quiz' ? run.round + (run.selected === null ? 0 : 1) : run.kind === 'pairs' ? run.matched.size : Object.keys(run.questPlaced).length;
-    const head = `<div class="eso-game-run-head"><button type="button" onclick="openGames('${run.module.id}')" aria-label="Volver a los juegos">←</button><div><h2>${escapeHtml(run.topic.title)}</h2><p>${escapeHtml(run.module.title)} · ${label}</p></div></div>`;
+    const head = `<div class="eso-game-run-head"><button type="button" onclick="openGames('${run.module.id}')" aria-label="Volver a los juegos">←</button><div><h2>${escapeHtml(gameTitle(run.topic))}</h2><p>${escapeHtml(gameTitle(run.module))} · ${label}</p></div></div>`;
     if (run.finished) {
       const score = run.score;
       const detail = run.kind === 'quiz' ? `${run.answers.filter(Boolean).length} de ${total} respuestas correctas` : run.kind === 'pairs' ? `${total} parejas encontradas en ${run.moves} intentos` : `${total} ${run.quest?.mode === 'story' ? 'etapas' : 'estaciones'} completadas con ${run.questMistakes} intentos fallidos`;

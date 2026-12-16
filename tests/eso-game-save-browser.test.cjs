@@ -4,6 +4,19 @@ const {resolve} = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {chromium} = require('./browser-runtime.cjs');
 
+test('Números y operaciones practica cálculos sin modificar las preguntas de la lección', () => {
+  const {topicQuiz} = require('../apps/e25/assets/eso-games.js');
+  const original = Object.freeze([['Pregunta anterior', ['A','B'], 0, 'Explicación']]);
+  const unit = Object.freeze({questions:original});
+  const questions = topicQuiz({id:'mat-numeros'}, {id:'matematicas'}, {'mat-numeros':unit});
+  assert.deepEqual(questions.map(q => q.choices[q.correct]), ['5 °C','45 minutos','4,50 €','13 €']);
+  for (const q of questions) {
+    assert.ok(q.explanation.includes(q.choices[q.correct]));
+    assert.equal(new Set(q.choices).size, 3);
+  }
+  assert.equal(unit.questions,original);
+});
+
 test('un juego solo confirma el guardado tras respuesta del servidor y permite reintentar', async () => {
   const browser = await chromium.launch({headless:true, channel:'msedge'});
   try {

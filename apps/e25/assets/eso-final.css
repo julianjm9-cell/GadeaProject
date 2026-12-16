@@ -117,6 +117,7 @@
 .eso-game-feedback strong{display:block;color:#0b5e46}
 .eso-game-feedback.error strong{color:#a13c39}
 .eso-game-next{display:flex;justify-content:flex-end;margin-top:14px}
+@media(max-width:760px){.eso-game-next{justify-content:center}}
 .eso-game-pairs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .desktop-refresh .eso-game-pairs button{min-height:100px;padding:9px;border:1px solid #b8d2f2;border-radius:13px;background:linear-gradient(145deg,#1679e6,#1956ad);box-shadow:0 5px 0 #123d85;color:#fff;font-size:23px;text-transform:none;white-space:normal}
 .desktop-refresh .eso-game-pairs button.revealed{background:#f8fbff;color:#17375e;font-size:13px;line-height:1.3;font-weight:700}
