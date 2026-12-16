@@ -1,5 +1,7 @@
 # Educame · checkpoint común y hoja de ruta de la fase 2
 
+**16/12/2026** · [ESO Adultos](relevos/eso-practica-2026-12-16.md) · Se verificó `b1a3f47` en Hostinger. La siguiente revisión sustituye los 44 retos que preguntaban por el índice. Falta observar una sesión real con una persona adulta.
+
 **16 de diciembre de 2026** · [Cuentas y restauración](relevos/piloto-cuentas-2026-12-14.md) verificadas en la publicación `14b949f`. Gmail queda aplazado por decisión del propietario. En paralelo al piloto docente se ha [ensayado ESO en ordenador y móvil](relevos/eso-retomar-2026-12-16.md) con una cuenta ficticia.
 
 **14 de diciembre de 2026** · [Cierre técnico y verificación](relevos/educame-reencauzar-2026-12-13-cierre.md). [Piloto preparado para un docente](PILOTO-PROFESOR.md). Activación SMTP pendiente de comprobar la entrega real.

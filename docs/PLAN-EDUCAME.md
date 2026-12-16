@@ -1,5 +1,7 @@
 # Educame · qué conservar y qué hacer ahora
 
+**16/12/2026** · [ESO Adultos](relevos/eso-practica-2026-12-16.md) · Se verificó `b1a3f47` en Hostinger. La siguiente revisión sustituye los 44 retos que preguntaban por el índice. Falta observar una sesión real con una persona adulta.
+
 **Actualización del 16/12/2026** · [Publicación y restauración comprobadas](relevos/piloto-cuentas-2026-12-14.md). Gmail queda aplazado. La prueba docente se puede hacer en la demo. Se ha ensayado [ESO Adultos entre dos dispositivos](relevos/eso-retomar-2026-12-16.md) para detectar pérdidas de apuntes. Falta que una persona pruebe el recorrido y explique cómo lo retomaría.
 
 **Actualización del 14/12/2026** · [Estabilidad publicada y comprobada](relevos/educame-reencauzar-2026-12-13-cierre.md). El código caducado se rechazó en la prueba de ensayo. El siguiente paso es el [piloto con una persona real](PILOTO-PROFESOR.md). Las referencias de abajo a tareas técnicas pendientes corresponden al diagnóstico inicial.

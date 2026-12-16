@@ -1,5 +1,7 @@
 # LA TERRAZA · punto de partida de la fase 2
 
+**16/12/2026** · [ESO Adultos](relevos/eso-practica-2026-12-16.md) · Se verificó `b1a3f47` en Hostinger. La siguiente revisión sustituye los 44 retos que preguntaban por el índice. Falta observar una sesión real con una persona adulta.
+
 **16/12/2026** · [Cuentas publicadas en 14b949f y restauración verificada](relevos/piloto-cuentas-2026-12-14.md). El propietario ha aplazado Gmail. [Prueba de ESO en dos dispositivos](relevos/eso-retomar-2026-12-16.md). Sigue pendiente observar al docente en la demo.
 
 **14/12/2026** · [Publicación comprobada en dcd764b](relevos/educame-reencauzar-2026-12-13-cierre.md) y [prueba con un docente](PILOTO-PROFESOR.md). Los cortes anteriores se conservan como historial.
