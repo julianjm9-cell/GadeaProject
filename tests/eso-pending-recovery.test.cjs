@@ -13,9 +13,27 @@ test('reload retains the previous pending snapshot and another account cannot re
 });
 test('recovery checks the latest server version before replacing any state',async()=>{
  const storage=new Map(),first=setup(storage);first.api.init('A','"v1"',{});first.api.capture('{"done":{"lesson":true}}','"v1"');
- const reload=setup(storage);reload.api.init('A','"v1"',{});reload.context.backend=async()=>{reload.context.esoStateETag='"v2"';};
+ const reload=setup(storage);reload.api.init('A','"v1"',{});reload.context.esoSaveBlocked=false;
+ reload.context.backend=async(path,options)=>{assert.equal(options.versionOnly,true);return '"v2"';};
  await reload.node.children.find(n=>n.textContent==='Recuperar cambios pendientes').onclick();
  assert.equal(reload.context.state.done.lesson,undefined);assert.equal(storage.size,1);
+ assert.equal(reload.context.esoStateETag,'"v1"');
+ assert.equal(reload.context.esoSaveBlocked,true);
+ assert.ok(reload.node.children.some(n=>n.textContent==='Recargar'));
+});
+
+test('a local edit during the version check wins over a prior pending snapshot',async()=>{
+ const storage=new Map(), first=setup(storage);
+ first.api.init('A','"v1"',{});first.api.capture('{"done":{"old":true}}','"v1"');
+ const reload=setup(storage);reload.api.init('A','"v1"',{});reload.context.esoSaveBlocked=false;
+ reload.context.backend=async()=>{
+  reload.context.state.done={recent:true};
+  reload.api.capture(JSON.stringify(reload.context.state),'"v1"');
+  return '"v1"';
+ };
+ await reload.node.children.find(n=>n.textContent==='Recuperar cambios pendientes').onclick();
+ assert.equal(reload.context.state.done.recent,true);
+ assert.equal(storage.size,2);
 });
 
 test('pending copies expire after seven days and are limited to five per account',()=>{

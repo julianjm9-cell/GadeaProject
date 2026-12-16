@@ -858,6 +858,7 @@
     .ai-notes-head strong { color:var(--primary); font-size:13px; text-transform:uppercase; }
     .ai-notes-head p { margin:3px 0 0; font-size:12px; }
     .ai-notes-actions { display:flex; flex-wrap:wrap; gap:8px; }
+    .ai-notes-card [hidden] { display:none !important; }
     .ai-notes-text { min-height:220px; background:#fff; }
     .ai-notes-status { min-height:20px; color:var(--muted); font-size:12px; font-weight:800; }
     .topic-resource-list { display:grid; gap:8px; }
@@ -3531,7 +3532,7 @@
 <script src="assets/eso-external-games.js?v=20261029-1"></script>
 <script src="/assets/lighthouse/game.js?v=20261110-play"></script>
 <script src="assets/eso-games.js?v=20261110-play"></script>
-<script src="assets/eso-state-recovery.js?v=20261107-fixes-1"></script>
+<script src="assets/eso-state-recovery.js?v=20261216-retomar"></script>
 <script>
 const APP_KEY = 'eso_adultos';
 const REDESIGN_MODE = false;
@@ -6110,7 +6111,7 @@ function init() {
   loadState();
   loadGamification();
 }
-async function backend(path, options={}) {
+async function backend(path, {versionOnly=false, ...options}={}) {
   const savingState=path.split('?')[0]==='/api/state' && options.method==='POST';
   const headers={'Content-Type':'application/json','X-Client-App':APP_KEY, ...(options.headers||{})};
   if(savingState && esoStateETag)headers['If-Match']=esoStateETag;
@@ -6118,6 +6119,9 @@ async function backend(path, options={}) {
   if (res.status === 401) location.href = '/login?next=/eso-adultos';
   const data = await res.json().catch(() => ({}));
   if (!res.ok || data.ok === false){const detail=data.detail;throw Object.assign(new Error(typeof detail==='string'?detail:detail?.message||data.error||'No se pudo completar la acción.'),{status:res.status,code:detail?.code});}
+  // Checking a draft must never authorize the current editor to replace a
+  // remote state it has not loaded.
+  if(versionOnly)return res.headers.get('ETag');
   if(path.split('?')[0]==='/api/state' && res.headers.get('ETag'))esoStateETag=res.headers.get('ETag');
   return data;
 }
@@ -6188,7 +6192,7 @@ let esoStateSaveQueue = Promise.resolve();
 function showEsoSaveStatus(kind,message){
   const node=$('esoSaveStatus');if(!node)return;
   clearTimeout(esoSaveStatusTimer);
-  node.hidden=false;node.className='eso-save-status '+kind;
+  node.hidden=false;node.className='eso-save-status '+(kind==='recovery'?'error':kind);
   node.replaceChildren();
   const label=document.createElement('span');label.textContent=message;node.append(label);
   if(kind==='error'){
@@ -6204,7 +6208,10 @@ function downloadEsoProgress(){
 window.addEventListener('beforeunload',event=>{if(esoSaveFailed||esoPendingSaves){event.preventDefault();event.returnValue='';}});
 function saveState() {
   if(!esoStateReady)return Promise.resolve(false);
-  if(esoSaveBlocked){showEsoSaveStatus('error','Otra pestaña guardó un progreso más reciente. Descarga tus cambios antes de recargar.');return Promise.resolve(false);}
+  if(esoSaveBlocked){
+    if(!globalThis.esoRecovery?.showConflict?.())showEsoSaveStatus('error','Otra pestaña guardó un progreso más reciente. Descarga tus cambios antes de recargar.');
+    return Promise.resolve(false);
+  }
   const snapshot = JSON.stringify(state);
   const recoverySerial = globalThis.esoRecovery?.capture(snapshot,esoStateETag);
   esoPendingSaves++;
