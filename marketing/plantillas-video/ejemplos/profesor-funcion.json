@@ -1,0 +1,21 @@
+{
+  "id": "del-tema-al-juego",
+  "app": "profesor",
+  "formato": "funcion",
+  "relacion": "9:16",
+  "red": "instagram",
+  "campana": "profesor-2027-01",
+  "destino": "https://educame.tech/profesor/demo",
+  "aviso": "Ensayo con datos ficticios",
+  "demuestra": "Crear un juego de completar, compartirlo con código y ver el resultado del alumno (demo de Profesor Particular).",
+  "texto_publicacion": "Del tema al juego en unos minutos: escribe tres frases, comparte el código y mira qué ha respondido tu alumno. Pruébalo en la demo, sin cuenta. #ProfesorParticular #ClasesParticulares",
+  "escenas": [
+    { "papel": "gancho", "tipo": "texto", "titulo": "¿Tu alumno practica entre clase y clase?", "texto": "Prepara un juego en minutos." },
+    { "papel": "problema", "tipo": "texto", "titulo": "Fichas en papel que no vuelven", "texto": "Y no sabes qué falló hasta la próxima clase." },
+    { "papel": "demo", "tipo": "captura", "etiqueta": "Profesor · 1", "titulo": "Crea el material", "texto": "Juegos → Crear material → Completar.", "captura": "marketing/piezas/profesor/capturas/movil-01-juegos.png" },
+    { "papel": "demo", "tipo": "captura", "etiqueta": "Alumno · 2", "titulo": "Entra con un código", "texto": "Sin cuenta: solo el código de la sesión.", "captura": "marketing/piezas/profesor/capturas/movil-05-entrar.png", "desplazamiento": 200 },
+    { "papel": "demo", "tipo": "captura", "etiqueta": "Alumno · 3", "titulo": "Si falla, lo vuelve a intentar", "texto": "«She are» → «She is».", "captura": "marketing/piezas/profesor/capturas/movil-06-error.png", "desplazamiento": 590 },
+    { "papel": "prueba", "tipo": "captura", "etiqueta": "Profesor · 4", "titulo": "Tú ves cada respuesta", "texto": "3 de 3 correctas.", "captura": "marketing/piezas/profesor/capturas/movil-10-profe.png", "desplazamiento": 470 },
+    { "papel": "cta", "tipo": "cierre", "titulo": "Pruébalo en la demo", "texto": "Sin crear cuenta." }
+  ]
+}

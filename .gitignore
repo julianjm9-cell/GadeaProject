@@ -43,3 +43,6 @@ tmp/
 
 .claude/worktrees/
 .claude/settings.local.json
+
+# Vídeos e imágenes generados por marketing/plantillas-video/generar.cjs (se regeneran desde el guion)
+/marketing/renders/

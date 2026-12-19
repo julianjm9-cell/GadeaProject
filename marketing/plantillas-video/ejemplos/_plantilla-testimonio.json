@@ -1,0 +1,16 @@
+{
+  "_nota": "Plantilla: no se genera hasta tener una opinión real, con su fuente y el permiso por escrito de esa persona. generar.cjs rechaza la cita si falta \"permiso\": true.",
+  "id": "opinion-docente",
+  "app": "profesor",
+  "formato": "testimonio",
+  "relacion": "9:16",
+  "red": "instagram",
+  "campana": "profesor-2027-02",
+  "destino": "https://educame.tech/profesor",
+  "aviso": "",
+  "escenas": [
+    { "papel": "cita", "tipo": "cita", "texto": "<frase literal de la persona>", "fuente": "<nombre o «Docente de inglés, Madrid»>", "permiso": false },
+    { "papel": "demo", "tipo": "captura", "etiqueta": "Lo que usó", "titulo": "<función que menciona>", "texto": "<una línea>", "captura": "marketing/piezas/profesor/capturas/movil-01-juegos.png" },
+    { "papel": "cta", "tipo": "cierre", "titulo": "Pruébalo tú", "texto": "Sin crear cuenta." }
+  ]
+}

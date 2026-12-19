@@ -1,0 +1,16 @@
+{
+  "id": "fichas-vs-juego",
+  "app": "profesor",
+  "formato": "antes-despues",
+  "relacion": "4:5",
+  "red": "facebook",
+  "campana": "profesor-2027-01",
+  "destino": "https://educame.tech/profesor/demo",
+  "aviso": "Ensayo con datos ficticios",
+  "demuestra": "La corrección y el seguimiento de un material compartido por código.",
+  "escenas": [
+    { "papel": "gancho", "tipo": "texto", "titulo": "La misma práctica, dos maneras", "texto": "¿Con cuál te quedas?" },
+    { "papel": "comparacion", "tipo": "antes-despues", "titulo": "Corregir la tarea", "antes": ["Fotocopias", "Corriges en casa", "El error se repite"], "captura": "marketing/piezas/profesor/capturas/movil-10-profe.png", "desplazamiento": 470, "segundos": 6 },
+    { "papel": "cta", "tipo": "cierre", "titulo": "Pruébalo en la demo", "texto": "Sin crear cuenta." }
+  ]
+}

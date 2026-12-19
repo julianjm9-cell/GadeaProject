@@ -1,0 +1,11 @@
+{
+  "_nota": "Colores tomados de las landings (marketing/app_landings_demo). Los logos se leen de assets/brand; no se copian. GADEOS no tiene marca de campaña: es privada.",
+  "educame": { "nombre": "Educame", "logo": null, "fondo": "#10234a", "principal": "#086bf3", "acento": "#77f0d7", "url": "educame.tech", "destino": "https://educame.tech/" },
+  "profesor": { "nombre": "Profesor Particular", "logo": "marketing/app_landings_demo/assets/brand/profesor-simple-v2.png", "fondo": "#0d264a", "principal": "#0874ee", "acento": "#77f0d7", "url": "educame.tech/profesor", "destino": "https://educame.tech/profesor/demo" },
+  "eso": { "nombre": "ESO Adultos", "logo": "marketing/app_landings_demo/assets/brand/eso-simple-v2.png", "fondo": "#090e43", "principal": "#0065ff", "acento": "#ff8a7a", "url": "educame.tech/e25", "destino": "https://educame.tech/e25" },
+  "ingles": { "nombre": "Inglés B2 · C1 · C2", "logo": "marketing/app_landings_demo/assets/brand/ingles-simple.png", "fondo": "#073a37", "principal": "#0f766e", "acento": "#9cf0e0", "url": "educame.tech/cambridge-info", "destino": "https://educame.tech/cambridge-info" },
+  "diplomator": { "nombre": "Diplomator", "logo": "marketing/app_landings_demo/assets/brand/diplomator-simple-v2.png", "fondo": "#172026", "principal": "#2454a6", "acento": "#8fd3b9", "url": "educame.tech/diplomator", "destino": "https://educame.tech/diplomator" },
+  "universidad": { "nombre": "Universidad +25", "logo": "marketing/app_landings_demo/assets/brand/u25-simple.png", "fondo": "#2a1a4a", "principal": "#6542a6", "acento": "#f2c46b", "url": "educame.tech", "destino": "https://educame.tech/", "pausada": true },
+  "facturas": { "nombre": "Lector de facturas", "logo": "marketing/app_landings_demo/assets/brand/facturas.svg", "fondo": "#102b46", "principal": "#1f6feb", "acento": "#8fd3b9", "url": "educame.tech", "destino": "https://educame.tech/", "pausada": true },
+  "hazlotu": { "nombre": "HazloTú", "logo": "marketing/app_landings_demo/assets/brand/hazlotu-logo.png", "fondo": "#071957", "principal": "#086bf3", "acento": "#cce9ff", "url": "educame.tech/hazlo-tu", "destino": "https://educame.tech/hazlo-tu", "privada": true }
+}

@@ -1,0 +1,53 @@
+{
+  "_nota": "Catálogo de formatos que valida generar.cjs. Explicación completa en docs/marketing/plantillas-video.md. «papeles» fija el orden de las escenas: «+» admite una o más y «?» es opcional.",
+  "funcion": {
+    "nombre": "Gancho, problema, demo, prueba y llamada",
+    "segundos": [20, 40],
+    "relaciones": ["9:16", "1:1", "4:5", "16:9"],
+    "papeles": ["gancho", "problema", "demo+", "prueba", "cta"],
+    "segundosPorPapel": { "gancho": 2.5, "problema": 3, "demo": 4, "prueba": 3.5, "cta": 3.5 }
+  },
+  "paso-a-paso": {
+    "nombre": "Tutorial por pasos",
+    "segundos": [25, 60],
+    "relaciones": ["9:16", "16:9"],
+    "papeles": ["gancho?", "paso+", "cta"],
+    "segundosPorPapel": { "gancho": 2.5, "paso": 4, "cta": 3.5 }
+  },
+  "antes-despues": {
+    "nombre": "Antes y después",
+    "segundos": [12, 25],
+    "relaciones": ["9:16", "1:1", "4:5"],
+    "papeles": ["gancho", "comparacion+", "cta"],
+    "segundosPorPapel": { "gancho": 2.5, "comparacion": 5, "cta": 3.5 }
+  },
+  "reto": {
+    "nombre": "Reto o quiz",
+    "segundos": [12, 35],
+    "relaciones": ["9:16", "1:1", "4:5"],
+    "papeles": ["gancho", "pregunta+", "demo?", "cta"],
+    "segundosPorPapel": { "gancho": 2, "pregunta": 6, "demo": 4, "cta": 3.5 }
+  },
+  "testimonio": {
+    "nombre": "Testimonio real",
+    "segundos": [15, 40],
+    "relaciones": ["9:16", "1:1", "4:5"],
+    "papeles": ["cita", "demo*", "cta"],
+    "segundosPorPapel": { "cita": 6, "demo": 4, "cta": 3.5 }
+  },
+  "carrusel": {
+    "nombre": "Carrusel o story de imágenes",
+    "segundos": [0, 60],
+    "relaciones": ["4:5", "1:1", "9:16"],
+    "papeles": ["gancho", "demo+", "cta"],
+    "segundosPorPapel": { "gancho": 4, "demo": 4, "cta": 4 },
+    "soloImagenes": true
+  },
+  "marco": {
+    "nombre": "Gancho o cierre suelto para unir con una grabación",
+    "segundos": [2, 8],
+    "relaciones": ["9:16", "4:5", "1:1", "16:9"],
+    "papeles": ["gancho?", "cta?"],
+    "segundosPorPapel": { "gancho": 2.5, "cta": 3.5 }
+  }
+}
