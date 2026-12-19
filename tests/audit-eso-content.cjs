@@ -12,6 +12,9 @@ function extractBetween(start, end) {
 }
 
 const context = vm.createContext({});
+for (const name of ['eso-games.js','eso-lesson-checks.js','eso-theory.js']) {
+  vm.runInContext(fs.readFileSync(path.join(root,'apps/e25/assets',name),'utf8'), context, {filename:name});
+}
 vm.runInContext(`
   const MODULES = ${extractBetween('const MODULES', 'const LESSON_TITLES')};
   const LESSON_TITLES = ${extractBetween('const LESSON_TITLES', 'const VERIFIED_TOPIC_THEORY')};
@@ -94,7 +97,7 @@ console.log({
   developedUnits: Object.keys(data.MODEL_UNITS).length,
   deeplyReviewedUnits: Object.values(data.MODEL_UNITS).filter(unit => unit.label === 'Unidad revisada en profundidad').length,
   manuallyDevelopedUnits: Object.values(data.MODEL_UNITS).filter(unit => ['Unidad desarrollada','Unidad modelo revisada'].includes(unit.label)).length,
-  guidedCompleteUnits: Object.values(data.MODEL_UNITS).filter(unit => unit.label === 'Unidad guiada completa').length,
+  workedExampleUnits: Object.values(data.MODEL_UNITS).filter(unit => unit.label === 'Unidad con ejemplos resueltos').length,
   topicQuestions: Object.values(data.MODEL_UNITS).reduce((sum,unit) => sum + (unit.questions?.length || 0),0),
   developedLessons: Object.values(data.MODEL_UNITS).reduce((sum, unit) => sum + unit.lessons.length, 0)
 });

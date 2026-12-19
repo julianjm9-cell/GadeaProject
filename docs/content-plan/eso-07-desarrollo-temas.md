@@ -32,9 +32,13 @@ Cada leccion del lote contiene objetivo observable, teoria propia, ejemplo conte
 
 Estas destrezas aparecen de forma transversal en la estructura oficial y permiten reutilizar el metodo en unidades posteriores.
 
-## Estado del corpus
+## Estado tras el primer lote
 
-Este paquete termina el primer lote de produccion, no afirma que las 65 unidades tengan ya profundidad completa. Las 59 restantes conservan su estructura actual y deberan migrarse por lotes con el mismo contrato. La interfaz distingue las unidades desarrolladas mediante una etiqueta visible.
+El primer lote desarrolló seis unidades. Las 59 restantes conservaron entonces su estructura y se han revisado por grupos.
+
+## Revisión del 19 de diciembre de 2026
+
+Las 65 unidades tienen cuatro lecciones cada una. En 40 unidades se sustituyeron las plantillas por 160 explicaciones con ejemplos resueltos, prácticas y errores concretos. En otras 17 lecciones se amplió la explicación breve y en 52 se revisaron las advertencias repetidas. La [comprobación de contenido y compatibilidad](../relevos/eso-teoria-2026-12-19.md) distingue la cobertura técnica de la validación con estudiantes.
 
 ## Criterio de salida
 

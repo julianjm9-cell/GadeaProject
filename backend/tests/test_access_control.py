@@ -1108,6 +1108,7 @@ def test_eso_desk_assets_are_served_for_the_production_page(client, filename):
 @pytest.mark.parametrize("path,content_type", [
     ("/assets/eso-games.js", "javascript"),
     ("/assets/eso-lesson-checks.js", "javascript"),
+    ("/assets/eso-theory.js", "javascript"),
     ("/assets/eso-final.css", "text/css"),
     ("/assets/eso-mission-boards.css", "text/css"),
     ("/assets/games/eso-geo-valley-v1.webp", "image/webp"),

@@ -37,7 +37,8 @@ const assert = require('node:assert/strict');
 
     for (const topic of report) {
       await page.evaluate(({module,id}) => { openModule(module); openTopic(id); openLesson(0); },topic);
-      assert.equal(await page.locator('.model-learning-block').count(),4,topic.id);
+      assert.equal(await page.locator('.lesson-parts > .lesson-part').count(),5,topic.id);
+      assert.equal(await page.locator('.model-check-question').count(),2,topic.id);
       assert(await page.locator('.topic-resource-list a').count() >= 1,topic.id);
       await page.evaluate(id => openTopicPractice(id),topic.id);
       assert(await page.locator('#testBox .question').count() >= 8,topic.id);
@@ -50,7 +51,7 @@ const assert = require('node:assert/strict');
     }
     await page.setViewportSize({width:1440,height:1000});
     await page.evaluate(() => { openModule('geografia'); openTopic('geo-relieve'); openLesson(0); });
-    await page.screenshot({path:'tools/eso-contenido-completo.png',fullPage:true});
+    await page.screenshot({path:'tmp/eso-contenido-completo.png',fullPage:true});
     assert.deepEqual(errors,[]);
     console.log('ESO completa: 65 temas, 260 lecciones y al menos 520 preguntas verificadas');
   } finally {

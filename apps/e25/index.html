@@ -3533,6 +3533,7 @@
 <script src="/assets/lighthouse/game.js?v=20261110-play"></script>
 <script src="assets/eso-games.js?v=20261216-lecciones"></script>
 <script src="assets/eso-lesson-checks.js?v=20261216-lecciones"></script>
+<script src="assets/eso-theory.js?v=20261216-teoria"></script>
 <script src="assets/eso-state-recovery.js?v=20261216-retomar"></script>
 <script>
 const APP_KEY = 'eso_adultos';
@@ -3683,71 +3684,71 @@ const MODULES = [
   }
 ];
 const LESSON_TITLES = {
-  'len-comprension':['Idea principal','Informacion explicita','Inferencias','Intencion y tipo de texto'],
-  'len-resumen':['Ideas imprescindibles','Orden del contenido','Redaccion propia','Revision del resumen'],
+  'len-comprension':['Idea principal','Información explícita','Inferencias','Intención y tipo de texto'],
+  'len-resumen':['Ideas imprescindibles','Orden del contenido','Redacción propia','Revisión del resumen'],
   'len-gramatica':['Clases de palabras','Sujeto y predicado','Complementos','Oraciones compuestas'],
-  'len-ortografia':['Acentuacion','Puntuacion','Letras conflictivas','Revision final'],
-  'len-redaccion':['Planificar','Parrafos y conectores','Textos personales','Opinion argumentada'],
-  'len-literatura':['Generos literarios','Recursos expresivos','Epocas principales','Lectura de fragmentos'],
+  'len-ortografia':['Acentuación','Puntuación','Letras conflictivas','Revisión final'],
+  'len-redaccion':['Planificar','Párrafos y conectores','Textos personales','Opinión argumentada'],
+  'len-literatura':['Géneros literarios','Recursos expresivos','Épocas principales','Lectura de fragmentos'],
   'len-textos-vida':['Solicitud y carta','Avisos e instrucciones','Formularios','Registro formal'],
-  'len-medios':['Noticia y titular','Hecho y opinion','Publicidad','Desinformacion'],
-  'len-argumentacion':['Tesis','Argumentos','Contraargumentos','Conclusion'],
-  'len-comentario':['Tema y resumen','Estructura','Lenguaje','Valoracion personal'],
-  'len-presentacion':['Orden visual','Ortografia final','Coherencia','Entrega limpia'],
+  'len-medios':['Noticia y titular','Hecho y opinión','Publicidad','Desinformación'],
+  'len-argumentacion':['Tesis','Argumentos','Contraargumentos','Conclusión'],
+  'len-comentario':['Tema y resumen','Estructura','Lenguaje','Valoración personal'],
+  'len-presentacion':['Orden visual','Ortografía final','Coherencia','Entrega limpia'],
   'ing-reading':['Main idea','Specific information','True or false','Inference'],
   'ing-vocabulary':['Daily life','Work and studies','Health and travel','Words in context'],
   'ing-grammar':['Present and past','Future forms','Modals','Comparatives and conditionals'],
-  'ing-writing':['Personal description','Daily routines','Informal email','Short opinion'],
+  'ing-writing':['Personal description','Daily routines','Informal email','Short opinión'],
   'ing-listening':['Useful questions','Schedules and prices','Directions','Workplace English'],
   'ing-dialogues':['Buying and asking','Health situations','Travel services','Polite requests'],
   'ing-forms':['Personal data','Dates and times','Signs and adverts','Short messages'],
   'ing-connectors':['Basic connectors','Sentence order','Paragraphs','Final check'],
   'ing-exam-strategy':['Skimming','Key words','Answer format','Review'],
   'geo-mapas':['Puntos cardinales','Escala','Coordenadas','Lectura de mapas'],
-  'geo-relieve':['Formas del relieve','Climas de Espana','Climogramas','Paisajes'],
-  'geo-poblacion':['Natalidad y mortalidad','Piramides de poblacion','Migraciones','Ciudades'],
+  'geo-relieve':['Formas del relieve','Climas de España','Climogramas','Paisajes'],
+  'geo-poblacion':['Natalidad y mortalidad','Pirámides de población','Migraciones','Ciudades'],
   'geo-economia':['Sector primario','Industria','Servicios','Trabajo y territorio'],
-  'geo-global':['Comercio mundial','Tecnologia','Desigualdad','Desarrollo sostenible'],
-  'geo-espana-europa':['Comunidades autonomas','Relieve espanol','Union Europea','Instituciones'],
-  'geo-medioambiente':['Recursos naturales','Riesgos ambientales','Cambio climatico','Soluciones sostenibles'],
-  'geo-fuentes':['Mapas tematicos','Graficas','Tablas','Conclusion con datos'],
+  'geo-global':['Comercio mundial','Tecnología','Desigualdad','Desarrollo sostenible'],
+  'geo-espana-europa':['Comunidades autónomas','Relieve español','Unión Europea','Instituciones'],
+  'geo-medioambiente':['Recursos naturales','Riesgos ambientales','Cambio climático','Soluciones sostenibles'],
+  'geo-fuentes':['Mapas temáticos','Gráficas','Tablas','Conclusión con datos'],
   'geo-ciudad':['Ciudad','Mundo rural','Transporte y servicios','Problemas urbanos'],
   'geo-trabajo':['Sectores productivos','Mercado laboral','Presupuesto familiar','Consumo responsable'],
-  'his-antigua':['Primeras civilizaciones','Grecia','Roma','Legado clasico'],
-  'his-medieval':['Feudalismo','Al-Andalus','Reinos cristianos','Cultura medieval'],
-  'his-moderna':['Descubrimientos','Monarquias','Renacimiento','Reformas religiosas'],
-  'his-contemporanea':['Revoluciones','Industrializacion','Liberalismo','Movimiento obrero'],
-  'his-sigloxx':['Guerras mundiales','Dictaduras','Guerra fria','Mundo actual'],
-  'his-ciudadania':['Constitucion','Derechos y deberes','Instituciones','Participacion democratica'],
-  'his-espana':['Restauracion y crisis','Segunda Republica','Franquismo','Transicion democratica'],
-  'his-andalucia':['Historia andaluza','Arte y patrimonio','Cultura popular','Conservacion'],
+  'his-antigua':['Primeras civilizaciones','Grecia','Roma','Legado clásico'],
+  'his-medieval':['Feudalismo','Al-Ándalus','Reinos cristianos','Cultura medieval'],
+  'his-moderna':['Descubrimientos','Monarquías','Renacimiento','Reformas religiosas'],
+  'his-contemporanea':['Revoluciones','Industrialización','Liberalismo','Movimiento obrero'],
+  'his-sigloxx':['Guerras mundiales','Dictaduras','Guerra fría','Mundo actual'],
+  'his-ciudadania':['Constitución','Derechos y deberes','Instituciones','Participación democrática'],
+  'his-espana':['Restauración y crisis','Segunda República','Franquismo','Transición democrática'],
+  'his-andalucia':['Historia andaluza','Arte y patrimonio','Cultura popular','Conservación'],
   'his-valores':['Derechos humanos','Igualdad','Diversidad','Convivencia'],
-  'his-fuentes':['Fuente primaria','Fuente secundaria','Linea del tiempo','Comentario de fuente'],
-  'his-musica-cultura':['Cultura e identidad','Musica y sociedad','Patrimonio inmaterial','Cambio social'],
-  'mat-numeros':['Enteros y decimales','Fracciones','Potencias y raices','Jerarquia de operaciones'],
+  'his-fuentes':['Fuente primaria','Fuente secundaria','Línea del tiempo','Comentario de fuente'],
+  'his-musica-cultura':['Cultura e identidad','Música y sociedad','Patrimonio inmaterial','Cambio social'],
+  'mat-numeros':['Enteros y decimales','Fracciones','Potencias y raíces','Jerarquía de operaciones'],
   'mat-proporciones':['Razones','Regla de tres','Porcentajes','Escalas y repartos'],
   'mat-algebra':['Lenguaje algebraico','Ecuaciones','Sistemas sencillos','Problemas algebraicos'],
-  'mat-geometria':['Perimetros y areas','Pitagoras','Volumenes','Unidades de medida'],
-  'mat-funciones':['Coordenadas','Tablas y graficas','Funcion lineal','Interpretacion de datos'],
-  'mat-estadistica':['Tablas de frecuencia','Media y mediana','Graficos estadisticos','Probabilidad simple'],
-  'mat-medida':['Sistema metrico','Superficie y volumen','Tiempo','Estimacion'],
-  'mat-finanzas':['IVA','Descuentos','Interes simple','Facturas y presupuestos'],
-  'mat-problemas':['Datos y pregunta','Plan de calculo','Operacion','Respuesta con unidades'],
-  'mat-graficas-examen':['Ejes','Comparacion','Tendencia','Conclusion'],
-  'mat-calculadora':['Operaciones','Redondeo','Comprobacion','Errores frecuentes'],
-  'mat-razonamiento':['Patrones','Logica','Resultados posibles','Justificacion'],
-  'cie-metodo':['Pregunta e hipotesis','Variables','Experimento','Conclusiones'],
-  'cie-biologia':['Celula','Nutricion','Aparatos del cuerpo','Salud y prevencion'],
-  'cie-ecologia':['Ecosistema','Cadenas troficas','Ciclos naturales','Impacto humano'],
-  'cie-materia':['Estados de la materia','Mezclas','Atomos y elementos','Reacciones quimicas'],
-  'cie-fisica':['Movimiento','Fuerzas','Energia','Electricidad'],
-  'cie-tecnologia':['Hardware y software','Internet seguro','Hojas de calculo','Resolucion tecnologica'],
-  'cie-tierra':['Capas de la Tierra','Rocas','Atmosfera','Riesgos naturales'],
-  'cie-cuerpo':['Aparatos','Sistemas','Habitos saludables','Enfermedades frecuentes'],
-  'cie-laboratorio':['Variables','Tablas','Graficas','Conclusion cientifica'],
-  'cie-sostenibilidad':['Energias renovables','Consumo','Residuos','Impacto ambiental'],
-  'cie-digitalizacion':['Identidad digital','Privacidad','Contrasenas','Uso responsable'],
-  'cie-proyecto':['Necesidad','Diseno','Prototipo','Evaluacion y mejora']
+  'mat-geometria':['Perímetros y áreas','Pitágoras','Volúmenes','Unidades de medida'],
+  'mat-funciones':['Coordenadas','Tablas y gráficas','Función lineal','Interpretación de datos'],
+  'mat-estadistica':['Tablas de frecuencia','Media y mediana','Gráficos estadísticos','Probabilidad simple'],
+  'mat-medida':['Sistema métrico','Superficie y volumen','Tiempo','Estimación'],
+  'mat-finanzas':['IVA','Descuentos','Interés simple','Facturas y presupuestos'],
+  'mat-problemas':['Datos y pregunta','Plan de cálculo','Operación','Respuesta con unidades'],
+  'mat-graficas-examen':['Ejes','Comparación','Tendencia','Conclusión'],
+  'mat-calculadora':['Operaciones','Redondeo','Comprobación','Errores frecuentes'],
+  'mat-razonamiento':['Patrones','Lógica','Resultados posibles','Justificación'],
+  'cie-metodo':['Pregunta e hipótesis','Variables','Experimento','Conclusiones'],
+  'cie-biologia':['Célula','Nutrición','Aparatos del cuerpo','Salud y prevención'],
+  'cie-ecologia':['Ecosistema','Cadenas tróficas','Ciclos naturales','Impacto humano'],
+  'cie-materia':['Estados de la materia','Mezclas','Átomos y elementos','Reacciones químicas'],
+  'cie-fisica':['Movimiento','Fuerzas','Energía','Electricidad'],
+  'cie-tecnologia':['Hardware y software','Internet seguro','Hojas de cálculo','Resolución tecnológica'],
+  'cie-tierra':['Capas de la Tierra','Rocas','Atmósfera','Riesgos naturales'],
+  'cie-cuerpo':['Aparatos','Sistemas','Hábitos saludables','Enfermedades frecuentes'],
+  'cie-laboratorio':['Variables','Tablas','Gráficas','Conclusión científica'],
+  'cie-sostenibilidad':['Energías renovables','Consumo','Residuos','Impacto ambiental'],
+  'cie-digitalizacion':['Identidad digital','Privacidad','Contraseñas','Uso responsable'],
+  'cie-proyecto':['Necesidad','Diseño','Prototipo','Evaluación y mejora']
 };
 const VERIFIED_TOPIC_THEORY = {
   'len-comprension':'El tema expresa de que trata el texto; la idea principal afirma lo esencial sobre ese tema. La informacion explicita aparece escrita, mientras que una inferencia se deduce al relacionar pistas. Cada respuesta debe apoyarse en una palabra, frase o relacion del texto.',
@@ -4889,34 +4890,34 @@ const CURATED_UNITS = {
   ]
 },
   'ing-reading': curatedUnit('Currículo ESPA Andalucía 2025 · CEDEC English REA', [
-    {objective:'Identify the main idea of a short everyday text.', theory:'Read the title and the first and last sentences. The main idea must cover the whole text, not just one detail. Choose the option that explains the purpose and general message.', exampleTitle:'Worked example: community course', exampleText:'Free digital skills classes start in October. Adults can attend on Tuesday evenings at the Central Library. Booking is required because places are limited.', exampleSteps:['Topic: digital skills classes.','Main idea: free October classes are available for adults, with advance booking.'], practice:'What is the main idea: the library is closed, adults can join free booked classes, or October has five Tuesdays?', solution:'Adults can join free booked classes. It includes the audience, cost and necessary action.', errors:['Choosing a true detail instead of the whole message.','Translating every word before deciding.'], evidence:'Write the main idea in one English sentence and copy one supporting phrase.', pass:'The sentence covers the whole text and the quotation supports it.'},
+    {objective:'Identify the main idea of a short everyday text.', theory:'Read the title and the opening and closing sentences. A good main idea covers the whole text. Test your choice against two different details. If it only explains the date of an event, look for a wider message about the event itself.', exampleTitle:'Worked example: community course', exampleText:'Free digital skills classes start in October. Adults can attend on Tuesday evenings at the Central Library. Booking is required because places are limited.', exampleSteps:['Topic: digital skills classes.','Main idea: free October classes are available for adults, with advance booking.'], practice:'What is the main idea: the library is closed, adults can join free booked classes, or October has five Tuesdays?', solution:'Adults can join free booked classes. It includes the audience, cost and necessary action.', errors:['Choosing a true detail instead of the whole message.','Translating every word before deciding.'], evidence:'Write the main idea in one English sentence and copy one supporting phrase.', pass:'The sentence covers the whole text and the quotation supports it.'},
     {objective:'Find names, dates, prices and conditions accurately.', theory:'Underline the key word in the question, scan the text for the same word or a synonym, and copy only the relevant value. Check units, days and negative forms such as not, except or before.', exampleTitle:'Worked example: opening hours', exampleText:'The sports centre opens at 7:00 on weekdays and at 9:00 at weekends. The swimming pool closes thirty minutes before the building.', exampleSteps:['Question key: weekend opening.','Answer: 9:00; the pool closing time is a different detail.'], practice:'When does the centre open on Saturdays, and what closes earlier than the building?', solution:'It opens at 9:00, and the swimming pool closes earlier.', errors:['Using the weekday time.','Ignoring the second part of the question.'], evidence:'Answer both parts in English with exact information.', pass:'Both details are correct and no unrelated information is added.'},
     {objective:'Judge true or false and correct false statements with evidence.', theory:'A statement is true only when every important part agrees with the text. If one date, quantity or condition changes, it is false. Correct the false part instead of copying the whole paragraph.', exampleTitle:'Worked example: job advert', exampleText:'The café needs a weekend assistant. Experience is helpful but not essential. Applicants must send a CV before 12 June.', exampleSteps:['“Experience is required” is false.','Evidence: it is helpful but not essential.'], practice:'True or false: applications are accepted after 12 June. Correct the statement.', solution:'False. Applicants must send a CV before 12 June.', errors:['Marking true because most words look similar.','Writing false without correcting the detail.'], evidence:'Classify the statement, correct it and quote the decisive phrase.', pass:'The classification, correction and evidence all agree.'},
     {objective:'Infer meaning from context without inventing information.', theory:'Use the sentence before and after the unknown idea. Combine two clues and choose the least speculative conclusion. An inference is supported by the text even when it is not written word for word.', exampleTitle:'Worked example: delayed journey', exampleText:'Marta looked at the departure board again. Her train now showed 18:40 instead of 18:05, so she called home to say she would arrive later.', exampleSteps:['The train is delayed by 35 minutes.','Her call confirms the delay affects her arrival.'], practice:'Why does Marta call home? Answer with two clues.', solution:'She calls because the train time changed from 18:05 to 18:40 and she will arrive later.', errors:['Guessing a reason not mentioned.','Using only one clue when two are available.'], evidence:'Write one inference and support it with two details in English or clear Spanish.', pass:'The inference is reasonable and both details come from the text.'}
   ]),
   'geo-fuentes': curatedUnit('Currículo ESPA Andalucía 2025 · CEDEC Geografía e Historia', [
-    {objective:'Leer título, leyenda y distribución de un mapa temático.', theory:'Un mapa temático representa una variable. Empieza por título, territorio, fecha, unidad y leyenda; después localiza máximos, mínimos y agrupaciones espaciales.', exampleTitle:'Ejemplo: densidad de población', exampleText:'Un mapa provincial usa tonos oscuros para más de 300 hab./km² y tonos claros para menos de 50. Las costas y grandes áreas metropolitanas aparecen más oscuras.', exampleSteps:['La leyenda relaciona color y densidad.','El patrón principal es la concentración costera y metropolitana.'], practice:'Explica dos conclusiones que podrían extraerse y menciona la leyenda.', solution:'La población se concentra más en costas y áreas metropolitanas; las provincias claras tienen menos de 50 hab./km².', errors:['Describir colores sin interpretar la variable.','Olvidar unidad, territorio o fecha.'], evidence:'Redacta dos conclusiones con referencia expresa a la leyenda.', pass:'Incluye patrón espacial, dato de leyenda y una comparación.'},
-    {objective:'Comparar valores y tendencia en una gráfica.', theory:'Lee ejes, unidad y periodo. Compara inicio y final, identifica máximo y mínimo y describe cambios sin explicar causas que la gráfica no demuestra.', exampleTitle:'Ejemplo: consumo de agua', exampleText:'Una gráfica pasa de 140 litros por persona y día en 2020 a 124 en 2024, con un pequeño aumento en 2022.', exampleSteps:['Tendencia general descendente: baja 16 litros.','El aumento de 2022 no cambia la tendencia global.'], practice:'Escribe una comparación, una tendencia y una excepción.', solution:'El consumo final es 16 litros menor; la tendencia es descendente, aunque en 2022 hubo un aumento puntual.', errors:['Confundir descenso con valor negativo.','Inventar la causa del cambio.'], evidence:'Escribe tres frases: comparación, tendencia y excepción.', pass:'Las tres afirmaciones respetan los datos y las unidades.'},
-    {objective:'Interpretar una tabla y calcular una diferencia sencilla.', theory:'Comprueba encabezados y unidades antes de operar. Para una diferencia absoluta resta; para un porcentaje divide la variación entre el valor inicial y multiplica por cien.', exampleTitle:'Ejemplo: empleo por sectores', exampleText:'En una comarca, industria ocupa a 8.200 personas y servicios a 19.500.', exampleSteps:['Diferencia: 19.500 - 8.200 = 11.300.','Servicios emplea a 11.300 personas más.'], practice:'Si agricultura ocupa a 4.600 personas, ¿cuántas más trabajan en industria?', solution:'8.200 - 4.600 = 3.600 personas más en industria.', errors:['Restar en orden incorrecto sin interpretar el signo.','Omitir la unidad personas.'], evidence:'Escribe operación, resultado y conclusión con unidad.', pass:'Cálculo correcto y conclusión coherente.'},
-    {objective:'Redactar una conclusión breve basada en dos datos.', theory:'Una conclusión de fuente combina una tendencia y una comparación. Debe citar cifras o categorías y evitar generalizaciones que la fuente no permite.', exampleTitle:'Ejemplo: cierre interpretativo', exampleText:'La población urbana sube del 68 % al 74 %, mientras la rural baja del 32 % al 26 %.', exampleSteps:['Ambas series suman 100 %.','La conclusión es un avance de la urbanización.'], practice:'Redacta una conclusión de dos frases con los cuatro porcentajes.', solution:'Entre ambos momentos aumenta la población urbana del 68 % al 74 %. A la vez, la rural desciende del 32 % al 26 %, lo que indica mayor urbanización.', errors:['Enumerar cifras sin conclusión.','Afirmar que desaparece el mundo rural.'], evidence:'Entrega una conclusión con al menos dos cifras y una tendencia.', pass:'Usa datos exactos y una interpretación limitada a la fuente.'}
+    {objective:'Leer título, leyenda y distribución de un mapa temático.', theory:'Un mapa temático muestra cómo se distribuye una variable por el territorio. Identifica el lugar, la fecha y la unidad en el título y la leyenda. Si un color representa de 20 a 40 habitantes por km², permite situar un municipio en ese intervalo sin conocer su valor exacto.', exampleTitle:'Ejemplo: densidad de población', exampleText:'Un mapa provincial usa tonos oscuros para más de 300 hab./km² y tonos claros para menos de 50. Las costas y grandes áreas metropolitanas aparecen más oscuras.', exampleSteps:['La leyenda relaciona color y densidad.','El patrón principal es la concentración costera y metropolitana.'], practice:'Explica dos conclusiones que podrían extraerse y menciona la leyenda.', solution:'La población se concentra más en costas y áreas metropolitanas; las provincias claras tienen menos de 50 hab./km².', errors:['Describir colores sin interpretar la variable.','Olvidar unidad, territorio o fecha.'], evidence:'Redacta dos conclusiones con referencia expresa a la leyenda.', pass:'Incluye patrón espacial, dato de leyenda y una comparación.'},
+    {objective:'Comparar valores y tendencia en una gráfica.', theory:'Lee qué representa cada eje, la unidad y el periodo. Compara los extremos y busca máximos y mínimos intermedios. Una gráfica puede terminar por encima del inicio aunque algunos tramos desciendan. Describe esos cambios antes de proponer posibles causas.', exampleTitle:'Ejemplo: consumo de agua', exampleText:'Una gráfica pasa de 140 litros por persona y día en 2020 a 124 en 2024, con un pequeño aumento en 2022.', exampleSteps:['Tendencia general descendente: baja 16 litros.','El aumento de 2022 no cambia la tendencia global.'], practice:'Escribe una comparación, una tendencia y una excepción.', solution:'El consumo final es 16 litros menor; la tendencia es descendente, aunque en 2022 hubo un aumento puntual.', errors:['Confundir descenso con valor negativo.','Inventar la causa del cambio.'], evidence:'Escribe tres frases: comparación, tendencia y excepción.', pass:'Las tres afirmaciones respetan los datos y las unidades.'},
+    {objective:'Interpretar una tabla y calcular una diferencia sencilla.', theory:'Cruza la fila y la columna que identifican cada valor y comprueba la unidad. La diferencia absoluta se calcula restando. Para expresar el cambio en porcentaje, divide la diferencia entre el valor inicial y multiplica por cien. Si el valor inicial es cero, este porcentaje no está definido.', exampleTitle:'Ejemplo: empleo por sectores', exampleText:'En una comarca, industria ocupa a 8.200 personas y servicios a 19.500.', exampleSteps:['Diferencia: 19.500 - 8.200 = 11.300.','Servicios emplea a 11.300 personas más.'], practice:'Si agricultura ocupa a 4.600 personas, ¿cuántas más trabajan en industria?', solution:'8.200 - 4.600 = 3.600 personas más en industria.', errors:['Restar en orden incorrecto sin interpretar el signo.','Omitir la unidad personas.'], evidence:'Escribe operación, resultado y conclusión con unidad.', pass:'Cálculo correcto y conclusión coherente.'},
+    {objective:'Redactar una conclusión breve basada en dos datos.', theory:'Una conclusión basada en datos indica qué se compara, dónde y durante qué periodo. Incluye dos cifras o categorías para sostener la idea. Si solo tienes datos de un municipio, limita la conclusión a ese territorio en lugar de aplicarla a toda la provincia.', exampleTitle:'Ejemplo: cierre interpretativo', exampleText:'La población urbana sube del 68 % al 74 %, mientras la rural baja del 32 % al 26 %.', exampleSteps:['Ambas series suman 100 %.','La conclusión es un avance de la urbanización.'], practice:'Redacta una conclusión de dos frases con los cuatro porcentajes.', solution:'Entre ambos momentos aumenta la población urbana del 68 % al 74 %. A la vez, la rural desciende del 32 % al 26 %, lo que indica mayor urbanización.', errors:['Enumerar cifras sin conclusión.','Afirmar que desaparece el mundo rural.'], evidence:'Entrega una conclusión con al menos dos cifras y una tendencia.', pass:'Usa datos exactos y una interpretación limitada a la fuente.'}
   ]),
   'his-fuentes': curatedUnit('Currículo ESPA Andalucía 2025 · CEDEC Historia', [
-    {objective:'Distinguir una fuente primaria por su relación con los hechos.', theory:'Una fuente primaria fue producida en la época estudiada por participantes o testigos: carta, ley, fotografía, cartel o registro. No es necesariamente objetiva.', exampleTitle:'Ejemplo: carta de 1937', exampleText:'Una carta escrita por una enfermera en 1937 describe la escasez de medicinas durante la guerra.', exampleSteps:['Es contemporánea a los hechos.','Aporta una experiencia directa, aunque parcial.'], practice:'¿Por qué es primaria y qué límite tiene?', solution:'Es primaria porque se escribió en 1937 por una testigo. Su límite es ofrecer una experiencia personal, no toda la realidad.', errors:['Confundir primaria con más fiable.','Olvidar autor y fecha.'], evidence:'Clasifica la fuente y explica un valor y un límite.', pass:'Relaciona época, autor y parcialidad.'},
-    {objective:'Reconocer una fuente secundaria y su función.', theory:'Una fuente secundaria analiza hechos después de que ocurrieran usando varias evidencias. Son ejemplos un manual, un documental histórico o un artículo académico.', exampleTitle:'Ejemplo: estudio actual', exampleText:'Un historiador publica en 2024 un libro sobre la industrialización española a partir de censos, leyes y prensa del siglo XIX.', exampleSteps:['Se produce después del proceso.','Interpreta varias fuentes primarias.'], practice:'Indica tipo de fuente y dos razones.', solution:'Es secundaria: se publica mucho después y analiza censos, leyes y prensa.', errors:['Llamarla primaria porque cita documentos.','No diferenciar fecha del estudio y época analizada.'], evidence:'Clasifica y justifica con fecha y método.', pass:'Aporta dos razones válidas.'},
-    {objective:'Ordenar hechos y representar duración y simultaneidad.', theory:'Una línea del tiempo usa una escala regular y fechas comparables. Distingue inicio, final, duración y procesos que coinciden.', exampleTitle:'Ejemplo: cambios políticos', exampleText:'Constitución de 1812; inicio de la industrialización española hacia 1830; revolución de 1868.', exampleSteps:['Orden: 1812, 1830, 1868.','Industrialización es un proceso, no un hecho instantáneo.'], practice:'Ordena los tres elementos y señala cuál es un proceso.', solution:'1812 Constitución, hacia 1830 industrialización, 1868 revolución. La industrialización es el proceso.', errors:['Tratar “hacia 1830” como fecha exacta.','Mezclar orden cronológico y causalidad.'], evidence:'Construye una secuencia y distingue hecho de proceso.', pass:'Orden correcto y clasificación razonada.'},
-    {objective:'Comentar autoría, contexto, intención y fiabilidad.', theory:'Un comentario de fuente responde qué es, quién la crea, cuándo, para quién y con qué finalidad. Después extrae dos ideas y valora qué permite saber y qué no.', exampleTitle:'Ejemplo: cartel electoral', exampleText:'Un cartel pide el voto, destaca logros del partido y usa un lema breve junto a una imagen optimista.', exampleSteps:['Finalidad persuasiva y destinatario electoral.','Es útil para estudiar propaganda, no para comprobar por sí solo los logros.'], practice:'Explica intención, un recurso persuasivo y un límite.', solution:'Busca convencer al electorado; usa lema e imagen positiva. No demuestra por sí mismo que los logros sean ciertos.', errors:['Resumir sin analizar intención.','Declarar que la fuente no sirve por ser parcial.'], evidence:'Escribe un comentario de 80-120 palabras.', pass:'Incluye identificación, intención, dos ideas y límite.'}
+    {objective:'Distinguir una fuente primaria por su relación con los hechos.', theory:'Una fuente primaria aporta un testimonio o rastro directo del proceso que investigas. Una carta, un registro o una fotografía pueden cumplir esa función. Comprueba quién la produjo y para quién, ya que cada autor observa los hechos desde una posición concreta.', exampleTitle:'Ejemplo: carta de 1937', exampleText:'Una carta escrita por una enfermera en 1937 describe la escasez de medicinas durante la guerra.', exampleSteps:['Es contemporánea a los hechos.','Aporta una experiencia directa, aunque parcial.'], practice:'¿Por qué es primaria y qué límite tiene?', solution:'Es primaria porque se escribió en 1937 por una testigo. Su límite es ofrecer una experiencia personal, no toda la realidad.', errors:['Confundir primaria con más fiable.','Olvidar autor y fecha.'], evidence:'Clasifica la fuente y explica un valor y un límite.', pass:'Relaciona época, autor y parcialidad.'},
+    {objective:'Reconocer una fuente secundaria y su función.', theory:'Una fuente secundaria interpreta un proceso histórico a partir de otras fuentes. Un manual puede comparar cartas y censos para explicar la emigración. Distingue los datos que proceden de cada documento de la interpretación que propone el autor del manual.', exampleTitle:'Ejemplo: estudio actual', exampleText:'Un historiador publica en 2024 un libro sobre la industrialización española a partir de censos, leyes y prensa del siglo XIX.', exampleSteps:['Se produce después del proceso.','Interpreta varias fuentes primarias.'], practice:'Indica tipo de fuente y dos razones.', solution:'Es secundaria: se publica mucho después y analiza censos, leyes y prensa.', errors:['Llamarla primaria porque cita documentos.','No diferenciar fecha del estudio y época analizada.'], evidence:'Clasifica y justifica con fecha y método.', pass:'Aporta dos razones válidas.'},
+    {objective:'Ordenar hechos y representar duración y simultaneidad.', theory:'En una línea del tiempo, intervalos iguales representan la misma duración. Si un centímetro equivale a diez años, un proceso de treinta años ocupa tres centímetros. Dos barras que se solapan indican que ambos procesos coincidieron durante un tiempo.', exampleTitle:'Ejemplo: cambios políticos', exampleText:'Constitución de 1812; inicio de la industrialización española hacia 1830; revolución de 1868.', exampleSteps:['Orden: 1812, 1830, 1868.','Industrialización es un proceso, no un hecho instantáneo.'], practice:'Ordena los tres elementos y señala cuál es un proceso.', solution:'1812 Constitución, hacia 1830 industrialización, 1868 revolución. La industrialización es el proceso.', errors:['Tratar “hacia 1830” como fecha exacta.','Mezclar orden cronológico y causalidad.'], evidence:'Construye una secuencia y distingue hecho de proceso.', pass:'Orden correcto y clasificación razonada.'},
+    {objective:'Comentar autoría, contexto, intención y fiabilidad.', theory:'Para comentar una fuente identifica el tipo de documento, su autoría, la fecha, los destinatarios y la finalidad. Señala dos ideas con indicios del propio documento. Un cartel puede mostrar qué se quería anunciar, pero para comprobar el resultado de la campaña se necesitan otros datos.', exampleTitle:'Ejemplo: cartel electoral', exampleText:'Un cartel pide el voto, destaca logros del partido y usa un lema breve junto a una imagen optimista.', exampleSteps:['Finalidad persuasiva y destinatario electoral.','Es útil para estudiar propaganda, no para comprobar por sí solo los logros.'], practice:'Explica intención, un recurso persuasivo y un límite.', solution:'Busca convencer al electorado; usa lema e imagen positiva. No demuestra por sí mismo que los logros sean ciertos.', errors:['Resumir sin analizar intención.','Declarar que la fuente no sirve por ser parcial.'], evidence:'Escribe un comentario de 80-120 palabras.', pass:'Incluye identificación, intención, dos ideas y límite.'}
   ]),
   'mat-proporciones': curatedUnit('Currículo ESPA Andalucía 2025 · CEDEC Matemáticas', [
-    {objective:'Reconocer y simplificar una razón entre dos cantidades.', theory:'Una razón compara cantidades mediante una división. Deben expresarse en unidades compatibles y puede simplificarse como una fracción.', exampleTitle:'Ejemplo: pintura', exampleText:'Una mezcla usa 6 litros de blanco por 2 de azul.', exampleSteps:['Razón blanco:azul = 6:2.','Simplificada, 3:1.'], practice:'Simplifica la razón 12 kg a 8 kg.', solution:'12:8 se divide entre 4 y queda 3:2.', errors:['Sumar cantidades en lugar de compararlas.','Invertir el orden pedido.'], evidence:'Escribe la razón inicial, simplificación y significado.', pass:'Orden y simplificación correctos.'},
-    {objective:'Resolver una proporcionalidad directa con regla de tres.', theory:'En proporcionalidad directa, al multiplicar una magnitud por un factor la otra se multiplica igual. Comprueba primero que el cociente sea constante.', exampleTitle:'Ejemplo: receta', exampleText:'Para 4 personas se usan 300 g de arroz. Para 6 personas: 300 × 6 / 4.', exampleSteps:['Factor: 6/4 = 1,5.','Resultado: 450 g.'], practice:'Tres entradas cuestan 24 euros. ¿Cuánto cuestan cinco?', solution:'24 × 5 / 3 = 40 euros.', errors:['Aplicar regla de tres sin comprobar relación directa.','Omitir euros.'], evidence:'Escribe planteamiento, operación y respuesta.', pass:'Procedimiento, cálculo y unidad correctos.'},
-    {objective:'Calcular porcentajes, aumentos y descuentos.', theory:'El p % de una cantidad es cantidad × p/100. Un descuento resta ese valor; un aumento lo suma. También puede multiplicarse por 1-p/100 o 1+p/100.', exampleTitle:'Ejemplo: descuento', exampleText:'Una chaqueta de 80 euros tiene un 25 % de descuento.', exampleSteps:['Descuento: 80 × 0,25 = 20.','Precio final: 80 - 20 = 60 euros.'], practice:'Una factura de 120 euros aumenta un 10 %. Calcula el total.', solution:'Aumento 12 euros; total 132 euros.', errors:['Dar solo el importe del porcentaje.','Sumar 10 euros en vez del 10 %.'], evidence:'Separa variación y valor final.', pass:'Ambos importes correctos y etiquetados.'},
-    {objective:'Aplicar escalas y repartos proporcionales.', theory:'En escala 1:n, una unidad del dibujo representa n unidades reales. Convierte unidades al final. En un reparto proporcional, cada parte mantiene la razón indicada.', exampleTitle:'Ejemplo: plano', exampleText:'En un plano 1:50, una pared mide 8 cm.', exampleSteps:['Real: 8 × 50 = 400 cm.','Conversión: 4 m.'], practice:'En un mapa 1:100.000, dos puntos están a 3,5 cm. Halla la distancia real.', solution:'3,5 × 100.000 = 350.000 cm = 3,5 km.', errors:['Dividir cuando hay que multiplicar.','No convertir centímetros a kilómetros.'], evidence:'Incluye escala, operación y conversión.', pass:'Resultado de 3,5 km con proceso visible.'}
+    {objective:'Reconocer y simplificar una razón entre dos cantidades.', theory:'Una razón compara dos cantidades mediante una división. El orden importa. Dos vasos de agua por cada uno de zumo dan una razón de 2 a 1. Para simplificar una razón divide sus dos términos por el mismo número sin alterar la proporción.', exampleTitle:'Ejemplo: pintura', exampleText:'Una mezcla usa 6 litros de blanco por 2 de azul.', exampleSteps:['Razón blanco:azul = 6:2.','Simplificada, 3:1.'], practice:'Simplifica la razón 12 kg a 8 kg.', solution:'12:8 se divide entre 4 y queda 3:2.', errors:['Sumar cantidades en lugar de compararlas.','Invertir el orden pedido.'], evidence:'Escribe la razón inicial, simplificación y significado.', pass:'Orden y simplificación correctos.'},
+    {objective:'Resolver una proporcionalidad directa con regla de tres.', theory:'Dos magnitudes son directamente proporcionales cuando al multiplicar una por un factor la otra se multiplica por el mismo factor. Si tres kilos cuestan seis euros y cinco kilos cuestan diez, el cociente se mantiene en dos euros por kilo.', exampleTitle:'Ejemplo: receta', exampleText:'Para 4 personas se usan 300 g de arroz. Para 6 personas: 300 × 6 / 4.', exampleSteps:['Factor: 6/4 = 1,5.','Resultado: 450 g.'], practice:'Tres entradas cuestan 24 euros. ¿Cuánto cuestan cinco?', solution:'24 × 5 / 3 = 40 euros.', errors:['Aplicar regla de tres sin comprobar relación directa.','Omitir euros.'], evidence:'Escribe planteamiento, operación y respuesta.', pass:'Procedimiento, cálculo y unidad correctos.'},
+    {objective:'Calcular porcentajes, aumentos y descuentos.', theory:'Para hallar un porcentaje multiplica la cantidad de partida por el porcentaje dividido entre cien. Un aumento del 15 % deja el 115 % del valor inicial y un descuento del 15 % deja el 85 %. En ambos casos identifica primero la cantidad de referencia.', exampleTitle:'Ejemplo: descuento', exampleText:'Una chaqueta de 80 euros tiene un 25 % de descuento.', exampleSteps:['Descuento: 80 × 0,25 = 20.','Precio final: 80 - 20 = 60 euros.'], practice:'Una factura de 120 euros aumenta un 10 %. Calcula el total.', solution:'Aumento 12 euros; total 132 euros.', errors:['Dar solo el importe del porcentaje.','Sumar 10 euros en vez del 10 %.'], evidence:'Separa variación y valor final.', pass:'Ambos importes correctos y etiquetados.'},
+    {objective:'Aplicar escalas y repartos proporcionales.', theory:'En una escala 1:n, una unidad del dibujo representa n unidades reales del mismo tipo. En un reparto proporcional, suma primero las partes de la razón. Repartir en razón 2 a 3 significa formar cinco partes iguales y asignar dos a un grupo y tres al otro.', exampleTitle:'Ejemplo: plano', exampleText:'En un plano 1:50, una pared mide 8 cm.', exampleSteps:['Real: 8 × 50 = 400 cm.','Conversión: 4 m.'], practice:'En un mapa 1:100.000, dos puntos están a 3,5 cm. Halla la distancia real.', solution:'3,5 × 100.000 = 350.000 cm = 3,5 km.', errors:['Dividir cuando hay que multiplicar.','No convertir centímetros a kilómetros.'], evidence:'Incluye escala, operación y conversión.', pass:'Resultado de 3,5 km con proceso visible.'}
   ]),
   'cie-metodo': curatedUnit('Currículo ESPA Andalucía 2025 · CEDEC Ciencias', [
-    {objective:'Formular una pregunta comprobable y una hipótesis.', theory:'Una pregunta científica relaciona variables medibles. La hipótesis anticipa un resultado y puede expresarse: si cambia X, entonces cambiará Y, porque...', exampleTitle:'Ejemplo: luz y crecimiento', exampleText:'Queremos saber si las horas de luz afectan al crecimiento de plantas de judía.', exampleSteps:['Pregunta: ¿cómo afectan las horas de luz a la altura?','Hipótesis: con más luz crecerán más, hasta un límite.'], practice:'Formula pregunta e hipótesis sobre temperatura y disolución de azúcar.', solution:'¿Cómo afecta la temperatura del agua al tiempo de disolución? Si aumenta, el azúcar se disolverá más rápido porque las partículas se mueven más.', errors:['Plantear una opinión no medible.','Escribir una hipótesis sin relación causal.'], evidence:'Entrega pregunta, hipótesis y justificación.', pass:'Incluye dos variables medibles y una predicción.'},
-    {objective:'Distinguir variable independiente, dependiente y controles.', theory:'La independiente es la que modificamos; la dependiente es la que medimos. Las variables de control se mantienen iguales para que la comparación sea válida.', exampleTitle:'Ejemplo: temperatura', exampleText:'Tres vasos tienen agua a 10, 30 y 60 °C, igual volumen y la misma cantidad de azúcar. Se mide el tiempo de disolución.', exampleSteps:['Independiente: temperatura.','Dependiente: tiempo; controles: agua y azúcar.'], practice:'Identifica las variables del experimento.', solution:'Independiente: temperatura; dependiente: tiempo de disolución; controles: volumen, cantidad de azúcar, recipiente y agitación.', errors:['Confundir lo que se cambia con lo que se mide.','Olvidar controles importantes.'], evidence:'Clasifica las variables y añade dos controles.', pass:'Clasificación correcta y dos controles pertinentes.'},
-    {objective:'Diseñar un experimento repetible y seguro.', theory:'Un procedimiento debe indicar materiales, cantidades, pasos, medición, repeticiones y seguridad. Solo se modifica una variable cada vez.', exampleTitle:'Ejemplo: diseño válido', exampleText:'Se preparan tres temperaturas, se repite tres veces cada condición y se calcula el tiempo medio.', exampleSteps:['Las repeticiones reducen el efecto del azar.','La media permite comparar condiciones.'], practice:'Escribe cuatro pasos para realizar la prueba de forma segura.', solution:'Preparar igual volumen; medir temperatura; añadir igual azúcar e iniciar cronómetro; repetir tres veces sin manipular agua caliente sin protección.', errors:['Cambiar varias condiciones a la vez.','No repetir ni anotar datos.'], evidence:'Redacta un procedimiento numerado con seguridad y repeticiones.', pass:'Es repetible, controla variables e incluye medida segura.'},
-    {objective:'Interpretar datos y redactar una conclusión limitada.', theory:'La conclusión resume la tendencia, cita datos y decide si apoyan la hipótesis. No demuestra más de lo que se midió y debe mencionar anomalías o limitaciones.', exampleTitle:'Ejemplo: resultados', exampleText:'Tiempos medios: 10 °C, 180 s; 30 °C, 95 s; 60 °C, 42 s.', exampleSteps:['A mayor temperatura, menor tiempo.','Los datos apoyan la hipótesis en el intervalo estudiado.'], practice:'Redacta conclusión con dos cifras y una limitación.', solution:'El azúcar se disolvió más rápido al aumentar la temperatura: pasó de 180 s a 10 °C a 42 s a 60 °C. Apoya la hipótesis entre 10 y 60 °C, pero no permite afirmar qué ocurre fuera de ese intervalo.', errors:['Copiar la tabla sin interpretar.','Decir que la hipótesis queda demostrada para siempre.'], evidence:'Escribe tendencia, dos datos, decisión y limitación.', pass:'Los cuatro elementos aparecen y son coherentes.'}
+    {objective:'Formular una pregunta comprobable y una hipótesis.', theory:'Una pregunta científica propone una relación que se puede observar o medir. La hipótesis anticipa un resultado que los datos podrían confirmar o contradecir. Por ejemplo, al comparar dos telas de igual tamaño puedes predecir cuál absorberá más agua en un mismo tiempo.', exampleTitle:'Ejemplo: luz y crecimiento', exampleText:'Queremos saber si las horas de luz afectan al crecimiento de plantas de judía.', exampleSteps:['Pregunta: ¿cómo afectan las horas de luz a la altura?','Hipótesis: con más luz crecerán más, hasta un límite.'], practice:'Formula pregunta e hipótesis sobre temperatura y disolución de azúcar.', solution:'¿Cómo afecta la temperatura del agua al tiempo de disolución? Si aumenta, el azúcar se disolverá más rápido porque las partículas se mueven más.', errors:['Plantear una opinión no medible.','Escribir una hipótesis sin relación causal.'], evidence:'Entrega pregunta, hipótesis y justificación.', pass:'Incluye dos variables medibles y una predicción.'},
+    {objective:'Distinguir variable independiente, dependiente y controles.', theory:'La variable independiente es el factor que cambias y la dependiente es el resultado que mides. Las condiciones de control permanecen iguales. Si comparas el tiempo de secado al sol y a la sombra, usa prendas iguales con la misma cantidad inicial de agua.', exampleTitle:'Ejemplo: temperatura', exampleText:'Tres vasos tienen agua a 10, 30 y 60 °C, igual volumen y la misma cantidad de azúcar. Se mide el tiempo de disolución.', exampleSteps:['Independiente: temperatura.','Dependiente: tiempo; controles: agua y azúcar.'], practice:'Identifica las variables del experimento.', solution:'Independiente: temperatura; dependiente: tiempo de disolución; controles: volumen, cantidad de azúcar, recipiente y agitación.', errors:['Confundir lo que se cambia con lo que se mide.','Olvidar controles importantes.'], evidence:'Clasifica las variables y añade dos controles.', pass:'Clasificación correcta y dos controles pertinentes.'},
+    {objective:'Diseñar un experimento repetible y seguro.', theory:'Un procedimiento explica los materiales, las cantidades, el orden de las acciones y la forma de medir. Indica cuántas veces se repite cada prueba. Medir tres veces el mismo recorrido ayuda a detectar si el resultado varía entre intentos.', exampleTitle:'Ejemplo: diseño válido', exampleText:'Se preparan tres temperaturas, se repite tres veces cada condición y se calcula el tiempo medio.', exampleSteps:['Las repeticiones reducen el efecto del azar.','La media permite comparar condiciones.'], practice:'Escribe cuatro pasos para realizar la prueba de forma segura.', solution:'Preparar igual volumen; medir temperatura; añadir igual azúcar e iniciar cronómetro; repetir tres veces sin manipular agua caliente sin protección.', errors:['Cambiar varias condiciones a la vez.','No repetir ni anotar datos.'], evidence:'Redacta un procedimiento numerado con seguridad y repeticiones.', pass:'Es repetible, controla variables e incluye medida segura.'},
+    {objective:'Interpretar datos y redactar una conclusión limitada.', theory:'Una conclusión indica si los datos apoyan la hipótesis, incluye las medidas que justifican la respuesta y delimita las condiciones. Si dos objetos se compararon una sola vez, los datos describen esa prueba y conviene repetirla antes de generalizar.', exampleTitle:'Ejemplo: resultados', exampleText:'Tiempos medios: 10 °C, 180 s; 30 °C, 95 s; 60 °C, 42 s.', exampleSteps:['A mayor temperatura, menor tiempo.','Los datos apoyan la hipótesis en el intervalo estudiado.'], practice:'Redacta conclusión con dos cifras y una limitación.', solution:'El azúcar se disolvió más rápido al aumentar la temperatura: pasó de 180 s a 10 °C a 42 s a 60 °C. Apoya la hipótesis entre 10 y 60 °C, pero no permite afirmar qué ocurre fuera de ese intervalo.', errors:['Copiar la tabla sin interpretar.','Decir que la hipótesis queda demostrada para siempre.'], evidence:'Escribe tendencia, dos datos, decisión y limitación.', pass:'Los cuatro elementos aparecen y son coherentes.'}
   ])
 };
 Object.assign(MODEL_UNITS, CURATED_UNITS);
@@ -4987,7 +4988,9 @@ function completeContentOptions(module, topic, field) {
   return [own, alternatives[0] || 'Una idea que pertenece a otro tema', alternatives[1] || 'Una respuesta sin relacion con el enunciado'];
 }
 function completeTopicQuestions(module, topic) {
-  const titles = LESSON_TITLES[topic.id] || ['Conceptos clave','Procedimiento','Practica','Revision'];
+  // El registro anterior conserva las opciones tal como se mostraron sin tildes.
+  const titles = (LESSON_TITLES[topic.id] || ['Conceptos clave','Procedimiento','Practica','Revision'])
+    .map(title => title.normalize('NFD').replace(/[\u0300-\u036f]/g,''));
   const profile = COMPLETE_CONTENT_PROFILES[module.id];
   const noteOptions = completeContentOptions(module,topic,'note');
   const exampleOptions = completeContentOptions(module,topic,'example');
@@ -5004,33 +5007,13 @@ function completeTopicQuestions(module, topic) {
   ];
 }
 function completeTopicUnit(module, topic) {
-  const titles = LESSON_TITLES[topic.id] || ['Conceptos clave','Procedimiento','Practica','Revision'];
-  const profile = COMPLETE_CONTENT_PROFILES[module.id];
-  const baseTheory = VERIFIED_TOPIC_THEORY[topic.id] || `${topic.note} ${topic.detail}`;
-  const lessons = titles.map((title,index) => {
-    const stages = [
-      'Empieza por reconocer el concepto y distinguirlo de ideas cercanas.',
-      'Aplica un procedimiento ordenado y explica por que sirve cada paso.',
-      'Traslada lo aprendido a una situacion parecida a las que aparecen en actividades y pruebas.',
-      'Revisa el resultado, detecta errores y mejora la respuesta antes de entregarla.'
-    ];
-    return {
-      objective:`Trabajar ${title.toLowerCase()} dentro de ${topic.title} y producir una respuesta comprobable.`,
-      theory:`${baseTheory} En esta leccion se centra la atencion en ${title.toLowerCase()}. ${stages[index]} El metodo recomendado consiste en ${profile.method}. No basta con reconocer palabras: hay que relacionar el concepto con el enunciado y dejar visible el razonamiento.`,
-      exampleTitle:`Ejemplo guiado: ${title}`,
-      exampleText:`${topic.example} Este caso permite practicar ${title.toLowerCase()} sin perder de vista el objetivo general de ${topic.title}.`,
-      exampleSteps:[`Identifica que pide exactamente la tarea sobre ${title.toLowerCase()}.`,`Relaciona la informacion disponible con esta idea: ${topic.note}`,`Redacta o calcula la respuesta y compruebala con este criterio: ${profile.evidence}.`],
-      practice:`Explica con tus palabras ${title.toLowerCase()} y aplicalo a una situacion cotidiana relacionada con ${topic.title}. Incluye el paso o dato que permita comprobar tu respuesta.`,
-      solution:`Una respuesta valida debe identificar ${title.toLowerCase()}, conectarlo con ${topic.note.toLowerCase()} y mostrar ${profile.evidence}. Puede estar redactada de otro modo si conserva esos elementos y no contradice el ejemplo de referencia: ${topic.example}`,
-      errors:[`Error frecuente: ${profile.error}.`,`Dar una respuesta general sin aplicar ${title.toLowerCase()}.`,'Terminar sin revisar si se ha contestado todo el enunciado.'],
-      evidence:`Entrega una aplicacion breve de ${title.toLowerCase()} con una justificacion y una comprobacion final.`,
-      pass:`Superada si la respuesta aplica ${title.toLowerCase()}, es coherente con el tema y aporta ${profile.evidence}.`
-    };
-  });
+  const lessons = (globalThis.EsoTheory?.[topic.id] || []).map(lesson => ({
+    ...lesson, exampleTitle:'Ejemplo resuelto', evidence:lesson.practice, pass:lesson.solution
+  }));
   return {
-    label:'Unidad guiada completa',
-    source:'Curriculo ESPA Andalucia 2025 · recursos educativos institucionales',
-    reviewed:'23/09/2026',
+    label:'Unidad con ejemplos resueltos',
+    source:'Material de estudio de ESO Adultos',
+    reviewed:'16/12/2026',
     lessons,
     questions:completeTopicQuestions(module,topic),
     sourceLinks:(COMPLETE_CONTENT_SOURCES[module.id] || []).map(link => ({...link, source:'Referencia institucional'}))
@@ -5040,16 +5023,13 @@ for (const module of MODULES.filter(item => COMPLETE_CONTENT_PROFILES[item.id]))
   for (const topic of module.tasks) {
     if (!MODEL_UNITS[topic.id]) MODEL_UNITS[topic.id] = completeTopicUnit(module,topic);
     if (!MODEL_UNITS[topic.id].questions?.length) MODEL_UNITS[topic.id].questions = completeTopicQuestions(module,topic);
-    const practice = window.EsoAdultGames?.practiceForLessons?.(topic.id);
-    const questions = practice && window.EsoLessonChecks?.questions(topic.id, practice);
+    const practice = globalThis.EsoAdultGames?.practiceForLessons?.(topic.id);
+    const questions = practice && globalThis.EsoLessonChecks?.questions(topic.id, practice);
     if (questions) {
       MODEL_UNITS[topic.id].previousQuestions = MODEL_UNITS[topic.id].questions;
       MODEL_UNITS[topic.id].questions = questions;
     }
     if (!MODEL_UNITS[topic.id].sourceLinks?.length) MODEL_UNITS[topic.id].sourceLinks = (COMPLETE_CONTENT_SOURCES[module.id] || []).map(link => ({...link, source:'Referencia institucional'}));
-    MODEL_UNITS[topic.id].lessons.forEach(lesson => {
-      if (lesson.theory.length < 180) lesson.theory += ` Para consolidar esta destreza, sigue un proceso verificable: ${COMPLETE_CONTENT_PROFILES[module.id].method}. La respuesta final debe poder justificarse con el texto, los datos o el procedimiento utilizado.`;
-    });
   }
 }
 function reviewedCommunicationUnit(topicId, lessons, questions, extraLinks=[]) {
@@ -5066,9 +5046,9 @@ function reviewedCommunicationUnit(topicId, lessons, questions, extraLinks=[]) {
       exampleSteps:lesson.exampleSteps,
       practice:lesson.practice,
       solution:lesson.solution,
-      errors:[lesson.error,'Responder sin justificar con rasgos del texto.','No revisar si la respuesta contesta exactamente al enunciado.'],
-      evidence:lesson.evidence || `Resuelve la practica de ${LESSON_TITLES[topicId][index].toLowerCase()} y justifica la respuesta con dos rasgos concretos.`,
-      pass:lesson.pass || `Superada si aplica correctamente ${LESSON_TITLES[topicId][index].toLowerCase()}, aporta pruebas y no inventa informacion.`
+      errors:lesson.errors,
+      evidence:lesson.evidence || lesson.practice,
+      pass:lesson.pass || lesson.solution
     })),
     questions,
     sourceLinks:[
@@ -5080,44 +5060,44 @@ function reviewedCommunicationUnit(topicId, lessons, questions, extraLinks=[]) {
 }
 MODEL_UNITS['len-literatura'] = reviewedCommunicationUnit('len-literatura',[
   {
-    objective:'Distinguir narrativa, lirica y teatro mediante sus rasgos, no solo por el formato.',
-    theory:'La narrativa presenta una voz narradora que cuenta acciones protagonizadas por personajes en un tiempo y un espacio. La lirica concentra una voz poetica, emociones o una mirada personal y cuida especialmente ritmo e imagen. El teatro se construye para ser representado: predominan dialogo, conflicto, personajes y acotaciones. Un texto en verso no siempre es lirico y una obra teatral tambien puede incluir narracion.',
+    objective:'Distinguir narrativa, lírica y teatro mediante sus rasgos, no solo por el formato.',
+    theory:'La narrativa presenta una voz narradora que cuenta acciones protagonizadas por personajes en un tiempo y un espacio. La lírica concentra una voz poética, emociones o una mirada personal y cuida especialmente ritmo e imagen. El teatro se construye para ser representado: predominan diálogo, conflicto, personajes y acotaciones. Un texto en verso no siempre es lírico y una obra teatral también puede incluir narración.',
     exampleTitle:'Ejemplo: tres formas de contar una despedida',
-    exampleText:'Narrativa: «Clara cerro la puerta y bajo al anden». Lirica: «La estacion guarda mi ultimo adios». Teatro: CLARA.—No llegare tarde. (Mira el reloj y abraza a Leo).',
-    exampleSteps:['El primer fragmento tiene narrador y acciones.','El segundo crea una imagen subjetiva y condensada.','El tercero usa dialogo y una acotacion para la escena.'],
-    practice:'Clasifica este fragmento y justifica con dos rasgos: «MARIO.—No abras esa carta. (Ana la esconde detras de la espalda)».',
-    solution:'Es teatro: aparece el nombre del personaje antes de su parlamento y una acotacion entre parentesis que indica una accion representable.',
-    error:'Clasificar como narrativo cualquier texto donde sucede una accion.'
+    exampleText:'Narrativa: «Clara cerró la puerta y bajó al andén». Lírica: «La estación guarda mi último adios». Teatro: CLARA.—No llegare tarde. (Mira el reloj y abraza a Leo).',
+    exampleSteps:['El primer fragmento tiene narrador y acciones.','El segundo crea una imagen subjetiva y condensada.','El tercero usa diálogo y una acotación para la escena.'],
+    practice:'Clasifica este fragmento y justifica con dos rasgos: «MARIO.—No abras esa carta. (Ana la esconde detrás de la espalda)».',
+    solution:'Es teatro: aparece el nombre del personaje antes de su parlamento y una acotación entre paréntesis que indica una acción representable.',
+    errors:['Clasificar como narrativo cualquier texto donde sucede una acción.',"Confundir una acotación con palabras del personaje.","Clasificar cualquier texto en verso como lírico sin mirar quién habla."]
   },
   {
-    objective:'Reconocer comparacion, metafora y personificacion y explicar su efecto.',
-    theory:'La comparacion relaciona dos realidades mediante enlaces como «como», «parece» o «igual que». La metafora identifica una realidad con otra sin enlace expreso para destacar una cualidad: «sus ojos, dos faros». La personificacion atribuye acciones o cualidades humanas a seres no humanos: «la ciudad despierta». Reconocer el nombre del recurso no basta; hay que explicar que imagen, emocion o intensidad produce en el fragmento.',
+    objective:'Reconocer comparación, metáfora y personificación y explicar su efecto.',
+    theory:'La comparación relaciona dos realidades mediante enlaces como «como», «parece» o «igual que». La metáfora identifica una realidad con otra sin enlace expreso para destacar una cualidad: «sus ojos, dos faros». La personificación atribuye acciones o cualidades humanas a seres no humanos: «la ciudad despierta». Reconocer el nombre del recurso no basta; hay que explicar que imagen, emoción o intensidad produce en el fragmento.',
     exampleTitle:'Ejemplo: una calle al amanecer',
     exampleText:'«La calle bostezaba bajo una luz fina; los primeros autobuses eran hormigas azules».',
-    exampleSteps:['«La calle bostezaba» es personificacion.','«Los autobuses eran hormigas» es metafora.','Ambos recursos presentan la ciudad como un ser que comienza lentamente su actividad.'],
+    exampleSteps:['«La calle bostezaba» es personificación.','«Los autobuses eran hormigas» es metáfora.','Ambos recursos presentan la ciudad como un ser que comienza lentamente su actividad.'],
     practice:'Identifica y explica el recurso de «Su voz temblaba como una hoja bajo la lluvia».',
-    solution:'Es una comparacion por el enlace «como». Relaciona el temblor de la voz con el movimiento fragil de una hoja y transmite miedo o inseguridad.',
-    error:'Nombrar el recurso sin citar las palabras que lo construyen ni explicar su efecto.'
+    solution:'Es una comparación por el enlace «como». Relaciona el temblor de la voz con el movimiento fragil de una hoja y transmite miedo o inseguridad.',
+    errors:['Nombrar el recurso sin citar las palabras que lo construyen ni explicar su efecto.',"Tomar toda aparición de «como» por una comparación literaria.","Confundir una imagen poética con una descripción literal."]
   },
   {
-    objective:'Relacionar una obra con su epoca mediante rasgos generales y evitar listas de fechas aisladas.',
-    theory:'La literatura dialoga con la sociedad de cada epoca. La Edad Media combina tradicion oral, temas religiosos, heroicos y didacticos. Renacimiento y Barroco recuperan modelos clasicos, aunque el Barroco acentua contraste y desengano. El siglo XIX desarrolla Romanticismo y Realismo; el XX y el XXI multiplican perspectivas, experimentacion y formatos. Para contextualizar un fragmento se relacionan tema, lenguaje y vision del mundo con un periodo, sin afirmar una autoria que el texto no demuestra.',
+    objective:'Relacionar una obra con su época mediante rasgos generales y evitar listas de fechas aisladas.',
+    theory:'La literatura dialoga con la sociedad de cada época. La Edad Media combina tradición oral, temas religiosos, heroicos y didácticos. Renacimiento y Barroco recuperan modelos clásicos, aunque el Barroco acentua contraste y desengano. El siglo XIX desarrolla Romanticismo y Realismo; el XX y el XXI multiplican perspectivas, experimentación y formatos. Para contextualizar un fragmento se relacionan tema, lenguaje y visión del mundo con un periodo, sin afirmar una autoría que el texto no demuestra.',
     exampleTitle:'Ejemplo: individuo frente a norma social',
     exampleText:'Un personaje defiende su libertad, expresa emociones intensas y prefiere una vida arriesgada a obedecer una norma que considera injusta.',
-    exampleSteps:['La exaltacion del individuo y la libertad es compatible con el Romanticismo.','La intensidad emocional refuerza esa relacion.','Sin autor ni fecha, se habla de rasgos romanticos, no de una atribucion segura.'],
+    exampleSteps:['La exaltación del individuo y la libertad es compatible con el Romanticismo.','La intensidad emocional refuerza esa relación.','Sin autor ni fecha, se habla de rasgos románticos, no de una atribución segura.'],
     practice:'Relaciona con Realismo o Romanticismo un fragmento que describe con detalle salarios, vivienda y jornada de una familia obrera.',
     solution:'Se relaciona mejor con el Realismo porque observa condiciones sociales y materiales concretas de la vida cotidiana. La respuesta debe apoyarse en salarios, vivienda y trabajo.',
-    error:'Elegir una epoca por una sola palabra sin analizar tema, tono y forma.'
+    errors:['Elegir una época por una sola palabra sin analizar tema, tono y forma.',"Asignar un movimiento solo por la fecha de una edición moderna.","Confundir el tiempo narrado con la época de escritura."]
   },
   {
-    objective:'Interpretar un fragmento combinando tema, voz, recursos y valoracion argumentada.',
-    theory:'Una lectura literaria completa distingue lo que ocurre de lo que significa. Primero resume la situacion sin copiar; despues formula el tema como idea abstracta, identifica quien habla y observa palabras, imagenes o contrastes relevantes. La valoracion personal debe explicar el efecto del texto y apoyarse en algun elemento concreto. No existe una unica redaccion valida, pero toda interpretacion necesita pruebas textuales y debe respetar lo que el fragmento permite afirmar.',
+    objective:'Interpretar un fragmento combinando tema, voz, recursos y valoración argumentada.',
+    theory:'Una lectura literaria completa distingue lo que ocurre de lo que significa. Primero resume la situación sin copiar; después formula el tema como idea abstracta, identifica quien habla y observa palabras, imágenes o contrastes relevantes. La valoración personal debe explicar el efecto del texto y apoyarse en algun elemento concreto. No existe una única redacción valida, pero toda interpretación necesita pruebas textuales y debe respetar lo que el fragmento permite afirmar.',
     exampleTitle:'Ejemplo: una llave que ya no abre',
     exampleText:'«Conservo la llave de la casa vieja. No abre ninguna puerta, pero cuando la sostengo vuelvo a oir las voces del patio».',
-    exampleSteps:['Situacion: alguien guarda una llave inutil.','Tema: la memoria vinculada a los objetos y al hogar perdido.','La oposicion entre no abrir puertas y abrir recuerdos da valor simbolico a la llave.'],
-    practice:'Redacta una interpretacion de 70-100 palabras del ejemplo: tema, recurso principal y valoracion.',
-    solution:'Modelo: El fragmento trata del poder de los objetos para conservar la memoria. La llave ya no cumple su funcion material, pero adquiere valor simbolico porque permite recuperar las voces del pasado. El contraste entre «no abre ninguna puerta» y el regreso de los recuerdos expresa nostalgia de forma sencilla. Resulta eficaz porque convierte una experiencia abstracta, recordar el hogar, en un objeto concreto.',
-    error:'Limitarse a decir «me gusta» o repetir el argumento sin interpretar ningun recurso.'
+    exampleSteps:['Situación: alguien guarda una llave inutil.','Tema: la memoria vinculada a los objetos y al hogar perdido.','La oposición entre no abrir puertas y abrir recuerdos da valor simbólico a la llave.'],
+    practice:'Redacta una interpretación de 70-100 palabras del ejemplo: tema, recurso principal y valoración.',
+    solution:'Modelo: El fragmento trata del poder de los objetos para conservar la memoria. La llave ya no cumple su función material, pero adquiere valor simbólico porque permite recuperar las voces del pasado. El contraste entre «no abre ninguna puerta» y el regreso de los recuerdos expresa nostalgia de forma sencilla. Resulta eficaz porque convierte una experiencia abstracta, recordar el hogar, en un objeto concreto.',
+    errors:['Limitarse a decir «me gusta» o repetir el argumento sin interpretar ningún recurso.',"Identificar al narrador con el autor sin indicios.","Citar el fragmento entero sin seleccionar una pista."]
   }
 ],[
   ['¿Que rasgo identifica mejor un texto teatral?',['Dialogos y acotaciones destinados a la representacion','Un narrador que conoce todos los hechos','La obligacion de estar escrito en verso'],0,'El teatro organiza la accion mediante personajes, parlamentos y acotaciones representables.'],
@@ -5131,44 +5111,44 @@ MODEL_UNITS['len-literatura'] = reviewedCommunicationUnit('len-literatura',[
 ]);
 MODEL_UNITS['len-textos-vida'] = reviewedCommunicationUnit('len-textos-vida',[
   {
-    objective:'Redactar una solicitud o carta formal con destinatario, motivo y peticion precisos.',
-    theory:'Una solicitud formal identifica a quien escribe y a quien se dirige, expone brevemente los hechos relevantes y formula una peticion concreta. Debe incluir lugar, fecha y firma cuando el tramite lo requiera. El registro es respetuoso y directo: evita abreviaturas de mensajeria, reproches y datos innecesarios. Antes de enviarla se comprueba que el destinatario pueda saber que ocurre, que se solicita y como responder.',
+    objective:'Redactar una solicitud o carta formal con destinatario, motivo y petición precisos.',
+    theory:'Una solicitud formal identifica a quien escribe y a quien se dirige, expone brevemente los hechos relevantes y formula una petición concreta. Debe incluir lugar, fecha y firma cuando el tramite lo requiera. El registro es respetuoso y directo: evita abreviaturas de mensajería, reproches y datos innecesarios. Antes de enviarla se comprueba que el destinatario pueda saber que ocurre, que se solicita y como responder.',
     exampleTitle:'Ejemplo: cambio de grupo',
     exampleText:'Asunto: solicitud de cambio de grupo. Expongo que mi nuevo horario laboral coincide con las clases de tarde. Solicito, si existen plazas, el traslado al grupo de mañana. Adjunto certificado de empresa.',
-    exampleSteps:['El asunto anticipa el tramite.','La exposicion aporta el hecho necesario.','La solicitud es concreta y condicionada a la existencia de plazas.'],
+    exampleSteps:['El asunto anticipa el tramite.','La exposición aporta el hecho necesario.','La solicitud es concreta y condicionada a la existencia de plazas.'],
     practice:'Redacta una solicitud breve para pedir un certificado de estudios indicando curso y forma de entrega.',
-    solution:'Modelo: Solicito la expedicion de un certificado de los estudios cursados durante 2025-2026. Agradeceria recibirlo en formato PDF en el correo que figura en mi matricula. Incluye destinatario, identificacion, fecha y despedida formal.',
-    error:'Contar toda la historia personal sin formular claramente que documento se pide.'
+    solution:'Modelo: Solicito la expedición de un certificado de los estudios cursados durante 2025-2026. Agradecería recibirlo en formato PDF en el correo que figura en mi matricula. Incluye destinatario, identificación, fecha y despedida formal.',
+    errors:['Contar toda la historia personal sin formular claramente que documento se pide.',"Olvidar a qué organismo se dirige la solicitud.","Mezclar el motivo de la petición con el documento solicitado."]
   },
   {
     objective:'Comprender y escribir avisos e instrucciones ordenadas y seguras.',
-    theory:'Un aviso comunica con rapidez un cambio, riesgo o informacion practica: debe indicar que ocurre, a quien afecta, cuando y que accion se espera. Las instrucciones convierten una tarea en pasos ordenados mediante verbos claros, numeracion y condiciones. Si existe un riesgo, la advertencia aparece antes del paso peligroso. La precision importa mas que la ornamentacion: una persona debe poder actuar sin preguntar que significa cada frase.',
+    theory:'Un aviso comunica con rapidez un cambio, riesgo o información practica: debe indicar que ocurre, a quien afecta, cuando y que acción se espera. Las instrucciones convierten una tarea en pasos ordenados mediante verbos claros, numeración y condiciones. Si existe un riesgo, la advertencia aparece antes del paso peligroso. La precisión importa más que la ornamentación: una persona debe poder actuar sin preguntar que significa cada frase.',
     exampleTitle:'Ejemplo: corte temporal de agua',
     exampleText:'El martes 14, de 9:00 a 12:00, se interrumpira el suministro en la segunda planta. Cierre los grifos y no conecte lavadoras durante ese intervalo.',
     exampleSteps:['Indica fecha, horario y zona afectada.','Explica dos acciones concretas.','Usa un lenguaje breve y visible.'],
     practice:'Convierte en aviso claro: «Mañana arreglan la luz y puede que no funcione un rato».',
     solution:'Aviso: el miercoles 24, de 10:00 a 11:30, se cortara la electricidad del edificio por mantenimiento. Guarde antes su trabajo y desconecte los equipos sensibles.',
-    error:'Usar expresiones vagas como «un rato», «pronto» o «por ahi» cuando se conocen datos exactos.'
+    errors:['Usar expresiones vagas como «un rato», «pronto» o «por ahí» cuando se conocen datos exactos.',"Dejar fuera la fecha en que empieza el cambio.","Alterar el orden de dos instrucciones que dependen una de otra."]
   },
   {
     objective:'Completar formularios respetando etiquetas, formato y consentimiento.',
-    theory:'En un formulario cada dato responde a una etiqueta concreta. Nombre y apellidos no son lo mismo que nombre de usuario; domicilio puede dividirse en via, numero, localidad y codigo postal. Las fechas deben seguir el formato solicitado y los campos obligatorios suelen marcarse con asterisco. Antes de aceptar, se revisa para que se usaran los datos y si una casilla expresa consentimiento. Nunca se inventan datos ni se comparte informacion sensible fuera del canal adecuado.',
+    theory:'En un formulario cada dato responde a una etiqueta concreta. Nombre y apellidos no son lo mismo que nombre de usuario; domicilio puede dividirse en via, número, localidad y codigo postal. Las fechas deben seguir el formato solicitado y los campos obligatorios suelen marcarse con asterisco. Antes de aceptar, se revisa para que se usarán los datos y si una casilla expresa consentimiento. Nunca se inventan datos ni se comparte información sensible fuera del canal adecuado.',
     exampleTitle:'Ejemplo: fecha ambigua',
     exampleText:'El campo muestra «Fecha de nacimiento (DD/MM/AAAA)». Para el 4 de marzo de 1988 debe escribirse 04/03/1988.',
-    exampleSteps:['La etiqueta fija el orden dia, mes y año.','Los ceros evitan ambiguedad.','La revision final detecta campos desplazados.'],
-    practice:'Explica que revisarias antes de enviar un formulario con email, telefono, fecha y una casilla de comunicaciones comerciales.',
-    solution:'Comprobaria que email y telefono no contienen errores, que la fecha sigue el formato indicado y que la casilla comercial refleja mi decision y no es necesaria para el tramite si es opcional.',
-    error:'Marcar todas las casillas automaticamente sin leer si son obligatorias o expresan consentimiento.'
+    exampleSteps:['La etiqueta fija el orden día, mes y año.','Los ceros evitan ambiguedad.','La revisión final detecta campos desplazados.'],
+    practice:'Explica que revisarías antes de enviar un formulario con email, telefono, fecha y una casilla de comunicaciones comerciales.',
+    solution:'Comprobaría que email y telefono no contienen errores, que la fecha sigue el formato indicado y que la casilla comercial refleja mi decisión y no es necesaria para el tramite si es opcional.',
+    errors:['Marcar todas las casillas automáticamente sin leer si son obligatorias o expresan consentimiento.',"Intercambiar nombre y apellidos al rellenar los campos.","Escribir la fecha de hoy en la casilla de nacimiento."]
   },
   {
-    objective:'Adaptar el registro a una comunicacion formal sin perder claridad.',
-    theory:'El registro formal selecciona un saludo adecuado, frases completas, vocabulario preciso y formulas de cortesia proporcionadas. No exige palabras rebuscadas. En un correo profesional, el asunto debe ser informativo; el primer parrafo presenta el motivo y el ultimo indica la accion esperada o agradece la atencion. Se revisan nombres, adjuntos y datos de contacto. La comunicacion sigue siendo firme cuando reclama, pero describe hechos y evita ataques personales.',
+    objective:'Adaptar el registro a una comunicación formal sin perder claridad.',
+    theory:'El registro formal selecciona un saludo adecuado, frases completas, vocabulario preciso y fórmulas de cortesía proporcionadas. No exige palabras rebuscadas. En un correo profesional, el asunto debe ser informativo; el primer párrafo presenta el motivo y el último indica la acción esperada o agradece la atención. Se revisan nombres, adjuntos y datos de contacto. La comunicación sigue siendo firme cuando reclama, pero describe hechos y evita ataques personales.',
     exampleTitle:'Ejemplo: archivo olvidado',
-    exampleText:'Asunto: envio del justificante solicitado. Buenos dias: adjunto el justificante de pago correspondiente a la matricula. Disculpe que no figurara en mi mensaje anterior. Quedo pendiente de confirmacion.',
-    exampleSteps:['El asunto permite localizar el mensaje.','Reconoce el olvido sin explicaciones innecesarias.','Indica que documento se adjunta y pide confirmacion.'],
-    practice:'Reescribe formalmente: «Hola, te mando lo que faltaba, dime si esta bien».',
-    solution:'Buenos dias: adjunto el documento que quedo pendiente en mi solicitud. Le agradeceria que me confirmara si es correcto o si debo aportar informacion adicional. Un saludo.',
-    error:'Confundir formalidad con frases largas, impersonales y dificiles de entender.'
+    exampleText:'Asunto: envio del justificante solicitado. Buenos días: adjunto el justificante de pago correspondiente a la matricula. Disculpe que no figurara en mi mensaje anterior. Quedo pendiente de confirmación.',
+    exampleSteps:['El asunto permite localizar el mensaje.','Reconoce el olvido sin explicaciones innecesarias.','Indica que documento se adjunta y pide confirmación.'],
+    practice:'Reescribe formalmente: «Hola, te mando lo que faltaba, dime si está bien».',
+    solution:'Buenos días: adjunto el documento que quedo pendiente en mi solicitud. Le agradecería que me confirmara si es correcto o si debo aportar información adicional. Un saludo.',
+    errors:['Confundir formalidad con frases largas, impersonales y difíciles de entender.',"Usar un saludo de confianza en una reclamación institucional.","Alternar tú y usted al dirigirse a una misma persona."]
   }
 ],[
   ['¿Que parte expresa de forma directa lo que se pide?',['La solicitud','La exposicion de hechos','El saludo'],0,'La exposicion explica el contexto; la solicitud formula la peticion concreta.'],
@@ -5182,44 +5162,44 @@ MODEL_UNITS['len-textos-vida'] = reviewedCommunicationUnit('len-textos-vida',[
 ]);
 MODEL_UNITS['len-medios'] = reviewedCommunicationUnit('len-medios',[
   {
-    objective:'Reconocer la estructura basica de una noticia y comprobar si el titular representa el contenido.',
+    objective:'Reconocer la estructura básica de una noticia y comprobar si el titular representa el contenido.',
     theory:'Una noticia informa sobre un hecho de interes y suele responder quien, que, cuando, donde, como y por que, aunque no siempre en ese orden. El titular selecciona lo principal, la entradilla resume y el cuerpo amplia datos y contexto. Un titular puede ser correcto pero incompleto; para evaluarlo se compara con el texto y se observa si exagera, elimina condiciones o convierte una posibilidad en certeza.',
     exampleTitle:'Ejemplo: apertura de un servicio',
     exampleText:'Titular: «El centro abre aula nocturna». Texto: desde octubre, el aula funcionara martes y jueves hasta las 22:00 como prueba durante dos meses.',
-    exampleSteps:['El hecho es la apertura del aula.','El titular omite que es temporal y solo dos dias.','No es falso, pero necesita el cuerpo para conocer las condiciones.'],
-    practice:'Valora este titular: «Prohibidos los moviles»; el texto solo los limita durante los examenes.',
-    solution:'Es engañoso porque generaliza una limitacion concreta. Un titular preciso seria: «Los moviles no podran usarse durante los examenes».',
-    error:'Decidir si una noticia es fiable leyendo unicamente el titular.'
+    exampleSteps:['El hecho es la apertura del aula.','El titular omite que es temporal y solo dos días.','No es falso, pero necesita el cuerpo para conocer las condiciones.'],
+    practice:'Valora este titular: «Prohibidos los móviles»; el texto solo los limita durante los examenes.',
+    solution:'Es engañoso porque generaliza una limitación concreta. Un titular preciso sería: «Los móviles no podrán usarse durante los examenes».',
+    errors:['Decidir si una noticia es fiable leyendo únicamente el titular.',"Convertir una hipótesis del titular en un hecho confirmado.","Atribuir al periodista una declaración que pertenece a una fuente."]
   },
   {
     objective:'Diferenciar hechos comprobables, opiniones e interpretaciones.',
-    theory:'Un hecho es una afirmacion que puede contrastarse mediante registros, observacion o fuentes: «la reunion duro 45 minutos». Una opinion expresa valoracion: «fue demasiado larga». Una interpretacion propone una explicacion basada en datos, pero puede discutirse. Las palabras valorativas, los intensificadores y las generalizaciones ayudan a detectar opinion. Una frase puede contener un dato y una valoracion, por lo que conviene separar ambos componentes.',
-    exampleTitle:'Ejemplo: datos y valoracion',
-    exampleText:'«El autobus llego doce minutos tarde y el servicio fue desastroso».',
-    exampleSteps:['«Doce minutos tarde» es contrastable.','«Desastroso» es una valoracion.','El dato puede apoyar la opinion, pero no son lo mismo.'],
-    practice:'Separa hecho y opinion: «La biblioteca tiene 80 puestos, claramente insuficientes para el barrio».',
-    solution:'Hecho comprobable: la biblioteca tiene 80 puestos. Opinion: son claramente insuficientes; para sostenerla harian falta datos de demanda o aforo.',
-    error:'Creer que una frase es un hecho solo porque incluye una cifra.'
+    theory:'Un hecho es una afirmación que puede contrastarse mediante registros, observación o fuentes: «la reunión duro 45 minutos». Una opinión expresa valoración: «fue demasiado larga». Una interpretación propone una explicación basada en datos, pero puede discutirse. Las palabras valorativas, los intensificadores y las generalizaciones ayudan a detectar opinión. Una frase puede contener un dato y una valoración, por lo que conviene separar ambos componentes.',
+    exampleTitle:'Ejemplo: datos y valoración',
+    exampleText:'«El autobús llego doce minutos tarde y el servicio fue desastroso».',
+    exampleSteps:['«Doce minutos tarde» es contrastable.','«Desastroso» es una valoración.','El dato puede apoyar la opinión, pero no son lo mismo.'],
+    practice:'Separa hecho y opinión: «La biblioteca tiene 80 puestos, claramente insuficientes para el barrio».',
+    solution:'Hecho comprobable: la biblioteca tiene 80 puestos. Opinión: son claramente insuficientes; para sostenerla harían falta datos de demanda o aforo.',
+    errors:['Creer que una frase es un hecho solo porque incluye una cifra.',"Confundir la valoración de un testigo con un dato comprobado.","Tratar un adjetivo como «excelente» como una medida objetiva."]
   },
   {
-    objective:'Analizar finalidad, publico y recursos persuasivos de un anuncio.',
-    theory:'La publicidad busca provocar una accion o mejorar la imagen de una marca, servicio o idea. Para analizarla se identifica emisor, producto, publico, promesa y llamada a la accion. Emplea eslogan, repeticion, imagen, musica, testimonios, urgencia o asociacion emocional. Estos recursos no demuestran por si mismos que la promesa sea verdadera. La lectura critica separa informacion verificable de sugerencias y comprueba condiciones, precio y fuente.',
+    objective:'Analizar finalidad, público y recursos persuasivos de un anuncio.',
+    theory:'La publicidad busca provocar una acción o mejorar la imagen de una marca, servicio o idea. Para analizarla se identifica emisor, producto, público, promesa y llamada a la acción. Emplea eslogan, repetición, imagen, música, testimonios, urgencia o asociación emocional. Estos recursos no demuestran por si mismos que la promesa sea verdadera. La lectura crítica separa información verificable de sugerencias y comprueba condiciones, precio y fuente.',
     exampleTitle:'Ejemplo: oferta limitada',
     exampleText:'«Transforma tu futuro hoy. Solo esta semana, matricula al 50 %. Plazas limitadas».',
-    exampleSteps:['Promete cambio personal, no solo un curso.','La urgencia impulsa una decision rapida.','Hay que comprobar precio inicial, plazo y condiciones.'],
+    exampleSteps:['Promete cambio personal, no solo un curso.','La urgencia impulsa una decisión rapida.','Hay que comprobar precio inicial, plazo y condiciones.'],
     practice:'Analiza el recurso persuasivo de «Nueve de cada diez usuarios lo recomiendan» y que dato falta.',
-    solution:'Usa prueba social y una cifra que parece objetiva. Faltan tamaño y seleccion de la muestra, pregunta realizada, fecha y responsable del estudio.',
-    error:'Confundir una frase persuasiva o un testimonio con una prueba suficiente.'
+    solution:'Usa prueba social y una cifra que parece objetiva. Faltan tamaño y selección de la muestra, pregunta realizada, fecha y responsable del estudio.',
+    errors:['Confundir una frase persuasiva o un testimonio con una prueba suficiente.',"Pasar por alto las condiciones de una oferta.","Suponer que la imagen del anuncio acredita el resultado prometido."]
   },
   {
-    objective:'Aplicar una verificacion basica antes de compartir contenido digital.',
-    theory:'Verificar no significa buscar una pagina que repita el mensaje. Primero se identifica autor, medio, fecha, URL y evidencia original; despues se contrasta con fuentes independientes y competentes. Una imagen puede estar sacada de contexto, y una captura no muestra necesariamente el enlace completo. Las señales de alarma incluyen urgencia para compartir, ausencia de fuente, titulares absolutos y errores llamativos, pero ninguna señal demuestra por si sola que algo sea falso.',
-    exampleTitle:'Ejemplo: fotografia fuera de contexto',
-    exampleText:'Una publicacion afirma que una foto muestra una inundacion ocurrida hoy, pero la misma imagen aparece en una noticia oficial de otro pais publicada tres años antes.',
-    exampleSteps:['Se localiza una version anterior de la imagen.','La fecha y el lugar contradicen el mensaje actual.','La foto es real, pero su contexto se ha manipulado.'],
+    objective:'Aplicar una verificación básica antes de compartir contenido digital.',
+    theory:'Verificar no significa buscar una página que repita el mensaje. Primero se identifica autor, medio, fecha, URL y evidencia original; después se contrasta con fuentes independientes y competentes. Una imagen puede estar sacada de contexto, y una captura no muestra necesariamente el enlace completo. Las señales de alarma incluyen urgencia para compartir, ausencia de fuente, titulares absolutos y errores llamativos, pero ninguna señal demuestra por si sola que algo sea falso.',
+    exampleTitle:'Ejemplo: fotografía fuera de contexto',
+    exampleText:'Una publicación afirma que una foto muestra una inundación ocurrida hoy, pero la misma imagen aparece en una noticia oficial de otro país publicada tres años antes.',
+    exampleSteps:['Se localiza una versión anterior de la imagen.','La fecha y el lugar contradicen el mensaje actual.','La foto es real, pero su contexto se ha manipulado.'],
     practice:'Explica cuatro comprobaciones antes de compartir un mensaje sobre el cierre urgente de un centro educativo.',
-    solution:'Comprobaria la web y redes oficiales del centro o administracion, autor y URL del mensaje, fecha y localidad, y si otros medios fiables confirman el cierre. No lo compartiria mientras no exista confirmacion competente.',
-    error:'Dar por falso un contenido solo porque tiene una errata o darlo por cierto porque lo comparten muchas personas.'
+    solution:'Comprobaría la web y redes oficiales del centro o administración, autor y URL del mensaje, fecha y localidad, y si otros medios fiables confirman el cierre. No lo compartiría mientras no exista confirmación competente.',
+    errors:['Dar por falso un contenido solo porque tiene una errata o darlo por cierto porque lo comparten muchas personas.',"Contar varias copias del mismo mensaje como fuentes independientes.","Compartir una noticia antigua como si hubiera ocurrido hoy."]
   }
 ],[
   ['¿Que funcion cumple la entradilla?',['Resume los datos principales','Expresa siempre la opinion del lector','Sustituye todas las fuentes'],0,'La entradilla concentra la informacion esencial que despues se amplia.'],
@@ -5237,40 +5217,40 @@ MODEL_UNITS['len-comentario'] = reviewedCommunicationUnit('len-comentario',[
     theory:'El tema expresa la idea central en un sintagma breve y preciso; no es una palabra demasiado general ni una frase que cuenta todo lo sucedido. El resumen recoge las ideas principales en el orden del texto, con palabras propias, sin ejemplos secundarios, citas extensas ni opiniones. Para prepararlos, se divide el texto en partes, se escribe al margen la idea de cada una y se busca que tienen en comun. El tema y el resumen deben ser compatibles entre si.',
     exampleTitle:'Ejemplo: transporte compartido',
     exampleText:'Un barrio pone en marcha una ruta compartida para que personas mayores lleguen al centro de salud. El servicio funciona tres mañanas por semana y se reserva por telefono. Durante el primer mes lo utilizaron 126 personas.',
-    exampleSteps:['Tema: un servicio vecinal de transporte sanitario para mayores.','Ideas principales: finalidad, funcionamiento y uso inicial.','El dato de 126 usuarios puede incluirse; detalles menores sobre vehiculos no serian imprescindibles.'],
+    exampleSteps:['Tema: un servicio vecinal de transporte sanitario para mayores.','Ideas principales: finalidad, funcionamiento y uso inicial.','El dato de 126 usuarios puede incluirse; detalles menores sobre vehiculos no serían imprescindibles.'],
     practice:'Escribe tema y resumen en dos frases a partir del ejemplo.',
     solution:'Tema: transporte compartido para facilitar a las personas mayores el acceso al centro de salud. Resumen: Un barrio ofrece tres mañanas por semana una ruta reservable por telefono para llevar a personas mayores al centro de salud; 126 personas la usaron durante el primer mes.',
-    error:'Confundir el tema con un titulo creativo o copiar literalmente la primera frase.'
+    errors:['Confundir el tema con un título creativo o copiar literalmente la primera frase.',"Añadir una conclusión personal al resumen.","Elegir un detalle secundario como tema de todo el texto."]
   },
   {
-    objective:'Explicar la estructura de un texto y la funcion de cada parte.',
-    theory:'La estructura externa describe elementos visibles, como parrafos, apartados o estrofas. La estructura interna organiza las ideas: planteamiento, desarrollo y cierre; tesis y argumentos; problema, causas y soluciones, entre otras posibilidades. No basta con dividir por numero de lineas. Cada parte se delimita mediante el cambio de idea y se explica su funcion. Una respuesta eficaz indica desde donde hasta donde llega cada bloque y resume que aporta.',
-    exampleTitle:'Ejemplo: problema y solucion',
-    exampleText:'Parrafo 1: aumenta la soledad de mayores que viven solos. Parrafo 2: se explican causas familiares y de movilidad. Parrafo 3: se propone una red de llamadas y visitas vecinales.',
-    exampleSteps:['Parte 1: presenta el problema.','Parte 2: desarrolla sus causas.','Parte 3: ofrece una solucion comunitaria.'],
-    practice:'Describe la estructura interna del ejemplo y explica que relacion une las partes.',
-    solution:'El texto sigue la estructura problema-causas-solucion. Primero plantea el aumento de la soledad, despues explica factores que la favorecen y finalmente propone una respuesta vecinal. Las partes avanzan desde el diagnostico hasta una actuacion posible.',
-    error:'Llamar introduccion, nudo y desenlace a cualquier texto aunque no sea narrativo.'
+    objective:'Explicar la estructura de un texto y la función de cada parte.',
+    theory:'La estructura externa describe elementos visibles, como párrafos, apartados o estrofas. La estructura interna organiza las ideas: planteamiento, desarrollo y cierre; tesis y argumentos; problema, causas y soluciones, entre otras posibilidades. No basta con dividir por número de líneas. Cada parte se delimita mediante el cambio de idea y se explica su función. Una respuesta eficaz indica desde donde hasta donde llega cada bloque y resume que aporta.',
+    exampleTitle:'Ejemplo: problema y solución',
+    exampleText:'Párrafo 1: aumenta la soledad de mayores que viven solos. Párrafo 2: se explican causas familiares y de movilidad. Párrafo 3: se propone una red de llamadas y visitas vecinales.',
+    exampleSteps:['Parte 1: presenta el problema.','Parte 2: desarrolla sus causas.','Parte 3: ofrece una solución comunitaria.'],
+    practice:'Describe la estructura interna del ejemplo y explica que relación une las partes.',
+    solution:'El texto sigue la estructura problema-causas-solución. Primero plantea el aumento de la soledad, después explica factores que la favorecen y finalmente propone una respuesta vecinal. Las partes avanzan desde el diagnóstico hasta una actuación posible.',
+    errors:['Llamar introducción, nudo y desenlace a cualquier texto aunque no sea narrativo.',"Dividir el texto en partes solo por su longitud.","Repetir las primeras palabras del párrafo sin explicar su función."]
   },
   {
-    objective:'Analizar el lenguaje relacionando rasgos concretos con intencion, genero y destinatario.',
-    theory:'Comentar el lenguaje no consiste en enumerar sustantivos o verbos. Se seleccionan rasgos relevantes y se explica su efecto: vocabulario tecnico aporta precision; primera persona muestra implicacion; datos y citas refuerzan apariencia informativa; imperativos buscan orientar; adjetivos valorativos revelan una postura; metaforas crean una imagen. Tambien se observa registro, tono y conectores. Cada afirmacion debe incluir una palabra o fragmento que funcione como prueba.',
-    exampleTitle:'Ejemplo: llamada a la accion',
+    objective:'Analizar el lenguaje relacionando rasgos concretos con intención, genero y destinatario.',
+    theory:'Comentar el lenguaje no consiste en enumerar sustantivos o verbos. Se seleccionan rasgos relevantes y se explica su efecto: vocabulario técnico aporta precisión; primera persona muestra implicación; datos y citas refuerzan apariencia informativa; imperativos buscan orientar; adjetivos valorativos revelan una postura; metáforas crean una imagen. También se observa registro, tono y conectores. Cada afirmación debe incluir una palabra o fragmento que funcione como prueba.',
+    exampleTitle:'Ejemplo: llamada a la acción',
     exampleText:'«Reduce hoy tu consumo: apaga las luces innecesarias y elige aparatos eficientes. Cada gesto cuenta».',
     exampleSteps:['Los imperativos «reduce», «apaga» y «elige» orientan la conducta.','«Hoy» aporta urgencia.','La frase breve «Cada gesto cuenta» funciona como cierre persuasivo.'],
-    practice:'Explica dos rasgos linguisticos del ejemplo y relaciona cada uno con la intencion.',
+    practice:'Explica dos rasgos lingüísticos del ejemplo y relaciona cada uno con la intención.',
     solution:'Los imperativos se dirigen directamente al receptor para que actue. El adverbio «hoy» intensifica la urgencia, mientras el cierre breve presenta las acciones individuales como valiosas.',
-    error:'Escribir «usa muchos verbos y adjetivos» sin citar ninguno ni explicar su efecto.'
+    errors:['Escribir «usa muchos verbos y adjetivos» sin citar ninguno ni explicar su efecto.',"Confundir el registro formal con el uso de palabras largas.","Atribuir un tono irónico sin señalar una pista lingüística."]
   },
   {
-    objective:'Redactar una valoracion personal razonada y conectada con el texto.',
-    theory:'La valoracion parte del asunto del texto, formula una posicion clara y la desarrolla con una razon, un ejemplo o una consecuencia. Debe distinguir lo que afirma el texto de la opinion propia. Una buena respuesta puede estar de acuerdo, matizar o discrepar, pero evita frases vacias como «estoy de acuerdo porque tiene razon». El cierre recupera la idea principal sin repetir literalmente la introduccion y mantiene un tono respetuoso.',
+    objective:'Redactar una valoración personal razonada y conectada con el texto.',
+    theory:'La valoración parte del asunto del texto, formula una posición clara y la desarrolla con una razón, un ejemplo o una consecuencia. Debe distinguir lo que afirma el texto de la opinión propia. Una buena respuesta puede estar de acuerdo, matizar o discrepar, pero evita frases vacías como «estoy de acuerdo porque tiene razón». El cierre recupera la idea principal sin repetir literalmente la introducción y mantiene un tono respetuoso.',
     exampleTitle:'Ejemplo: limitar vehiculos en el centro',
     exampleText:'El texto propone restringir coches privados en horas punta y mejorar autobuses y aparcamientos disuasorios.',
-    exampleSteps:['Posicion: la restriccion puede ser util si existen alternativas reales.','Razon: reduce contaminacion y congestion.','Matiz: debe atender a personas con movilidad reducida y trabajadores sin transporte publico.'],
-    practice:'Escribe una valoracion de 80-100 palabras sobre la propuesta del ejemplo.',
-    solution:'Modelo: La limitacion de coches puede mejorar la calidad del aire y reducir atascos, pero solo sera justa si se refuerza antes el transporte publico. Quien trabaja de noche o vive lejos necesita una alternativa segura y asequible. Tambien deben mantenerse excepciones para movilidad reducida y servicios esenciales. Por tanto, apoyo la medida como parte de un plan mas amplio, no como una prohibicion aislada.',
-    error:'Introducir una opinion general que no responde a la propuesta concreta del texto.'
+    exampleSteps:['Posición: la restricción puede ser util si existen alternativas reales.','Razón: reduce contaminación y congestión.','Matiz: debe atender a personas con movilidad reducida y trabajadores sin transporte público.'],
+    practice:'Escribe una valoración de 80-100 palabras sobre la propuesta del ejemplo.',
+    solution:'Modelo: La limitación de coches puede mejorar la calidad del aire y reducir atascos, pero solo sera justa si se refuerza antes el transporte público. Quien trabaja de noche o vive lejos necesita una alternativa segura y asequible. También deben mantenerse excepciones para movilidad reducida y servicios esenciales. Por tanto, apoyo la medida como parte de un plan más amplio, no como una prohibición aislada.',
+    errors:['Introducir una opinión general que no responde a la propuesta concreta del texto.',"Repetir la tesis del autor como si fuera una razón propia.","Usar una anécdota que no guarda relación con la propuesta."]
   }
 ],[
   ['¿Cual es el mejor tema para un texto sobre una ruta vecinal al centro de salud?',['Transporte compartido para facilitar el acceso sanitario de mayores','Los coches','En un barrio viven muchas personas'],0,'El tema recoge asunto, finalidad y grupo afectado sin resumir todos los datos.'],
@@ -5285,43 +5265,43 @@ MODEL_UNITS['len-comentario'] = reviewedCommunicationUnit('len-comentario',[
 MODEL_UNITS['len-presentacion'] = reviewedCommunicationUnit('len-presentacion',[
   {
     objective:'Organizar visualmente una respuesta para que su estructura pueda reconocerse de inmediato.',
-    theory:'La presentacion ayuda a comprender, pero no sustituye el contenido. Una respuesta clara respeta margenes, separa preguntas, utiliza parrafos para ideas distintas y mantiene una letra o tipografia legible. Titulos y numeracion deben ser coherentes, no decorativos. En papel se evita invadir los bordes y se deja espacio para correcciones; en digital se usan encabezados breves y listas solo cuando mejoran la lectura. El objetivo es que el corrector localice cada respuesta sin esfuerzo.',
+    theory:'La presentación ayuda a comprender, pero no sustituye el contenido. Una respuesta clara respeta margenes, separa preguntas, utiliza párrafos para ideas distintas y mantiene una letra o tipografía legible. Títulos y numeración deben ser coherentes, no decorativos. En papel se evita invadir los bordes y se deja espacio para correcciones; en digital se usan encabezados breves y listas solo cuando mejoran la lectura. El objetivo es que el corrector localice cada respuesta sin esfuerzo.',
     exampleTitle:'Ejemplo: respuesta de tres apartados',
-    exampleText:'1. Tema: una linea. 2. Estructura: tres parrafos numerados con su funcion. 3. Valoracion: un parrafo independiente de ocho lineas.',
-    exampleSteps:['Cada numero coincide con el enunciado.','Las partes complejas se desarrollan en parrafos.','No se mezclan resumen y opinion.'],
-    practice:'Reorganiza una respuesta donde tema, estructura y opinion aparecen en un unico bloque sin numeros.',
-    solution:'Separaria tres apartados numerados. En el primero escribiria el tema de forma breve; en el segundo, las partes y su funcion; en el tercero, la valoracion argumentada. Mantendria margenes y un espacio uniforme entre respuestas.',
-    error:'Usar colores, subrayados o cuadros en exceso hasta dificultar la lectura.'
+    exampleText:'1. Tema: una linea. 2. Estructura: tres párrafos numerados con su función. 3. Valoración: un párrafo independiente de ocho líneas.',
+    exampleSteps:['Cada número coincide con el enunciado.','Las partes complejas se desarrollan en párrafos.','No se mezclan resumen y opinión.'],
+    practice:'Reorganiza una respuesta donde tema, estructura y opinión aparecen en un único bloque sin números.',
+    solution:'Separaría tres apartados numerados. En el primero escribiría el tema de forma breve; en el segundo, las partes y su función; en el tercero, la valoración argumentada. Mantendría margenes y un espacio uniforme entre respuestas.',
+    errors:['Usar colores, subrayados o cuadros en exceso hasta dificultar la lectura.',"Dejar las respuestas sin numerar cuando hay varios apartados.","Mezclar el borrador con la versión definitiva."]
   },
   {
-    objective:'Realizar una revision ortografica final por capas para detectar mas errores.',
-    theory:'Revisar todo a la vez es poco eficaz. La primera lectura comprueba tildes y letras dudosas; la segunda, puntuacion y limites de oracion; la tercera, concordancia y palabras omitidas. Conviene leer despacio o desde la ultima frase hacia la primera para romper la familiaridad con el texto. Los nombres propios, cifras y palabras copiadas del enunciado merecen una comprobacion aparte. Si se corrige en papel, la enmienda debe quedar limpia y sin ambiguedad.',
-    exampleTitle:'Ejemplo: correccion por capas',
+    objective:'Realizar una revisión ortográfica final por capas para detectar más errores.',
+    theory:'Revisar todo a la vez dificulta detectar los errores. En una primera lectura comprueba tildes y letras dudosas. En la segunda, revisa la puntuación y los límites de cada oración. En la tercera, busca problemas de concordancia y palabras omitidas. Leer desde la última frase hacia la primera ayuda a mirar cada oración por separado. Comprueba también nombres propios y cifras.',
+    exampleTitle:'Corrección por capas',
     exampleText:'Borrador: «La medida mejoran el trafico sin embargo necesita mas autobuses».',
-    exampleSteps:['Concordancia: «la medida mejora».','Puntuacion: punto o punto y coma antes de «sin embargo».','Tilde: «tráfico» y «más».'],
-    practice:'Corrige y explica: «Los jovenes participo en la reunion, por que querian proponer mas horarios».',
-    solution:'«Los jóvenes participaron en la reunión porque querían proponer más horarios». Se corrigen concordancia verbal, tildes y el uso de «porque» como conjuncion causal.',
-    error:'Cambiar frases durante la revision sin releer despues la nueva version completa.'
+    exampleSteps:['El sujeto es singular. Escribe «la medida mejora».','Separa las oraciones con un punto y añade una coma tras «Sin embargo».','Repón las tildes. El texto queda así: «La medida mejora el tráfico. Sin embargo, necesita más autobuses».'],
+    practice:'Corrige y explica: «Los jovenes participo en la reunión, por que querían proponer mas horarios».',
+    solution:'«Los jóvenes participaron en la reunión porque querían proponer más horarios». El verbo concuerda con el sujeto plural. «Jóvenes» y «más» llevan tilde. «Porque» introduce la causa y se escribe junto.',
+    errors:['Cambiar frases durante la revisión sin releer después la nueva versión completa.',"Revisar las tildes y pasar por alto los límites entre oraciones.","Cambiar una palabra sin comprobar la concordancia."]
   },
   {
     objective:'Comprobar coherencia global, orden de ideas y referentes antes de entregar.',
-    theory:'Un texto es coherente cuando todas sus ideas responden al mismo objetivo y avanzan sin contradicciones. La revision comprueba que la tesis no cambia, que cada parrafo desarrolla una funcion y que los pronombres tienen un referente claro. Los conectores deben expresar la relacion real: causa, contraste, consecuencia u orden. Repetir un conector no garantiza cohesion. Un esquema inverso, escribir al margen la idea de cada parrafo ya redactado, permite detectar saltos y repeticiones.',
+    theory:'Un texto es coherente cuando todas sus ideas responden al mismo objetivo y avanzan sin contradicciones. La revisión comprueba que la tesis no cambia, que cada párrafo desarrolla una función y que los pronombres tienen un referente claro. Los conectores deben expresar la relación real: causa, contraste, consecuencia u orden. Repetir un conector no garantiza cohesión. Un esquema inverso, escribir al margen la idea de cada párrafo ya redactado, permite detectar saltos y repeticiones.',
     exampleTitle:'Ejemplo: conector incorrecto',
-    exampleText:'«El transporte publico reduce coches. Sin embargo, disminuye la contaminacion».',
-    exampleSteps:['Las dos ideas se apoyan, no se oponen.','«Por tanto» o «ademas» expresa mejor la relacion.','La eleccion depende de si la segunda idea es consecuencia o suma.'],
-    practice:'Mejora la cohesion: «El curso es gratuito. El curso tiene pocas plazas. El curso requiere inscripcion».',
-    solution:'«El curso es gratuito, pero tiene pocas plazas; por eso requiere inscripcion previa». Se eliminan repeticiones y se expresan contraste y consecuencia.',
-    error:'Insertar conectores al azar sin comprobar la relacion logica entre las frases.'
+    exampleText:'«El transporte público reduce coches. Sin embargo, disminuye la contaminación».',
+    exampleSteps:['Las dos ideas se apoyan, no se oponen.','«Por tanto» o «además» expresa mejor la relación.','La elección depende de si la segunda idea es consecuencia o suma.'],
+    practice:'Mejora la cohesión: «El curso es gratuito. El curso tiene pocas plazas. El curso requiere inscripción».',
+    solution:'«El curso es gratuito, pero tiene pocas plazas; por eso requiere inscripción previa». Se eliminan repeticiones y se expresan contraste y consecuencia.',
+    errors:['Insertar conectores al azar sin comprobar la relación lógica entre las frases.',"Escribir «por tanto» entre dos ideas que se contradicen.","Usar un pronombre que podría referirse a dos personas."]
   },
   {
-    objective:'Aplicar una lista breve de control y entregar una version limpia y completa.',
-    theory:'La revision final debe reservarse en el tiempo de examen. Primero se coteja el numero de respuestas con el enunciado; despues se comprueban datos, operaciones, citas y unidades; por ultimo se revisan legibilidad, ortografia y paginas identificadas. No conviene rehacer toda una respuesta en el ultimo minuto salvo error grave. En formato digital se verifica que el archivo correcto abre, tiene un nombre reconocible y se ha enviado; una captura o mensaje de confirmacion puede servir como comprobante.',
+    objective:'Aplicar una lista breve de control y entregar una versión limpia y completa.',
+    theory:'La revisión final debe reservarse en el tiempo de examen. Primero se coteja el número de respuestas con el enunciado; después se comprueban datos, operaciones, citas y unidades; por último se revisan legibilidad, ortografía y páginas identificadas. No conviene rehacer toda una respuesta en el último minuto salvo error grave. En formato digital se verifica que el archivo correcto abre, tiene un nombre reconocible y se ha enviado; una captura o mensaje de confirmación puede servir como comprobante.',
     exampleTitle:'Ejemplo: control de entrega',
-    exampleText:'Una prueba tiene cinco preguntas y dos paginas. Antes de entregar, la alumna comprueba numeracion 1-5, completa una unidad olvidada, escribe su identificacion y revisa que la segunda pagina esta incluida.',
-    exampleSteps:['Completitud: estan las cinco respuestas.','Precision: operaciones y unidades revisadas.','Entrega: paginas ordenadas e identificadas.'],
+    exampleText:'Una prueba tiene cinco preguntas y dos páginas. Antes de entregar, la alumna comprueba numeración 1-5, completa una unidad olvidada, escribe su identificación y revisa que la segunda página está incluida.',
+    exampleSteps:['Completitud: están las cinco respuestas.','Precisión: operaciones y unidades revisadas.','Entrega: páginas ordenadas e identificadas.'],
     practice:'Diseña una lista de seis comprobaciones para los ultimos cinco minutos de una prueba.',
-    solution:'1) Todas las preguntas respondidas; 2) numeracion correcta; 3) datos, citas y unidades comprobados; 4) ortografia y puntuacion revisadas; 5) letra y correcciones legibles; 6) nombre, paginas o archivo final verificados.',
-    error:'Entregar al terminar la ultima respuesta sin reservar tiempo para comprobar completitud.'
+    solution:'1) Todas las preguntas respondidas; 2) numeración correcta; 3) datos, citas y unidades comprobados; 4) ortografía y puntuación revisadas; 5) letra y correcciones legibles; 6) nombre, páginas o archivo final verificados.',
+    errors:['Entregar al terminar la última respuesta sin reservar tiempo para comprobar completitud.',"Dejar sin responder un subapartado de la última pregunta.","Entregar una corrección sin indicar qué versión debe leerse."]
   }
 ],[
   ['¿Que mejora primero la legibilidad de una prueba?',['Separar y numerar las respuestas como el enunciado','Usar muchos colores','Escribir todo en mayusculas'],0,'La correspondencia visual permite localizar cada respuesta.'],
@@ -5339,11 +5319,6 @@ function reviewedEnglishUnit(topicId, lessons, questions, extraLinks=[]) {
     ...extraLinks
   ]);
   unit.source = 'Curriculo ESPA Andalucia 2025 · CEFR A2-B1';
-  unit.lessons.forEach((lesson,index) => {
-    lesson.errors = [lesson.errors[0],'Giving an answer without supporting it with language from the task.','Finishing without checking that every part of the instruction has been answered.'];
-    lesson.evidence = `Complete the ${LESSON_TITLES[topicId][index].toLowerCase()} task and underline two language choices that make your answer clear.`;
-    lesson.pass = `Completed when the answer addresses the task, uses understandable English and includes a final grammar, vocabulary and spelling check.`;
-  });
   return unit;
 }
 MODEL_UNITS['ing-vocabulary'] = reviewedEnglishUnit('ing-vocabulary',[
@@ -5355,7 +5330,7 @@ MODEL_UNITS['ing-vocabulary'] = reviewedEnglishUnit('ing-vocabulary',[
     exampleSteps:['The text uses verb+noun chunks: take the bus, do the shopping.','Frequency words make the routine precise.','Because connects the late-night habit with its reason.'],
     practice:'Write four sentences about your weekday. Use two frequency expressions and four verb+noun chunks.',
     solution:'Model: I normally get up at seven and have a quick breakfast. I go to class by bus. After class, I often do the shopping. I rarely go to bed late because I start work early.',
-    error:'Translating a Spanish expression word by word instead of checking the English chunk.'
+    errors:['Translating a Spanish expression word by word instead of checking the English chunk.',"Writing “make homework” instead of “do homework”.","Leaving out the preposition in “listen to music”."]
   },
   {
     objective:'Understand and use vocabulary for jobs, applications, courses and study.',
@@ -5365,7 +5340,7 @@ MODEL_UNITS['ing-vocabulary'] = reviewedEnglishUnit('ing-vocabulary',[
     exampleSteps:['Attend goes with course.','Apply for goes with job.','Experience is uncountable in this general meaning.'],
     practice:'Complete and explain: “Marta ___ for a job, ___ a course and hopes to ___ experience.”',
     solution:'Marta applied for a job, attended a course and hopes to gain experience. These are the natural verb+noun combinations.',
-    error:'Using assist for attend; in English, assist normally means help.'
+    errors:['Using assist for attend; in English, assist normally means help.',"Confusing a job with the place where someone works.","Writing “I am teacher” without the article “a”."]
   },
   {
     objective:'Use practical language for health problems, appointments, transport and accommodation.',
@@ -5375,7 +5350,7 @@ MODEL_UNITS['ing-vocabulary'] = reviewedEnglishUnit('ing-vocabulary',[
     exampleSteps:['Delayed describes the train service.','Miss means not arrive in time for the appointment.','Could I…? makes the request polite.'],
     practice:'Write a three-line message to a clinic explaining a travel delay and asking for a new time.',
     solution:'Hello. My train has been delayed and I will miss my 5 p.m. appointment. Could I change it to tomorrow after 4 p.m., please? Thank you.',
-    error:'Using lose an appointment when the intended meaning is miss an appointment.'
+    errors:['Using lose an appointment when the intended meaning is miss an appointment.',"Using “travel” as a countable noun in “a travel” instead of “a trip”.","Confusing the departure time with the arrival time."]
   },
   {
     objective:'Infer the meaning of an unfamiliar word from definition, contrast and example clues.',
@@ -5385,7 +5360,7 @@ MODEL_UNITS['ing-vocabulary'] = reviewedEnglishUnit('ing-vocabulary',[
     exampleSteps:['Late or absent buses explain unreliable.','However introduces a contrast.','Punctual means arriving at the planned time.'],
     practice:'Infer “affordable”: “The course is affordable; it costs only ten euros a month, so most students can pay for it.”',
     solution:'Affordable means not too expensive or reasonably priced. The price and the fact that most students can pay are the clues.',
-    error:'Choosing a meaning because the word looks similar to a Spanish word without checking context.'
+    errors:['Choosing a meaning because the word looks similar to a Spanish word without checking context.',"Reading “book” as a noun in “book a room”.","Ignoring the words before and after a word with several meanings."]
   }
 ],[
   ['Which phrase is correct?',['do the shopping','make the shopping','take the shopping'],0,'Do the shopping is the standard collocation.'],
@@ -5406,7 +5381,7 @@ MODEL_UNITS['ing-grammar'] = reviewedEnglishUnit('ing-grammar',[
     exampleSteps:['In 2024 is a finished time, so passed is past simple.','Have kept connects the past action with the present.','Still use confirms the present relevance.'],
     practice:'Choose and explain: “She (has started/started) the course last September and (is studying/studies) at the moment.”',
     solution:'She started the course last September and is studying at the moment. Last September requires past simple; at the moment requires present continuous.',
-    error:'Using present perfect with a finished time such as yesterday or in 2023.'
+    errors:['Using present perfect with a finished time such as yesterday or in 2023.',"Using the past form after “did” in a question.","Omitting the final -s in “she works”."]
   },
   {
     objective:'Use will, going to and present continuous for different future meanings.',
@@ -5416,7 +5391,7 @@ MODEL_UNITS['ing-grammar'] = reviewedEnglishUnit('ing-grammar',[
     exampleSteps:['Will expresses an immediate decision.','Going to expresses an intention.','Present continuous gives a fixed arrangement.'],
     practice:'Complete: “We ___ the teacher at 6 p.m.; the appointment is confirmed.”',
     solution:'We are meeting the teacher at 6 p.m. The confirmed time makes it a personal arrangement.',
-    error:'Using will for every future sentence without considering intention or arrangement.'
+    errors:['Using will for every future sentence without considering intention or arrangement.',"Leaving out “am” in “I am going to study”.","Writing “will to go” instead of “will go”."]
   },
   {
     objective:'Use modal verbs to express ability, obligation, prohibition and advice.',
@@ -5426,7 +5401,7 @@ MODEL_UNITS['ing-grammar'] = reviewedEnglishUnit('ing-grammar',[
     exampleSteps:['Must not = it is prohibited.','Do not have to = it is optional or unnecessary.','Use and bring remain in the base form.'],
     practice:'Choose: “You (must not/don’t have to) pay; the course is free.”',
     solution:'You do not have to pay; the course is free. Payment is unnecessary, not prohibited as an action.',
-    error:'Treating must not and do not have to as synonyms.'
+    errors:['Treating must not and do not have to as synonyms.',"Adding -s to a modal in “she cans swim”.","Adding “to” after “must” before the main verb."]
   },
   {
     objective:'Build comparisons and real or hypothetical conditional sentences.',
@@ -5436,7 +5411,7 @@ MODEL_UNITS['ing-grammar'] = reviewedEnglishUnit('ing-grammar',[
     exampleSteps:['Cheaper than compares two prices.','If + present, will describes a real future result.','If + past, would describes a hypothetical result.'],
     practice:'Correct: “If I will pass the exam, I will apply for the next course.”',
     solution:'If I pass the exam, I will apply for the next course. The if-clause of the first conditional uses present simple.',
-    error:'Writing more easier or using will in both parts of a first conditional.'
+    errors:['Writing more easier or using will in both parts of a first conditional.',"Comparing two people with “the tallest” instead of “taller”.","Leaving out “than” before the second person in a comparison."]
   }
 ],[
   ['Which sentence describes a routine?',['I work on Mondays.','I am work on Mondays.','I working on Mondays.'],0,'Present simple is used for regular routines.'],
@@ -5457,7 +5432,7 @@ MODEL_UNITS['ing-writing'] = reviewedEnglishUnit('ing-writing',[
     exampleSteps:['The opening gives identity and place.','But contrasts work and study; because gives purpose.','Two qualities are supported by a relevant activity.'],
     practice:'Write 60-80 words about yourself for a course profile. Include work or study, two qualities and one goal.',
     solution:'Model: My name is Daniel and I live near Cordoba. I work as a delivery driver and study English twice a week. I am responsible and calm, especially when work is busy. I want to improve my English because I would like to work with international customers.',
-    error:'Writing disconnected sentences that all begin with I and do not explain any detail.'
+    errors:['Writing disconnected sentences that all begin with I and do not explain any detail.',"Listing only physical features when asked about personality.","Writing an age with “have” instead of “be”."]
   },
   {
     objective:'Describe a daily routine using sequence and frequency accurately.',
@@ -5467,7 +5442,7 @@ MODEL_UNITS['ing-writing'] = reviewedEnglishUnit('ing-writing',[
     exampleSteps:['The text moves from weekdays to evenings and weekends.','Usually and on Tuesday and Thursday show frequency.','So explains a change in routine.'],
     practice:'Write 70-90 words about how you organise work, home and study during a normal week.',
     solution:'A valid answer uses present simple, at least three time expressions, two frequency expressions and a connector showing reason or contrast. The activities must follow a clear weekly order.',
-    error:'Changing between present and past without a reason.'
+    errors:['Changing between present and past without a reason.',"Placing “always” after the object in a simple routine.","Mixing up “at seven” and “on Monday”."]
   },
   {
     objective:'Write an informal email with a clear opening, purpose, details and closing.',
@@ -5477,7 +5452,7 @@ MODEL_UNITS['ing-writing'] = reviewedEnglishUnit('ing-writing',[
     exampleSteps:['The first sentence explains the problem.','The email proposes a day, place and time.','A direct question makes the expected reply clear.'],
     practice:'Write an email to a friend: cancel a plan, give a reason and suggest a new day and activity.',
     solution:'Model: Hi Sam, I’m afraid I can’t go to the cinema tonight because my son is ill. Are you free on Sunday afternoon? We could see the same film at the 5 p.m. session. Please let me know. See you soon, Ana.',
-    error:'Using no greeting or closing and forgetting one of the task points.'
+    errors:['Using no greeting or closing and forgetting one of the task points.',"Addressing a friend as “Dear Sir or Madam”.","Answering a question about a plan without mentioning when it happens."]
   },
   {
     objective:'Write a short opinion with a position, reasons, example and conclusion.',
@@ -5487,7 +5462,7 @@ MODEL_UNITS['ing-writing'] = reviewedEnglishUnit('ing-writing',[
     exampleSteps:['The first sentence states the opinion.','Because and for example develop a reason.','However adds a limitation; therefore gives the conclusion.'],
     practice:'Write 90-110 words: Is studying a little every day better than studying only at weekends?',
     solution:'A strong answer states a position, gives two reasons, includes one concrete example, considers a possible difficulty and closes consistently. It should use present tenses and connectors accurately.',
-    error:'Listing memorised connectors without developing the ideas they are supposed to link.'
+    errors:['Listing memorised connectors without developing the ideas they are supposed to link.',"Giving an example unrelated to the opinion.","Ending with a conclusion that contradicts the opening sentence."]
   }
 ],[
   ['Which sentence supports a personal quality?',['I am patient, and I stay calm with difficult customers.','I am nice nice nice.','Patient is a word.'],0,'The example shows the quality in a relevant situation.'],
@@ -5508,7 +5483,7 @@ MODEL_UNITS['ing-listening'] = reviewedEnglishUnit('ing-listening',[
     exampleSteps:['When signals that a date is required.','7 October is the course start.','30 September is a different date: the registration deadline.'],
     practice:'Answer from the transcript: When does the course start, and when does registration close?',
     solution:'The course starts on 7 October, and registration closes on 30 September.',
-    error:'Writing the first date you hear without checking which event it belongs to.'
+    errors:['Writing the first date you hear without checking which event it belongs to.',"Giving a place in response to “when”.","Treating “how often” as a question about duration."]
   },
   {
     objective:'Extract times, prices and changes from short announcements.',
@@ -5518,7 +5493,7 @@ MODEL_UNITS['ing-listening'] = reviewedEnglishUnit('ing-listening',[
     exampleSteps:['Original time: 16:30; new departure: 16:50.','The corrected platform is fourteen.','There is no extra charge for advance-ticket passengers.'],
     practice:'Record the new time, platform and extra cost from the announcement.',
     solution:'New departure: 16:50. Platform: 14. Extra cost for advance-ticket passengers: zero.',
-    error:'Keeping the first detail when the speaker immediately corrects it.'
+    errors:['Keeping the first detail when the speaker immediately corrects it.',"Hearing “fifteen” as “fifty”.","Writing a price without the currency when two currencies are mentioned."]
   },
   {
     objective:'Follow simple directions by tracking sequence, landmarks and position words.',
@@ -5528,7 +5503,7 @@ MODEL_UNITS['ing-listening'] = reviewedEnglishUnit('ing-listening',[
     exampleSteps:['First landmark: pharmacy.','First turn: right at the traffic lights.','Final location: opposite the post office.'],
     practice:'Write the four route steps in order and name the building opposite the library.',
     solution:'Go straight past the pharmacy; turn right at the traffic lights; take the second left; find the library opposite the post office.',
-    error:'Listing landmarks without preserving the order of turns.'
+    errors:['Listing landmarks without preserving the order of turns.',"Confusing “opposite” with “next to”.","Taking the first turning when the speaker says the second."]
   },
   {
     objective:'Understand essential workplace instructions, requests and safety messages.',
@@ -5538,7 +5513,7 @@ MODEL_UNITS['ing-listening'] = reviewedEnglishUnit('ing-listening',[
     exampleSteps:['Two required actions: save and email.','Negative instruction: do not print.','Deadline: tomorrow at 10:00.'],
     practice:'List the two actions, the prohibited action and the deadline.',
     solution:'Save the report in the shared folder and email the supervisor. Do not print it today. The deadline is tomorrow at 10:00.',
-    error:'Missing a negative word such as not and carrying out the opposite action.'
+    errors:['Missing a negative word such as not and carrying out the opposite action.',"Mixing up who gives an instruction and who must follow it.","Recording a starting time as the deadline."]
   }
 ],[
   ['Which question word asks about a place?',['where','when','who'],0,'Where requests location information.'],
@@ -5559,7 +5534,7 @@ MODEL_UNITS['ing-dialogues'] = reviewedEnglishUnit('ing-dialogues',[
     exampleSteps:['The customer states the purpose politely.','The assistant checks the receipt.','The alternative changes both size and colour.'],
     practice:'Write four lines asking for a cheaper alternative and checking whether you can return it.',
     solution:'Customer: I’m looking for a cheaper model. Assistant: This one is thirty euros. Customer: Can I return it if it doesn’t fit? Assistant: Yes, within fourteen days with the receipt.',
-    error:'Using I want without a greeting or polite form in a service situation.'
+    errors:['Using I want without a greeting or polite form in a service situation.',"Asking “How many?” when you need the price.","Confusing an item size with the number of items."]
   },
   {
     objective:'Describe symptoms, duration and urgency and understand basic medical questions.',
@@ -5569,7 +5544,7 @@ MODEL_UNITS['ing-dialogues'] = reviewedEnglishUnit('ing-dialogues',[
     exampleSteps:['For four days gives duration.','The receptionist checks an urgent warning sign.','The final arrangement is a call at 11:00.'],
     practice:'Write a short dialogue giving one symptom, duration and availability for an appointment.',
     solution:'Patient: I’ve had back pain since Monday. Could I make an appointment? Receptionist: Are you available tomorrow at nine? Patient: Yes, thank you.',
-    error:'Using since with a duration, for example “since three days”.'
+    errors:['Using since with a duration, for example “since three days”.',"Using “for” with a starting date such as Monday.","Giving the appointment date when asked when a problem started."]
   },
   {
     objective:'Resolve common travel and accommodation problems using clear questions.',
@@ -5579,7 +5554,7 @@ MODEL_UNITS['ing-dialogues'] = reviewedEnglishUnit('ing-dialogues',[
     exampleSteps:['The passenger gives exact time and destination.','The question asks about ticket validity.','The agent requests confirmation before changing the seat.'],
     practice:'Ask a hotel to correct a booking that shows one night instead of two.',
     solution:'Hello. My booking confirmation shows one night, but I booked two nights, from 12 to 14 May. Could you correct it and send me a new confirmation, please?',
-    error:'Explaining the problem without stating the booking dates, service or action needed.'
+    errors:['Explaining the problem without stating the booking dates, service or action needed.',"Requesting a single ticket for a return journey.","Giving the departure point as the destination."]
   },
   {
     objective:'Make polite requests, ask for repetition and confirm understanding.',
@@ -5589,7 +5564,7 @@ MODEL_UNITS['ing-dialogues'] = reviewedEnglishUnit('ing-dialogues',[
     exampleSteps:['B signals a problem without pretending.','The number is divided into groups.','A confirms explicitly.'],
     practice:'Write a polite request to repeat an email address and then confirm it.',
     solution:'Sorry, could you repeat the email address more slowly, please? So it’s courses@northcentre.org, correct? Thank you.',
-    error:'Saying yes when a name, date or number has not been understood.'
+    errors:['Saying yes when a name, date or number has not been understood.',"Using “Can you repeat?” without identifying the unclear detail.","Replying with a statement when the task asks for a request."]
   }
 ],[
   ['Which request is appropriate in a shop?',['Do you have this in a larger size?','Give bigger now.','I am size yesterday.'],0,'The question is clear, grammatical and polite.'],
@@ -5610,7 +5585,7 @@ MODEL_UNITS['ing-forms'] = reviewedEnglishUnit('ing-forms',[
     exampleSteps:['The given name is Marta.','Both surnames remain in the family-name field.','Country and nationality use different forms.'],
     practice:'Place these details in fields: Daniel Pérez Soto, Portugal, Portuguese, daniel@example.com.',
     solution:'Given name: Daniel. Family name: Pérez Soto. Country of birth: Portugal. Nationality: Portuguese. Email: daniel@example.com.',
-    error:'Writing the country name in a nationality field.'
+    errors:['Writing the country name in a nationality field.',"Writing a first name in the surname field.","Putting a phone number in the postcode box."]
   },
   {
     objective:'Interpret dates, times and common booking fields without ambiguity.',
@@ -5620,7 +5595,7 @@ MODEL_UNITS['ing-forms'] = reviewedEnglishUnit('ing-forms',[
     exampleSteps:['The stay covers the nights of 12 and 13 May.','Departure is on 14 May.','6:30 p.m. equals 18:30.'],
     practice:'Convert 07:45 and 19:45 to twelve-hour time and explain which is morning.',
     solution:'07:45 is 7:45 a.m. and is in the morning. 19:45 is 7:45 p.m. and is in the evening.',
-    error:'Assuming a numeric date format without checking whether day or month comes first.'
+    errors:['Assuming a numeric date format without checking whether day or month comes first.',"Reading 14:30 as half past four.","Writing midnight as 12 noon."]
   },
   {
     objective:'Extract purpose, restriction, audience and action from signs and adverts.',
@@ -5630,7 +5605,7 @@ MODEL_UNITS['ing-forms'] = reviewedEnglishUnit('ing-forms',[
     exampleSteps:['Audience: adults aged 25 or over.','The course fee is free, but the workbook costs €12.','Registration is compulsory.'],
     practice:'Answer: Who can attend, when is it, what action is required and what may cost money?',
     solution:'Adults aged 25 or over can attend on Tuesdays from 6 to 8 p.m. They must register. The course is free, but the workbook may cost €12.',
-    error:'Reading the word FREE and ignoring a separate material cost or condition.'
+    errors:['Reading the word FREE and ignoring a separate material cost or condition.',"Ignoring “except Sundays” in the opening hours.","Assuming a discount applies to everyone when a student card is required."]
   },
   {
     objective:'Write short messages that state situation, action and essential details.',
@@ -5640,7 +5615,7 @@ MODEL_UNITS['ing-forms'] = reviewedEnglishUnit('ing-forms',[
     exampleSteps:['Situation: today’s class is cancelled.','Action: complete Unit 4 online.','Next event: Thursday at the usual time.'],
     practice:'Write a 35-50 word message saying that a room has changed, giving the new room and asking for confirmation.',
     solution:'Hello. Tomorrow’s English class has moved from Room 2 to Room 8 on the first floor. The start time is still 6 p.m. Please reply to confirm that you have received this message. Thank you.',
-    error:'Writing “It has changed” without naming the event, new place or time.'
+    errors:['Writing “It has changed” without naming the event, new place or time.',"Leaving out who needs to act.","Using “tomorrow” in a note that has no date."]
   }
 ],[
   ['Which field should contain Ruiz León?',['family name','given name','country'],0,'Ruiz León is the surname or family name.'],
@@ -5661,7 +5636,7 @@ MODEL_UNITS['ing-connectors'] = reviewedEnglishUnit('ing-connectors',[
     exampleSteps:['Because introduces the reason for studying online.','But contrasts flexibility with a disadvantage.','Therefore introduces a decision resulting from that situation.'],
     practice:'Complete with because, but or therefore: “The course is useful, ___ it is demanding. I continue ___ I need the qualification; ___, I organise my week carefully.”',
     solution:'The course is useful, but it is demanding. I continue because I need the qualification; therefore, I organise my week carefully.',
-    error:'Using however to introduce a reason or because to introduce a result.'
+    errors:['Using however to introduce a reason or because to introduce a result.',"Joining a cause and its result in reverse order.","Using “and” when the second idea clearly contrasts with the first."]
   },
   {
     objective:'Put sentences in a logical order using reference and time clues.',
@@ -5671,7 +5646,7 @@ MODEL_UNITS['ing-connectors'] = reviewedEnglishUnit('ing-connectors',[
     exampleSteps:['B introduces the course.','D gives the initial difficulty.','A gives the later action; C refers to that action.'],
     practice:'Order A-D and explain what “This” refers to.',
     solution:'B-D-A-C. “This” refers to asking the tutor for help, which made the next unit easier.',
-    error:'Beginning with a sentence containing this or they when the reference has not been introduced.'
+    errors:['Beginning with a sentence containing this or they when the reference has not been introduced.',"Placing an example before the idea it illustrates without introducing it.","Ignoring time markers such as “before” and “finally”."]
   },
   {
     objective:'Build a paragraph with one main idea and supporting sentences.',
@@ -5681,7 +5656,7 @@ MODEL_UNITS['ing-connectors'] = reviewedEnglishUnit('ing-connectors',[
     exampleSteps:['Sentence 1 states the main idea.','Sentence 2 gives concrete examples.','Sentence 3 evaluates the method and closes the point.'],
     practice:'Write a three-sentence paragraph about one advantage of adult education.',
     solution:'Model: Adult education can fit around work and family responsibilities. For example, evening and online options let learners choose a realistic timetable. This flexibility makes it easier to continue studying over time.',
-    error:'Putting several unrelated advantages in one paragraph without developing any of them.'
+    errors:['Putting several unrelated advantages in one paragraph without developing any of them.',"Changing the topic halfway through a paragraph.","Repeating the opening point without adding a reason or example."]
   },
   {
     objective:'Run a final cohesion check for connectors, references and repetition.',
@@ -5691,7 +5666,7 @@ MODEL_UNITS['ing-connectors'] = reviewedEnglishUnit('ing-connectors',[
     exampleSteps:['The first she could refer to either person.','The revised time clause names Elena.','Her then clearly refers back to Elena.'],
     practice:'Improve: “The centre changed the timetable. This was difficult. They explained it later.”',
     solution:'The centre changed the timetable, which initially caused difficulties for students. Staff explained the new times later. The revision names the affected group and replaces unclear “they” and “it”.',
-    error:'Replacing every repeated noun with a pronoun until the reference becomes ambiguous.'
+    errors:['Replacing every repeated noun with a pronoun until the reference becomes ambiguous.',"Leaving a connector between two sentences that no longer belong together.","Changing a singular noun without changing the verb."]
   }
 ],[
   ['Which connector introduces a reason?',['because','therefore','however'],0,'Because answers why.'],
@@ -5712,7 +5687,7 @@ MODEL_UNITS['ing-exam-strategy'] = reviewedEnglishUnit('ing-exam-strategy',[
     exampleSteps:['The layout and dates suggest a public notice.','The purpose is to warn passengers about disruption.','The main action is to use replacement buses and allow more time.'],
     practice:'Write the text type, purpose and main idea of the notice.',
     solution:'It is a travel notice. Its purpose is to inform passengers about temporary rail disruption. Replacement buses will operate on 18-19 May and journeys may take 30 minutes longer.',
-    error:'Trying to understand every individual word before deciding what the text is for.'
+    errors:['Trying to understand every individual word before deciding what the text is for.',"Choosing the topic from the first number you see.","Treating an example in the final line as the whole message."]
   },
   {
     objective:'Scan for key words, synonyms and exact evidence for each question.',
@@ -5722,7 +5697,7 @@ MODEL_UNITS['ing-exam-strategy'] = reviewedEnglishUnit('ing-exam-strategy',[
     exampleSteps:['Fee matches price.','Covers means is included.','Tuition and online materials are included; the workbook is not.'],
     practice:'Answer the question from the text and quote the decisive phrase.',
     solution:'Tuition and online materials are included. Evidence: “The price covers tuition and online materials.” The workbook must be bought separately.',
-    error:'Selecting workbook because it appears near price while ignoring “must buy”.'
+    errors:['Selecting workbook because it appears near price while ignoring “must buy”.',"Missing “except” in a question about included items.","Looking only for exact words and missing a synonym."]
   },
   {
     objective:'Match answer length and format to the instruction and transfer details accurately.',
@@ -5732,7 +5707,7 @@ MODEL_UNITS['ing-exam-strategy'] = reviewedEnglishUnit('ing-exam-strategy',[
     exampleSteps:['The missing item is a noun after service.','The text provides experience.','Writing previous experience uses two words and breaks the limit.'],
     practice:'Complete the gap with the required one word.',
     solution:'experience',
-    error:'Writing a correct phrase that exceeds the stated word limit.'
+    errors:['Writing a correct phrase that exceeds the stated word limit.',"Giving two choices when the instructions ask for one.","Copying a whole sentence into a one-word gap."]
   },
   {
     objective:'Use the final minutes to review unanswered items, evidence and language.',
@@ -5742,7 +5717,7 @@ MODEL_UNITS['ing-exam-strategy'] = reviewedEnglishUnit('ing-exam-strategy',[
     exampleSteps:['The dates show registration closes first.','The statement is false.','Correction: Registration closes before the course begins.'],
     practice:'Mark the statement true or false, correct it and cite both dates.',
     solution:'False. Registration closes on 2 September, before classes begin on 9 September.',
-    error:'Changing an answer without identifying new evidence or leaving false statements uncorrected.'
+    errors:['Changing an answer without identifying new evidence or leaving false statements uncorrected.',"Checking spelling but skipping an unanswered item.","Moving answers to the wrong numbers on the answer sheet."]
   }
 ],[
   ['What is the purpose of skimming?',['Identify type, purpose and main idea quickly','Translate every word','Answer from memory without reading'],0,'Skimming creates an initial map of the text.'],
@@ -6800,7 +6775,13 @@ function buildTopicWordHtml() {
   const resources = resourcesForTopic(topic).map(l => `<li><a href="${escapeHtml(l.url)}">${escapeHtml(l.title)}</a><br><span class="small">${escapeHtml(l.source)}</span></li>`).join('');
   const body = `<h1>${escapeHtml(topic.title)}</h1><div class="meta">Asignatura: ${escapeHtml(module.title)}<br>Alumno: ${escapeHtml(profileDisplayName())}<br>Fecha: ${escapeHtml(new Date().toLocaleString('es-ES'))}</div>
     <h2>Apunte base</h2><div class="box">${escapeHtml(topic.note || topic.detail)}</div>
-    <h2>Lecciones</h2>${lessons.map((lesson,index) => `<h3>${index + 1}. ${escapeHtml(lesson.title)}</h3><div class="box">${escapeHtml(state.lessonNotes?.[lessonNoteKey(topic.id,index)] || defaultLessonNotes(topic,lesson,index)).replace(/\n/g,'<br>')}</div><div class="box">${escapeHtml(lesson.example)}</div>`).join('')}
+    <h2>Lecciones</h2>${lessons.map((lesson,index) => {
+      const notes = state.lessonNotes?.[lessonNoteKey(topic.id,index)];
+      const content = defaultLessonNotes(topic,lesson);
+      return `<h3>${index + 1}. ${escapeHtml(lesson.title)}</h3>
+        ${notes ? `<h4>Mis apuntes</h4><div class="box">${escapeHtml(notes).replace(/\n/g,'<br>')}</div>` : ''}
+        <div class="box">${escapeHtml(content).replace(/\n/g,'<br>')}</div>`;
+    }).join('')}
     <h2>Recursos oficiales</h2><ul>${resources}</ul>`;
   return wrapWordHtml(`${module.title} - ${topic.title}`, body);
 }
@@ -7470,10 +7451,9 @@ function subtopicsFor(topic) {
   const titles = LESSON_TITLES[topic.id] || ['Conceptos clave','Procedimiento','Practica','Revision'];
   const modelLessons = MODEL_UNITS[topic.id]?.lessons || [];
   return titles.map((title,index) => ({
-    title,
-    note:`${topic.note} En esta leccion trabajaras ${title.toLowerCase()} de forma guiada y con los pasos que suelen pedirse en la prueba.`,
-    example:index === 0 ? `Modelo inicial: ${topic.example}` : index === 1 ? `Practica guiada de ${title.toLowerCase()}: parte de esta idea y explica cada paso. ${topic.example}` : index === 2 ? `Pregunta tipo examen: aplica ${title.toLowerCase()} en una respuesta breve y justificada. Referencia: ${topic.example}` : `Revision final: detecta el error, corrigelo y explica por que. Modelo de apoyo: ${topic.example}`,
-    ...(modelLessons[index] || {})
+    ...modelLessons[index], title,
+    note:modelLessons[index]?.theory || topic.note,
+    example:modelLessons[index]?.exampleText || topic.example
   }));
 }
 function lessonKey(topicId,index) { return `${topicId}:lesson:${index}`; }
@@ -7557,10 +7537,14 @@ async function generateLessonNotes(topicId,index,mode='generate') {
   const status = $('lessonAiStatus');
   const current = textarea?.value.trim() || '';
   if (status) status.textContent = mode === 'improve' ? 'Mejorando apuntes...' : 'Generando apuntes...';
-  const guide = lessonPoints(topic, lesson, index).map((point,i) => `${i + 1}. ${point}`).join('\n');
+  if (!lesson.objective) {
+    if (status) status.textContent = 'Vuelve a cargar la lección antes de generar apuntes.';
+    return;
+  }
+  const guide = lesson.exampleSteps.map((step,i) => `${i+1}. ${step}`).join('\n');
   const prompt = topic.module === 'ingles'
-    ? `${mode === 'improve' && current ? 'Improve these study notes for an adult English learner.' : 'Create clear study notes for an adult English learner.'}\n\nTOPIC: ${topic.title}\nLESSON: ${lesson.title}\nOBJECTIVE: ${lesson.objective || ''}\nTHEORY: ${lesson.theory || lesson.note}\nMODEL EXAMPLE: ${lesson.exampleText || lesson.example}\nPRACTICE: ${lesson.practice || ''}\nCURRENT NOTES: ${current || 'None'}\n\nWrite clear visual study notes in English, 250-400 words. Use simple Markdown only: one # title, then short sections with ## Key idea, ## Remember, ## Worked example, ## Common mistakes, ## Quick self-check. Use concise bullets and bold only for essential words. Include the answer to the self-check. No horizontal rules, HTML, long tables or introductory chatter. Do not translate into Spanish.`
-    : `${mode === 'improve' && current ? 'Mejora estos apuntes de un alumno adulto con poco tiempo.' : 'Crea apuntes claros para un alumno adulto con poco tiempo.'}\n\nAPP: ${APP_TITLE}\nASIGNATURA: ${moduleById(topic.module).title}\nTEMA: ${topic.title}\nLECCION: ${lesson.title}\n\nCONTENIDO DEL TEMA:\n${guide}\n\nTEORIA BASE:\n${lesson.note}\n\nAPUNTES ACTUALES:\n${current || 'No hay apuntes todavia.'}\n\nEscribe apuntes visuales y concretos de 250 a 400 palabras en español. Usa solo Markdown sencillo: un título con # y secciones breves con ## Idea clave, ## Recuerda, ## Ejemplo resuelto, ## Errores frecuentes y ## Compruébate. Emplea viñetas cortas y negrita solo en palabras importantes. Incluye la respuesta de la mini pregunta. Evita separadores ---, HTML, tablas largas, relleno y comentarios introductorios.`;
+    ? `${mode === 'improve' && current ? 'Improve these study notes for an adult English learner.' : 'Create clear study notes for an adult English learner.'}\n\nTOPIC: ${topic.title}\nLESSON: ${lesson.title}\nOBJECTIVE: ${lesson.objective || ''}\nTHEORY: ${lesson.theory || lesson.note}\nMODEL EXAMPLE: ${lesson.exampleText || lesson.example}\nSTEPS: ${guide}\nPRACTICE: ${lesson.practice}\nSOLUTION: ${lesson.solution}\nCOMMON ERRORS: ${lesson.errors.join(" ")}\nCURRENT NOTES: ${current || 'None'}\n\nWrite clear visual study notes in English, 250-400 words. Use simple Markdown only: one # title, then short sections with ## Key idea, ## Remember, ## Worked example, ## Common mistakes, ## Quick self-check. Use concise bullets and bold only for essential words. Include the answer to the self-check. No horizontal rules, HTML, long tables or introductory chatter. Do not translate into Spanish.`
+    : `${mode === 'improve' && current ? 'Mejora estos apuntes de un alumno adulto con poco tiempo.' : 'Crea apuntes claros para un alumno adulto con poco tiempo.'}\n\nAPP: ${APP_TITLE}\nASIGNATURA: ${moduleById(topic.module).title}\nTEMA: ${topic.title}\nLECCIÓN: ${lesson.title}\n\nOBJETIVO: ${lesson.objective}\nTEORÍA: ${lesson.theory}\nEJEMPLO: ${lesson.exampleText}\n${guide}\nPRÁCTICA: ${lesson.practice}\nSOLUCIÓN: ${lesson.solution}\nERRORES FRECUENTES: ${lesson.errors.join(" ")}\n\nAPUNTES ACTUALES:\n${current || 'No hay apuntes todavía.'}\n\nEscribe apuntes visuales y concretos de 250 a 400 palabras en español. Usa solo Markdown sencillo: un título con # y secciones breves con ## Idea clave, ## Recuerda, ## Ejemplo resuelto, ## Errores frecuentes y ## Compruébate. Emplea viñetas cortas y negrita solo en palabras importantes. Incluye la respuesta de la mini pregunta. Evita separadores ---, HTML, tablas largas, relleno y comentarios introductorios.`;
   try {
     const data = await backend('/api/chat', {method:'POST', body:JSON.stringify({purpose:'study', messages:[{role:'user', content:prompt}], temperature:.25, max_tokens:1800})});
     if (!String(data.content || '').trim()) throw new Error('La IA no ha devuelto apuntes. Inténtalo de nuevo.');
@@ -7580,16 +7564,6 @@ function resourcesForTopic(topic) {
   const ranked = OFFICIAL_LINKS.map(link => ({link, score:link.tags.filter(tag => tags.includes(tag)).length})).filter(item => item.score > 0).sort((a,b) => b.score - a.score).map(item => item.link);
   const specific = (MODEL_UNITS[topic.id]?.sourceLinks || []).map(link => ({...link,source:'Consulta del tema'}));
   return [...specific, ...(ranked.length ? ranked : OFFICIAL_LINKS)].filter((link,index,all) => all.findIndex(other => other.url === link.url) === index).slice(0,5);
-}
-function lessonPoints(topic, lesson, index) {
-  const base = [
-    `Definicion clara de ${lesson.title.toLowerCase()} dentro de ${topic.title}.`,
-    `Idea clave: ${topic.detail}`,
-    `Aplicacion habitual en examen: ${topic.detail}`,
-    `Error frecuente a evitar y como corregirlo.`,
-    `Mini respuesta modelo en 6-8 lineas.`
-  ];
-  return base.map((text, pointIndex) => pointIndex === 0 && index > 0 ? `Aplicacion practica de ${lesson.title.toLowerCase()} en ${topic.title}.` : text);
 }
 function lessonNoteKey(topicId,index) { return `${topicId}:notes:${index}`; }
 function originalEvidenceKey(topicId,index) { return `${topicId}:evidence:${index}`; }
@@ -7699,79 +7673,17 @@ function retryLessonCheck(topicId,index) {
   $('modelLessonCheck').innerHTML = lessonCheckHtml(topicId,index);
   saveState();
 }
-function moduleStudyProfile(moduleId) {
-  return {
-    lengua:{exam:'ambito de comunicacion', method:'leer, localizar datos, ordenar ideas y escribir con frases claras', criteria:'comprension, expresion escrita, gramatica y ortografia'},
-    ingles:{exam:'ambito de comunicacion', method:'buscar palabras clave, entender la situacion y responder con frases sencillas', criteria:'comprension, vocabulario funcional y correccion basica'},
-    geografia:{exam:'ambito social', method:'leer mapas o datos, situar el fenomeno y explicar causas y consecuencias', criteria:'interpretacion de fuentes, vocabulario social y razonamiento'},
-    historia:{exam:'ambito social', method:'ordenar hechos en el tiempo, explicar cambios y relacionar causas con consecuencias', criteria:'cronologia, conceptos e instituciones'},
-    matematicas:{exam:'ambito cientifico-tecnologico', method:'extraer datos, elegir operacion o formula y comprobar el resultado', criteria:'planteamiento, calculo, unidades y explicacion'},
-    ciencias:{exam:'ambito cientifico-tecnologico', method:'identificar el proceso, usar datos y justificar con vocabulario cientifico sencillo', criteria:'comprension del concepto, aplicacion y conclusion'}
-  }[moduleId] || {exam:'prueba libre de ESO', method:'entender, ordenar, practicar y revisar', criteria:'claridad, correccion y aplicacion'};
-}
-function defaultLessonNotes(topic, lesson, index) {
-  if (lesson.objective) {
-    return `OBJETIVO
-${lesson.objective}
-
-IDEAS CLAVE
-${lesson.theory}
-
-METODO
-1. Lee primero la pregunta.
-2. Localiza una pista concreta en el texto.
-3. Responde con tus palabras.
-4. Justifica y revisa que no hayas inventado informacion.
-
-EVIDENCIA
-${lesson.evidence}
-
-CRITERIO DE SUPERACION
-${lesson.pass}`;
-  }
-  const module = moduleById(topic.module);
-  const profile = moduleStudyProfile(module.id);
-  const points = lessonPoints(topic, lesson, index);
-  const coreTheory = VERIFIED_TOPIC_THEORY[topic.id] || topic.note;
-  return `RESUMEN CORTO
-${coreTheory}
-
-PARA QUE SIRVE EN EL EXAMEN
-Este punto suele aparecer dentro del ${profile.exam}. El objetivo es responder de forma clara, practica y suficiente, como se pide en las pruebas libres: entender el enunciado, aplicar el contenido y explicar el resultado con tus palabras.
-
-ESQUEMA UTIL
-1. Idea principal: ${topic.detail}
-2. Metodo: ${profile.method}.
-3. Palabras clave: ${points.slice(0,3).map(point => point.replace(/\.$/,'')).join(' | ')}.
-4. Criterio de correccion: ${profile.criteria}.
-
-COMO RESPONDER
-Lee la pregunta dos veces y marca que te pide: definir, explicar, calcular, comparar o redactar. Contesta primero lo seguro. Usa frases cortas. Si hay problema, escribe datos, operacion y respuesta final. Si hay texto o fuente, cita una pista concreta y explicala.
-
-APLICACION EN EXAMEN
-${lesson.example}
-
-ERRORES TIPICOS
-- Saltarse la pregunta y escribir todo lo que se recuerda.
-- No justificar el calculo o la respuesta.
-- Confundir ejemplo con definicion.
-- No revisar tildes, unidades, signos o concordancia.
-
-MINI PREGUNTA DE EXAMEN
-Explica ${lesson.title.toLowerCase()} aplicado a ${topic.title.toLowerCase()} y anade un ejemplo sencillo de la vida diaria.`;
-}
-function lessonTheory(topic, lesson, index) {
-  if (lesson.theory) return lesson.theory;
-  const module = moduleById(topic.module);
-  const profile = moduleStudyProfile(module.id);
-  const coreTheory = VERIFIED_TOPIC_THEORY[topic.id] || topic.note;
-  return `${coreTheory}
-
-En esta leccion se trabaja ${lesson.title.toLowerCase()}. ${lesson.note}
-
-Para prepararlo, aprende primero la definicion corta y despues practica una respuesta aplicable. Si la pregunta pide explicar, usa dos frases ordenadas y un ejemplo. Si pide calcular o interpretar, escribe datos, operacion o pista del texto, y conclusion. El corrector suele valorar ${profile.criteria}.
-
-Un buen metodo es: 1) leer que pide exactamente, 2) responder lo seguro primero, 3) justificar con una pista o ejemplo, 4) revisar unidades, ortografia y sentido. La meta no es escribir mucho, sino responder justo lo que se pregunta sin dejar pasos importantes fuera.`;
+function defaultLessonNotes(topic, lesson) {
+  if (!lesson.objective) return topic.note || topic.detail;
+  return [
+    'OBJETIVO', lesson.objective, '',
+    'IDEAS CLAVE', lesson.theory, '',
+    'EJEMPLO RESUELTO', lesson.exampleText,
+    ...lesson.exampleSteps.map((step,i) => `${i+1}. ${step}`), '',
+    'PRACTICA', lesson.practice, '',
+    'SOLUCIÓN', lesson.solution, '',
+    'ERRORES FRECUENTES', ...lesson.errors.map(error => '• ' + error)
+  ].join('\n');
 }
 function modelLessonHtml(topic, lesson) {
   const unit = MODEL_UNITS[topic.id];
@@ -7792,7 +7704,9 @@ function lessonPartHtml(number,title,subtitle,body,open=false) {
 }
 function lessonContentHtml(topic,lesson,index) {
   const saved = state.lessonNotes?.[lessonNoteKey(topic.id,index)] || '';
-  const lessonBody = lesson.objective ? modelLessonHtml(topic, lesson) : `<div class="lesson-parts">${lessonPartHtml(1,'Lo esencial','Qué necesitas saber de este tema.',`<p>${escapeHtml(topic.detail)}</p><p>${escapeHtml(topic.note)}</p>`,true)}${lessonPartHtml(2,'Ejemplo','Una aplicación que puedes recordar.',`<div class="lesson-example">${escapeHtml(topic.example)}</div>`)}${lessonPartHtml(3,'Explicación completa','Abre esta parte si necesitas más detalle.',`<p>${escapeHtml(lessonTheory(topic,lesson,index))}</p>`)}${lessonPartHtml(4,'Compruébalo','Una pregunta para repasar antes de continuar.',`<p>Explica con tus palabras ${escapeHtml(lesson.title.toLowerCase())} y usa el ejemplo anterior para justificar tu respuesta.</p><button type="button" onclick="openGames('${topic.module}','${topic.id}')">Practicar jugando →</button>`)}</div>`;
+  const lessonBody = lesson.objective ? modelLessonHtml(topic,lesson)
+    : `<p role="alert">No se ha podido cargar la explicación. Vuelve a abrir la página cuando tengas conexión.</p>
+      <div id="modelLessonCheck">${lessonCheckHtml(topic.id,index)}</div>`;
   return `<div class="lesson-content"><div class="lesson-map"><strong>Tu recorrido:</strong><span>Entiende</span><span>Observa</span><span>Practica</span><span>Continúa</span></div>${lessonBody}<details class="ai-notes-card"><summary>Mis apuntes <small>Opcional</small></summary><div class="ai-notes-body"><div class="ai-notes-preview" id="lessonNotesPreview" ${saved ? '' : 'hidden'}>${saved ? lessonNotesPreviewHtml(saved) : ''}</div><div class="ai-notes-editor" id="lessonNotesEditor" ${saved ? 'hidden' : ''}><label for="lessonAiNotes">Escribe o modifica tus apuntes</label><textarea class="ai-notes-text" id="lessonAiNotes" placeholder="Escribe aquí tus apuntes.">${escapeHtml(saved)}</textarea><button class="primary" type="button" onclick="saveLessonNotes('${topic.id}',${index})">Guardar apuntes</button></div><div class="ai-notes-actions"><button id="lessonNotesEditButton" type="button" onclick="toggleLessonNotesEditor()" ${saved ? '' : 'hidden'}>Editar apuntes</button><button type="button" onclick="generateLessonNotes('${topic.id}',${index},'improve')">Mejorar con IA</button><button type="button" onclick="generateLessonNotes('${topic.id}',${index},'generate')">Generar con IA</button></div><div class="ai-notes-status" id="lessonAiStatus" role="status" aria-live="polite">${saved ? 'Apuntes guardados.' : 'Aún no hay apuntes personales.'}</div></div></details><details class="lesson-resources"><summary>Recursos oficiales</summary><div class="topic-resource-list">${resourcesForTopic(topic).map(link => `<a href="${link.url}" target="_blank" rel="noopener"><span><strong>${escapeHtml(link.title)}</strong><small>${escapeHtml(link.source)}</small></span><span>ABRIR</span></a>`).join('')}</div></details></div>`;
 }
 function contentFor(id, moduleId) {
