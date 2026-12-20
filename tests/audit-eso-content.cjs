@@ -39,7 +39,7 @@ const rows = subjects.map(module => {
   const topics = module.tasks.length;
   const lessons = module.tasks.reduce((total, topic) => total + (data.LESSON_TITLES[topic.id] || []).length, 0);
   const reviewed = module.tasks.filter(topic => data.VERIFIED_TOPIC_THEORY[topic.id]).length;
-  const questions = (data.QUESTIONS[module.id] || []).length;
+  const questions = module.tasks.reduce((n,topic) => n + (data.MODEL_UNITS[topic.id]?.questions?.length || 0), 0);
   return {id:module.id, topics, lessons, reviewed, questions};
 });
 
@@ -92,7 +92,7 @@ console.log({
   lessonSlots: rows.reduce((sum, row) => sum + row.lessons, 0),
   reviewedTopicTheory: rows.reduce((sum, row) => sum + row.reviewed, 0),
   subjectQuestionsUsed: rows.reduce((sum, row) => sum + row.questions, 0),
-  allDeclaredQuestions: Object.values(data.QUESTIONS).reduce((sum, bank) => sum + bank.length, 0),
+  legacyQuestions: Object.values(data.QUESTIONS).reduce((sum, bank) => sum + bank.length, 0),
   officialLinks: data.DEFAULT_OFFICIAL_LINKS.length,
   developedUnits: Object.keys(data.MODEL_UNITS).length,
   deeplyReviewedUnits: Object.values(data.MODEL_UNITS).filter(unit => unit.label === 'Unidad revisada en profundidad').length,
