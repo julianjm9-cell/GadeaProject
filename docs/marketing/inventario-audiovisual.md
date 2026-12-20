@@ -53,7 +53,7 @@ Formatos: 9:16 (1080×1920), 4:5 (1080×1350), 1:1, 16:9; «móvil» = captura 3
 
 | Qué | Dónde | Estado |
 | --- | --- | --- |
-| 66 imágenes generadas con IA en octubre de 2026 para interfaces de juegos | `juegos/` (`Interfaces de juegos`, `adultos`, `basicos`, `juegos`, `interfaz final`), 96 MB en Git | Sin referencias en el código, las pruebas ni los documentos. Son bocetos. Propuesta 3. |
+| 65 imágenes generadas con IA en octubre de 2026 para interfaces de juegos | `design-previews/juegos-conceptos-2026-10/` (antes `juegos/`), 96 MB en Git | Sin referencias en el código, las pruebas ni los documentos. Son bocetos. Excluidas del contexto de Docker en `.dockerignore`. |
 | 3 variantes × 21 pantallas de Inglés | `design-previews/ingles-ux/` | Prototipos. No muestran la app actual y no se usan en redes. |
 | Diagramas de hoja de ruta y propuestas | `design-previews/*.png`, `docs/prototypes/` | Internos. |
 
@@ -61,10 +61,10 @@ Formatos: 9:16 (1080×1920), 4:5 (1080×1350), 1:1, 16:9; «móvil» = captura 3
 
 | Qué | Dónde | Tamaño | Estado |
 | --- | --- | --- | --- |
-| Copia completa del proyecto del 10-11-2026 (código, documentos, pruebas, `apps/` y `marketing/`) | `tmp/hostinger-games-dc68…/` | 1.129 archivos · 207 MB | **Obsoleto.** Sus 1.077 archivos fuera de su `tmp/` están todos en el historial de Git (comparado por huella). Solo sus 52 capturas de pruebas no lo están, y las pruebas las regeneran. No es un repositorio Git ni una copia de trabajo registrada. |
-| Capturas de QA de Inglés, misiones, PDF y demás | `tmp/` (resto) | 701 archivos · 355 MB | Salida de unas 30 pruebas de navegador (`tests/*-browser*.cjs` y `tests/check-*.cjs`), que escriben aquí y no leen. El CI sube `tmp/english-missions/` como artefacto. Se regeneran al pasar las pruebas. |
-| Capturas de QA antiguas | `tools/*.png` y `tools/ocr-*` | 272 · 54 MB | Salida de pruebas `tests/check-*` de ESO y Diplomator. `tools/` contiene también PortableGit (350 MB) y su instalador (57 MB): no tocar la carpeta entera. |
-| 11 carpetas `*-screens` | `.educame-agents/{town-route,section-keys,interactive-route,destination,refugio,companions,chinchon-trip,chinchon-login,chinchon-path,gadeos-v2,chinchon-public}-screens` | 158 capturas · 90 MB | Capturas de pruebas de **GADEOS** y de Gestión (18 y 19-11-2026). Sin referencias en el código, las pruebas ni los documentos. Privadas: no sirven para marketing. |
+| Copia completa del proyecto del 10-11-2026 (código, documentos, pruebas, `apps/` y `marketing/`) | `tmp/hostinger-games-dc68…/` | 1.129 archivos · 207 MB | **En la Papelera desde el 20-12-2026.** Era obsoleto. Sus 1.077 archivos fuera de su `tmp/` están todos en el historial de Git (comparado por huella). Solo sus 52 capturas de pruebas no lo están, y las pruebas las regeneran. No es un repositorio Git ni una copia de trabajo registrada. |
+| Capturas de QA de Inglés, misiones, PDF y demás | `tmp/` (resto) | 701 archivos · 355 MB | **Imágenes en la Papelera desde el 20-12-2026**, salvo las citadas en documentos. Eran salida de unas 30 pruebas de navegador (`tests/*-browser*.cjs` y `tests/check-*.cjs`), que escriben aquí y no leen. El CI sube `tmp/english-missions/` como artefacto. Se regeneran al pasar las pruebas. |
+| Capturas de QA antiguas | `tools/*.png` y `tools/ocr-*` | 272 · 54 MB | **`tools/*.png` en la Papelera desde el 20-12-2026**, salvo las citadas en documentos. Eran salida de pruebas `tests/check-*` de ESO y Diplomator. `tools/` contiene también PortableGit (350 MB) y su instalador (57 MB): no tocar la carpeta entera. |
+| 11 carpetas `*-screens` | `.educame-agents/{town-route,section-keys,interactive-route,destination,refugio,companions,chinchon-trip,chinchon-login,chinchon-path,gadeos-v2,chinchon-public}-screens` | 158 capturas · 90 MB | **En la Papelera desde el 20-12-2026.** Eran capturas de pruebas de **GADEOS** y de Gestión (18 y 19-11-2026). Sin referencias en el código, las pruebas ni los documentos. Privadas: no sirven para marketing. |
 | Evidencias de reparaciones | `.educame-agents/repair-evidence/` | 90 imágenes · 15 MB | Evidencia de relevos. Conservar. |
 
 ## Duplicados
@@ -72,7 +72,7 @@ Formatos: 9:16 (1080×1920), 4:5 (1080×1350), 1:1, 16:9; «móvil» = captura 3
 - **Logotipos.** Hay 89 archivos de marca en Git y solo 20 son distintos. `eso-simple.png`, `diplomator-simple.png`, `ingles-simple.png` y `u25-simple.png` aparecen 7 veces cada uno (admin, cuatro apps, backend y landings). Cada copia la sirve una ruta distinta (`/assets/brand/` filtra por nombre en `backend/app/api/app_routes.py`). Esta duplicación es intencionada: **no se mueve**. Unificarla sería un cambio de código independiente.
 - **PNG junto a su versión optimizada.** `cambridge-hero-v1.png` y `profesor-hero-app-v4.png` tienen al lado su `-optimized.webp`. No es un duplicado: el backend entrega el WebP a quien lo admite y el PNG al resto. Las pruebas y `deployment_check.py` piden los PNG.
 - **Capturas de los ensayos.** `escenas/f01…f10` repiten `01-juegos…10-profe`. Las capturas de GADEOS se repiten entre carpetas `*-screens`.
-- **`tmp/hostinger-games`.** Repite el proyecto entero del 10-11-2026 (460 de sus imágenes son idénticas a las actuales).
+- **`tmp/hostinger-games`.** Repetía el proyecto entero del 10-11-2026. Enviada a la Papelera el 20-12-2026.
 
 ## Estructura propuesta
 
@@ -109,16 +109,21 @@ Comprobado con `git grep` del nombre del archivo y de la carpeta, de las rutas d
 | `marketing/redes/README.md` | `marketing/piezas/ilustraciones-pendientes.md` (rutas actualizadas) |
 | Copia de `.educame-agents/repair-evidence/reencauzar/escenas/01…10` | `marketing/piezas/profesor/capturas/movil-01…10.png` (el original se conserva) |
 
-### Pendientes de tu aprobación
+### Aprobados y hechos el 20-12-2026
 
-Revisado de nuevo el 20-12-2026. No se ha movido ni borrado nada de esta lista. **No hay disco D:** y el disco C está al 94 % (33 GB libres). Mover dentro de C ordena, pero no libera espacio. Solo lo liberan borrar o llevar los archivos a otro disco o a OneDrive.
+Los archivos borrados se enviaron a la **Papelera de reciclaje**, así que se pueden restaurar. El espacio se libera al vaciarla.
 
-| # | Propuesta | Qué se ha comprobado | Efecto |
-| --- | --- | --- | --- |
-| 1 | **Borrar** `tmp/hostinger-games-dc68…/` | Copia del proyecto del 10-11. Todo su contenido fuera de su `tmp/` está en el historial de Git. Sus 52 capturas se regeneran con las pruebas. Nada la nombra en el código, las pruebas ni los documentos | Libera 207 MB. Se pierde solo una instantánea que Git ya guarda |
-| 2 | **Borrar o llevar a OneDrive** las capturas de pruebas de `tmp/`, `tools/` (`*.png` y `ocr-*`) y las 11 carpetas `.educame-agents/*-screens`, **salvo las 15 capturas que citan los documentos** (`docs/eso-lavado-visual-escritorio.md`, `eso-progreso-integracion.md`, `eso-registro-gratuito.md`, `ingles-renovacion-visual-2026-11-08.md` y `profesor-advanced-games-usability-audit.md`) | Las pruebas escriben en esas carpetas y no leen de ellas. El CI crea las suyas en su máquina. Las `*-screens` no tienen ninguna referencia | Libera unos 480 MB. Las capturas citadas se conservan y las demás se regeneran al pasar las pruebas |
-| 3 | **Mover** `juegos/` (65 bocetos en Git) a `design-previews/juegos-conceptos-2026-10/` | Ninguna referencia en el código, las pruebas ni los documentos | Ordena 96 MB, pero no libera espacio. Codex trabaja en juegos: conviene avisarle en la bitácora |
-| 4 | Unificar los logotipos en una sola carpeta servida | `app_routes.py`, `apps/*/index.html`, `admin/`, `login.html` y pruebas de acceso | Encargo de código aparte. No compensa ahora |
+| # | Qué se hizo | Comprobación |
+| --- | --- | --- |
+| 1 | `tmp/hostinger-games-dc68…/` (1.129 archivos, 219 MB) a la Papelera | Todo su contenido fuera de su `tmp/` estaba en el historial de Git |
+| 2 | 901 capturas de pruebas de `tmp/` (incluidas `english-missions`, `ingles-ux`, `pdfs`, `material-renewal-qa` y `work-hub-preview`), `tools/*.png` y `tools/temario-pdf-qa`, unos 395 MB, y las 11 carpetas `.educame-agents/*-screens` (158 PNG, 90 MB), a la Papelera | Las 15 capturas citadas en documentos se conservan. Las pruebas vuelven a crear las suyas. No se tocaron `tools/PortableGit`, los entornos `*-venv`, las carpetas `tools/ocr-*` (contienen código, PDF y registros) ni `.educame-agents/repair-evidence` |
+| 3 | `juegos/` movido con `git mv` a `design-previews/juegos-conceptos-2026-10/` y añadido a `.dockerignore` | Sin referencias. El historial de Git conserva el cambio de ruta |
+
+### Pendiente para más adelante
+
+| Propuesta | Motivo |
+| --- | --- |
+| Unificar los logotipos en una sola carpeta servida | Afecta a `app_routes.py`, `apps/*/index.html`, `admin/`, `login.html` y pruebas de acceso. Encargo de código aparte que no compensa ahora |
 
 Retirada: la antigua propuesta de quitar `profesor-hero-app-v4-optimized.webp`. El backend la usa automáticamente en lugar del PNG.
 

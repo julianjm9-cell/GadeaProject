@@ -2,6 +2,7 @@
 node_modules/
 tmp/
 juegos/
+design-previews/juegos-conceptos-2026-10/
 .pytest_cache/
 backend/.pytest_cache/
 backend/data/
