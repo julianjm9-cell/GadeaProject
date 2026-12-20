@@ -27,7 +27,7 @@ Que la corrección oral equivale a la de un tribunal: es orientativa. Tampoco po
 | --- | --- |
 | Sesión de hoy y selección de tema | `assets/landing/diplomator-dashboard.png` (1440×900) y `diplomator-mobile.png` (390×844). Comprueba que coinciden con la versión publicada |
 | Puntos clave, vocabulario y guion | Falta |
-| Práctica oral con revisión | Falta. Distingue la grabación, la transcripción y la revisión |
+| Práctica oral con revisión | `escritorio-03` ✔ (antes de grabar). Falta una revisión real: distingue la grabación, la transcripción y la revisión |
 | Historial y exportación | Falta |
 
 La ilustración `marketing/piezas/diplomator/ilustraciones/profesor-diplomatico.png` (2:3) sirve de fondo para el gancho.

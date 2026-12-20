@@ -1,0 +1,48 @@
+{
+  "app": "ingles",
+  "campana": "ingles-2027-02",
+  "id": "reto-b2-collocation",
+  "formato": "reto",
+  "relacion": "9:16",
+  "red": "instagram",
+  "destino": "https://educame.tech/cambridge-info",
+  "aviso": "",
+  "demuestra": "Pregunta real de la misión «La sala de edición» (B2 First, Collocations).",
+  "texto_publicacion": "¿Did, took up o made? Reto de B2 First sacado de una misión real de la app. Explora la app de Inglés y practica collocations jugando. #InglesB2 #B2First",
+  "escenas": [
+    {
+      "papel": "gancho",
+      "tipo": "texto",
+      "titulo": "¿Nivel B2?",
+      "texto": "Reto de collocations."
+    },
+    {
+      "papel": "pregunta",
+      "tipo": "pregunta",
+      "titulo": "The team ___ a decision after reading the report.",
+      "opciones": [
+        "did",
+        "took up",
+        "made"
+      ],
+      "correcta": 2,
+      "explicacion": "Se dice «make a decision». Es la combinación natural.",
+      "segundos": 8
+    },
+    {
+      "papel": "demo",
+      "tipo": "captura",
+      "etiqueta": "En la app",
+      "titulo": "Así se juega",
+      "texto": "Colocas la palabra y la app lo comprueba.",
+      "captura": "marketing/piezas/ingles/capturas/movil-03-mision-acierto.png",
+      "desplazamiento": 1650
+    },
+    {
+      "papel": "cta",
+      "tipo": "cierre",
+      "titulo": "Explora la app",
+      "texto": "B2 First, C1 y C2."
+    }
+  ]
+}

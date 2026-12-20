@@ -1,0 +1,67 @@
+{
+  "app": "ingles",
+  "campana": "ingles-2027-02",
+  "id": "ruta-de-hoy",
+  "formato": "funcion",
+  "relacion": "9:16",
+  "red": "instagram",
+  "destino": "https://educame.tech/cambridge-info",
+  "aviso": "Cuenta de ensayo",
+  "demuestra": "Ruta B2 → siguiente misión → error y acierto → progreso.",
+  "texto_publicacion": "¿Qué estudio hoy? En la app de Inglés tu ruta te dice la siguiente misión, te corrige al momento y guarda tu avance. Explora la app. #InglesB2 #B2First",
+  "escenas": [
+    {
+      "papel": "gancho",
+      "tipo": "texto",
+      "titulo": "¿Qué estudio hoy?",
+      "texto": "Tu ruta ya lo sabe."
+    },
+    {
+      "papel": "problema",
+      "tipo": "texto",
+      "titulo": "PDF sueltos y listas eternas",
+      "texto": "Y no sabes qué toca."
+    },
+    {
+      "papel": "demo",
+      "tipo": "captura",
+      "etiqueta": "1 · Ruta",
+      "titulo": "Tu siguiente misión",
+      "texto": "Por nivel: B2, C1 o C2.",
+      "captura": "marketing/piezas/ingles/capturas/movil-01-ruta.png"
+    },
+    {
+      "papel": "demo",
+      "tipo": "captura",
+      "etiqueta": "2 · Misión",
+      "titulo": "Juegas con el idioma",
+      "texto": "Eliges y colocas la palabra.",
+      "captura": "marketing/piezas/ingles/capturas/movil-02-mision.png",
+      "desplazamiento": 330
+    },
+    {
+      "papel": "demo",
+      "tipo": "captura",
+      "etiqueta": "3 · Corrección",
+      "titulo": "Te dice por qué",
+      "texto": "«Make a decision».",
+      "captura": "marketing/piezas/ingles/capturas/movil-03-mision-acierto.png",
+      "desplazamiento": 1650
+    },
+    {
+      "papel": "prueba",
+      "tipo": "captura",
+      "etiqueta": "4 · Progreso",
+      "titulo": "Ves tu avance",
+      "texto": "Por competencias.",
+      "captura": "marketing/piezas/ingles/capturas/movil-07-progreso.png",
+      "desplazamiento": 300
+    },
+    {
+      "papel": "cta",
+      "tipo": "cierre",
+      "titulo": "Explora la app",
+      "texto": "B2 First, C1 y C2."
+    }
+  ]
+}

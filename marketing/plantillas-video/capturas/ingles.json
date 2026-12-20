@@ -1,0 +1,17 @@
+{
+  "_nota": "Capturas de Inglés (nivel B2 First) con una cuenta de ensayo. node marketing/plantillas-video/capturar.cjs marketing/plantillas-video/capturas/ingles.json",
+  "app": "ingles",
+  "ruta": "/cambridge",
+  "tamano": [390, 844],
+  "tomas": [
+    { "nombre": "movil-01-ruta", "completa": false, "pasos": [{ "js": "setExamLevel('B2 First')", "esperar": 1200 }, { "js": "showTab('sesion')", "esperar": 800 }] },
+    { "nombre": "movil-02-mision", "pasos": [{ "js": "setExamLevel('B2 First')", "esperar": 1200 }, { "js": "showTab('sesion')", "esperar": 800 }, { "clic": "#routeHomePlay", "esperar": 2000 }] },
+    { "nombre": "movil-03-mision-acierto", "pasos": [{ "js": "setExamLevel('B2 First')", "esperar": 1200 }, { "js": "showTab('sesion')", "esperar": 800 }, { "clic": "#routeHomePlay", "esperar": 2000 },
+      { "texto": "made", "exacto": true, "esperar": 400 }, { "js": "[...document.querySelectorAll('button')].find(b => b.offsetParent && /\\+\\s*$/.test(b.innerText)).click()", "esperar": 1500 }] },
+    { "nombre": "movil-04-mision-error", "pasos": [{ "js": "setExamLevel('B2 First')", "esperar": 1200 }, { "js": "showTab('sesion')", "esperar": 800 }, { "clic": "#routeHomePlay", "esperar": 2000 },
+      { "texto": "did", "exacto": true, "esperar": 400 }, { "js": "[...document.querySelectorAll('button')].find(b => b.offsetParent && /\\+\\s*$/.test(b.innerText)).click()", "esperar": 1500 }] },
+    { "nombre": "movil-05-temario", "pasos": [{ "js": "setExamLevel('B2 First')", "esperar": 1200 }, { "js": "showTab('b2')", "esperar": 1200 }] },
+    { "nombre": "movil-06-practica", "pasos": [{ "js": "setExamLevel('B2 First')", "esperar": 1200 }, { "js": "showTab('entrenar')", "esperar": 1200 }] },
+    { "nombre": "movil-07-progreso", "pasos": [{ "js": "setExamLevel('B2 First')", "esperar": 1200 }, { "js": "showTab('progreso')", "esperar": 1200 }] }
+  ]
+}

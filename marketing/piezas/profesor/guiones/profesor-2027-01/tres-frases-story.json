@@ -1,0 +1,52 @@
+{
+  "app": "profesor",
+  "campana": "profesor-2027-01",
+  "id": "tres-frases-story",
+  "formato": "carrusel",
+  "relacion": "9:16",
+  "red": "instagram",
+  "destino": "https://educame.tech/profesor/demo",
+  "aviso": "Ensayo con datos ficticios",
+  "demuestra": "La misma secuencia que el carrusel tres-frases, en formato story.",
+  "texto_publicacion": "Story: 3 frases, 1 código, 0 fotocopias. Enlace a la demo en la story. (Sesiones con código: Premium).",
+  "escenas": [
+    {
+      "papel": "gancho",
+      "tipo": "texto",
+      "titulo": "3 frases, 1 código, 0 fotocopias",
+      "texto": "Así se prepara una práctica."
+    },
+    {
+      "papel": "demo",
+      "tipo": "captura",
+      "etiqueta": "1 · Profesor",
+      "titulo": "Escribe tres frases",
+      "texto": "Juegos → Crear material.",
+      "captura": "marketing/piezas/profesor/capturas/movil-01-juegos.png"
+    },
+    {
+      "papel": "demo",
+      "tipo": "captura",
+      "etiqueta": "2 · Alumno",
+      "titulo": "Entra con el código",
+      "texto": "Con Premium, sin cuenta.",
+      "captura": "marketing/piezas/profesor/capturas/movil-05-entrar.png",
+      "desplazamiento": 200
+    },
+    {
+      "papel": "demo",
+      "tipo": "captura",
+      "etiqueta": "3 · Profesor",
+      "titulo": "Mira sus respuestas",
+      "texto": "Ves qué acertó y qué no.",
+      "captura": "marketing/piezas/profesor/capturas/movil-10-profe.png",
+      "desplazamiento": 470
+    },
+    {
+      "papel": "cta",
+      "tipo": "cierre",
+      "titulo": "Pruébalo en la demo",
+      "texto": "Sin crear cuenta."
+    }
+  ]
+}

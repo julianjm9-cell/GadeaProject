@@ -1,0 +1,48 @@
+{
+  "app": "profesor",
+  "campana": "profesor-2027-01",
+  "id": "reto-to-be",
+  "formato": "reto",
+  "relacion": "1:1",
+  "red": "facebook",
+  "destino": "https://educame.tech/profesor/demo",
+  "aviso": "",
+  "demuestra": "El tipo de frase de completar que el profesor prepara en la demo (la misma del ensayo: «She is a student»).",
+  "texto_publicacion": "¿Lo detectaría tu alumno? Prepara retos como este en Profesor Particular. Con Premium, los compartes con un código para que los practique en casa. Pruébalo en la demo, sin cuenta. #ProfesorParticular #ClasesDeIngles",
+  "escenas": [
+    {
+      "papel": "gancho",
+      "tipo": "texto",
+      "titulo": "¿Lo detectaría tu alumno?",
+      "texto": "Reto de inglés en 5 segundos."
+    },
+    {
+      "papel": "pregunta",
+      "tipo": "pregunta",
+      "titulo": "She ___ a student.",
+      "opciones": [
+        "am",
+        "is",
+        "are"
+      ],
+      "correcta": 1,
+      "explicacion": "Con he, she e it: is. «She is a student».",
+      "segundos": 7
+    },
+    {
+      "papel": "demo",
+      "tipo": "captura",
+      "etiqueta": "En la demo",
+      "titulo": "Si falla, lo intenta otra vez",
+      "texto": "Y tú ves cada respuesta.",
+      "captura": "marketing/piezas/profesor/capturas/movil-06-error.png",
+      "desplazamiento": 990
+    },
+    {
+      "papel": "cta",
+      "tipo": "cierre",
+      "titulo": "Crea retos así",
+      "texto": "Pruébalo en la demo, sin cuenta."
+    }
+  ]
+}

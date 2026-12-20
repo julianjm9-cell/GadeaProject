@@ -54,3 +54,35 @@ test('los subtítulos encadenan las escenas sin huecos', () => {
   assert.match(texto, /00:00:00,000 --> 00:00:02,500\nUno\na/);
   assert.match(texto, /00:00:02,500 --> 00:00:05,500\n«Hola» — Ana/);
 });
+
+test('los guiones de campaña pasan la validación, citan capturas y audio existentes y no prometen sesiones gratis', () => {
+  const piezas = path.join(root, 'marketing', 'piezas');
+  const guiones = fs.readdirSync(piezas, { withFileTypes: true }).filter(d => d.isDirectory())
+    .flatMap(app => { const dir = path.join(piezas, app.name, 'guiones'); return fs.existsSync(dir) ? fs.readdirSync(dir).map(c => path.join(dir, c)) : []; })
+    .flatMap(dir => fs.readdirSync(dir).filter(n => n.endsWith('.json')).map(n => path.join(dir, n)));
+  assert.ok(guiones.length >= 18);
+  for (const archivo of guiones) {
+    const guion = JSON.parse(fs.readFileSync(archivo, 'utf8'));
+    assert.ok(validar(guion, path.dirname(archivo)).total > 0, archivo);
+    assert.equal(path.basename(path.dirname(archivo)), guion.campana, archivo);
+    if (guion.musica) assert.ok(fs.existsSync(path.resolve(path.dirname(archivo), guion.musica)), archivo);
+    for (const escena of guion.escenas.filter(e => Array.isArray(e.recorte))) assert.equal(escena.recorte.length, 4, archivo);
+    // Las sesiones con código de Profesor son Premium: si se mencionan, se dice.
+    const texto = JSON.stringify(guion);
+    if (guion.app === 'profesor' && /código/i.test(texto) && /sin cuenta/i.test(texto)) assert.match(texto, /Premium/, archivo);
+  }
+});
+
+test('las recetas de capturas apuntan a páginas y recursos que existen', () => {
+  const { archivoDe, perfilEscritorio } = require('../marketing/plantillas-video/capturar.cjs');
+  for (const ruta of ['/eso-adultos', '/cambridge', '/app', '/assets/landing/eso-study-desk.png', '/assets/desk/desk-light.png', '/app-session.js'])
+    assert.ok(archivoDe(ruta) && fs.existsSync(archivoDe(ruta)), ruta);
+  const perfil = perfilEscritorio();
+  assert.ok(perfil.owned_items.every(id => perfil.catalog.find(i => i.id === id).owned));
+  const recetas = path.join(root, 'marketing', 'plantillas-video', 'capturas');
+  for (const nombre of fs.readdirSync(recetas)) {
+    const receta = JSON.parse(fs.readFileSync(path.join(recetas, nombre), 'utf8'));
+    assert.ok(archivoDe(receta.ruta), nombre);
+    assert.ok(receta.tomas.length > 0 && receta.tomas.every(t => /^(movil|escritorio)-\d\d-[a-z0-9-]+$/.test(t.nombre)), nombre);
+  }
+});

@@ -1,0 +1,19 @@
+{
+  "_nota": "Capturas de ESO Adultos con una cuenta de ensayo. node marketing/plantillas-video/capturar.cjs marketing/plantillas-video/capturas/eso.json",
+  "app": "eso",
+  "ruta": "/eso-adultos",
+  "tamano": [390, 844],
+  "nombre": "Cuenta de prueba",
+  "ocultar": "#esoSaveStatus",
+  "tomas": [
+    { "nombre": "movil-01-inicio", "completa": false },
+    { "nombre": "movil-02-asignaturas", "pasos": [{ "js": "openLibrary()", "esperar": 800 }] },
+    { "nombre": "movil-03-temas-matematicas", "pasos": [{ "js": "openModule('matematicas')", "esperar": 800 }, { "js": "toggleSubjectTopic('mat-proporciones')", "esperar": 600 }] },
+    { "nombre": "movil-04-leccion-porcentajes", "pasos": [{ "js": "openModule('matematicas')", "esperar": 800 }, { "js": "toggleSubjectTopic('mat-proporciones')", "esperar": 400 }, { "js": "openLesson(2)", "esperar": 1200 }] },
+    { "nombre": "movil-05-reto-corregido", "pasos": [{ "js": "openModule('matematicas')", "esperar": 800 }, { "js": "toggleSubjectTopic('mat-proporciones')", "esperar": 400 }, { "js": "openLesson(2)", "esperar": 1200 },
+      { "clic": "button[onclick=\"chooseLessonAnswer('mat-proporciones',2,0,0)\"]" }, { "clic": "button[onclick=\"chooseLessonAnswer('mat-proporciones',2,1,1)\"]" },
+      { "clic": "button[onclick=\"checkLessonAnswers('mat-proporciones',2)\"]", "esperar": 800 }] },
+    { "nombre": "movil-06-escritorio", "pasos": [{ "js": "showView('progress')", "esperar": 1500 }] },
+    { "nombre": "movil-07-examenes", "pasos": [{ "js": "openModule('exam')", "esperar": 1000 }] }
+  ]
+}

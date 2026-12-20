@@ -1,0 +1,61 @@
+{
+  "app": "ingles",
+  "campana": "ingles-2027-02",
+  "id": "explora",
+  "formato": "carrusel",
+  "relacion": "4:5",
+  "red": "instagram",
+  "destino": "https://educame.tech/cambridge-info",
+  "aviso": "Cuenta de ensayo",
+  "demuestra": "Las cuatro zonas de la app: ruta, temario, práctica y progreso.",
+  "texto_publicacion": "Mira la app de Inglés por dentro: tu ruta, el temario, la práctica de Speaking, Writing y Listening, y tu progreso. Desliza y explora la app. #InglesB2 #B2First",
+  "escenas": [
+    {
+      "papel": "gancho",
+      "tipo": "texto",
+      "titulo": "Mira la app por dentro",
+      "texto": "B2 First, C1 y C2."
+    },
+    {
+      "papel": "demo",
+      "tipo": "captura",
+      "etiqueta": "1 · Ruta",
+      "titulo": "Tu ruta de misiones",
+      "texto": "Siempre sabes qué toca.",
+      "captura": "marketing/piezas/ingles/capturas/movil-01-ruta.png"
+    },
+    {
+      "papel": "demo",
+      "tipo": "captura",
+      "etiqueta": "2 · Temario",
+      "titulo": "Lecciones por parte",
+      "texto": "Use of English, Reading…",
+      "captura": "marketing/piezas/ingles/capturas/movil-05-temario.png",
+      "desplazamiento": 250
+    },
+    {
+      "papel": "demo",
+      "tipo": "captura",
+      "etiqueta": "3 · Práctica",
+      "titulo": "Speaking, Writing y Listening",
+      "texto": "Con corrección.",
+      "captura": "marketing/piezas/ingles/capturas/movil-06-practica.png",
+      "desplazamiento": 250
+    },
+    {
+      "papel": "demo",
+      "tipo": "captura",
+      "etiqueta": "4 · Progreso",
+      "titulo": "Tu avance",
+      "texto": "Por competencias.",
+      "captura": "marketing/piezas/ingles/capturas/movil-07-progreso.png",
+      "desplazamiento": 300
+    },
+    {
+      "papel": "cta",
+      "tipo": "cierre",
+      "titulo": "Explora la app",
+      "texto": "Empieza por tu nivel."
+    }
+  ]
+}

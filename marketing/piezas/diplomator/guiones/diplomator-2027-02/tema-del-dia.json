@@ -1,0 +1,86 @@
+{
+  "app": "diplomator",
+  "campana": "diplomator-2027-02",
+  "id": "tema-del-dia",
+  "formato": "paso-a-paso",
+  "relacion": "16:9",
+  "red": "youtube",
+  "destino": "https://educame.tech/diplomator",
+  "aviso": "Cuenta de ensayo",
+  "demuestra": "Sesión diaria, catálogo de 490 temas y práctica oral con preparación, grabación, transcripción y corrección.",
+  "texto_publicacion": "Un tema, diez minutos, en voz alta. Así se prepara un tema del oral con Diplomator: eliges uno de los 490 temas, preparas un minuto, grabas hasta cinco y pides una corrección orientativa. #Diplomator #OposicionesDiplomaticas",
+  "escenas": [
+    {
+      "papel": "gancho",
+      "tipo": "texto",
+      "titulo": "Un tema, en voz alta",
+      "texto": "Así se prepara el oral con Diplomator."
+    },
+    {
+      "papel": "paso",
+      "tipo": "captura",
+      "etiqueta": "Paso 1",
+      "titulo": "Empieza tu sesión diaria",
+      "texto": "O elige tú el tema.",
+      "captura": "marketing/piezas/diplomator/capturas/escritorio-01-sesion.png",
+      "segundos": 5,
+      "recorte": [
+        700,
+        280,
+        1340,
+        780
+      ]
+    },
+    {
+      "papel": "paso",
+      "tipo": "captura",
+      "etiqueta": "Paso 2",
+      "titulo": "490 temas por categorías",
+      "texto": "Relaciones internacionales, historia, cultura…",
+      "captura": "marketing/piezas/diplomator/capturas/escritorio-02-temas.png",
+      "segundos": 6,
+      "recorte": [
+        790,
+        290,
+        1200,
+        900
+      ]
+    },
+    {
+      "papel": "paso",
+      "tipo": "captura",
+      "etiqueta": "Paso 3",
+      "titulo": "Prepara 1 minuto",
+      "texto": "Apunta ideas, fechas y estructura.",
+      "captura": "marketing/piezas/diplomator/capturas/escritorio-03-practica-oral.png",
+      "segundos": 6,
+      "recorte": [
+        300,
+        440,
+        1200,
+        790
+      ]
+    },
+    {
+      "papel": "paso",
+      "tipo": "captura",
+      "etiqueta": "Paso 4",
+      "titulo": "Graba, transcribe y corrige",
+      "texto": "Hasta 5 minutos. Corrección orientativa.",
+      "captura": "marketing/piezas/diplomator/capturas/escritorio-03-practica-oral.png",
+      "segundos": 6,
+      "recorte": [
+        300,
+        1240,
+        1200,
+        580
+      ]
+    },
+    {
+      "papel": "cta",
+      "tipo": "cierre",
+      "titulo": "Prepara tu oral",
+      "texto": "En inglés y en francés."
+    }
+  ]
+}

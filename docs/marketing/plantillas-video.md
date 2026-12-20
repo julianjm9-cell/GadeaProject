@@ -135,7 +135,15 @@ Programar o publicar sigue pidiendo tu sí para cada pieza y fecha.
 
 ## Capturas: cómo conseguirlas
 
-1. Usa la demo o una cuenta de ensayo con datos ficticios (skill `playwright-educame`). El móvil es 390×844 a escala 2 y el escritorio 1440×900.
+1. Usa `capturar.cjs`, que abre la app con una cuenta de ensayo y datos ficticios, sin servidor ni cuentas reales:
+
+   ```powershell
+   node marketing/plantillas-video/capturar.cjs marketing/plantillas-video/capturas/eso.json
+   node marketing/plantillas-video/capturar.cjs marketing/plantillas-video/capturas/ingles.json --solo movil-03-mision-acierto
+   ```
+
+   Cada receta (`capturas/<app>.json`) lista tomas con sus pasos (`js`, `clic`, `texto`, `escribir`, `esperar`) y guarda PNG de página completa. `--explorar` lista los botones visibles de cada toma, para escribir recetas nuevas. Hay recetas de ESO, Inglés (B2 First) y Diplomator (escritorio). Las de Profesor salieron del ensayo del piloto. El móvil es 390×844 a escala 2 y el escritorio 1366×768.
 2. Guárdalas en `marketing/piezas/<app>/capturas/` con el nombre `movil-NN-que-muestra.png` o `escritorio-NN-....png`.
 3. Anota en el guion la versión de la app que muestran. Si la app cambia, repite las capturas antes de reutilizar el guion.
 4. `"desplazamiento"` (en píxeles de la imagen original) baja la captura hasta la zona que interesa.
+5. `"recorte": [x, y, ancho, alto]` (en píxeles de la imagen original) amplía solo esa zona. Úsalo con capturas de escritorio en 16:9, que a tamaño completo no se leen.

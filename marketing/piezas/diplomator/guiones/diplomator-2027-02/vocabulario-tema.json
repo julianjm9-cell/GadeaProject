@@ -1,0 +1,39 @@
+{
+  "app": "diplomator",
+  "campana": "diplomator-2027-02",
+  "id": "vocabulario-tema",
+  "formato": "reto",
+  "relacion": "1:1",
+  "red": "linkedin",
+  "destino": "https://educame.tech/diplomator",
+  "aviso": "",
+  "demuestra": "Un tema real del catálogo (n.º 001, Alliance of Civilizations) y su nombre oficial en francés.",
+  "texto_publicacion": "Tema 001 del catálogo de Diplomator: Alliance of Civilizations. ¿Cómo se llama en francés? Prepara cada tema en inglés y en francés con Diplomator. #Diplomator #OposicionesDiplomaticas",
+  "escenas": [
+    {
+      "papel": "gancho",
+      "tipo": "texto",
+      "titulo": "¿Cómo lo dirías en francés?",
+      "texto": "Tema 001 del catálogo."
+    },
+    {
+      "papel": "pregunta",
+      "tipo": "pregunta",
+      "titulo": "Alliance of Civilizations",
+      "opciones": [
+        "Union des civilisations",
+        "Alliance des civilisations",
+        "Ligue des civilisations"
+      ],
+      "correcta": 1,
+      "explicacion": "Nombre oficial: Alliance des civilisations des Nations unies.",
+      "segundos": 8
+    },
+    {
+      "papel": "cta",
+      "tipo": "cierre",
+      "titulo": "Prepara tu oral",
+      "texto": "En inglés y en francés."
+    }
+  ]
+}

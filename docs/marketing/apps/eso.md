@@ -25,11 +25,11 @@ Personas adultas que quieren sacarse el graduado en ESO, estudian en ratos corto
 
 | Función | Dónde se ve | Captura |
 | --- | --- | --- |
-| Sesión de hoy y su duración | Inicio → Empezar sesión | Falta |
-| Temario por bloques, recursos y apuntes | Asignaturas | Falta |
-| Retos de la unidad con corrección y explicación | Juegos por tema | Falta. Las preguntas reales salen de `apps/e25` |
-| Exámenes: practicar, simulacro, corregir por foto e historial | Exámenes | Falta (foto de un examen inventado) |
-| Progreso: escritorio con objetos conseguidos | Progreso | Falta. Las ilustraciones están en `apps/e25/assets/desk/` |
+| Sesión de hoy y su duración | Inicio → Empezar sesión | `movil-01` ✔ |
+| Temario por bloques, recursos y apuntes | Asignaturas | `movil-02` a `movil-04` ✔ (apuntes: falta) |
+| Retos de la unidad con corrección y explicación | Lección → Elige y comprueba | `movil-05` ✔ (un acierto y un error). Las preguntas reales salen de `apps/e25` |
+| Exámenes: practicar, simulacro, corregir por foto e historial | Exámenes | `movil-07` (menú) ✔. Falta el resultado de una corrección real |
+| Progreso: escritorio con objetos conseguidos | Progreso | `movil-06` ✔ (perfil ficticio) |
 | Alta gratuita con Google | `/e25/login?mode=register` | Falta |
 
 `marketing/app_landings_demo/assets/landing/eso-mobile.png` mide 178×400 y no sirve. Hay que hacer las capturas de móvil a 390×844 ×2 con una cuenta ficticia.

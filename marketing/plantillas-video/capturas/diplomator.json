@@ -1,0 +1,13 @@
+{
+  "_nota": "Capturas de Diplomator en escritorio con una cuenta de ensayo. No muestran contenido generado con IA: la sesión lo genera solo cuando el usuario lo pide. node marketing/plantillas-video/capturar.cjs marketing/plantillas-video/capturas/diplomator.json",
+  "app": "diplomator",
+  "ruta": "/app",
+  "tamano": [1366, 768],
+  "tomas": [
+    { "nombre": "escritorio-01-sesion", "completa": false },
+    { "nombre": "escritorio-02-temas", "completa": false, "pasos": [{ "js": "showTab('temas', document.querySelector(\"[onclick^=\\\"showTab('temas'\"))", "esperar": 1500 }] },
+    { "nombre": "escritorio-03-practica-oral", "pasos": [{ "js": "showTab('recitar', document.querySelector(\"[onclick^=\\\"showTab('recitar'\"))", "esperar": 1200 },
+      { "js": "(() => { const s = document.querySelector('#reciteTopicInput'); s.value = [...s.options].find(o => /Alliance of Civilizations/.test(o.text)).value; s.dispatchEvent(new Event('change', { bubbles: true })); })()", "esperar": 800 },
+      { "escribir": ["#reciteNotes", "1. Origin: UN initiative, 2005.\n2. Aim: dialogue between cultures.\n3. Example: youth and media programmes.\n4. Conclusion: diplomacy beyond states."], "esperar": 500 }] }
+  ]
+}

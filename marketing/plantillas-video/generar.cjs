@@ -90,7 +90,17 @@ function tarjeta(escena, n, guion, marca, ancho, alto) {
   const cabecera = `<header>${logo}<span>${esc(marca.nombre)}</span><b>${esc(escena.etiqueta || '')}</b></header>`;
   const barra = `<nav>${guion.escenas.map((_, j) => `<i class="${j <= n ? 'on' : ''}"></i>`).join('')}</nav>`;
   const pie = `<footer><span>${esc(marca.url)}</span><span>${esc(guion.aviso || '')}</span></footer>`;
-  const captura = archivo => `<figure class="${horizontal ? 'ancha' : ''}"><img class="shot" data-offset="${escena.desplazamiento || 0}" src="${imagen(archivo)}" alt=""></figure>`;
+  // «recorte»: [x, y, ancho, alto] en píxeles de la captura. Amplía esa zona (útil para capturas de escritorio).
+  const captura = archivo => {
+    if (Array.isArray(escena.recorte)) {
+      const [x, y, w, h] = escena.recorte;
+      const png = fs.readFileSync(archivo), W = png.readUInt32BE(16), H = png.readUInt32BE(20);
+      const pos = (v, total, parte) => (total === parte ? 0 : (v / (total - parte)) * 100);
+      return `<figure class="recortada ${horizontal ? 'ancha' : ''}"><div class="zona" style="aspect-ratio:${w}/${h};background-image:url('${imagen(archivo)}');` +
+        `background-size:${(W / w) * 100}% auto;background-position:${pos(x, W, w)}% ${pos(y, H, h)}%"></div></figure>`;
+    }
+    return `<figure class="${horizontal ? 'ancha' : ''}"><img class="shot" data-offset="${escena.desplazamiento || 0}" src="${imagen(archivo)}" alt=""></figure>`;
+  };
   let cuerpo = '';
   if (escena.tipo === 'captura') {
     cuerpo = `<div class="texto fit"><h1>${esc(escena.titulo)}</h1><p>${esc(escena.texto)}</p></div>${captura(escena.archivo)}`;
@@ -121,7 +131,7 @@ p{margin-top:${18 * escala}px;line-height:1.25;color:#e3edff}
 .texto{max-height:${(horizontal ? 520 : 340) * escala}px;overflow:hidden;flex:none}
 .grande{flex:1;display:flex;flex-direction:column;justify-content:center;overflow:hidden}.grande h1{font-size:${96 * escala}px}.grande p{font-size:${50 * escala}px}
 figure{flex:1;min-height:0;border-radius:${40 * escala}px;background:#fff;overflow:hidden;box-shadow:0 12px 36px #00163050}
-.shot{width:100%;display:block}
+.shot{width:100%;display:block}figure.recortada{flex:none;align-self:center;width:100%}.zona{width:100%;background-repeat:no-repeat}
 .duo{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:${24 * escala}px;min-height:0}
 .duo section{border-radius:${32 * escala}px;padding:${28 * escala}px;display:flex;flex-direction:column;min-height:0}
 .antes{background:#ffffff14}.despues{background:#ffffff26}.duo li{margin:0 0 14px 1em;line-height:1.2}.duo figure{border-radius:20px}

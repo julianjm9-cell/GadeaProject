@@ -25,9 +25,9 @@ Que hay Listening de C1 o C2: hoy solo hay Listening B2. Tampoco que es material
 
 | Función | Dónde se ve | Captura |
 | --- | --- | --- |
-| Ruta de misiones (tren y próxima misión) | Juegos | Falta. No uses las de `design-previews/ingles-ux/`: son prototipos |
-| Práctica: Speaking, Writing y Listening B2 | Práctica | Falta. Hay audio real en `apps/cambridge/assets/listening/*.wav` |
-| Temario por nivel y Biblioteca | Temario y Biblioteca | Falta |
+| Ruta de misiones (tren y próxima misión) | Juegos | `movil-01` a `movil-04` ✔ (B2: misión, acierto y error). No uses las de `design-previews/ingles-ux/`: son prototipos |
+| Práctica: Speaking, Writing y Listening B2 | Práctica | `movil-06` (menú) ✔. Audio recortado en `marketing/piezas/ingles/audio/` |
+| Temario por nivel y Biblioteca | Temario y Biblioteca | `movil-05` (Temario) ✔ · `movil-07` (Progreso) ✔ |
 | «Explora la app» sin jugar | Landing | Falta (captura de la landing en móvil) |
 
 ## Canales y calendario

@@ -1,0 +1,39 @@
+{
+  "app": "profesor",
+  "campana": "profesor-2027-01",
+  "id": "fichas-vs-juego",
+  "formato": "antes-despues",
+  "relacion": "4:5",
+  "red": "facebook",
+  "destino": "https://educame.tech/profesor/demo",
+  "aviso": "Ensayo con datos ficticios",
+  "demuestra": "La corrección y el seguimiento de un material compartido por código (sesiones con código: Premium).",
+  "escenas": [
+    {
+      "papel": "gancho",
+      "tipo": "texto",
+      "titulo": "La misma práctica, dos maneras",
+      "texto": "¿Con cuál te quedas?"
+    },
+    {
+      "papel": "comparacion",
+      "tipo": "antes-despues",
+      "titulo": "Corregir la tarea",
+      "antes": [
+        "Fotocopias",
+        "Corriges en casa",
+        "El error se repite"
+      ],
+      "captura": "marketing/piezas/profesor/capturas/movil-10-profe.png",
+      "desplazamiento": 470,
+      "segundos": 6
+    },
+    {
+      "papel": "cta",
+      "tipo": "cierre",
+      "titulo": "Pruébalo en la demo",
+      "texto": "Sin crear cuenta."
+    }
+  ],
+  "texto_publicacion": "Fotocopias que vuelven corregidas una semana después, o una práctica que se corrige al momento y te enseña cada respuesta. Pruébalo en la demo de Profesor Particular, sin cuenta. #ProfesorParticular #ClasesParticulares"
+}

@@ -1,0 +1,100 @@
+{
+  "app": "profesor",
+  "campana": "profesor-2027-01",
+  "id": "una-clase",
+  "formato": "paso-a-paso",
+  "relacion": "16:9",
+  "red": "youtube",
+  "destino": "https://educame.tech/profesor/demo",
+  "aviso": "Ensayo con datos ficticios",
+  "demuestra": "Recorrido completo profesor → alumno → resultado. Reproduce el clip del piloto de diciembre de 2026.",
+  "escenas": [
+    {
+      "papel": "paso",
+      "tipo": "captura",
+      "etiqueta": "Profesor / 01",
+      "titulo": "Una clase de inglés",
+      "texto": "En Juegos, abre «Crear material».",
+      "captura": "marketing/piezas/profesor/capturas/movil-01-juegos.png"
+    },
+    {
+      "papel": "paso",
+      "tipo": "captura",
+      "etiqueta": "Profesor / 02",
+      "titulo": "Tres frases para completar",
+      "texto": "Elige «Completar» y ajusta la cantidad a tres.",
+      "captura": "marketing/piezas/profesor/capturas/movil-02-crear.png",
+      "desplazamiento": 560
+    },
+    {
+      "papel": "paso",
+      "tipo": "captura",
+      "etiqueta": "Profesor / 03",
+      "titulo": "Prepara los huecos",
+      "texto": "Escribe cada frase y su solución. Guarda el material.",
+      "captura": "marketing/piezas/profesor/capturas/movil-03-escribir.png",
+      "desplazamiento": 596
+    },
+    {
+      "papel": "paso",
+      "tipo": "captura",
+      "etiqueta": "Profesor / 04",
+      "titulo": "Comparte el código",
+      "texto": "Con Premium, abre Sesiones de juegos y genera el código.",
+      "captura": "marketing/piezas/profesor/capturas/movil-04-codigo.png",
+      "desplazamiento": 330
+    },
+    {
+      "papel": "paso",
+      "tipo": "captura",
+      "etiqueta": "Alumno / 05",
+      "titulo": "El alumno entra sin cuenta",
+      "texto": "Solo necesita el código de la sesión.",
+      "captura": "marketing/piezas/profesor/capturas/movil-05-entrar.png",
+      "desplazamiento": 200
+    },
+    {
+      "papel": "paso",
+      "tipo": "captura",
+      "etiqueta": "Alumno / 06",
+      "titulo": "Un primer intento",
+      "texto": "«She are a student». La actividad invita a probar otra vez.",
+      "captura": "marketing/piezas/profesor/capturas/movil-06-error.png",
+      "desplazamiento": 592
+    },
+    {
+      "papel": "paso",
+      "tipo": "captura",
+      "etiqueta": "Alumno / 07",
+      "titulo": "Una segunda oportunidad",
+      "texto": "Cambia «are» por «is» y comprueba.",
+      "captura": "marketing/piezas/profesor/capturas/movil-07-bien.png",
+      "desplazamiento": 592
+    },
+    {
+      "papel": "paso",
+      "tipo": "captura",
+      "etiqueta": "Alumno / 08",
+      "titulo": "Vuelve sin perder el hilo",
+      "texto": "Al recargar, la respuesta sigue guardada.",
+      "captura": "marketing/piezas/profesor/capturas/movil-08-recarga.png",
+      "desplazamiento": 500
+    },
+    {
+      "papel": "paso",
+      "tipo": "captura",
+      "etiqueta": "Alumno / 09",
+      "titulo": "El alumno termina",
+      "texto": "Las tres respuestas son correctas.",
+      "captura": "marketing/piezas/profesor/capturas/movil-09-nota.png",
+      "desplazamiento": 634
+    },
+    {
+      "papel": "cta",
+      "tipo": "cierre",
+      "titulo": "El profesor ve el resultado",
+      "texto": "Pruébalo en la demo, sin cuenta."
+    }
+  ],
+  "texto_publicacion": "Una clase de inglés de principio a fin: el profesor prepara tres frases, comparte un código y el alumno practica desde el móvil, sin cuenta. Pruébalo en la demo. #ProfesorParticular #ClasesDeIngles"
+}

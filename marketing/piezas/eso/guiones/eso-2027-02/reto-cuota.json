@@ -1,0 +1,48 @@
+{
+  "app": "eso",
+  "campana": "eso-2027-02",
+  "id": "reto-cuota",
+  "formato": "reto",
+  "relacion": "9:16",
+  "red": "tiktok",
+  "destino": "https://educame.tech/e25",
+  "aviso": "",
+  "demuestra": "Pregunta real del mini reto de la lección «Porcentajes» (Matemáticas, Proporcionalidad).",
+  "texto_publicacion": "Reto de la ESO para adultos: una cuota de 50 € sube un 6 %. ¿Cuánto pagas ahora? La solución, en el vídeo. Practica más retos así en ESO Adultos. #ESOAdultos #VolverAEstudiar",
+  "escenas": [
+    {
+      "papel": "gancho",
+      "tipo": "texto",
+      "titulo": "¿Te pasa con tus recibos?",
+      "texto": "Reto de 10 segundos."
+    },
+    {
+      "papel": "pregunta",
+      "tipo": "pregunta",
+      "titulo": "Una cuota mensual de 50 € sube un 6 %. ¿Qué cuota queda?",
+      "opciones": [
+        "47 €",
+        "53 €",
+        "56 €"
+      ],
+      "correcta": 1,
+      "explicacion": "50 × 0,06 = 3 €. 50 + 3 = 53 €.",
+      "segundos": 8
+    },
+    {
+      "papel": "demo",
+      "tipo": "captura",
+      "etiqueta": "En la app",
+      "titulo": "Si fallas, te lo explica",
+      "texto": "Y lo vuelves a intentar.",
+      "captura": "marketing/piezas/eso/capturas/movil-05-reto-corregido.png",
+      "desplazamiento": 3540
+    },
+    {
+      "papel": "cta",
+      "tipo": "cierre",
+      "titulo": "Practica un tema cada día",
+      "texto": "Empieza gratis."
+    }
+  ]
+}

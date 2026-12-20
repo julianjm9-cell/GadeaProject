@@ -1,0 +1,42 @@
+{
+  "app": "ingles",
+  "campana": "ingles-2027-02",
+  "id": "listening-estacion",
+  "formato": "reto",
+  "relacion": "9:16",
+  "red": "tiktok",
+  "destino": "https://educame.tech/cambridge-info",
+  "aviso": "Voz sintética",
+  "musica": "../../audio/b2-estacion-anden.mp3",
+  "volumenMusica": 1.0,
+  "demuestra": "Extracto real de Listening B2 («Un aviso en la estación»): guion original y voz sintética de la app.",
+  "texto_publicacion": "Escucha y elige: ¿qué ha cambiado para los pasajeros? Reto de Listening B2 con un audio de la app. Practica Listening B2 en la app de Inglés. #InglesB2 #Listening",
+  "escenas": [
+    {
+      "papel": "gancho",
+      "tipo": "texto",
+      "titulo": "Escucha y elige",
+      "texto": "Listening B2. Sube el volumen.",
+      "segundos": 2
+    },
+    {
+      "papel": "pregunta",
+      "tipo": "pregunta",
+      "titulo": "What has changed for passengers?",
+      "opciones": [
+        "The train's departure platform.",
+        "The departure time.",
+        "The validity of their tickets."
+      ],
+      "correcta": 0,
+      "explicacion": "Sale del andén seis en vez del dos.",
+      "segundos": 15
+    },
+    {
+      "papel": "cta",
+      "tipo": "cierre",
+      "titulo": "Practica Listening B2",
+      "texto": "Con audios y explicación."
+    }
+  ]
+}

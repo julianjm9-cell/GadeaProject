@@ -1,0 +1,53 @@
+{
+  "app": "eso",
+  "campana": "eso-2027-02",
+  "id": "escritorio",
+  "formato": "carrusel",
+  "relacion": "4:5",
+  "red": "instagram",
+  "destino": "https://educame.tech/e25",
+  "aviso": "Cuenta de ensayo",
+  "demuestra": "El escritorio de Progreso: nivel, monedas y objetos que se consiguen estudiando.",
+  "texto_publicacion": "Cada tema que estudias suma: subes de nivel y decoras tu escritorio. Así se ve el progreso en ESO Adultos. Empieza gratis. #ESOAdultos #VolverAEstudiar",
+  "escenas": [
+    {
+      "papel": "gancho",
+      "tipo": "texto",
+      "titulo": "Cada tema suma",
+      "texto": "Mira tu progreso de un vistazo."
+    },
+    {
+      "papel": "demo",
+      "tipo": "captura",
+      "etiqueta": "1",
+      "titulo": "Estudia un tema",
+      "texto": "Lecciones cortas, con ejemplos.",
+      "captura": "marketing/piezas/eso/capturas/movil-04-leccion-porcentajes.png",
+      "desplazamiento": 700
+    },
+    {
+      "papel": "demo",
+      "tipo": "captura",
+      "etiqueta": "2",
+      "titulo": "Sube de nivel",
+      "texto": "Y consigue monedas.",
+      "captura": "marketing/piezas/eso/capturas/movil-06-escritorio.png",
+      "desplazamiento": 380
+    },
+    {
+      "papel": "demo",
+      "tipo": "captura",
+      "etiqueta": "3",
+      "titulo": "Decora tu escritorio",
+      "texto": "Elige los objetos que ganas.",
+      "captura": "marketing/piezas/eso/capturas/movil-06-escritorio.png",
+      "desplazamiento": 1800
+    },
+    {
+      "papel": "cta",
+      "tipo": "cierre",
+      "titulo": "Empieza gratis",
+      "texto": "Un tema cada día."
+    }
+  ]
+}

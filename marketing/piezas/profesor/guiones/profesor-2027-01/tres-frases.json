@@ -1,0 +1,52 @@
+{
+  "app": "profesor",
+  "campana": "profesor-2027-01",
+  "id": "tres-frases",
+  "formato": "carrusel",
+  "relacion": "4:5",
+  "red": "instagram",
+  "destino": "https://educame.tech/profesor/demo",
+  "aviso": "Ensayo con datos ficticios",
+  "demuestra": "Crear un material, compartirlo con código y ver las respuestas del alumno.",
+  "texto_publicacion": "3 frases, 1 código y 0 fotocopias. Así prepara un profesor una práctica en Profesor Particular. El código de sesión es una función Premium. Desliza para verlo y pruébalo en la demo, sin cuenta. #ProfesorParticular #ClasesParticulares",
+  "escenas": [
+    {
+      "papel": "gancho",
+      "tipo": "texto",
+      "titulo": "3 frases, 1 código, 0 fotocopias",
+      "texto": "Así se prepara una práctica."
+    },
+    {
+      "papel": "demo",
+      "tipo": "captura",
+      "etiqueta": "1 · Profesor",
+      "titulo": "Escribe tres frases",
+      "texto": "Juegos → Crear material.",
+      "captura": "marketing/piezas/profesor/capturas/movil-01-juegos.png"
+    },
+    {
+      "papel": "demo",
+      "tipo": "captura",
+      "etiqueta": "2 · Profesor",
+      "titulo": "Comparte un código",
+      "texto": "Con Premium, sin cuenta.",
+      "captura": "marketing/piezas/profesor/capturas/movil-04-codigo.png",
+      "desplazamiento": 330
+    },
+    {
+      "papel": "demo",
+      "tipo": "captura",
+      "etiqueta": "3 · Profesor",
+      "titulo": "Mira sus respuestas",
+      "texto": "Ves qué acertó y qué no.",
+      "captura": "marketing/piezas/profesor/capturas/movil-10-profe.png",
+      "desplazamiento": 470
+    },
+    {
+      "papel": "cta",
+      "tipo": "cierre",
+      "titulo": "Pruébalo en la demo",
+      "texto": "Sin crear cuenta."
+    }
+  ]
+}

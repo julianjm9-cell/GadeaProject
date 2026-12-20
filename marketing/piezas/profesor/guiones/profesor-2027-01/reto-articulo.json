@@ -1,0 +1,39 @@
+{
+  "app": "profesor",
+  "campana": "profesor-2027-01",
+  "id": "reto-articulo",
+  "formato": "reto",
+  "relacion": "1:1",
+  "red": "instagram",
+  "destino": "https://educame.tech/profesor/demo",
+  "aviso": "",
+  "demuestra": "Un reto de completar como los que el profesor crea en la demo.",
+  "texto_publicacion": "Reto rápido para tus alumnos de inglés: ¿a, an o the? Crea retos de completar en Profesor Particular y, con Premium, compártelos con un código. #ProfesorParticular #ClasesDeIngles",
+  "escenas": [
+    {
+      "papel": "gancho",
+      "tipo": "texto",
+      "titulo": "¿A, an o the?",
+      "texto": "Reto rápido de inglés."
+    },
+    {
+      "papel": "pregunta",
+      "tipo": "pregunta",
+      "titulo": "I need ___ umbrella. It is raining.",
+      "opciones": [
+        "a",
+        "an",
+        "the"
+      ],
+      "correcta": 1,
+      "explicacion": "«Umbrella» empieza por sonido vocal: an umbrella.",
+      "segundos": 7
+    },
+    {
+      "papel": "cta",
+      "tipo": "cierre",
+      "titulo": "Crea retos así",
+      "texto": "Pruébalo en la demo, sin cuenta."
+    }
+  ]
+}

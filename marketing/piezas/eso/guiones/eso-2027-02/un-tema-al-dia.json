@@ -1,0 +1,68 @@
+{
+  "app": "eso",
+  "campana": "eso-2027-02",
+  "id": "un-tema-al-dia",
+  "formato": "funcion",
+  "relacion": "9:16",
+  "red": "instagram",
+  "destino": "https://educame.tech/e25",
+  "aviso": "Cuenta de ensayo",
+  "demuestra": "Sesión de hoy → lección de Porcentajes → mini reto corregido → escritorio de progreso.",
+  "texto_publicacion": "¿Llevas años sin estudiar? En ESO Adultos eliges cuánto tiempo tienes hoy, repasas un tema y compruebas lo que has entendido con corrección al momento. Empieza gratis. #ESOAdultos #VolverAEstudiar",
+  "escenas": [
+    {
+      "papel": "gancho",
+      "tipo": "texto",
+      "titulo": "¿Llevas años sin estudiar?",
+      "texto": "Un tema al día, a tu ritmo."
+    },
+    {
+      "papel": "problema",
+      "tipo": "texto",
+      "titulo": "No sabes por dónde empezar",
+      "texto": "Ni cuánto tiempo te va a llevar."
+    },
+    {
+      "papel": "demo",
+      "tipo": "captura",
+      "etiqueta": "1 · Hoy",
+      "titulo": "Elige tu tiempo",
+      "texto": "15, 30 o 45 minutos.",
+      "captura": "marketing/piezas/eso/capturas/movil-01-inicio.png",
+      "desplazamiento": 150
+    },
+    {
+      "papel": "demo",
+      "tipo": "captura",
+      "etiqueta": "2 · Tema",
+      "titulo": "Una lección clara",
+      "texto": "Objetivo, idea y ejemplo.",
+      "captura": "marketing/piezas/eso/capturas/movil-04-leccion-porcentajes.png",
+      "desplazamiento": 700
+    },
+    {
+      "papel": "demo",
+      "tipo": "captura",
+      "etiqueta": "3 · Reto",
+      "titulo": "Compruébalo al momento",
+      "texto": "Cada respuesta, explicada.",
+      "captura": "marketing/piezas/eso/capturas/movil-05-reto-corregido.png",
+      "desplazamiento": 2700
+    },
+    {
+      "papel": "prueba",
+      "tipo": "captura",
+      "etiqueta": "4 · Progreso",
+      "titulo": "Cada tema suma",
+      "texto": "Tu escritorio crece contigo.",
+      "captura": "marketing/piezas/eso/capturas/movil-06-escritorio.png",
+      "desplazamiento": 380
+    },
+    {
+      "papel": "cta",
+      "tipo": "cierre",
+      "titulo": "Empieza gratis",
+      "texto": "Un tema cada día."
+    }
+  ]
+}
