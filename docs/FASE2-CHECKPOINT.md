@@ -1,5 +1,7 @@
 # Educame · checkpoint común y hoja de ruta de la fase 2
 
+**20/12/2026** · [ESO Adultos · exámenes y simulacros](relevos/eso-examenes-2026-12-20.md). Teoría publicada en `e1cac7e`. La revisión de exámenes incorpora ejercicios de desarrollo para los 65 temas, tres modelos con soluciones y revisión de tests desde Historial. La publicación se comprueba por separado.
+
 **19/12/2026** · [ESO Adultos · teoría y práctica](relevos/eso-teoria-2026-12-19.md). La base `46c2b90` se publicó con copia verificada. La siguiente revisión sustituye las plantillas de 160 lecciones y actualiza las explicaciones, los errores frecuentes y los apuntes de apoyo.
 
 **16/12/2026** · [ESO Adultos · 45 unidades](relevos/eso-unidades-2026-12-16.md). Los retos rápidos de `2cf16f1` se publicaron con copia y verificación. La revisión de los mini retos y tests de las lecciones tiene su propia comprobación y su despliegue es independiente.

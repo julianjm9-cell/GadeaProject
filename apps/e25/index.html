@@ -3310,6 +3310,22 @@
     .exam-choice-form { display:grid; gap:7px; margin:20px 0 8px; padding:18px; border:1px solid #dce8f6; border-radius:16px; background:#f7faff; }
     .exam-choice-form label,.exam-answer-card > label { color:#142b50; font-size:14px; font-weight:800; }
     .exam-extra { margin-top:22px; padding-top:0; overflow:hidden; border:1px solid #dce8f6; border-radius:14px; background:#f8fbff; }
+    .exam-guide-text { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.6; color:#203e5c; }
+    #examReading { min-width:0; color:#213e62; }
+    #examReading details { border:1px solid #d5e4f6; border-radius:12px; margin:9px 0; overflow:hidden; }
+    #examReading summary { padding:13px; font-size:14px; font-weight:800; background:#f4f8ff; cursor:pointer; }
+    #examReading details div { padding:13px; }
+    #examReading p { font-size:14px; line-height:1.5; margin:0 0 12px; white-space:pre-line; }
+    #examReading button { font-size:13px; padding:7px 10px; }
+    #examDraftForm [hidden] { display:none!important; }
+    #examDraftForm { grid-template-columns:minmax(0,1fr); }
+    @media(max-width:520px) {
+      .desktop-refresh .exam-workspace #viewer:has(#examDraftForm) { padding:8px; }
+      .exam-workspace #examDraftForm { padding:10px; }
+      .exam-workspace #examReading details div { padding:10px; }
+    }
+    .exam-workspace #examPrompt { min-height:clamp(210px,34vh,410px); line-height:1.5; }
+    .exam-workspace #examGuide[hidden], .exam-workspace #examCriteria[hidden] { display:none; }
     .exam-extra summary { padding:14px 17px; color:#47617f; font-size:13px; }
     .exam-extra[open] { padding:0 17px 17px; }
     .exam-extra[open] summary { margin:0 -17px 4px; border-bottom:1px solid #dce8f6; background:#fff; }
@@ -3564,7 +3580,7 @@ const MODULES = [
   {
     id:'ingles',
     icon:'EN',
-    title:'Ingles',
+    title:'Inglés',
     desc:'Comprension y comunicacion practica.',
     testKey:'comunicacion',
     tasks:[
@@ -3582,7 +3598,7 @@ const MODULES = [
   {
     id:'geografia',
     icon:'GE',
-    title:'Geografia',
+    title:'Geografía',
     desc:'Mapas, poblacion y economia.',
     testKey:'social',
     tasks:[
@@ -3621,7 +3637,7 @@ const MODULES = [
   {
     id:'matematicas',
     icon:'MA',
-    title:'Matematicas',
+    title:'Matemáticas',
     desc:'Numeros, algebra y datos.',
     testKey:'cientifico',
     tasks:[
@@ -3642,7 +3658,7 @@ const MODULES = [
   {
     id:'ciencias',
     icon:'CI',
-    title:'Ciencias y Tecnologia',
+    title:'Ciencias y Tecnología',
     desc:'Biologia, fisica, quimica y digital.',
     testKey:'cientifico',
     tasks:[
@@ -6047,26 +6063,134 @@ const OFFICIAL_SCOPES = [
   }
 ];
 const OFFICIAL_SIMULATORS = {
-  comunicacion:{title:'Ámbito de Comunicación', duration:'120 minutos', sections:[
-    {title:'Comprensión y redacción en castellano', points:30, prompt:'Lee este texto: “Cada vez más municipios recuperan locales vacíos para convertirlos en espacios de estudio y formación. El éxito no depende solo de abrir puertas: hacen falta horarios útiles, conexión, silencio y actividades que respondan a las necesidades del barrio”. a) Explica el tema y la idea principal. b) Señala dos condiciones para que el espacio funcione. c) Redacta un texto argumentativo de al menos 200 palabras sobre la utilidad de invertir en formación de personas adultas.'},
-    {title:'Conocimiento de la lengua castellana', points:20, prompt:'Analiza la oración “Los nuevos espacios ofrecen oportunidades a quienes retoman sus estudios”. Identifica sujeto y predicado, clasifica “nuevos” y “sus”, explica el valor de “quienes” y reescribe la oración en pasado manteniendo la concordancia.'},
-    {title:'Conocimiento literario', points:10, prompt:'Explica dos diferencias entre narración y poesía. Después identifica narrador, espacio y conflicto en este fragmento original: “Al cerrar la tienda, Elena encontró bajo la puerta una carta sin remite. La calle estaba vacía y el reloj del ayuntamiento acababa de dar las diez”.'},
-    {title:'English reading and guided writing', points:20, prompt:'Read: “The Riverside Learning Centre offers free evening courses for adults. Classes start on 4 November and take place twice a week. Students must register online before 28 October.” a) Who are the courses for? b) How often are the classes? c) Write 50-70 words to a friend explaining why you want to join and asking them to come with you.'},
-    {title:'Use of English', points:20, prompt:'Choose or write the correct form: 1) She ___ every Tuesday (study/studies). 2) We ___ the form yesterday (send/sent). 3) You ___ register before Friday (must/can to). 4) This course is ___ than the other one (cheap/cheaper). 5) How ___ does it cost? 6) I have lived here ___ 2020. 7) There ___ twenty places. 8) If I have time, I ___ attend. 9) Write the negative of “He works at night”. 10) Order: usually / I / by bus / travel.'}
-  ]},
-  social:{title:'Ámbito Social', duration:'120 minutos', sections:[
-    {title:'Conceptos básicos', points:25, prompt:'Define con precisión y añade un ejemplo: densidad de población, sector terciario, fuente primaria, Estado de derecho y desarrollo sostenible.'},
-    {title:'Documento escrito', points:30, prompt:'Lee este texto original: “La expansión de las ciudades crea empleo y acerca servicios, pero también aumenta el precio de la vivienda y los desplazamientos. Cuando el crecimiento no se planifica, los barrios periféricos pueden quedar peor conectados”. a) Resume. b) Explica dos causas de urbanización. c) Relaciona vivienda y transporte. d) Diferencia hecho y opinión.'},
-    {title:'Información gráfica', points:30, prompt:'Datos de práctica sobre desplazamientos diarios: coche 2015: 56 %, coche 2025: 43 %; transporte público 2015: 24 %, 2025: 34 %; bicicleta y a pie 2015: 20 %, 2025: 23 %. a) Calcula los cambios en puntos porcentuales. b) Describe la tendencia. c) Propón una explicación posible y aclara que los datos no la demuestran por sí solos.'},
-    {title:'Redacción social', points:15, prompt:'Redacta al menos 150 palabras: “¿Qué medidas pueden facilitar que una persona adulta combine empleo, familia y formación?”. Incluye tesis, dos medidas justificadas, una dificultad y conclusión.'}
-  ]},
-  cientifico:{title:'Ámbito Científico-tecnológico', duration:'120 minutos', sections:[
-    {title:'Conceptos básicos', points:15, prompt:'Define con un ejemplo: variable dependiente, mezcla heterogénea, energía renovable, porcentaje y privacidad digital.'},
-    {title:'Documento científico', points:20, prompt:'Lee: “Un aislamiento adecuado reduce el intercambio de calor entre una vivienda y el exterior. Por eso puede disminuir la energía necesaria para mantener una temperatura confortable”. a) Explica la idea principal. b) Relaciona aislamiento y consumo. c) Indica una variable que medirías para comprobarlo.'},
-    {title:'Datos, gráficas y esquemas', points:30, prompt:'Consumo mensual de una vivienda de práctica: enero 420 kWh, febrero 380, marzo 310, abril 240. a) Representa o describe la tendencia. b) Calcula el descenso de enero a abril y su porcentaje respecto a enero. c) Señala una limitación antes de atribuir la bajada al aislamiento.'},
-    {title:'Redacción científica', points:15, prompt:'Redacta al menos 150 palabras sobre cómo reducir el consumo energético de una vivienda sin perder bienestar. Incluye dos medidas, su fundamento y una limitación.'},
-    {title:'Resolución de problema', points:20, prompt:'Una vivienda consumía 420 kWh al mes. Tras una mejora reduce el consumo un 18 %. a) Calcula el ahorro en kWh. b) Calcula el nuevo consumo. c) Si cada kWh cuesta 0,21 €, estima el ahorro mensual. Muestra operaciones, unidades y conclusión.'}
-  ]}
+  comunicacion:{title:'Ámbito de Comunicación', duration:'120 minutos',
+    topics:['len-comprension','len-redaccion','len-gramatica','len-literatura','ing-reading','ing-writing','ing-grammar'],
+    sections:[
+      {title:'Comprensión y redacción en castellano', points:30,
+        prompt:`«El barrio recuperó el antiguo mercado como sala de estudio. El primer mes apenas se ocupaba un tercio de las mesas. Una encuesta reveló que muchos vecinos salían del trabajo cuando la sala cerraba. Desde que abre hasta las diez, se ocupan dos de cada tres mesas. La asociación pide mantener el horario y ensayarlo también los sábados».
+a) Resume la idea principal en una frase (5).
+b) ¿Qué obstáculo reveló la encuesta? (5).
+c) ¿Qué fracción de mesas se ocupa ahora y cómo se compara con el primer mes? (5).
+d) ¿Es cierto que ya abre los sábados? Justifica con una expresión del texto (5).
+e) Escribe una petición al ayuntamiento de al menos 200 palabras. Plantea una necesidad del barrio, apóyala con un dato, responde a una posible objeción y concreta el horario que solicitas (10).`,
+        guide:'a) Ampliar la apertura facilitó el uso de la sala. b) El cierre coincidía con la salida del trabajo. c) Dos tercios, aproximadamente el doble que al inicio. d) «Pide […] ensayarlo» expresa una propuesta. e) Dirígete al ayuntamiento, argumenta con la ocupación y plantea cómo evaluar el horario ante el posible coste.'},
+      {title:'Conocimiento de la lengua castellana', points:20,
+        prompt:`«Las nuevas salas ofrecen oportunidades a los vecinos». Cada apartado vale 5 puntos.
+a) Separa sujeto y predicado.
+b) Identifica la categoría de «nuevas» y explica la concordancia.
+c) Sustituye «a los vecinos» por un pronombre e indica su función.
+d) Pasa la oración al pretérito imperfecto con el sujeto en singular.`,
+        guide:'a) Las nuevas salas / ofrecen oportunidades a los vecinos. b) Adjetivo femenino plural, como «salas». c) Las nuevas salas les ofrecen oportunidades. «Les» es complemento indirecto. d) La nueva sala ofrecía oportunidades a los vecinos.'},
+      {title:'Conocimiento literario', points:10,
+        prompt:`«Al cerrar la tienda, Elena encontró bajo la puerta una carta sin remite. La calle dormía y el reloj del ayuntamiento acababa de dar las diez».
+a) Identifica género y persona narrativa con una cita (5).
+b) Explica qué recurso aparece en «la calle dormía» y cómo refuerza el misterio (5).`,
+        guide:'a) Narración en tercera persona, «Elena encontró». b) Personificar la calle transmite silencio y soledad. No parece haber nadie a quien preguntar por la carta.'},
+      {title:'English reading and guided writing', points:20,
+        prompt:`“Riverside Learning Centre offers free evening courses for adults. Classes start on 4 November and take place twice a week. Register online before 28 October.”
+a) Who can attend and how much do they pay? (5)
+b) Can someone register on 30 October? Explain. (5)
+c) Write 50-70 words to a friend. Explain why you want to join, mention the timetable and invite them to come with you. (10)`,
+        guide:'a) Adults can attend for free. b) No, they must register before 28 October. c) Comprueba saludo, motivo personal, dos tardes por semana, invitación y extensión.'},
+      {title:'Use of English', points:20,
+        prompt:`Elige una opción por pregunta (2 puntos cada una).
+1) She ___ every Tuesday. A study / B studies / C studying
+2) We ___ the form yesterday. A sent / B send / C sending
+3) You ___ register before Friday. A must to / B can to / C must
+4) This course is ___ than that one. A cheap / B cheaper / C cheapest
+5) How ___ does it cost? A much / B many / C often
+6) I have lived here ___ 2020. A for / B since / C during
+7) There ___ twenty places. A is / B am / C are
+8) If I have time tomorrow, I ___ attend. A will / B did / C am
+9) He ___ work at night. A don't / B isn't / C doesn't
+10) I usually travel ___ bus. A with / B by / C at`,
+        guide:'1 B, tercera persona. 2 A, pasado de send. 3 C, modal sin to. 4 B, comparativo. 5 A, precio. 6 B, inicio del periodo. 7 C, plural. 8 A, consecuencia futura. 9 C, auxiliar de tercera persona. 10 B, medio de transporte.'}
+    ]},
+  social:{title:'Ámbito Social', duration:'120 minutos',
+    topics:['geo-poblacion','geo-economia','his-fuentes','his-contemporanea','geo-ciudad','geo-mapas','his-ciudadania'],
+    sections:[
+      {title:'Conceptos básicos', points:25,
+        prompt:`a) Define densidad de población y calcula la de un municipio de 12 000 habitantes y 40 km² (5 + 5).
+b) Clasifica cultivo de trigo, fabricación de harina y venta de pan por sector económico (5 por actividad).`,
+        guide:'a) Habitantes por unidad de superficie. 12 000 ÷ 40 = 300 hab./km². b) Cultivo, primario. Fabricación, secundario. Venta, terciario.'},
+      {title:'Dos documentos escritos', points:30,
+        prompt:`Cada pregunta vale 5 puntos. Los textos son ficticios.
+Carta de 1890. «Dejamos la aldea por un jornal en la fábrica. Compartimos un cuarto con otra familia y caminamos una hora hasta el taller».
+a) ¿Sería una fuente primaria para estudiar esa migración? Razona.
+b) ¿Cómo se llama ese desplazamiento del campo a la ciudad y qué lo motiva aquí?
+c) Cita una consecuencia urbana y explica por qué una sola carta no describe a toda la población.
+
+Informe municipal de 2025. «En la periferia los alquileres son más bajos, pero falta un autobús al terminar el turno de noche. Creemos prioritario ampliar el servicio».
+d) Señala un dato que se pueda comprobar y di cómo hacerlo.
+e) Identifica una valoración.
+f) ¿Qué dificultad comparten ambos textos pese a la distancia temporal?`,
+        guide:'a) Sí, es un testimonio de la época en el supuesto. b) Éxodo rural motivado por el empleo industrial. c) Hacinamiento en esa vivienda. Harían falta más casos. d) Compara el último autobús con la salida del turno. e) La prioridad que se da al servicio. f) Dificultad para conectar residencia y trabajo.'},
+      {title:'Gráfico y plano', points:30,
+        prompt:`Cada pregunta vale 5 puntos.
+Viajes al trabajo por cada 100 personas. Cada █ representa 5 personas.
+2015  Coche ███████████ 55 · Bus █████ 25 · A pie ████ 20
+2025  Coche ████████ 40 · Bus ███████ 35 · A pie █████ 25
+a) ¿Qué medio sigue siendo el más usado en 2025?
+b) Calcula el cambio en puntos porcentuales de cada medio.
+c) Propón una causa del aumento del bus. ¿Qué otro dato necesitarías para comprobarla?
+
+Plano esquemático. Norte arriba. Cada tramo entre dos lugares mide 500 m.
+Oeste  Barrio ─ Mercado ─ Estación  Este
+                   │
+                Fábrica
+La fábrica está justo al sur del mercado.
+d) ¿En qué dirección queda la estación desde el mercado?
+e) ¿Cuántos km se recorren del barrio a la fábrica por el mercado?
+f) Si se corta el acceso sur al mercado, ¿qué lugar queda aislado en esta red? Propón una conexión alternativa.`,
+        guide:'a) Coche, 40 de cada 100. b) Coche −15, bus +10, a pie +5 puntos. c) Por ejemplo, más frecuencia. Contrasta horarios de ambos años. d) Este. e) Dos tramos de 500 m, 1 km. f) La fábrica. Un acceso directo desde el barrio evitaría el corte.'},
+      {title:'Redacción social', points:15,
+        prompt:'Escribe al menos 150 palabras sobre cómo mejorar la movilidad de quienes trabajan por turnos. Defiende una propuesta, usa un dato del gráfico, explica dos medidas, una dificultad y una conclusión (15).',
+        guide:'Conecta la falta de servicio nocturno con medidas como ajustar horarios o compartir trayectos. Usa cifras sin atribuirles causas que no demuestran. Sopesa costes, acceso y seguridad.'}
+    ]},
+  cientifico:{title:'Ámbito Científico-tecnológico', duration:'120 minutos',
+    topics:['cie-metodo','cie-materia','cie-fisica','mat-graficas-examen','cie-sostenibilidad','mat-proporciones'],
+    sections:[
+      {title:'Conceptos básicos', points:15,
+        prompt:`a) Elige la unidad de energía y explica tu elección. W / kWh / °C (5).
+b) Verdadero o falso. «El agua con arena sin disolver es homogénea». Justifica (5).
+c) Al variar las horas de uso de una lámpara y medir su consumo, ¿cuál es la variable dependiente? (5).`,
+        guide:'a) kWh, potencia multiplicada por tiempo. W mide potencia y °C temperatura. b) Falso, se distinguen fases. c) El consumo de energía depende de las horas de uso.'},
+      {title:'Documento científico', points:20,
+        prompt:`«El aislamiento reduce el intercambio de calor entre la casa y el exterior. En invierno, para mantener 20 °C, una vivienda bien aislada puede necesitar menos calefacción. El resultado depende también del tiempo exterior y de las horas de uso».
+Cada pregunta vale 5 puntos.
+a) Resume la relación entre aislamiento y consumo.
+b) Si fuera hay 8 °C y dentro 20 °C, ¿en qué sentido fluye el calor de forma espontánea?
+c) ¿Cómo comprobarías el ahorro con un contador?
+d) Nombra dos condiciones que conviene mantener iguales al comparar.`,
+        guide:'a) Menores pérdidas reducen la energía necesaria para mantener la temperatura. b) De dentro hacia fuera. c) Resta las lecturas inicial y final en periodos comparables antes y después. d) Misma temperatura interior y duración, con clima exterior similar.'},
+      {title:'Gráfico y esquema energético', points:30,
+        prompt:`Cada pregunta vale 5 puntos.
+Consumo mensual de calefacción. Cada █ equivale a 60 kWh.
+Enero   ███████ 420 kWh
+Febrero ██████ 360 kWh
+Marzo   █████ 300 kWh
+Abril   ████ 240 kWh
+a) ¿Cuántos kWh bajó de enero a abril?
+b) Calcula la bajada porcentual respecto a enero, con un decimal.
+c) ¿Basta la gráfica para demostrar el efecto del aislamiento? Explica.
+
+Esquema diario sin batería
+Paneles (10 kWh) → vivienda (6 kWh de origen solar) + red (excedente)
+Red → vivienda (2 kWh adicionales por la noche)
+d) ¿Qué excedente se vierte a la red?
+e) ¿Cuánto consume la vivienda en total al día?
+f) ¿Qué porcentaje del consumo de la vivienda cubren directamente los paneles?`,
+        guide:'a) 420 − 240 = 180 kWh. b) 180 ÷ 420 × 100 ≈ 42,9 %. c) También puede haber subido la temperatura exterior. d) 10 − 6 = 4 kWh. e) 6 + 2 = 8 kWh. f) 6 ÷ 8 × 100 = 75 %. La base es el consumo de la vivienda.'},
+      {title:'Redacción científica', points:15,
+        prompt:'Redacta al menos 150 palabras sobre cómo reducir el consumo energético de una vivienda sin perder bienestar. Propón dos medidas, explica su fundamento físico, una limitación y cómo medirías el resultado (15).',
+        guide:'Por ejemplo, limita la pérdida de calor por las ventanas y reduce la potencia de las lámparas manteniendo la luz útil. Valora el coste inicial y compara kWh en condiciones equivalentes.'},
+      {title:'Resolución de problema', points:20,
+        prompt:`Otra vivienda consumía 420 kWh al mes. Una mejora reduce ese consumo un 18 %. El precio es de 0,21 €/kWh. Muestra operaciones y unidades.
+a) Calcula el ahorro en kWh (5).
+b) Halla el consumo nuevo (5).
+c) Calcula el ahorro mensual en euros y explica si se recuperan 200 € de inversión en doce meses con ese mismo ahorro (5 + 5).`,
+        guide:'a) 420 × 0,18 = 75,6 kWh. b) 420 − 75,6 = 344,4 kWh. c) 75,6 × 0,21 = 15,876 €, unos 15,88 € al mes. En doce meses, 190,51 € sin redondeos intermedios. Aún faltan unos 9,49 €.'}
+    ]}
 };
 let homeDuration = 30;
 let currentUser = null;
@@ -6187,7 +6311,10 @@ function downloadEsoProgress(){
   const data=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),link=document.createElement('a');
   link.href=URL.createObjectURL(data);link.download='eso-adultos-progreso-pendiente.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
 }
-window.addEventListener('beforeunload',event=>{if(esoSaveFailed||esoPendingSaves){event.preventDefault();event.returnValue='';}});
+window.addEventListener('beforeunload',event=>{
+  if(examDraftSaveTimer) void persistExamDraft();
+  if(esoSaveFailed||esoPendingSaves){event.preventDefault();event.returnValue='';}
+});
 function saveState() {
   if(!esoStateReady)return Promise.resolve(false);
   if(esoSaveBlocked){
@@ -6244,7 +6371,8 @@ async function grantGamificationReward(eventType, sourceId, metadata={}) {
 }
 let esoRewardFlush = false;
 async function flushEsoRewards() {
-  if(esoRewardFlush || !state.pendingRewards?.length || esoSaveFailed || !esoStateReady)return;
+  // El servidor valida el resultado guardado. El último guardado vuelve a llamar a esta función.
+  if(esoRewardFlush || esoPendingSaves || !state.pendingRewards?.length || esoSaveFailed || !esoStateReady)return;
   esoRewardFlush=true;
   try {
     for(const item of [...state.pendingRewards]) {
@@ -6612,7 +6740,9 @@ function documentPayload(kind) {
   const label = kind === 'exam' ? 'Examen' : kind === 'history' ? 'Historial' : kind === 'topic' ? 'Apuntes' : 'Dossier';
   const base = kind === 'topic' ? `${context.module.title}_${context.topic.title}_Apuntes` : kind === 'exam' ? `${context.module.title}_Examen` : label;
   const filename = `${safeFilename(base)}_${today}.doc`;
-  return {html, filename, folder_path:[APP_TITLE, context.module.title, kind === 'exam' ? 'Examenes' : 'Apuntes'], label};
+  // Mantener las carpetas de apuntes existentes al corregir las tildes de las asignaturas.
+  const folder = context.module.title.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  return {html, filename, folder_path:[APP_TITLE, folder, kind === 'exam' ? 'Examenes' : 'Apuntes'], label};
 }
 function currentDocumentContext() {
   const modules = MODULES.filter(m => !['exam','oficial'].includes(m.id));
@@ -6833,7 +6963,7 @@ function monthlyProgressCount() {
 function monthlyStats() {
   const attempts = monthlyAttemptItems();
   const tests = attempts.filter(item => String(item.type || '').toLowerCase().includes('test')).length;
-  const exams = attempts.filter(item => String(item.type || '').toLowerCase().includes('examen')).length;
+  const exams = attempts.filter(item => item.exam || /examen|simulacro/i.test(item.type || '')).length;
   const sessions = (state.activityDates || []).filter(day => String(day).startsWith(monthKey())).length;
   return {items:monthlyProgressCount(), tests, exams, sessions};
 }
@@ -7753,11 +7883,60 @@ function testById(testId) {
   const topic = topicId === 'mixed' ? null : module.tasks.find(t => t.id === topicId);
   return {id:testId, module, topic, variant:Number(variantRaw || 0)};
 }
+function shuffledExamItems(items) {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i],copy[j]] = [copy[j],copy[i]];
+  }
+  return copy;
+}
+// Los tests sueltos no muestran la lección de la que procede la pregunta.
+const EXAM_CONTEXT = {
+  'What is the best main idea for the digital-skills course text?':'“Free digital skills for adults. Please book your place before attending.”',
+  'Which detail supports the need to book?':'“Our free digital skills course has only twelve places. Register early.”',
+  'When does the sports centre open at weekends?':'“Sports centre opening times: Mon–Fri 7 am, Sat–Sun 9 am.”',
+  'What closes before the sports-centre building?':'“Sports centre closes at 9 pm. The swimming pool closes at 8:30 pm.”',
+  '“Experience is required” is false because...':'“Shop assistant wanted. Experience is helpful but not essential. Training provided.”',
+  'When must applicants send the CV?':'“Send your CV before 12 June. Interviews on 17 June.”',
+  'Why does Marta call home?':'“Hi Mum, it’s Marta. My train is running late. Please don’t wait for me for dinner.”',
+  'How long is the train delay?':'“Train due at 18:05, now expected at 18:40.”',
+  'In the course transcript, 30 September is...':'“Classes begin on 7 October. The last day to sign up is 30 September.”',
+  'In the course advert, what costs €12?':'“Evening course: free tuition. Workbook: €12.”',
+  '¿Cuál responde a esa objeción de acceso?':'«Las tutorías solo en línea excluyen a quienes no tienen conexión».'
+};
+function standaloneQuestions(topicId) {
+  return (MODEL_UNITS[topicId]?.questions || []).map(([prompt,...rest]) => [
+    EXAM_CONTEXT[prompt] ? EXAM_CONTEXT[prompt] + ' ' + prompt : prompt, ...rest
+  ]);
+}
+function mixedExamQuestions(modules,count) {
+  // Una pregunta por materia en cada vuelta. Agotar los temas antes de repetir uno.
+  const pools = modules.map(module => {
+    const topics = shuffledExamItems(module.tasks).map(topic => shuffledExamItems(standaloneQuestions(topic.id)));
+    const questions = [];
+    while (topics.some(pool => pool.length)) {
+      for (const pool of topics) if (pool.length) questions.push(pool.pop());
+    }
+    return {module,questions};
+  });
+  const result = [], seen = new Set();
+  while (result.length < count && pools.some(pool => pool.questions.length)) {
+    for (const pool of pools) {
+      let q;
+      do { q = pool.questions.shift(); } while (q && seen.has(q[0]));
+      if (!q) continue;
+      seen.add(q[0]);
+      result.push([...prepareTestQuestions([q])[0],pool.module.title]);
+      if (result.length === count) break;
+    }
+  }
+  return result;
+}
 function buildQuestionsForTest(testId) {
-  const {module, topic, variant} = testById(testId);
-  if (topic) return prepareTestQuestions(MODEL_UNITS[topic.id]?.questions || []);
-  const base = [...(QUESTIONS[module.id] || QUESTIONS[module.testKey || 'comunicacion'] || QUESTIONS.comunicacion)];
-  return prepareTestQuestions(base).slice(0,10);
+  const {module,topic} = testById(testId);
+  if (topic) return prepareTestQuestions(standaloneQuestions(topic.id));
+  return mixedExamQuestions([module],10);
 }
 function prepareTestQuestions(questions) {
   return questions.map(([prompt, options, correct, explanation]) => {
@@ -7775,18 +7954,31 @@ function startTopicTest(testId) {
   const qs = buildQuestionsForTest(testId);
   const library = document.querySelector('.test-library');
   if (library) library.hidden = true;
-  $('testBox').innerHTML = `<div class="test-run-head"><button class="icon-button" type="button" onclick="renderTest(moduleById('${module.id}'))" aria-label="Volver a los tests" title="Volver a los tests">&larr;</button><div><strong>${escapeHtml(title)}</strong><span>${qs.length} preguntas · selecciona y corrige</span></div></div><div class="test-status result-label" id="testResult">TEST EN CURSO</div>` + qs.map((q,i) => `<div class="question" data-test-id="${escapeHtml(testId)}" data-answer="${q[2]}" data-question="${escapeHtml(q[0])}" data-correct="${escapeHtml(q[1][q[2]])}"><strong>${i+1}. ${escapeHtml(q[0])}</strong><div class="answers">${q[1].map((a,j)=>`<button type="button" onclick="answer(this,${j})">${escapeHtml(a)}</button>`).join('')}</div></div>`).join('') + `<button class="primary" id="scoreTestButton" onclick="scoreTest('${escapeHtml(testId)}')">Corregir test</button><div id="testExit"></div>`;
+  $('testBox').innerHTML = `<div class="test-run-head"><button class="icon-button" type="button" onclick="renderTest(moduleById('${module.id}'))" aria-label="Volver a los tests" title="Volver a los tests">&larr;</button><div><strong>${escapeHtml(title)}</strong><span>${qs.length} preguntas · selecciona y corrige</span></div></div><div class="test-status result-label" id="testResult">TEST EN CURSO</div>` + qs.map((q,i) => `<div class="question" data-test-id="${escapeHtml(testId)}" data-explanation="${escapeHtml(q[3])}" data-answer="${q[2]}" data-question="${escapeHtml(q[0])}" data-correct="${escapeHtml(q[1][q[2]])}"><strong>${i+1}. ${escapeHtml(q[0])}</strong><div class="answers">${q[1].map((a,j)=>`<button type="button" onclick="answer(this,${j})">${escapeHtml(a)}</button>`).join('')}</div></div>`).join('') + `<button class="primary" id="scoreTestButton" onclick="scoreTest('${escapeHtml(testId)}')">Corregir test</button><div id="testExit"></div>`;
   jumpTo($('testBox'));
 }
 function answer(btn, index) {
   const q = btn.closest('.question');
+  if (q.querySelector('.pending-answer')) {
+    q.querySelector('.pending-answer').remove();
+    $('testResult').textContent='TEST EN CURSO';
+  }
   q.dataset.selected = index;
   q.querySelectorAll('button').forEach(b => b.classList.remove('selected'));
   btn.classList.add('selected');
 }
 function scoreTest(testId='') {
-  const qs = [...document.querySelectorAll('.question')];
+  const qs = [...document.querySelectorAll('.question[data-test-id]')].filter(q => !testId || q.dataset.testId === testId);
   if (!qs.length || $('scoreTestButton')?.disabled) return;
+  const pending = qs.filter(q => q.dataset.selected === undefined);
+  if (pending.length) {
+    $('testResult').textContent = `Faltan ${pending.length} de ${qs.length} respuestas. Continúa por la pregunta ${qs.indexOf(pending[0])+1}.`;
+    pending[0].querySelector('.pending-answer')?.remove();
+    pending[0].insertAdjacentHTML('afterbegin','<p class="pending-answer" role="status">'+$('testResult').textContent+'</p>');
+    pending[0].querySelector('.answers button').focus();
+    pending[0].scrollIntoView({block:'center'});
+    return;
+  }
   const ok = qs.filter(q => q.dataset.selected === q.dataset.answer).length;
   qs.forEach(q => {
     const selected = Number(q.dataset.selected);
@@ -7801,13 +7993,12 @@ function scoreTest(testId='') {
       button.disabled = true;
     });
     q.insertAdjacentHTML('beforeend', `<div class="question-feedback ${isCorrect ? 'ok' : 'ko'}">${isCorrect ? '✓ Acierto' : `✕ Fallo · respuesta correcta: ${escapeHtml(q.dataset.correct || '')}`}</div>`);
-    const topicId = String(q.dataset.testId || '').split(':')[1];
-    const explanation = MODEL_UNITS[topicId]?.questions?.find(item => item[0] === q.dataset.question)?.[3];
+    const explanation = q.dataset.explanation;
     if (explanation) q.querySelector('.question-feedback').insertAdjacentHTML('beforeend', `<p class="question-explanation">${escapeHtml(explanation)}</p>`);
   });
   const module = moduleById(state.activeModule);
   qs.filter(q => q.dataset.selected !== q.dataset.answer).forEach(q => {
-    state.mistakes = [{module:module.title, question:q.dataset.question || '', correct:q.dataset.correct || '', at:new Date().toISOString()}, ...(state.mistakes || [])].slice(0,24);
+    state.mistakes = [{module:q.dataset.subject || module.title, question:q.dataset.question || '', correct:q.dataset.correct || '', at:new Date().toISOString()}, ...(state.mistakes || [])].slice(0,24);
   });
   const pct = Math.round(ok / Math.max(1, qs.length) * 100);
   const id = testId || qs[0]?.dataset.testId || `${state.activeModule}:mixed:0`;
@@ -7826,94 +8017,351 @@ function scoreTest(testId='') {
   state.done[`test:${id}`] = true;
   state.scores.push(pct);
   recordStudyActivity();
-  state.attempts.unshift({type:'test', at:new Date().toISOString(), note:`${ok}/${qs.length} (${pct}%)`});
+  const review = qs.map(q => ({
+    subject:q.dataset.subject || module.title, question:q.dataset.question,
+    selected:q.querySelectorAll('.answers button')[Number(q.dataset.selected)].textContent,
+    correct:q.dataset.correct, explanation:q.dataset.explanation
+  }));
+  const subjects = [...new Set(review.map(row => row.subject))];
+  state.attempts.unshift({type:'test', at:new Date().toISOString(), note:`${subjects.length === 1 ? subjects[0] : 'Todos los ámbitos'} · ${ok}/${qs.length} (${pct}%)`, review});
   if (pct >= 70 && previousBest < 70) void grantGamificationReward('TEST_PASSED', id, {score:pct, module_id:state.activeModule});
   markStudySessionStep(`test:${module.id}`);
   $('testResult').textContent = `RESULTADO: ${ok}/${qs.length} (${pct}%) - ${ok === qs.length ? 'LISTO PARA AVANZAR' : 'FALLOS GUARDADOS PARA REPASAR'}`;
   $('testResult').classList.add(ok === qs.length ? 'done-ok' : 'done-ko');
   if ($('scoreTestButton')) { $('scoreTestButton').disabled = true; $('scoreTestButton').textContent = 'Test corregido'; }
-  if ($('testExit')) $('testExit').innerHTML = `<button type="button" onclick="renderTest(moduleById('${module.id}'))">Volver a los tests</button>`;
+  if ($('testExit')) $('testExit').innerHTML = module.id === 'exam'
+    ? '<button type="button" onclick="renderExamTestChooser()">Practicar otro test</button>'
+    : `<button type="button" onclick="renderTest(moduleById('${module.id}'))">Volver a los tests</button>`;
+  jumpTo($('testResult'));
   renderShell();
   renderStudyCockpit();
   saveState();
 }
-function examModeInfo() {
-  return {
-    quick:{title:'Examen rapido', desc:'15-20 minutos. Una practica corta para comprobar una asignatura.', button:'Generar rapido', prompt:'una practica corta de 15-20 minutos con 2 o 3 actividades'},
-    complete:{title:'Repaso global', desc:'75 minutos. Practica combinada de varias materias; no equivale a una prueba oficial completa.', button:'Generar repaso', prompt:'una practica global de 75 minutos con actividades de las materias indicadas'},
-    official:{title:'Estructura oficial', desc:'Guia de secciones, tiempos y puntuacion de las tres pruebas de ambito de Andalucia 2026.', button:'Ver estructura', prompt:'una practica original ajustada a la estructura y puntuacion oficial del ambito elegido'}
-  }[state.examMode || 'quick'];
-}
-function examTopicModules(type, mode) {
+// Cada enunciado se entiende fuera de la lección. El segundo texto se revela solo al revisar.
+const EXAM_TASKS = {
+  'len-comprension':[
+    "«Por obras, la oficina atenderá por teléfono esta semana. Las citas presenciales pasarán a la semana siguiente sin necesidad de solicitarlas de nuevo». Si tienes cita mañana, ¿qué cambia y qué gestión te ahorras? Cita la frase que lo demuestra.",
+    "La cita se aplaza una semana. «Sin necesidad de solicitarlas de nuevo» indica que no hay que volver a pedirla. Llamar es una opción, no una obligación."
+  ],
+  'len-resumen':[
+    "Resume en 25 palabras como máximo. «Tras las quejas por las colas, el mercado abrirá otra caja de 10 a 12 los sábados. En junio revisará la medida contando los minutos de espera».",
+    "Una posibilidad es «Para reducir colas, el mercado abrirá otra caja los sábados de 10 a 12 y evaluará en junio los tiempos de espera»."
+  ],
+  'len-gramatica':[
+    "En «A mis vecinos les preocupa el ruido», localiza el sujeto y el complemento indirecto. Sustituye «el ruido» por «las obras» y explica el cambio.",
+    "«El ruido» concuerda con «preocupa». «A mis vecinos» es el complemento indirecto, repetido por «les». En plural queda «A mis vecinos les preocupan las obras»."
+  ],
+  'len-ortografia':[
+    "Corrige «raul no sabe si tu vendras el miercoles pero el si ira». Justifica dos tildes que distingan significados.",
+    "«Raúl no sabe si tú vendrás el miércoles, pero él sí irá». «Tú» y «él» son pronombres. «Sí» afirma, mientras que el primer «si» introduce una duda."
+  ],
+  'len-redaccion':[
+    "El curso de informática coincide con tu nuevo turno de tarde. Escribe 50–70 palabras a secretaría para pedir el cambio al grupo de mañana. Incluye asunto, motivo, alternativa y petición de respuesta.",
+    "Comprueba que se entiende qué curso haces, desde cuándo hay conflicto y qué plaza necesitas. Un cierre útil sería «¿Podrían confirmarme el cambio antes del lunes para organizar el transporte?»."
+  ],
+  'len-literatura':[
+    "«La plaza bostezaba. Yo esperaba el último autobús y el reloj se negaba a avanzar». Identifica la voz narrativa y un recurso literario. ¿Qué sensación produce?",
+    "«Yo esperaba» muestra una primera persona que vive la escena. La plaza que bosteza o el reloj que se niega son personificaciones que alargan la espera."
+  ],
+  'len-textos-vida':[
+    "Te han cobrado dos veces 24 € por el pedido ficticio R18 del 6 de mayo. Redacta una reclamación de cuatro frases que permita localizar el error y resolverlo.",
+    "Incluye referencia y fecha, diferencia entre 48 € cobrados y 24 € debidos, justificante adjunto y petición de devolución de los 24 € de más."
+  ],
+  'len-medios':[
+    "El titular dice «Toda la ciudad irá gratis en bus». La noticia anuncia un bono gratuito para menores de 12 años en julio. Explica las dos omisiones y escribe un titular fiel.",
+    "La edad y la duración limitan la medida. Un titular fiel sería «Autobús gratuito en julio para menores de 12 años»."
+  ],
+  'len-argumentacion':[
+    "La biblioteca quiere cerrar dos tardes y abrir los sábados sin aumentar horas. Defiende o rechaza el cambio en unas 60 palabras. Responde a una objeción de alguien con un horario diferente.",
+    "Una tesis posible es probar la apertura del sábado para quienes trabajan entre semana. Valora la pérdida de tardes para otros usuarios y propone medir la asistencia por franjas."
+  ],
+  'len-comentario':[
+    "«Antes cruzar la avenida era una carrera. Ahora el semáforo dura treinta segundos más. Por fin podemos pasar sin correr». Explica la estructura, cita una valoración y distingue un dato comprobable.",
+    "«Antes» y «ahora» organizan un contraste. «Por fin» expresa alivio. Los treinta segundos adicionales se pueden comprobar con un cronómetro."
+  ],
+  'len-presentacion':[
+    "Reescribe en dos frases claras «los usuarios pide más mesas además falta luz por eso proponen trasladar la sala». Corrige la concordancia y marca la consecuencia.",
+    "«Los usuarios piden más mesas. Además, falta luz y por eso proponen trasladar la sala». Los verbos en plural concuerdan con «los usuarios»."
+  ],
+  'ing-reading':[
+    "Read «Evening course starts on 8 May. Book by 2 May. Books are free, but bring a notebook». Answer in English. Can you book on 5 May? What must you bring? Explain using the notice.",
+    "No, the deadline is 2 May. I must bring a notebook. The books are free. Distingue la fecha de inscripción de la de inicio."
+  ],
+  'ing-vocabulary':[
+    "A colleague writes «I missed my train, so I will be late for my shift». Explain «missed» and «shift» in Spanish. Reply in English asking when they will arrive.",
+    "Ha perdido el tren y llegará tarde a su turno de trabajo. Una pregunta natural sería «What time will you arrive?»."
+  ],
+  'ing-grammar':[
+    "Complete «Nora usually ___ (walk) to work, but yesterday she ___ (take) the bus». Then make the second part negative and explain the verb form.",
+    "«Nora usually walks to work, but yesterday she took the bus». La negación es «she didn’t take the bus». El auxiliar ya marca el pasado."
+  ],
+  'ing-writing':[
+    "Write 50–70 words to a friend. Invite them to a free concert on Friday, suggest a meeting place and time, and ask them to reply before Thursday.",
+    "Comprueba saludo, concierto gratuito del viernes, lugar y hora concretos y despedida. «Can you let me know before Thursday?» pide la respuesta a tiempo."
+  ],
+  'ing-listening':[
+    "Announcement transcript «The 6:15 train to Leeds will leave from platform thirteen, not three. It is running ten minutes late». Write a message in English giving the new platform and expected departure time.",
+    "«The train to Leeds leaves from platform 13 at about 6:25». Thirteen significa trece. Suma el retraso a la hora anunciada."
+  ],
+  'ing-dialogues':[
+    "You bought a blue jacket yesterday. The zip is broken and you have the receipt. Write a four-line dialogue in a shop asking politely for an exchange.",
+    "Una secuencia posible es «Can I help you?» / «Could I exchange this jacket? The zip is broken.» / «Do you have the receipt?» / «Yes, here it is.»"
+  ],
+  'ing-forms':[
+    "Guest card for fictional traveller Sam Cruz. Arrival 14 July, departure 17 July, one room for one person. Complete «Surname / Check-in / Check-out / Nights / Room type» in English. Explain the number of nights.",
+    "Cruz / 14 July / 17 July / 3 / single. Duerme allí las noches del 14, 15 y 16. Sale el día 17."
+  ],
+  'ing-connectors':[
+    "Join these ideas in two ways, once with «because» and once with «so». «I worked late. I missed the last bus». Explain which idea is the cause.",
+    "«I missed the last bus because I worked late». «I worked late, so I missed the last bus». Trabajar hasta tarde es la causa en las dos frases."
+  ],
+  'ing-exam-strategy':[
+    "Notice «The café opens at nine on weekdays and at ten on Saturdays. Closed on Sundays». Correct «The café opens at nine every day» in English. Quote two clues.",
+    "«It opens at nine on weekdays, at ten on Saturdays and closes on Sundays». «At ten on Saturdays» y «Closed on Sundays» contradicen «every day»."
+  ],
+  'geo-mapas':[
+    "En un plano a escala 1:25 000, la ruta al centro mide 6 cm. Calcula la distancia real en km y estima los minutos a pie a 5 km/h.",
+    "Cada centímetro equivale a 250 m. Son 1 500 m, es decir, 1,5 km. A 5 km/h se tarda 1,5 ÷ 5 × 60 = 18 minutos sin paradas."
+  ],
+  'geo-relieve':[
+    "Dos pueblos a la misma latitud están separados por una sierra. El viento húmedo viene del oeste. ¿Qué ladera recibe primero el aire? Explica por qué el pueblo del este podría ser más seco.",
+    "La ladera oeste es barlovento. Al subir, el aire se enfría y puede condensar y descargar humedad. Al bajar a sotavento se calienta y disminuye su humedad relativa."
+  ],
+  'geo-poblacion':[
+    "Una localidad de 8 000 habitantes registra 65 nacimientos, 85 defunciones, 140 llegadas y 90 salidas en un año. Calcula los dos saldos y explica la evolución.",
+    "Saldo natural de −20 y migratorio de +50. El crecimiento total es de 30 personas, hasta 8 030. Las llegadas compensan el descenso natural."
+  ],
+  'geo-economia':[
+    "Sigue una aceituna desde el olivar hasta una tienda pasando por una almazara. Asigna un sector a cada actividad y explica dónde se transforma el producto.",
+    "Cultivo y recolección pertenecen al primario. La almazara obtiene aceite y forma parte del secundario. La venta en tienda es un servicio del terciario."
+  ],
+  'geo-global':[
+    "Una tienda diseña mochilas en Cádiz, encarga la confección en otro país y vende por internet. Explica una ventaja, un riesgo si se cierra un puerto y una medida para reducirlo.",
+    "La especialización puede reducir costes. Un cierre podría retrasar las ventas por falta de existencias. Un proveedor alternativo cercano reduciría la dependencia de esa ruta."
+  ],
+  'geo-espana-europa':[
+    "Un folleto afirma «España, Portugal y Suiza pertenecen a la UE porque están en Europa». Corrígelo y distingue el criterio geográfico del político.",
+    "Los tres países están en Europa. España y Portugal son miembros de la Unión Europea. Suiza queda fuera de esa organización política y económica."
+  ],
+  'geo-medioambiente':[
+    "Un barrio sustituye suelo de tierra por asfalto y, tras lluvias intensas, se inunda con más frecuencia. Relaciona infiltración y escorrentía. Propón una solución y un dato para evaluarla.",
+    "El asfalto reduce la infiltración y favorece la escorrentía. Prueba pavimento permeable y compara el tiempo de drenaje tras lluvias de intensidad similar."
+  ],
+  'geo-fuentes':[
+    "El municipio A tiene 200 parados entre 2 000 personas activas. B tiene 300 entre 6 000. ¿Dónde es mayor el paro en número y dónde en tasa? ¿Qué representarías en un mapa comparativo?",
+    "B tiene más personas en paro. A tiene una tasa del 10 % frente al 5 % de B. El porcentaje permite comparar poblaciones activas de distinto tamaño."
+  ],
+  'geo-ciudad':[
+    "Un pueblo conserva su escuela, pero el centro de formación de adultos está a 25 km y el último bus vuelve antes del fin de las clases. Explica el obstáculo y propone dos medidas distintas.",
+    "La distancia se agrava por el horario. Una vuelta después de clase y un aula conectada en la escuela local ofrecen soluciones de transporte y de proximidad."
+  ],
+  'geo-trabajo':[
+    "Una familia ingresa 1 450 € y paga al mes 620 de alquiler, 310 de comida, 95 de suministros y 80 de transporte. Calcula el margen antes y después de un gasto extra de 200 €. Identifica un gasto fijo.",
+    "Los gastos habituales suman 1 105 €. Quedan 345 € y, tras el imprevisto, 145 €. El alquiler es fijo mientras se mantenga la cuota."
+  ],
+  'his-antigua':[
+    "En un yacimiento romano aparecen una calzada, ánforas con restos de aceite y monedas de varios lugares. Propón una hipótesis sobre el comercio y di qué no puedes deducir de esas piezas.",
+    "La calzada facilitaría el transporte, las ánforas guardarían aceite y las monedas sugieren intercambios. Los restos por sí solos no indican cuánto aceite se vendía cada año."
+  ],
+  'his-medieval':[
+    "Una villa medieval tiene una fortaleza en alto y un mercado semanal junto al puente. Explica la función de cada lugar y cómo el puente favorecía el crecimiento del núcleo.",
+    "La altura facilita la vigilancia y defensa. El mercado concentra intercambios. El puente atrae viajeros y mercancías, lo que puede generar oficios y alojamientos."
+  ],
+  'his-moderna':[
+    "Un taller pasa de copiar libros a mano a imprimir muchas copias con tipos móviles. Explica dos efectos en la difusión de ideas y una barrera que permaneció.",
+    "La producción en serie acelera la circulación y puede abaratar cada ejemplar. El analfabetismo o la censura siguen limitando el acceso."
+  ],
+  'his-contemporanea':[
+    "En 1870 una familia se traslada del campo a una ciudad con fábricas textiles. Explica un factor de atracción, un cambio en el trabajo y una consecuencia urbana.",
+    "El salario industrial atrae población. El turno y la maquinaria marcan el ritmo del trabajo. Un crecimiento rápido puede saturar viviendas y servicios."
+  ],
+  'his-sigloxx':[
+    "Ordena la caída del muro de Berlín, el fin de la Segunda Guerra Mundial en Europa y el inicio de la Primera Guerra Mundial. ¿Qué división simbolizaba el muro?",
+    "1914, inicio de la Primera Guerra Mundial. 1945, fin de la Segunda en Europa. 1989, caída del muro. Simbolizaba la división en bloques durante la Guerra Fría."
+  ],
+  'his-ciudadania':[
+    "El ayuntamiento propone convertir una plaza de aparcamiento en una zona peatonal. Distingue entre participar en una consulta y tomar la decisión. Propón una manera de escuchar a personas sin internet.",
+    "En una consulta no vinculante el vecindario opina y el órgano municipal competente decide. Se puede recoger la opinión en una mesa presencial accesible."
+  ],
+  'his-espana':[
+    "Ordena la aprobación de la Constitución de 1978, la muerte de Franco y las elecciones generales de 1977. Explica qué cambió en la representación política.",
+    "1975, muerte de Franco. 1977, elecciones con pluralidad de partidos. 1978, Constitución. El voto permite elegir representantes en el proceso de transición a la democracia."
+  ],
+  'his-andalucia':[
+    "Una acequia histórica andaluza sigue regando huertas gracias a turnos transmitidos entre familias. Distingue patrimonio material e inmaterial y propón cómo conservar ambos.",
+    "La obra física es material. Los saberes y normas de reparto son inmateriales. Mantener el canal y enseñar los turnos a nuevos regantes permite conservar los dos."
+  ],
+  'his-valores':[
+    "Una asociación publica fotos del taller para captar alumnado. Una participante quiere asistir sin salir en redes. Explica qué intereses chocan y propone un acuerdo que respete a ambas partes.",
+    "La difusión entra en tensión con la privacidad. Se puede reservar una zona sin fotografías y usar imágenes de trabajos o de personas que hayan aceptado aparecer."
+  ],
+  'his-fuentes':[
+    "Para investigar una huelga de 1930 tienes una carta de una trabajadora de ese año y un estudio de 2010. Clasifica ambas fuentes y explica cómo contrastarías la asistencia.",
+    "La carta es primaria y el estudio posterior es secundario. Compara los recuentos con prensa de la época o registros laborales y comprueba qué cuenta cada fuente."
+  ],
+  'his-musica-cultura':[
+    "Una canción de trabajo pasa del campo a un escenario con micrófonos y entradas de pago. Explica dos cambios de función o público y un rasgo que podría conservar.",
+    "De acompañar tareas colectivas pasa a formar parte de un espectáculo. El público puede ser ajeno al oficio. La melodía, el estribillo o el vocabulario pueden conservar su origen."
+  ],
+  'mat-numeros':[
+    "Tu cuenta empieza con −18 €. Ingresas 70 € y pagas tres billetes de 8 € cada uno. Escribe una única operación y calcula el saldo final.",
+    "−18 + 70 − 3 × 8 = −18 + 70 − 24 = 28 €. Los tres billetes son un gasto."
+  ],
+  'mat-proporciones':[
+    "Para cuatro raciones hacen falta 300 g de arroz. ¿Cuánto necesitas para diez? Indica si basta una bolsa de 750 g.",
+    "Cada ración lleva 300 ÷ 4 = 75 g. Diez requieren 750 g. La bolsa alcanza justo."
+  ],
+  'mat-algebra':[
+    "Un taller cobra 15 € por desplazamiento y 12 € por cada hora. La factura es de 63 €. Plantea y resuelve una ecuación para hallar las horas. Comprueba el resultado.",
+    "15 + 12x = 63. Al quitar el importe fijo quedan 48 €. Son 4 horas, ya que 15 + 12 × 4 = 63."
+  ],
+  'mat-geometria':[
+    "Una habitación rectangular mide 4 m por 3 m. Calcula la superficie de suelo y los metros de rodapié si se deja libre una puerta de 90 cm.",
+    "Área de 4 × 3 = 12 m². El perímetro es 14 m. Tras descontar 0,90 m de puerta quedan 13,10 m de rodapié."
+  ],
+  'mat-funciones':[
+    "Alquilar una bici cuesta 3 € de alta y 2 € por hora. Escribe la función del coste, identifica el valor inicial y calcula cuántas horas enteras permiten 14 €.",
+    "C(h) = 3 + 2h. El coste fijo es 3 €. Con 14 € caben 5 horas por 13 €. Seis costarían 15 €."
+  ],
+  'mat-estadistica':[
+    "Los tiempos de espera en minutos son 4, 5, 6, 6 y 39. Calcula media y mediana. ¿Cuál describe mejor una espera habitual? Justifica.",
+    "La suma es 60 y la media 12 minutos. La mediana es 6, el valor central. El caso de 39 eleva la media y hace más representativa la mediana."
+  ],
+  'mat-medida':[
+    "Un depósito tiene 2,4 m³ de agua. Cada día se usan 150 litros. Convierte la capacidad a litros y calcula los días completos que durará sin recarga.",
+    "1 m³ son 1 000 L. Hay 2 400 L y duran 2 400 ÷ 150 = 16 días."
+  ],
+  'mat-finanzas':[
+    "Un abrigo de 80 € baja un 25 % y después sube un 25 % sobre el precio rebajado. Calcula ambos precios y explica si recupera el original.",
+    "Primero 80 × 0,75 = 60 €. Después 60 × 1,25 = 75 €. Se descuentan 20 € y se suman 15 € porque las bases cambian."
+  ],
+  'mat-problemas':[
+    "Una excursión de 53 personas usa furgonetas de 8 plazas para viajeros. Cada furgoneta cuesta 96 €. Calcula cuántas contratar y el coste total. Explica el redondeo.",
+    "Seis solo admiten 48 personas. Hace falta una séptima para las cinco restantes. Se pagan 7 × 96 = 672 €."
+  ],
+  'mat-graficas-examen':[
+    "Un gráfico de ventas muestra enero 80, febrero 100, marzo 90 y abril 110 unidades. Identifica los tramos de mayor subida absoluta y calcula el cambio porcentual de enero a abril.",
+    "Enero a febrero y marzo a abril empatan con 20 unidades más. De enero a abril el aumento es 30 ÷ 80 × 100 = 37,5 %."
+  ],
+  'mat-calculadora':[
+    "Tres personas reparten por igual una compra de 48,60 € y un envío de 5,40 €. Escribe la expresión con paréntesis. ¿Qué error cometes al teclear 48,60 + 5,40 ÷ 3?",
+    "La expresión correcta es (48,60 + 5,40) ÷ 3 = 18 €. Sin paréntesis solo divides el envío y obtienes 50,40 €."
+  ],
+  'mat-razonamiento':[
+    "Un cartel afirma «Duplicar los lados de cualquier rectángulo duplica su área». Compruébalo con uno de 2 × 5 cm y explica la regla general.",
+    "El área pasa de 10 a 40 cm². Se multiplica por cuatro porque (2a)(2b) = 4ab. Un solo contraejemplo basta para refutar el cartel."
+  ],
+  'cie-metodo':[
+    "Quieres averiguar si la luz cambia el crecimiento de unas plantas. Diseña dos grupos, indica dos condiciones que mantendrías iguales y qué medirías durante tres semanas.",
+    "Usa varias plantas de la misma especie y tamaño, con distinta exposición a la luz. Mantén iguales riego y suelo. Compara el aumento medio de altura semanal en cm."
+  ],
+  'cie-biologia':[
+    "Una planta junto a una ventana recibe agua, aire y luz. ¿De dónde toma el carbono de sus azúcares? Explica la función de la luz y qué gas libera en la fotosíntesis.",
+    "El carbono procede del CO₂ del aire. La energía luminosa permite fabricar azúcares a partir de CO₂ y agua. Se libera oxígeno."
+  ],
+  'cie-ecologia':[
+    "En una huerta hay lechugas, caracoles que comen hojas y aves que comen caracoles. Dibuja la cadena con flechas en texto y predice qué podría pasar si disminuyen las aves.",
+    "Lechuga → caracol → ave. Con menos depredación podrían aumentar los caracoles y el daño a las hojas, siempre que los demás factores se mantengan."
+  ],
+  'cie-materia':[
+    "En un vaso hay agua, sal disuelta y arena. Propón dos pasos para recuperar por separado la arena y la sal. Explica por qué el filtro solo no basta.",
+    "Al filtrar queda la arena. La sal disuelta atraviesa el filtro con el agua. Al evaporarse el agua, la sal cristaliza."
+  ],
+  'cie-fisica':[
+    "Una lámpara de 40 W se sustituye por otra de 8 W que ofrece la misma luz. Si funciona 5 horas diarias, calcula el ahorro de energía en 30 días y exprésalo en kWh.",
+    "La diferencia es de 32 W, es decir, 0,032 kW. Durante 150 horas se ahorran 0,032 × 150 = 4,8 kWh."
+  ],
+  'cie-tecnologia':[
+    "Un termostato enciende la calefacción por debajo de 19 °C y la apaga al llegar a 21 °C. Identifica entrada, decisión y salida. Describe lo que ocurre al subir de 18 a 22 °C.",
+    "La entrada es la temperatura medida. El controlador la compara con los límites y actúa sobre la calefacción. A 18 °C se enciende, sigue a 20 °C y se apaga al llegar a 21 °C."
+  ],
+  'cie-tierra':[
+    "En junio hay más horas de luz en Andalucía que en diciembre. Explica el papel del eje terrestre y predice qué ocurre en el hemisferio sur en las mismas fechas.",
+    "La inclinación del eje hace que en junio el hemisferio norte reciba luz durante más horas. En el sur los días son más cortos. La distancia al Sol no explica estaciones opuestas."
+  ],
+  'cie-cuerpo':[
+    "Al subir escaleras aumentan la respiración y el pulso. Describe el recorrido del oxígeno desde los alvéolos hasta los músculos y explica los dos cambios.",
+    "El oxígeno pasa de los alvéolos a la sangre y viaja unido a la hemoglobina. El corazón impulsa la sangre. Una mayor ventilación y circulación ayudan a cubrir la demanda muscular."
+  ],
+  'cie-laboratorio':[
+    "Tres medidas del volumen de una muestra dan 19,8, 20,0 y 20,2 mL. Calcula la media y el rango. ¿Permite ese acuerdo asegurar que el instrumento está bien calibrado?",
+    "Media de 60 ÷ 3 = 20,0 mL. Rango de 20,2 − 19,8 = 0,4 mL. Una desviación sistemática puede repetirse. Hace falta comparar con una referencia."
+  ],
+  'cie-sostenibilidad':[
+    "Una instalación solar produce 12 kWh al día. La casa consume 9 kWh al día, pero solo 5 coinciden con la producción. Sin batería, calcula el excedente y lo que se toma de la red. Propón un cambio horario.",
+    "Sobran 12 − 5 = 7 kWh durante la producción y se compran 9 − 5 = 4 kWh fuera de ella. Programar la lavadora en horas de sol puede aumentar el autoconsumo."
+  ],
+  'cie-digitalizacion':[
+    "Compartes un trabajo de clase mediante un enlace que permite editar a cualquiera. Solo tu compañera necesita modificarlo y el tutor debe leerlo. Explica el riesgo y asigna los permisos mínimos.",
+    "Un enlace reenviado permitiría cambios ajenos. Restringe el acceso a las cuentas elegidas, con edición para la compañera y lectura para el tutor. Desactiva el enlace abierto."
+  ],
+  'cie-proyecto':[
+    "Diseñas un soporte de móvil de cartón para ver clases. El primer prototipo vuelca al tocar la pantalla. Propón una modificación y una prueba repetible para decidir si mejora.",
+    "Ensaya una base más ancha. Con el mismo móvil, superficie y ángulo, repite diez pulsaciones comparables antes y después y cuenta los vuelcos."
+  ]
+};
+function examTopicModules(type) {
   const value = String(type || '').toLowerCase();
   if (value.includes('comunicacion')) return ['lengua','ingles'];
   if (value.includes('social')) return ['geografia','historia'];
   if (value.includes('cientifico')) return ['matematicas','ciencias'];
-  return mode === 'quick' ? ['lengua','ingles','matematicas'] : ['lengua','ingles','geografia','historia','matematicas','ciencias'];
+  return OFFICIAL_SCOPES.flatMap(scope => scope.modules);
+}
+function examTopic(module, topic) {
+  return {module:module.id, moduleTitle:module.title, topicId:topic.id, title:topic.title};
 }
 function selectExamTopics(type, mode) {
-  const ids = examTopicModules(type, mode);
-  const perModule = mode === 'quick' ? 1 : 2;
-  const limit = mode === 'quick' ? 3 : 9;
-  const topics = [];
-  ids.forEach(id => {
-    const module = MODULES.find(m => m.id === id);
-    if (!module) return;
-    const pending = module.tasks.filter(t => !state.done[t.id]);
-    const pool = [...pending, ...module.tasks.filter(t => state.done[t.id])];
-    pool.slice(0, perModule).forEach(topic => topics.push({module:id, moduleTitle:module.title, topicId:topic.id, title:topic.title}));
+  const ids = examTopicModules(type);
+  const recent = new Set((state.currentExamTopics || []).map(item => item.topicId));
+  // En un repaso breve de los tres ámbitos, alternar las dos materias de cada ámbito.
+  const selected = mode === 'quick' && ids.length === 6
+    ? OFFICIAL_SCOPES.map(scope => {
+        const previous = (state.currentExamTopics || []).map(item => item.module);
+        const pair = shuffledExamItems(scope.modules);
+        return pair.find(id => !previous.includes(id)) || pair[0];
+      })
+    : ids;
+  const count = mode === 'quick' ? 1 : selected.length === 2 ? 3 : 1;
+  return selected.flatMap(id => {
+    const module = moduleById(id);
+    const priority = topic => (recent.has(topic.id) ? 2 : 0) + (state.done[topic.id] ? 1 : 0);
+    return shuffledExamItems(module.tasks.filter(topic => EXAM_TASKS[topic.id]))
+      .sort((a,b) => priority(a) - priority(b))
+      .slice(0,count).map(topic => examTopic(module,topic));
   });
-  return topics.slice(0, limit);
 }
 function examTopicsText(topics) {
   return (topics || []).map(item => `- ${item.moduleTitle}: ${item.title}`).join('\n');
 }
+function beginWrittenExam(mode, scope, topics, prompt, guide, title) {
+  prepareNewExamDraft();
+  state.examMode = mode;
+  state.currentExamScope = scope;
+  state.currentExamTopics = topics;
+  state.currentExam = prompt;
+  Object.assign(examDraft(),{guide,title});
+  recordExamSnapshot(scope ? 'simulacro' : 'práctica de desarrollo',title);
+  state.activeTab = 'correccion';
+  renderWorkspace();
+  jumpTo($('viewer'));
+  saveState();
+}
+function createWrittenPractice(type, mode) {
+  const topics = selectExamTopics(type,mode);
+  const minutes = mode === 'quick' ? 20 : 75;
+  const ids = examTopicModules(type);
+  const area = ids.length === 2 && OFFICIAL_SCOPES.find(scope => scope.modules.includes(ids[0]));
+  const title = `${area?.title || 'Todos los ámbitos'} · ${minutes} minutos`;
+  const prompts = topics.map(({moduleTitle,topicId},index) => `${index+1}. ${moduleTitle}\n${EXAM_TASKS[topicId][0]}`);
+  const guide = topics.map(({topicId},index) => `${index+1}. ${EXAM_TASKS[topicId][1]}`).join('\n\n');
+  const prompt = `${title}\n${topics.length} ejercicios. Cada uno vale 2 puntos, uno por resolver la tarea y otro por justificarla con datos, pasos o ejemplos. Total máximo: ${topics.length*2} puntos.\n\n${prompts.join('\n\n')}`;
+  beginWrittenExam(mode,null,topics,prompt,guide,title);
+}
 function examTopicsHtml() {
   const topics = Array.isArray(state.currentExamTopics) ? state.currentExamTopics : [];
   if (!topics.length) return '';
-  return `<div class="exam-topic-map"><div class="exam-topic-map-head"><strong>Temas que entran hoy</strong><span>${topics.length} puntos</span></div><div class="exam-topic-chips">${topics.map(item => `<div class="exam-topic-chip" style="--module-color:${moduleColor(item.module)}" title="${escapeHtml(item.moduleTitle)} - ${escapeHtml(item.title)}"><i class="exam-topic-dot"></i><span>${escapeHtml(item.moduleTitle)} - ${escapeHtml(item.title)}</span></div>`).join('')}</div></div>`;
+  return `<div class="exam-topic-map"><div class="exam-topic-map-head"><strong>Temas que entran hoy</strong><span>${topics.length} temas</span></div><div class="exam-topic-chips">${topics.map(item => `<div class="exam-topic-chip" style="--module-color:${moduleColor(item.module)}" title="${escapeHtml(item.moduleTitle)} - ${escapeHtml(item.title)}"><i class="exam-topic-dot"></i><span>${escapeHtml(item.moduleTitle)} - ${escapeHtml(item.title)}</span></div>`).join('')}</div></div>`;
 }
-function examExampleBank() {
-  const communication = MODULES.filter(module => ['lengua','ingles'].includes(module.id)).flatMap(module => module.tasks);
-  const social = MODULES.filter(module => ['geografia','historia'].includes(module.id)).flatMap(module => module.tasks);
-  const science = MODULES.filter(module => ['matematicas','ciencias'].includes(module.id)).flatMap(module => module.tasks);
-  return Array.from({length:18}, (_,index) => {
-    const group = Math.floor(index / 6);
-    const variant = index % 6;
-    const communicationTopic = communication[(variant * 2) % communication.length];
-    const socialTopic = social[(variant * 2 + 3) % social.length];
-    const scienceTopic = science[(variant * 2 + 5) % science.length];
-    const mode = group === 0 ? 'quick' : group === 1 ? 'complete' : 'official';
-    const label = group === 0 ? 'Rapido' : group === 1 ? 'Repaso global' : 'Guia oficial';
-    const time = group === 0 ? '20 min' : group === 1 ? '75 min' : '2 h por ambito';
-    const focus = [communicationTopic,socialTopic,scienceTopic][variant % 3];
-    const body = group === 0
-      ? `MODELO RAPIDO ${variant + 1}\nTiempo: 20 minutos\n\n1. ${focus.title}: ${focus.detail} Responde con tus palabras.\n\n2. Aplica lo aprendido en un ejercicio breve y explica cada paso.\n\n3. Revisa que la respuesta este completa y sea facil de entender.`
-      : group === 1
-        ? `SIMULACRO COMPLETO ${variant + 1}\nTiempo recomendado: 75 minutos\n\nCOMUNICACION\n1. ${communicationTopic.title}: ${communicationTopic.detail} Incluye comprension y expresion escrita.\n\nSOCIAL\n2. ${socialTopic.title}: ${socialTopic.detail} Explica causas, consecuencias o datos.\n\nCIENTIFICO-TECNOLOGICO\n3. ${scienceTopic.title}: ${scienceTopic.detail} Resuelve mostrando el procedimiento.\n\nPuntuacion: 10 puntos repartidos entre los tres ambitos.`
-        : `GUIA DE ESTRUCTURA OFICIAL 2026\n\n${OFFICIAL_SCOPES.map(scope => `${scope.title.toUpperCase()}\n${scope.sections.join('\n')}`).join('\n\n')}\n\nCada ambito se puntua sobre 100, se supera con 50 puntos y dispone de un maximo de dos horas. Esta guia no es por si sola un simulacro completo.`;
-    const topics = [communicationTopic, socialTopic, scienceTopic].filter(Boolean).map(topic => {
-      const module = MODULES.find(m => m.tasks.some(t => t.id === topic.id)) || MODULES[0];
-      return {module:module.id, moduleTitle:module.title, topicId:topic.id, title:topic.title};
-    });
-    return {mode,label,time,title:`${label} ${variant + 1}: ${focus.title}`,body,topics};
-  });
-}
-function loadExamExample(index) {
-  const example = examExampleBank()[index];
-  if (!example) return;
-  prepareNewExamDraft();
-  state.examMode = example.mode;
-  state.currentExamScope = null;
-  state.currentExamTopics = example.topics || [];
-  state.currentExam = `TEMAS QUE ENTRAN:\n${examTopicsText(state.currentExamTopics)}\n\n${example.body}`;
-  state.activeTab = 'correccion';
-  state.attempts.unshift({type:'modelo de examen', at:new Date().toISOString(), note:example.title, topics:state.currentExamTopics});
-  renderWorkspace();
-  saveState();
-}
-function selectExamMode(mode) { state.examMode = mode; renderExamBuilder(); saveState(); }
-function clearExamMode() { state.examMode = null; state.currentExamScope = null; renderExamBuilder(); saveState(); }
 function renderRandomExam() { renderExamHome(); }
 function renderExamBuilder() {
   const modelLink = OFFICIAL_LINKS.find(link => /modelos|convocatorias anteriores/i.test(link.title)) || OFFICIAL_LINKS[0];
@@ -7921,7 +8369,7 @@ function renderExamBuilder() {
   $('viewer').innerHTML = `<div class="exam-redesign">${examSectionHeader('Simulacro de examen','Elige un ámbito y la duración. Después podrás responder y corregir.')}
   <section class="exam-wizard"><div class="exam-wizard-grid">
   <section class="exam-wizard-step"><h4><i>1</i> Elige el ámbito</h4><div class="exam-scope-options">${[['comunicacion','Comunicación','Lengua e inglés','Aa'],['social','Social','Geografía e historia','⌖'],['cientifico','Científico-tecnológico','Matemáticas y ciencias','Σ'],['all','Todos','Los tres ámbitos','▦']].map(([value,title,description,icon])=>`<label><input type="radio" name="simScope" value="${value}" ${value==='all'?'checked':''} onchange="updateExamSetup()"><span><i aria-hidden="true">${icon}</i><strong>${title}</strong><small>${description}</small></span></label>`).join('')}</div></section>
-  <section class="exam-wizard-step"><h4><i>2</i> Elige el formato</h4><div class="exam-format-options">${[['quick','Repaso breve','20 minutos'],['complete','Práctica completa','75 minutos'],['official','Simulacro oficial','120 minutos · un ámbito']].map(([value,title,description])=>`<label><input type="radio" name="simFormat" value="${value}" ${value==='quick'?'checked':''} onchange="updateExamSetup()"><span><strong>${title}</strong><small>${description}</small></span></label>`).join('')}</div><p class="exam-format-note" id="examSetupNote">Práctica de desarrollo con temas de tu biblioteca.</p></section>
+  <section class="exam-wizard-step"><h4><i>2</i> Elige el formato</h4><div class="exam-format-options">${[['quick','Repaso breve','20 minutos'],['complete','Práctica completa','75 minutos'],['official','Modelo de la prueba libre','120 minutos · un ámbito']].map(([value,title,description])=>`<label><input type="radio" name="simFormat" value="${value}" ${value==='quick'?'checked':''} onchange="updateExamSetup()"><span><strong>${title}</strong><small>${description}</small></span></label>`).join('')}</div><p class="exam-format-note" id="examSetupNote">Práctica de desarrollo con temas de tu biblioteca.</p></section>
   <section class="exam-wizard-step exam-ready"><h4><i>3</i> Empieza</h4><div class="exam-ready-art" aria-hidden="true">▤<span>✓</span></div><button class="primary" type="button" onclick="startConfiguredExam()">Comenzar simulacro →</button><p id="examSetupSummary" aria-live="polite">20 minutos · Todos los ámbitos</p></section>
   </div></section><a class="exam-models-link" href="${modelLink.url}" target="_blank" rel="noopener"><span aria-hidden="true">▤</span><span><strong>Modelos oficiales</strong><small>Consulta exámenes de años anteriores.</small></span><b aria-hidden="true">›</b></a>
   <details class="exam-extra"><summary>Generar con IA o consultar criterios</summary><p>La generación con IA utiliza tus créditos y permite adaptar el nivel.</p><label for="examLevel">Nivel para la IA</label><select id="examLevel"><option>Nivel I</option><option>Nivel II</option><option selected>Prueba libre final</option></select><select id="examType" hidden><option>Repaso de los tres ambitos</option><option>Solo Comunicacion</option><option>Solo Social</option><option>Solo Cientifico-tecnologico</option></select><select id="examModeSelect" hidden><option value="quick">20 minutos</option><option value="complete">75 minutos</option><option value="official">Estructura oficial</option></select><div class="toolbar"><button type="button" onclick="createAiExam()">Generar con IA</button><button type="button" onclick="showOfficialExamStructure()">Estructura y criterios oficiales</button></div></details></div>`;
@@ -7939,7 +8387,7 @@ function updateExamSetup() {
   $('examType').value = types[scope];
   $('examModeSelect').value = mode;
   $('examSetupSummary').textContent = `${mode === 'quick' ? 20 : mode === 'complete' ? 75 : 120} minutos · ${scope === 'all' ? 'Todos los ámbitos' : scope === 'comunicacion' ? 'Comunicación' : scope === 'social' ? 'Social' : 'Científico-tecnológico'}`;
-  $('examSetupNote').textContent = mode === 'official' ? 'Estructura Andalucía 2026: 100 puntos por ámbito. Los tres ámbitos se realizan por separado.' : 'Práctica de desarrollo con temas de tu biblioteca.';
+  $('examSetupNote').textContent = mode === 'official' ? 'Modelo original según la estructura de Andalucía 2026. Un ámbito, 100 puntos.' : 'Ejercicios de desarrollo con soluciones para revisar sin IA.';
 }
 function startConfiguredExam() {
   updateExamSetup();
@@ -7963,20 +8411,17 @@ function showOfficialSimulators() {
 function officialSimulatorText(scopeId) {
   const simulator = OFFICIAL_SIMULATORS[scopeId];
   if (!simulator) return '';
-  return `${simulator.title.toUpperCase()} · SIMULACRO ORIGINAL\nTiempo máximo: ${simulator.duration}\nPuntuación: 100 puntos · mínimo orientativo para superar: 50\n\n${simulator.sections.map((section,index) => `${index + 1}. ${section.title.toUpperCase()} [${section.points} PUNTOS]\n${section.prompt}`).join('\n\n')}`;
+  return `${simulator.title.toUpperCase()} · SIMULACRO ORIGINAL\nTiempo máximo: ${simulator.duration}\nPuntuación: 100 puntos · mínimo orientativo para superar: 50\nNumera los apartados. En las redacciones cuida la extensión, la estructura, el vocabulario y la ortografía.\n\n${simulator.sections.map((section,index) => `${index + 1}. ${section.title.toUpperCase()} [${section.points} PUNTOS]\n${section.prompt}`).join('\n\n')}`;
 }
 function startOfficialSimulator(scopeId) {
   const simulator = OFFICIAL_SIMULATORS[scopeId];
   if (!simulator) return;
-  prepareNewExamDraft();
-  state.examMode = 'official';
-  state.currentExamScope = scopeId;
-  state.currentExamTopics = selectExamTopics(scopeId, 'complete');
-  state.currentExam = officialSimulatorText(scopeId);
-  state.activeTab = 'correccion';
-  state.attempts.unshift({type:'simulacro oficial', at:new Date().toISOString(), note:simulator.title, scope:scopeId, topics:state.currentExamTopics});
-  renderWorkspace();
-  saveState();
+  const topics = simulator.topics.map(id => {
+    const module = MODULES.find(m => m.tasks.some(t => t.id === id));
+    return examTopic(module,module.tasks.find(t => t.id === id));
+  });
+  const guide = simulator.sections.map((section,i) => `${i+1}. ${section.title} (máx. ${section.points})\n${section.guide}`).join('\n\n');
+  beginWrittenExam('official',scopeId,topics,officialSimulatorText(scopeId),guide,`${simulator.title} · 120 minutos`);
 }
 function officialRubricHtml() {
   const simulator = OFFICIAL_SIMULATORS[state.currentExamScope];
@@ -7992,48 +8437,15 @@ function renderExamTestChooser() {
 function startExamPracticeTest(count) {
   const selected = $('examTestSubject').value;
   const modules = selected === 'all' ? MODULES.filter(module => !['test','exam','oficial'].includes(module.id)) : [moduleById(selected)];
-  const pools = modules.map(module => [
-    ...prepareTestQuestions(QUESTIONS[module.id] || QUESTIONS[module.testKey || 'comunicacion'] || QUESTIONS.comunicacion)
-  ]);
-  const questions = [];
-  const seen = new Set();
-  while (questions.length < count && pools.some(pool => pool.length)) {
-    for (const pool of pools) {
-      const question = pool.shift();
-      if (!question || seen.has(question[0])) continue;
-      seen.add(question[0]);
-      questions.push(question);
-      if (questions.length === count) break;
-    }
-  }
+  const questions = mixedExamQuestions(modules,count);
   const testId = `exam:practice:${Date.now()}`;
-  $('viewer').innerHTML = `${examSectionHeader('Test de repaso',`${questions.length} preguntas · elige una respuesta por pregunta`,'renderExamTestChooser()','Tipo test')}<div class="test-status result-label" id="testResult">PENDIENTE</div>` + questions.map((q,index) => `<div class="question" data-test-id="${testId}" data-answer="${q[2]}" data-question="${escapeHtml(q[0])}" data-correct="${escapeHtml(q[1][q[2]])}"><strong>${index + 1}. ${escapeHtml(q[0])}</strong><div class="answers">${q[1].map((answer,option) => `<button type="button" onclick="answer(this,${option})">${escapeHtml(answer)}</button>`).join('')}</div></div>`).join('') + `<button class="primary" id="scoreTestButton" type="button" onclick="scoreTest('${testId}')">Corregir test</button>`;
+  $('viewer').innerHTML = `${examSectionHeader('Test de repaso',`${questions.length} preguntas · elige una respuesta por pregunta`,'renderExamTestChooser()','Tipo test')}<div class="test-status result-label" id="testResult">PENDIENTE</div>` + questions.map((q,index) => `<div class="question" data-test-id="${testId}" data-explanation="${escapeHtml(q[3])}" data-subject="${escapeHtml(q[4])}" data-answer="${q[2]}" data-question="${escapeHtml(q[0])}" data-correct="${escapeHtml(q[1][q[2]])}"><strong>${index + 1}. ${escapeHtml(q[0])}</strong><div class="answers">${q[1].map((answer,option) => `<button type="button" onclick="answer(this,${option})">${escapeHtml(answer)}</button>`).join('')}</div></div>`).join('') + `<button class="primary" id="scoreTestButton" type="button" onclick="scoreTest('${testId}')">Corregir test</button><div id="testExit"></div>`;
 }
 function createExam() {
-  prepareNewExamDraft();
-  const type = $('examType').value;
-  const level = $('examLevel').value;
-  const mode = $('examModeSelect')?.value || state.examMode || 'quick';
-  state.examMode = mode;
-  state.currentExamScope = null;
-  const topics = selectExamTopics(type, mode);
-  const topicBlock = examTopicsText(topics);
-  const body = topics.map((item,index) => `${index + 1}. ${item.moduleTitle}: ${item.title}. Explica la idea con tus palabras, aplica un ejemplo y justifica la respuesta.`).join('\n\n') + `\n\nTiempo ${mode === 'quick' ? 'recomendado: 20 minutos' : mode === 'complete' ? 'recomendado: 75 minutos' : 'según convocatoria'}. Puntuación orientativa repartida entre las preguntas.`;
-  state.currentExamTopics = topics;
-  state.currentExam = `${examModeInfo().title.toUpperCase()}: ${type}\nNivel: ${level}\n\nTEMAS QUE ENTRAN:\n${topicBlock}\n\n${body}`;
-  state.attempts.unshift({type:'examen creado', at:new Date().toISOString(), note:examModeInfo().title, topics});
-  state.activeTab = 'correccion';
-  renderWorkspace();
-  saveState();
-}
-function createRandomExam() {
-  const examples = examExampleBank();
-  loadExamExample(Math.floor(Math.random() * examples.length));
+  createWrittenPractice($('examType').value,$('examModeSelect').value);
 }
 function createTimedRandomExam(mode) {
-  const examples = examExampleBank().map((example,index) => ({example,index})).filter(item => item.example.mode === mode);
-  const pool = examples.length ? examples : examExampleBank().map((example,index) => ({example,index}));
-  loadExamExample(pool[Math.floor(Math.random() * pool.length)].index);
+  createWrittenPractice('all',mode);
 }
 async function createAiExam() {
   if (examGenerationBusy) return;
@@ -8046,16 +8458,18 @@ async function createAiExam() {
   const level = $('examLevel')?.value || 'Prueba libre final';
   const mode = $('examModeSelect')?.value || 'complete';
   const topics = selectExamTopics(type, mode);
+  const officialScope = mode === 'official' ? OFFICIAL_SCOPES.find(scope => scope.modules.includes(examTopicModules(type)[0])) : null;
+  const matrix = officialScope ? officialScope.sections.join(' ') : '';
   target.innerHTML = `<div class="exam-start">${examSectionHeader('Preparando tu simulacro','Estamos generando los ejercicios. Puedes volver a Exámenes mientras termina.')}<p role="status">Generando examen con IA…</p></div>`;
-  const prompt = `Genera una prueba original de Graduado ESO adultos. Ambito elegido: ${type}. Nivel: ${level}. Formato: ${mode==='quick'?'Repaso breve de 20 minutos':mode==='complete'?'Práctica de 75 minutos':'Un ámbito, 120 minutos'}. Alumno adulto con poco tiempo. Temas prioritarios: ${examTopicsText(topics)}. Incluye solo los ambitos elegidos, tiempo recomendado, puntuacion y criterios breves. Preguntas claras y originales. Siguiente tema pendiente: ${next ? `${next.module.title} - ${next.topic.title}` : 'repaso general'}.`;
+  const prompt = `Genera una prueba original de Graduado ESO adultos. Ambito elegido: ${type}. Nivel: ${level}. Formato: ${mode==='quick'?'Repaso breve de 20 minutos':mode==='complete'?'Práctica de 75 minutos':'Un ámbito, 120 minutos'}. Alumno adulto con poco tiempo. Temas prioritarios: ${examTopicsText(topics)}. Incluye solo los ambitos elegidos, tiempo recomendado, puntuacion y criterios breves. Preguntas claras y originales. Incluye los textos, esquemas, unidades y datos necesarios para responder sin consultar la lección. ${matrix ? 'Respeta estos apartados y sus máximos sobre 100. ' + matrix : ''} Siguiente tema del ámbito: ${next && examTopicModules(type).includes(next.module.id) ? `${next.module.title} - ${next.topic.title}` : 'repaso general'}.`;
   try {
     const data = await backend('/api/chat', {method:'POST', body:JSON.stringify({purpose:'study', messages:[{role:'user', content:prompt}], temperature:.35, max_tokens:2600})});
     if (!String(data.content || '').trim()) throw Error('No hemos recibido el examen. Vuelve a intentarlo.');
     const generated=`EXAMEN CON IA\n\nTEMAS QUE ENTRAN:\n${examTopicsText(topics)}\n\n${data.content}`;
     const id=globalThis.crypto?.randomUUID?.() || `generated-${Date.now()}`;
-    const snapshot={prompt:generated,answer:'',correction:'',scope:null,topics,mode};
+    const snapshot={prompt:generated,answer:'',correction:'',scope:officialScope?.id || null,topics,mode};
     if(state.activeModule==='exam' && state.activeTab==='simulacro'){
-      prepareNewExamDraft();state.currentExam=generated;state.examMode=mode;state.currentExamScope=null;state.currentExamTopics=topics;
+      prepareNewExamDraft();state.currentExam=generated;state.examMode=mode;state.currentExamScope=snapshot.scope;state.currentExamTopics=topics;
       examDraft().historyId=id;state.activeTab='correccion';renderWorkspace();
     }
     state.attempts.unshift({id,type:'examen IA generado',at:new Date().toISOString(),note:'Examen nuevo',topics,exam:snapshot});
@@ -8084,16 +8498,33 @@ function renderExamHome() {
     ['historial','◷','Historial','Retoma tus exámenes y consulta las correcciones.']
   ].map(([tab,icon,title,text])=>`<button type="button" onclick="setTab('${tab}')"><i aria-hidden="true">${icon}</i><span><strong>${title}</strong><small>${text}</small></span><b aria-hidden="true">›</b></button>`).join('')}</div>`;
 }
+function invalidateExamFeedback(promptChanged) {
+  const draft=examDraft();
+  if (draft.correction) draft.historyId=globalThis.crypto?.randomUUID?.() || `attempt-${Date.now()}-${Math.random()}`;
+  draft.correction='';
+  if (promptChanged) {
+    draft.guide='';draft.title='';
+    state.currentExamScope=null;state.currentExamTopics=[];
+    if ($('examGuide')) $('examGuide').hidden=true;
+    if ($('examCriteria')) $('examCriteria').hidden=true;
+  }
+  if ($('correctionOutput') && !examCorrectionBusy) $('correctionOutput').hidden=true;
+}
+function syncExamHistory() {
+  const draft=examDraft();
+  if (!draft.historyId) return;
+  const existing=state.attempts.find(item=>item.id===draft.historyId);
+  if (!existing || existing.exam) recordExamSnapshot(draft.correction?'examen corregido':'examen guardado',draft.correction?'Corrección orientativa':'Pendiente de corrección');
+}
 function captureExamDraft() {
   const prompt=$('examPrompt'),answer=$('studentAnswer'),root=$('examDraftForm');
   if (!prompt || !answer || !root || root.dataset.draft!==examDraft().id) return;
   const draft=examDraft();
   if (state.currentExam!==prompt.value || draft.answer!==answer.value) {
-    if(draft.correction)draft.historyId=globalThis.crypto?.randomUUID?.() || `attempt-${Date.now()}-${Math.random()}`;
-    draft.correction='';
-    if($('correctionOutput') && !examCorrectionBusy)$('correctionOutput').hidden=true;
+    invalidateExamFeedback(state.currentExam!==prompt.value);
+    state.currentExam=prompt.value; draft.answer=answer.value;
+    syncExamHistory();
   }
-  state.currentExam=prompt.value; draft.answer=answer.value;
   if ($('examOcrText')) draft.ocrText=$('examOcrText').value;
 }
 function scheduleExamDraftSave() {
@@ -8103,17 +8534,18 @@ function scheduleExamDraftSave() {
   examDraftSaveTimer=setTimeout(()=>persistExamDraft(),700);
 }
 async function persistExamDraft() {
-  clearTimeout(examDraftSaveTimer);captureExamDraft();
+  clearTimeout(examDraftSaveTimer);examDraftSaveTimer=null;captureExamDraft();
   const id=examDraft().id,ok=await saveState(),node=$('examDraftStatus');
   if (node && examDraft().id===id) { node.textContent=ok?'Borrador guardado. Puedes salir y retomarlo.':'No se pudo guardar. Conservamos el texto en esta pantalla; pulsa Guardar para reintentar.';node.classList.toggle('error',!ok); }
   return ok;
 }
 function examSnapshot(correction=examDraft().correction) {
-  return {prompt:state.currentExam||'',answer:examDraft().answer,correction,scope:state.currentExamScope,topics:state.currentExamTopics||[],mode:state.examMode};
+  const {guide,title}=examDraft();
+  return {guide,title,prompt:state.currentExam||'',answer:examDraft().answer,correction,scope:state.currentExamScope,topics:state.currentExamTopics||[],mode:state.examMode};
 }
 function recordExamSnapshot(type,note,correction=examDraft().correction) {
   const draft=examDraft(),id=draft.historyId||draft.id;
-  const item={id,type,at:new Date().toISOString(),note,scope:state.currentExamScope,topics:state.currentExamTopics||[],exam:examSnapshot(correction)};
+  const item={id,type,at:new Date().toISOString(),note:draft.title || note,scope:state.currentExamScope,topics:state.currentExamTopics||[],exam:examSnapshot(correction)};
   const index=state.attempts.findIndex(attempt=>attempt.id===id);
   if(index>=0) state.attempts.splice(index,1);
   state.attempts.unshift(item);draft.historyId=id;
@@ -8122,20 +8554,39 @@ function recordExamSnapshot(type,note,correction=examDraft().correction) {
 function prepareNewExamDraft() {
   captureExamDraft();
   const draft=examDraft();
-  if (String(state.currentExam||'').trim() || draft.answer.trim() || draft.correction) recordExamSnapshot(draft.correction?'examen corregido':'examen guardado',draft.correction?'Corrección orientativa':'Pendiente de corrección');
+  if (!state.attempts.some(item => item.id && item.id===draft.historyId) &&
+      (String(state.currentExam||'').trim() || draft.answer.trim() || draft.correction)) {
+    recordExamSnapshot(draft.correction?'examen corregido':'examen guardado',draft.correction?'Corrección orientativa':'Pendiente de corrección');
+  }
   state.examDraft={};examDraft();examOcrUpload=null;examOcrRequest++;examOcrBusy=false;
 }
 function newBlankExam() {
   if(examCorrectionBusy || examOcrBusy)return;
-  prepareNewExamDraft();state.currentExam='';state.currentExamScope=null;state.currentExamTopics=[];
+  prepareNewExamDraft();state.currentExam='';state.currentExamScope=null;state.currentExamTopics=[];state.examMode=null;
   renderExamCorrection();saveState();
+}
+function examReadingHtml(text) {
+  const [intro,...sections]=text.split(/\n\n(?=\d+\. )/);
+  return `<div id="examReading"><p>${escapeHtml(intro.split('\n').slice(1).join('\n'))}</p>
+    ${sections.map((section,index)=>{
+      const [heading,...lines]=section.split('\n');
+      return `<details ${index===0?'open':''}><summary>${escapeHtml(heading)}</summary><div class="exam-guide-text">${escapeHtml(lines.join('\n'))}</div></details>`;
+    }).join('')}
+    <button type="button" onclick="editWrittenExam()">Editar enunciado completo</button></div>`;
+}
+function editWrittenExam() {
+  $('examReading').hidden=true;
+  $('examPrompt').hidden=false;
+  $('examPrompt').focus();
 }
 function renderExamCorrection() {
   const draft=examDraft();
-  $('viewer').innerHTML=`<div class="exam-correction">${examSectionHeader('Corregir examen','Añade el enunciado y tu respuesta. Puedes escribirlos o leerlos desde una foto.')}
+  $('viewer').innerHTML=`<div class="exam-correction">${examSectionHeader(draft.title || 'Corregir examen',draft.guide?'Responde por apartados. Al terminar, despliega las soluciones para comprobar tu trabajo.':'Añade el enunciado y tu respuesta. Puedes escribirlos o leerlos desde una foto.')}
     <div class="exam-correction-tools"><span>Tu borrador se conserva al cambiar de sección.</span><button type="button" id="examNewButton" onclick="newBlankExam()" ${examCorrectionBusy||examOcrBusy?'disabled':''}>Nuevo examen</button></div>
     <section class="exam-answer-card" id="examDraftForm" data-draft="${escapeHtml(draft.id)}">
-      <label for="examPrompt"><span class="exam-step-number">1</span> Enunciado del examen</label><textarea id="examPrompt" class="exam-prompt-area" oninput="scheduleExamDraftSave()" placeholder="Pega o escribe las preguntas. Si están en una foto, usa Añadir foto.">${escapeHtml(state.currentExam||'')}</textarea>
+      <label for="examPrompt"><span class="exam-step-number">1</span> Enunciado del examen</label>
+      ${draft.guide?examReadingHtml(state.currentExam):''}
+      <textarea id="examPrompt" class="exam-prompt-area" ${draft.guide?'hidden':''} oninput="scheduleExamDraftSave()" placeholder="Pega o escribe las preguntas. Si están en una foto, usa Añadir foto.">${escapeHtml(state.currentExam||'')}</textarea>
       <label for="studentAnswer"><span class="exam-step-number">2</span> Tu respuesta</label><textarea id="studentAnswer" class="answer-area" oninput="scheduleExamDraftSave()" placeholder="Responde por apartados e indica el número de cada ejercicio.">${escapeHtml(draft.answer)}</textarea>
       <details class="exam-upload" ${(draft.ocrText||examOcrUpload||examOcrBusy)?'open':''}><summary>Añadir foto del enunciado o de mi respuesta</summary><div class="ocr-card">
         <p class="ocr-card-hint">JPG, PNG o WEBP · hasta 8 MB. Primero elige qué contiene la foto, lee el texto y revísalo antes de insertarlo. Puedes repetirlo con otra página.</p>
@@ -8144,7 +8595,8 @@ function renderExamCorrection() {
         <p id="examOcrStatus" class="exam-feedback" role="status" aria-live="polite">${examOcrBusy?'Leyendo la imagen. Puede tardar unos segundos.':draft.ocrText?'Texto detectado. Revísalo antes de insertarlo.':''}</p>
         <div id="examOcrReview" ${draft.ocrText?'':'hidden'}><label for="examOcrText">Texto detectado para ${draft.ocrTarget==='prompt'?'el enunciado':'tu respuesta'}</label><textarea id="examOcrText" class="ocr-text" oninput="scheduleExamDraftSave()" placeholder="Revisa las palabras, números y signos.">${escapeHtml(draft.ocrText)}</textarea><div class="toolbar"><button type="button" class="primary" onclick="insertExamOcrText()">Insertar en ${draft.ocrTarget==='prompt'?'el enunciado':'mi respuesta'}</button><button type="button" onclick="clearExamOcr()">Descartar lectura</button></div></div>
       </div></details>
-      <details class="exam-extra exam-criteria" ${state.currentExamScope?'':'hidden'}><summary>Ver criterios del simulacro</summary>${officialRubricHtml()}${examTopicsHtml()}</details>
+      <details id="examCriteria" class="exam-extra exam-criteria" ${state.currentExamScope?'':'hidden'}><summary>Ver criterios del simulacro</summary>${officialRubricHtml()}${examTopicsHtml()}</details>
+      ${draft.guide?`<details id="examGuide" class="exam-extra"><summary>Ver soluciones y criterios sin usar IA</summary><p>Compara tus respuestas. En las preguntas abiertas también son válidas otras soluciones bien justificadas.</p><div class="exam-guide-text">${escapeHtml(draft.guide)}</div></details>`:''}
       <p class="exam-ai-hint">La lectura de fotos y la corrección utilizan tus créditos de IA. La valoración es orientativa.</p>
       <div class="exam-submit-row"><button type="button" class="primary exam-correct-main" id="examCorrectButton" onclick="correctExamAi()" ${examCorrectionBusy||examOcrBusy?'disabled':''}>${examCorrectionBusy?'Corrigiendo…':'Corregir mi respuesta'}</button><button type="button" id="examSaveButton" onclick="saveOnlyAttempt()">Guardar para después</button></div>
       <p id="examDraftStatus" class="exam-feedback" role="status" aria-live="polite"></p>
@@ -8204,10 +8656,11 @@ function insertExamOcrText() {
   if(examOcrBusy)return;
   captureExamDraft();const draft=examDraft(),text=draft.ocrText.trim();
   if(!text){examOcrStatus('No hay texto detectado para insertar.',true);return;}
+  invalidateExamFeedback(draft.ocrTarget==='prompt');
   if(draft.ocrTarget==='prompt')state.currentExam=[state.currentExam.trim(),text].filter(Boolean).join('\n\n');
   else draft.answer=[draft.answer.trim(),text].filter(Boolean).join('\n\n');
   const label=draft.ocrTarget==='prompt'?'el enunciado':'tu respuesta';
-  draft.ocrText='';draft.correction='';examOcrUpload=null;examOcrRequest++;
+  draft.ocrText='';draft.correction='';examOcrUpload=null;examOcrRequest++;syncExamHistory();
   renderExamCorrection();examOcrStatus(`Texto insertado en ${label}. Puedes añadir otra página.`);persistExamDraft();
 }
 function clearExamOcr() {
@@ -8225,8 +8678,8 @@ async function correctExamAi() {
   if(!examText || !answerText){target.textContent='Añade el enunciado y tu respuesta antes de corregir.';(!examText?$('examPrompt'):$('studentAnswer')).focus();return;}
   const simulator=OFFICIAL_SIMULATORS[state.currentExamScope];
   const rubric=simulator?simulator.sections.map(section=>`- ${section.title}: máximo ${section.points} puntos`).join('\n'):'';
-  const prompt=`Corrige de forma orientativa esta práctica de Graduado ESO de adultos. ${simulator?`SIMULACRO: ${simulator.title}. MATRIZ OBLIGATORIA (total 100):\n${rubric}\nNo redistribuyas puntos entre secciones. Indica el total sobre 100 y si alcanza 50.`:''}\n\nEXAMEN:\n${examText}\n\nRESPUESTA DEL ALUMNO:\n${answerText}\n\nDevuelve: criterios y puntuación orientativa, aciertos, errores con correcciones concretas y una siguiente práctica. No inventes respuestas ausentes. Marca fragmentos dudosos del OCR. La valoración no es una calificación oficial.`;
-  const draftId=draft.id,submitted=examSnapshot('');examCorrectionBusy=true;draft.correction='';
+  const prompt=`Corrige de forma orientativa esta práctica de Graduado ESO de adultos. ${simulator?`SIMULACRO: ${simulator.title}. MATRIZ OBLIGATORIA (total 100):\n${rubric}\nDa la puntuación por apartado y respeta cada máximo. Asigna cero a lo que se deje en blanco. Revisa la extensión y coherencia de las redacciones. Fuera de ellas, detalla las incorrecciones gramaticales u ortográficas y descuenta 0,1 por cada una, como máximo 2 en todo el ámbito. No redistribuyas puntos entre secciones. Indica el total sobre 100 y si alcanza 50.`:''}\n\nEXAMEN:\n${examText}\n\n${draft.guide?'GUÍA DE REVISIÓN (admite otras respuestas justificadas):\n'+draft.guide+'\n\n':''}RESPUESTA DEL ALUMNO:\n${answerText}\n\nDevuelve: criterios y puntuación orientativa, aciertos, errores con correcciones concretas y una siguiente práctica. No inventes respuestas ausentes. Marca fragmentos dudosos del OCR. La valoración no es una calificación oficial.`;
+  const draftId=draft.id,submitted=examSnapshot('');examCorrectionBusy=true;
   if($('examNewButton'))$('examNewButton').disabled=true;
   $('examCorrectButton').disabled=true;$('examCorrectButton').textContent='Corrigiendo…';target.textContent='Corrigiendo tu respuesta. Puede tardar unos segundos…';
   try {
@@ -8255,12 +8708,32 @@ function openSavedExam(index) {
   const item=state.attempts[index];if(!item?.exam || examCorrectionBusy)return;
   const copy=JSON.parse(JSON.stringify(item.exam));prepareNewExamDraft();
   state.currentExam=copy.prompt||'';state.currentExamScope=copy.scope||null;state.currentExamTopics=copy.topics||[];state.examMode=copy.mode||null;
-  Object.assign(examDraft(),{answer:copy.answer||'',correction:copy.correction||'',historyId:item.id});
+  Object.assign(examDraft(),{guide:copy.guide||'',title:copy.title||'',answer:copy.answer||'',correction:copy.correction||'',historyId:item.id});
   state.activeTab='correccion';renderWorkspace();saveState();
 }
+function showTestReview(item) {
+  $('viewer').innerHTML = examSectionHeader('Revisión del test',item.note,"setTab('historial')",'Historial') +
+    item.review.map((row,i) => `<article class="question"><strong>${i+1}. ${escapeHtml(row.subject)} · ${escapeHtml(row.question)}</strong>
+      <p>Tu respuesta: ${escapeHtml(row.selected)}</p>
+      <div class="question-feedback ${row.selected===row.correct?'ok':'ko'}">${row.selected===row.correct?'✓ Acierto':'✕ Respuesta correcta: '+escapeHtml(row.correct)}
+      <p class="question-explanation">${escapeHtml(row.explanation)}</p></div></article>`).join('');
+  jumpTo($('viewer'));
+}
 function renderExamHistory() {
-  const items=state.attempts.map((item,index)=>({item,index}));
-  $('viewer').innerHTML=`<div class="exam-history-page">${examSectionHeader('Historial','Tus exámenes guardados y corregidos, del más reciente al más antiguo.')}${items.length?`<div class="exam-records">${items.map(({item,index})=>`<article class="exam-record"><div><span class="exam-record-type">${escapeHtml(item.type||'Examen')}</span><h4>${escapeHtml(item.note||'Práctica de examen')}</h4><p>${escapeHtml(new Date(item.at).toLocaleString('es-ES'))}</p>${item.exam?'':'<small>Registro anterior: no se guardó una copia del texto.</small>'}</div>${item.exam?`<button type="button" onclick="openSavedExam(${index})">${item.exam.correction?'Ver corrección':'Retomar examen'} →</button>`:''}</article>`).join('')}</div>`:'<div class="exam-history-empty"><span aria-hidden="true">◷</span><h4>Aún no hay exámenes guardados</h4><p>Cuando guardes o corrijas un examen, lo encontrarás aquí.</p></div>'}</div>`;
+  const items = state.attempts.slice();
+  $('viewer').innerHTML=`<div class="exam-history-page">${examSectionHeader('Historial','Tus exámenes y tests, del más reciente al más antiguo.')}
+    ${items.length?`<div class="exam-records">${items.map((item,index)=>{
+      const action = item.exam ? (item.exam.correction?'Ver corrección':'Retomar examen') : Array.isArray(item.review)?'Revisar test':'';
+      return `<article class="exam-record"><div><span class="exam-record-type">${escapeHtml(item.type||'Examen')}</span>
+        <h4>${escapeHtml(item.note||'Práctica de examen')}</h4><p>${escapeHtml(new Date(item.at).toLocaleString('es-ES'))}</p>
+        ${action?'':'<small>Registro anterior sin copia del texto.</small>'}</div>
+        ${action?`<button type="button" data-attempt="${index}">${action} →</button>`:''}</article>`;
+    }).join('')}</div>`:'<div class="exam-history-empty"><h4>Aún no hay exámenes guardados</h4><p>Cuando guardes o corrijas un examen, lo encontrarás aquí.</p></div>'}</div>`;
+  // Una respuesta de IA en segundo plano puede cambiar el orden del historial.
+  $('viewer').querySelectorAll('[data-attempt]').forEach(button => {
+    const item = items[button.dataset.attempt];
+    button.onclick = () => item.exam ? openSavedExam(state.attempts.indexOf(item)) : showTestReview(item);
+  });
 }
 
 async function logout() {
