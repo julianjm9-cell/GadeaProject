@@ -147,3 +147,7 @@ Programar o publicar sigue pidiendo tu sí para cada pieza y fecha.
 3. Anota en el guion la versión de la app que muestran. Si la app cambia, repite las capturas antes de reutilizar el guion.
 4. `"desplazamiento"` (en píxeles de la imagen original) baja la captura hasta la zona que interesa.
 5. `"recorte": [x, y, ancho, alto]` (en píxeles de la imagen original) amplía solo esa zona. Úsalo con capturas de escritorio en 16:9, que a tamaño completo no se leen.
+
+## Paquete de programación
+
+`node marketing/plantillas-video/paquete.cjs <salida.json> docs/marketing/<campaña>.md [...]` convierte las campañas aprobadas en un envío por red: archivo, fecha con el desfase de Madrid, texto y enlace con el `utm_source` de esa red. También marca lo que el panel no puede enviar (carruseles y stories) y avisa de fechas pasadas, textos distintos de la ficha o duraciones que no cuadran. Los títulos de YouTube y las marcas de contenido sintético se guardan en el propio paquete (`titulos`, `sinteticos`) y se conservan al regenerarlo. Ejemplo: [programación del primer lote](programacion-lote-1.md).
