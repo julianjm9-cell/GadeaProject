@@ -453,3 +453,29 @@
 .desktop-refresh .eso-game-card .game-card-actions .eso-external-game:focus-visible{outline:3px solid #0c9665;outline-offset:2px}
 .eso-external-game small{font-size:10px;font-weight:650;opacity:.75}
 @media(max-width:460px){.eso-game-card .game-card-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.eso-external-game small{display:none}}
+
+/* Parejas de ESO. Cada fila mantiene dos tarjetas accesibles también en móvil. */
+.pair-board{position:relative;isolation:isolate;border-radius:20px;overflow:hidden;padding:clamp(12px,3vw,26px);background:#f1f6fc}
+.pair-board>.eso-english-backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.14;z-index:-1}
+.pair-title{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pair-title h3{margin:0;color:#14295a;font-size:20px}
+.pair-title span{color:#204986;font-size:13px;font-weight:750}
+.pair-board .eso-game-pairs-status{font-size:15px;line-height:1.45;color:#173762;background:#ffffffed;border-left:4px solid #185ac3;padding:10px 12px;border-radius:6px;margin:12px 0}
+.eso-game-pairs.pair-columns{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px}
+.desktop-refresh .pair-board .pair-columns button{display:flex;align-items:center;justify-content:flex-start;gap:10px;text-align:left;min-height:74px;padding:12px;font-size:16px;line-height:1.32;color:#102852;border-radius:13px;box-shadow:0 2px 0 #c6d9ee;background:#fff;border:1px solid #bfd2ed;white-space:normal;height:auto;overflow-wrap:anywhere;letter-spacing:normal}
+.pair-columns b{display:grid;place-items:center;min-width:30px;min-height:30px;padding:3px;border-radius:9px;color:#114796;background:#e4eeff;font-size:13px}
+.pair-columns button:nth-child(even) b{color:#5f368d;background:#efe6ff}
+.desktop-refresh .pair-board .pair-columns button.revealed{background:#154fbc;color:#fff;border-color:#154fbc;box-shadow:0 3px 0 #0c317b}
+.desktop-refresh .pair-board .pair-columns button.matched{opacity:1;color:#115232;background:#e3f7ec;border-color:#74c797;box-shadow:none}
+.pair-columns button.matched:nth-child(n) b{background:#12683e;color:white}
+.desktop-refresh .pair-board .pair-columns button.missed{background:#fff1eb;border-color:#d25e31}
+.desktop-refresh .pair-board .pair-columns button:focus-visible{outline:3px solid #0e285e;outline-offset:2px}
+@media(max-width:600px){
+  .pair-title h3{font-size:17px}
+  .pair-title span{font-size:12px}
+  .eso-game-pairs.pair-columns{gap:9px}
+  .desktop-refresh .pair-board .pair-columns button{font-size:14px;padding:9px;min-height:69px;flex-direction:column;align-items:flex-start;gap:4px}
+  .pair-columns b{min-width:23px;min-height:21px;padding:1px 5px;font-size:12px}
+}
+
+body:has(#gamesView:not([hidden])) .eso-save-status:is(.saved,.pending){top:8px;left:auto;right:9px;transform:none;width:auto;max-width:60vw;padding:5px 10px;font-size:12px;pointer-events:none}

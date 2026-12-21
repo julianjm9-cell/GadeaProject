@@ -119,3 +119,81 @@ test('los tres juegos de los 65 temas tienen soluciones visibles y unívocas', a
     await browser.close();
   }
 });
+
+test('ESO · se pueden retomar, corregir y terminar los 195 juegos sin aprobar lecciones', async t => {
+  const browser = await chromium.launch({channel:'msedge'});
+  t.after(()=>browser.close());
+  const page = await browser.newPage({viewport:{width:375,height:812}});
+  const errors = [];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(pathToFileURL(resolve('apps/e25/index.html')).href+'?demo=1');
+  const played = await page.evaluate(()=>{
+    let count=0;
+    const check = (v,reason)=>{if(!v) throw Error(reason);};
+    saveState=async()=>true;
+    grantGamificationReward=async()=>({});
+    const initial=JSON.stringify([state.scores,state.done]);
+    for (const m of MODULES.filter(m=>PREVIOUS_TEST_GUIDES[m.id])) for(const t of m.tasks) {
+      const quiz=EsoAdultGames.topicQuiz(t,m,MODEL_UNITS);
+      const extras=EsoAdultGames.gameReviews(t,m);
+      check(extras.length===8,t.id+' etapas y parejas');
+      for (const q of [...quiz,...extras]) {
+        const entry=reviewQuestion(q.prompt,q.choices[q.correct]);
+        check(entry?.topic===t && reviewTitle(entry) && entry.question[3],t.id+' '+q.prompt);
+      }
+      for(const kind of ['quiz','pairs','quest']) {
+        const key=t.id+':'+kind;
+        state.mistakes=[];
+        startGame(t.id,kind);
+        const resume=()=>{
+          state.gameDrafts=JSON.parse(JSON.stringify(state.gameDrafts));
+          check(state.gameDrafts[key],key+' guardado');
+          openGames(m.id);
+          const btn=[...document.querySelectorAll('.game-card-actions button')].find(b=>b.onclick.toString().includes(t.id)&&b.onclick.toString().includes("'"+kind+"'"));
+          check(btn?.textContent.includes('Retomar'),key+' acceso');
+          btn.click();
+          check(document.querySelector('.eso-game-run-head').innerText.includes('retomada'),key+' reanudación');
+        };
+        if (kind==='quiz') {
+          chooseGameAnswer((quiz[0].correct+1)%3);
+          resume();
+          chooseGameAnswer(quiz[0].correct);
+          nextGameRound();
+          for(const q of quiz.slice(1)) {chooseGameAnswer(q.correct);nextGameRound();}
+          nextGameRound();
+        } else if (kind==='pairs') {
+          const cards=EsoAdultGames.topicPairs(t,m);
+          check(cards.length===8 && cards.every(c=>c.pair.startsWith(t.id+':')),key+' tarjetas del tema');
+          const texts=()=>[...document.querySelectorAll('.pair-columns button span')].map(b=>b.textContent);
+          const before=texts();
+          const flip=card=>flipGameCard(before.indexOf(card.text));
+          const terms=cards.filter(c=>c.kind==='reto');
+          const match=term=>cards.find(c=>c.kind==='respuesta' && c.pair===term.pair);
+          flip(terms[0]);flip(match(terms[1]));
+          check(document.querySelector('.pair-columns .missed'),key+' error visible');
+          flip(match(terms[0]));
+          resume();
+          check(before.join()===texts().join() && document.querySelectorAll('.pair-columns .matched').length===2,key+' tablero estable');
+          for(const term of terms.slice(1)){flip(match(term));flip(term);}
+        } else {
+          const stages=EsoAdultGames.topicQuest(t,m,MODEL_UNITS).stations;
+          const bad=(stages[0].correct+1)%3;
+          chooseMissionAnswer(bad);
+          resume();
+          check(document.querySelector('.eso-mission-feedback').innerText.includes(stages[0].explanation),key+' explicación');
+          chooseMissionAnswer(bad);
+          for (const s of stages) {chooseMissionAnswer(s.correct);nextMissionStep();}
+        }
+        check(!state.gameDrafts[key] && state.gameResults[t.id]?.[kind]?.last===(kind==='quiz'?75:80),key+' nota');
+        check(reviewQueue().due.length===1 && reviewQueue().due[0].topic.id===t.id,key+' revisión');
+        document.querySelector('.eso-game-result [onclick="reviewGame()"]').click();
+        check(reviewRun.questions.length===1 && reviewRun.current.topic.id===t.id,key+' práctica específica');
+        count++;
+      }
+    }
+    check(initial===JSON.stringify([state.scores,state.done]),'notas y lecciones intactas');
+    return count;
+  });
+  assert.equal(played,195);
+  assert.deepEqual(errors,[]);
+});
