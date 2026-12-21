@@ -8,6 +8,7 @@
     { "nombre": "escritorio-02-temas", "completa": false, "pasos": [{ "js": "showTab('temas', document.querySelector(\"[onclick^=\\\"showTab('temas'\"))", "esperar": 1500 }] },
     { "nombre": "escritorio-03-practica-oral", "pasos": [{ "js": "showTab('recitar', document.querySelector(\"[onclick^=\\\"showTab('recitar'\"))", "esperar": 1200 },
       { "js": "(() => { const s = document.querySelector('#reciteTopicInput'); s.value = [...s.options].find(o => /Alliance of Civilizations/.test(o.text)).value; s.dispatchEvent(new Event('change', { bubbles: true })); })()", "esperar": 800 },
-      { "escribir": ["#reciteNotes", "1. Origin: UN initiative, 2005.\n2. Aim: dialogue between cultures.\n3. Example: youth and media programmes.\n4. Conclusion: diplomacy beyond states."], "esperar": 500 }] }
+      { "escribir": ["#reciteNotes", "1. Origin: UN initiative, 2005.\n2. Aim: dialogue between cultures.\n3. Example: youth and media programmes.\n4. Conclusion: diplomacy beyond states."], "esperar": 500 },
+      { "escribir": ["#reciteTranscript", "The Alliance of Civilizations was launched in 2005\nas a United Nations initiative. Its main aim is to\npromote dialogue between cultures. In conclusion,\ndiplomacy also happens beyond states."], "esperar": 500 }] }
   ]
 }

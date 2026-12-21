@@ -1,6 +1,6 @@
 # Diplomator · campaña 2027-02
 
-**Estado: borrador.** Generado el 21-12-2026. Nada está programado ni publicado: cada pieza y fecha necesita tu sí.
+**Estado: borrador revisado el 21-12-2026.** Nada está programado ni publicado: cada pieza y fecha necesita tu sí.
 
 Objetivo: Que candidatos al oral prueben la práctica de un tema. LinkedIn se publica a mano: no está en Postiz.
 
