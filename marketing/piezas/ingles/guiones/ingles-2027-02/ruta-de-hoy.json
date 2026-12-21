@@ -7,7 +7,7 @@
   "red": "instagram",
   "destino": "https://educame.tech/cambridge-info",
   "aviso": "Cuenta de ensayo",
-  "demuestra": "Ruta B2 → siguiente misión → error y acierto → progreso.",
+  "demuestra": "Ruta B2 → siguiente misión → error con aviso → acierto con explicación y avance de etapa.",
   "texto_publicacion": "¿Qué estudio hoy? En la app de Inglés tu ruta te dice la siguiente misión, te corrige al momento y guarda tu avance. Explora la app. #InglesB2 #B2First",
   "escenas": [
     {
@@ -43,19 +43,19 @@
       "papel": "demo",
       "tipo": "captura",
       "etiqueta": "3 · Corrección",
-      "titulo": "Te dice por qué",
-      "texto": "«Make a decision».",
-      "captura": "marketing/piezas/ingles/capturas/movil-03-mision-acierto.png",
+      "titulo": "Si fallas, te avisa",
+      "texto": "«Todavía no». Prueba otra pieza.",
+      "captura": "marketing/piezas/ingles/capturas/movil-04-mision-error.png",
       "desplazamiento": 1650
     },
     {
       "papel": "prueba",
       "tipo": "captura",
-      "etiqueta": "4 · Progreso",
-      "titulo": "Ves tu avance",
-      "texto": "Por competencias.",
-      "captura": "marketing/piezas/ingles/capturas/movil-07-progreso.png",
-      "desplazamiento": 300
+      "etiqueta": "4 · Acierto",
+      "titulo": "Aciertas y avanzas",
+      "texto": "«Make a decision». Etapa 1 de 3.",
+      "captura": "marketing/piezas/ingles/capturas/movil-03-mision-acierto.png",
+      "desplazamiento": 1900
     },
     {
       "papel": "cta",

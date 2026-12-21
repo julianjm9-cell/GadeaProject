@@ -7,8 +7,8 @@
   "red": "instagram",
   "destino": "https://educame.tech/cambridge-info",
   "aviso": "Cuenta de ensayo",
-  "demuestra": "Las cuatro zonas de la app: ruta, temario, práctica y progreso.",
-  "texto_publicacion": "Mira la app de Inglés por dentro: tu ruta, el temario, la práctica de Speaking, Writing y Listening, y tu progreso. Desliza y explora la app. #InglesB2 #B2First",
+  "demuestra": "Las cuatro zonas de la app: ruta, temario, práctica y rutas por nivel.",
+  "texto_publicacion": "Mira la app de Inglés por dentro: tu ruta de misiones, el temario, la práctica de Speaking, Writing y Listening B2, y una ruta para cada nivel. Desliza y explora la app. #InglesB2 #B2First",
   "escenas": [
     {
       "papel": "gancho",
@@ -45,11 +45,11 @@
     {
       "papel": "demo",
       "tipo": "captura",
-      "etiqueta": "4 · Progreso",
-      "titulo": "Tu avance",
-      "texto": "Por competencias.",
+      "etiqueta": "4 · Niveles",
+      "titulo": "Una ruta por nivel",
+      "texto": "B2 First, C1 y C2.",
       "captura": "marketing/piezas/ingles/capturas/movil-07-progreso.png",
-      "desplazamiento": 300
+      "desplazamiento": 2600
     },
     {
       "papel": "cta",

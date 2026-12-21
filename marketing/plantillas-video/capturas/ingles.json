@@ -3,6 +3,7 @@
   "app": "ingles",
   "ruta": "/cambridge",
   "tamano": [390, 844],
+  "ocultar": ".global-teacher",
   "tomas": [
     { "nombre": "movil-01-ruta", "completa": false, "pasos": [{ "js": "setExamLevel('B2 First')", "esperar": 1200 }, { "js": "showTab('sesion')", "esperar": 800 }] },
     { "nombre": "movil-02-mision", "pasos": [{ "js": "setExamLevel('B2 First')", "esperar": 1200 }, { "js": "showTab('sesion')", "esperar": 800 }, { "clic": "#routeHomePlay", "esperar": 2000 }] },
