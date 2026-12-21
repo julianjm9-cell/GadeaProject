@@ -1,6 +1,6 @@
 # Profesor Particular · campaña 2027-01
 
-**Estado: borrador.** Generado el 21-12-2026. Nada está programado ni publicado: cada pieza y fecha necesita tu sí.
+**Estado: borrador revisado el 21-12-2026.** Nada está programado ni publicado: cada pieza y fecha necesita tu sí.
 
 Objetivo: Que profesores particulares prueben la demo y guarden un material. Fase 1 del plan: empieza cuando el piloto docente dé su señal y Postiz esté actualizado y con redes autorizadas.
 
@@ -71,6 +71,6 @@ Enlace: `https://educame.tech/profesor/demo?utm_source=facebook&utm_medium=video
 
 ## Notas antes de publicar
 
-Los vídeos usan las capturas del ensayo de diciembre de 2026 con datos ficticios. **Antes de publicar, comprueba que el código `R24E9CGHP9` de `movil-04` ha caducado** (sale en `tres-frases`, `una-clase` y `del-tema-al-juego`).
+Los vídeos usan las capturas del ensayo de diciembre de 2026 con datos ficticios. El código de sesión del ensayo está difuminado en `movil-04` y `movil-05` desde el 21-12-2026 (los originales siguen en `.educame-agents/repair-evidence/reencauzar/escenas/`).
 
 Hecho con IA: no. Las piezas son capturas reales de la app con datos ficticios y textos escritos a mano.

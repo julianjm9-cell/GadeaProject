@@ -25,8 +25,13 @@
         "El error se repite"
       ],
       "captura": "marketing/piezas/profesor/capturas/movil-10-profe.png",
-      "desplazamiento": 470,
-      "segundos": 6
+      "segundos": 6,
+      "recorte": [
+        40,
+        500,
+        700,
+        920
+      ]
     },
     {
       "papel": "cta",

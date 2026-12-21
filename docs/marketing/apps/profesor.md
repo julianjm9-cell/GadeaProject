@@ -28,7 +28,7 @@ Compruébalas en la versión publicada antes de cada campaña.
 | Función | Dónde se ve | Captura |
 | --- | --- | --- |
 | Crear material (completar, emparejar, arrastrar) | Juegos → Crear material | `movil-01`, `movil-02` y `movil-03` ✔ |
-| Sesión con código y seguimiento (Premium) | Sesiones de juegos | `movil-04` ✔ (código del ensayo: comprobar que ha caducado) |
+| Sesión con código y seguimiento (Premium) | Sesiones de juegos | `movil-04` ✔ (código del ensayo difuminado) |
 | Alumno sin cuenta: error, reintento, recarga y fin | Vista del alumno | `movil-05` a `movil-09` ✔ |
 | Resultado para el profesor | Seguir material | `movil-10` ✔ |
 | Catálogo de 61 juegos por curso y asignatura | Juegos → Públicos | Falta (escritorio y móvil) |
