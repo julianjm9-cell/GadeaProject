@@ -731,6 +731,17 @@ def marketing_asset(filename: str):
 
 @router.get("/assets/landing/{filename}")
 def eso_landing_asset(filename: str, request: Request):
+    if filename in {
+        "dm-sans-latin-400.woff2", "dm-sans-latin-700.woff2",
+        "dm-sans-latin-800.woff2", "newsreader-latin-500.woff2",
+    }:
+        return marketing_file(f"assets/landing/{filename}", "font/woff2")
+    if filename in {
+        "hazlotu-ingles-01.webp", "hazlotu-ingles-03.webp",
+        "hazlotu-eso-01.webp", "hazlotu-eso-07.webp",
+        "hazlotu-profesor-02.webp", "hazlotu-profesor-07.webp",
+    }:
+        return raster_response(marketing_path(f"assets/landing/{filename}"), request, max_age=300)
     if filename not in {"cambridge-hero-v1.png", "eso-study-desk.png", "profesor-dashboard.png", "profesor-materiales.png", "profesor-clases-apoyo.png", "profesor-hero-app-v3.png", "profesor-hero-app-v4.png", "eso-dashboard.png", "eso-mobile.png", "profesor-mobile.png", "diplomator-dashboard.png", "diplomator-mobile.png", "facturas-dashboard.png", "facturas-mobile.png"}:
         raise HTTPException(status_code=404, detail="Asset no encontrado.")
     return raster_response(marketing_path(f"assets/landing/{filename}"), request, max_age=300)

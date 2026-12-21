@@ -7,6 +7,66 @@ const { tmpdir } = require('node:os');
 const { join, resolve, relative } = require('node:path');
 const { chromium, webkit } = require('./browser-runtime.cjs');
 
+async function checkPortfolio(page) {
+  await page.evaluate(() => document.fonts.ready);
+  assert.ok(await page.evaluate(() => document.fonts.check('500 48px Newsreader') &&
+    document.fonts.check('800 32px "DM Sans"')));
+  const showcase = page.getByRole('group', { name: 'Aplicaciones destacadas' });
+  const current = showcase.locator('figure:visible');
+  for (const [direction, path] of [['anterior', '/profesor'], ['siguiente', '/cambridge-info'],
+      ['siguiente', '/e25'], ['anterior', '/cambridge-info']]) {
+    await showcase.getByRole('button', { name: 'Proyecto ' + direction }).click();
+    assert.equal(await current.locator('.art').getAttribute('href'), path);
+    const images = current.locator('img');
+    assert.equal(await images.count(), 2);
+    await images.evaluateAll(nodes => Promise.all(nodes.map(img => img.decode())));
+  }
+  const menu = page.getByRole('button', { name: 'Menú' });
+  if (await menu.isVisible()) {
+    await menu.click();
+    await page.keyboard.press('Escape');
+    assert.equal(await menu.getAttribute('aria-expanded'), 'false');
+    await menu.click();
+  }
+  await page.getByRole('link', { name: 'Servicios', exact: true }).click();
+  await page.waitForURL('**/v2#servicios');
+  await page.getByRole('button', { name: 'Empresas' }).click();
+  const training = page.getByRole('button', { name: /detalles de Formación para equipos/ });
+  await training.click();
+  const dialog = page.getByRole('dialog');
+  assert.match(decodeURIComponent(await dialog.getByRole('link', { name: 'Escríbeme' }).getAttribute('href')),
+    /Empresas · Formación para equipos/);
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'hidden' });
+  await page.getByRole('button', { name: 'Particulares' }).click();
+  await page.getByRole('button', { name: /detalles de Webs y apps/ }).click();
+  await dialog.getByRole('link', { name: 'Llamada gratuita' }).click();
+  await page.waitForURL('**/v2#citas');
+  await dialog.waitFor({ state: 'hidden' });
+
+  const visible = page.locator('#projects article:visible');
+  await page.getByRole('button', { name: 'Webs', exact: true }).click();
+  assert.equal(await visible.count(), 3);
+  assert.equal(await visible.getByRole('link').count(), 2);
+  await page.getByRole('button', { name: 'Creativo' }).click();
+  assert.equal(await visible.count(), 2);
+  const paused = visible.filter({ hasText: 'Juegos del Hambre' });
+  assert.match(await paused.innerText(), /en pausa/i);
+  assert.equal(await paused.getByRole('link').count(), 0);
+  await page.getByRole('button', { name: 'Herramientas' }).click();
+  assert.equal(await visible.count(), 7);
+  await page.emulateMedia({ media: 'print' });
+  assert.equal(await visible.count(), 12);
+  await page.emulateMedia({ media: 'screen' });
+  await page.getByRole('button', { name: 'Todos' }).click();
+  await page.getByRole('button', { name: 'Ver los 12 proyectos' }).click();
+  assert.equal(await visible.count(), 12);
+  await page.getByRole('button', { name: 'Mostrar menos' }).click();
+  assert.equal(await visible.count(), 3);
+  await page.getByText('¿Cuánto cuesta y cuánto tarda?').click();
+  await page.getByText(/Después te propongo/).waitFor();
+}
+
 for (const [name, engine, viewport] of [
   ['Chromium', chromium, { width: 1440, height: 900 }],
   ['WebKit', webkit, { width: 375, height: 844 }],
@@ -66,6 +126,7 @@ for (const [name, engine, viewport] of [
   await page.getByRole('link', { name: /cambiar a la versión 2/i }).first().click();
   await page.locator('#appointment').waitFor();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  await checkPortfolio(page);
   for (const origin of ['null', 'https://otro.example']) {
     assert.equal((await page.request.post(base + '/hazlo-tu/unlock', {
       headers: { Origin: origin }, form: { password: 'hazlotu-demo-2026', version: '2' },

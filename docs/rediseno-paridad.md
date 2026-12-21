@@ -2,6 +2,20 @@
 
 Objetivo: el rediseño no puede perder ninguna función actual. Cada pantalla se revisa en el navegador contra esta lista.
 
+## HazloTú · Portafolio V2 · 21 de diciembre de 2026
+
+Se probó `/hazlo-tu/v2` en Chromium a 1440 px y WebKit a 375 px, con movimiento reducido y datos ficticios. Las capturas de escritorio y móvil acompañan a la entrega local.
+
+- [x] Acceso con una sola contraseña, recarga, cambio de versión con el logo y revocación tras cambiar la clave. Se usó el servidor local con SQLite temporal.
+- [x] Portada con capturas de Inglés, ESO Adultos y Profesor Particular. Se comprobó la navegación en ambos sentidos, la carga de las seis imágenes y el destino de cada enlace.
+- [x] Menú móvil, foco de teclado, cambio entre particulares y empresas, ejemplos de servicios, cierre con Escape y salto a la cita. Se comprobó el asunto del enlace de correo sin enviar mensajes.
+- [x] Filtros de proyectos, despliegue de los doce trabajos, preguntas frecuentes e impresión del perfil completo con un filtro activo. Juegos del Hambre conserva su ficha sin enlazar a la página pausada.
+- [x] Fecha, hora, modalidad y contacto. Se simuló un fallo de red y se comprobó que el reintento conserva la solicitud y anuncia que queda pendiente de confirmación.
+
+Pruebas reproducibles en `tests/hazlotu-access-browser.test.cjs`, `tests/hazlotu-browser.test.cjs`, `tests/hazlotu-form.test.cjs` y los cinco casos de HazloTú en `backend/tests/test_access_control.py`. Se mantiene el acceso privado. Esta revisión no incluye despliegue.
+
+## LA TERRAZA
+
 **Revisión del 4 de diciembre de 2026 (Claude, F1-07 del [checkpoint](FASE2-CHECKPOINT.md)).** Panel local en `39309d7`, navegador del escritorio (Chromium) con datos reales de la cola local, sin enviar encargos ni publicar. Método: se abrió cada ruta y se registraron los controles visibles. Las funciones que solo aparecen en un estado concreto (una pregunta del agente, un ajuste en curso, un borrador sin guardar) se marcan **(código)**: se comprobó que la interfaz las implementa, pero no se provocó ese estado. Las pruebas automatizadas de `tests/educame-dashboard-browser.test.cjs`, `educame-queue-browser` y `educame-management-browser` cubren esos recorridos en Chromium y WebKit, y pasaron en el [CI del 4 de diciembre](relevos/ci-linux-cierre.md).
 
 Leyenda: `[x]` comprobado en pantalla · `[x] (código)` presente en la interfaz y cubierto por pruebas, sin provocar el estado · `[ ]` pendiente.

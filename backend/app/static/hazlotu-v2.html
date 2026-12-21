@@ -4,83 +4,256 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>HazloTú · Asesoría y creación digital</title>
+  <title>Julián · Webs, apps y automatización a medida | HazloTú</title>
+  <meta name="description" content="Desarrollo webs y aplicaciones, automatizo tareas y doy formación a particulares y empresas. Descubre mis proyectos y solicita una primera llamada gratuita.">
   <link rel="icon" href="/assets/brand/hazlotu-logo.png">
+  <link rel="preload" href="/assets/landing/newsreader-latin-500.woff2" as="font" type="font/woff2" crossorigin>
   <style>
-    :root{color-scheme:light;--navy:#071957;--blue:#0759cc;--muted:#4a5a82;--paper:#f4f8ff;--line:#d3e0f5;--focus:#a34a10}
-    *{box-sizing:border-box}
-    body{margin:0;background:var(--paper);color:var(--navy);font:1rem/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-    a{color:var(--blue);text-underline-offset:.2em}
-    :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
-    h1,h2,h3,p,ul,ol{margin:0;padding:0}
-    h1,h2,h3{line-height:1.1;text-wrap:balance}
-    h1{font-size:clamp(2.4rem,6.5vw,4.4rem);letter-spacing:-.05em}
-    h2{font-size:clamp(1.8rem,4vw,2.6rem);letter-spacing:-.04em}
-    h3{font-size:1.15rem;letter-spacing:-.01em}
-    ul,ol{list-style:none}
-    section,#servicios{scroll-margin-top:1rem}
-    .wrap{width:min(70rem,calc(100% - 2rem));margin-inline:auto}
-    .skip{position:absolute;left:-999rem}
-    .skip:focus{left:1rem;top:.5rem;z-index:2;background:#fff;padding:.75rem;border-radius:.5rem}
+    @font-face {
+      font-family:"DM Sans"; font-weight:400; font-display:swap;
+      src:url("/assets/landing/dm-sans-latin-400.woff2") format("woff2");
+    }
+    @font-face {
+      font-family:"DM Sans"; font-weight:600 700; font-display:swap;
+      src:url("/assets/landing/dm-sans-latin-700.woff2") format("woff2");
+    }
+    @font-face {
+      font-family:"DM Sans"; font-weight:750 900; font-display:swap;
+      src:url("/assets/landing/dm-sans-latin-800.woff2") format("woff2");
+    }
+    @font-face {
+      font-family:Newsreader; font-weight:500; font-display:swap;
+      src:url("/assets/landing/newsreader-latin-500.woff2") format("woff2");
+    }
+    :root {
+      --ink:#192122; --blue:#174ed0; --muted:#4b5458; --line:#d5d9d6; --paper:#fafaf7;
+      --header:80px; color-scheme:light; scroll-padding-top:var(--header);
+    }
+    * {box-sizing:border-box}
+    body {margin:0; color:var(--ink); font:1rem/1.55 "DM Sans",system-ui,sans-serif; background:var(--paper)}
+    [hidden] {display:none!important}
+    a {color:inherit; text-decoration:none}
+    button,input,select {font:inherit; color:inherit}
+    button {padding:0; background:none; border:none; cursor:pointer}
+    :focus-visible {outline:3px solid #ba4e0b; outline-offset:4px}
+    ::selection {background:#d4e4ff; color:var(--ink)}
+    h1,h2,h3,p,ul,figure {margin:0; padding:0}
+    h1,h2 {font:500 clamp(2.4rem,3.8vw,3.6rem)/1.05 Newsreader,Georgia,serif; letter-spacing:-.04em}
+    h3 {font-size:clamp(1.3rem,1.7vw,1.55rem); line-height:1.24; letter-spacing:-.03em}
+    .wrap {width:min(86%,1200px); margin-inline:auto}
+    .button,.text-link {display:inline-flex; align-items:center; justify-content:center; min-height:44px; font-weight:700}
+    .button {background:var(--blue); color:white; border-radius:7px; padding:.88rem 1.4rem}
+    .button:hover {background:#123996}
+    .secondary {color:var(--ink); background:transparent; border:1px solid #b2b9bc}
+    .secondary:hover {background:#eceeea}
+    .text-link,.project a {color:var(--blue)}
+    .text-link:hover,.project a:hover {color:#0a3285}
+    .actions {display:flex; align-items:center; gap:1.5rem; flex-wrap:wrap}
+    .skip {position:fixed; left:-999rem}
+    .skip:focus {left:1rem; top:1rem; z-index:10; background:white; padding:.75rem}
+    header {position:sticky; top:0; z-index:5; background:var(--paper); border-bottom:1px solid var(--line)}
+    header .wrap,nav,.brand {display:flex; align-items:center}
+    header .wrap {gap:clamp(1.6rem,3.1vw,3.25rem); height:calc(var(--header) - 1px)}
+    .brand {margin-right:auto; gap:9px; font-size:1.52rem; font-weight:800; letter-spacing:-.04em}
+    .symbol {width:35px; height:36px; position:relative; overflow:hidden}
+    .symbol img {position:absolute; width:84px; left:-25px; top:-17px}
+    nav {gap:inherit}
+    nav a,header .contact {display:grid; align-items:center; min-height:44px}
+    nav a[aria-current],nav a:hover,header .contact:hover,footer a:hover {color:var(--blue)}
+    header .contact {font-weight:700}
+    #menu {display:none}
 
-    header{background:#fff;border-bottom:1px solid var(--line)}
-    header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem 1rem;padding-block:.6rem}
-    .brand{display:flex;align-items:center;gap:.55rem;color:var(--navy);font-size:1.45rem;font-weight:900;letter-spacing:-.045em;text-decoration:none}
-    .symbol{position:relative;overflow:hidden;flex:0 0 48px;width:48px;height:48px}
-    .symbol img{position:absolute;width:115px;max-width:none;left:-34px;top:-23px}
-    nav{display:flex;flex-wrap:wrap;column-gap:1.25rem}
-    nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--navy);font-weight:650;text-decoration:none}
-    nav a:hover{color:var(--blue);text-decoration:underline}
+    .hero {display:grid; grid-template-columns:46% 50%; align-items:center; justify-content:space-between; padding-block:clamp(3.2rem,5vw,5rem)}
+    h1 {font-size:clamp(3.3rem,5.75vw,5.1rem); line-height:1.015}
+    .intro {color:var(--muted); font-size:clamp(1.1rem,1.32vw,1.24rem); max-width:42ch; margin:1.2rem 0 2rem; text-wrap:pretty}
+    .hero .text-link {color:var(--ink)}
+    .hero .text-link:hover {color:var(--blue)}
+    .showcase {position:relative; min-width:0}
+    .art {display:block; position:relative; aspect-ratio:1.37; overflow:hidden; background:#b8c5b5; border-radius:7px; container-type:inline-size}
+    .study {background:#c3d6e5}
+    .classes {background:#d9cfba}
+    .phone {
+      position:absolute; width:36%; aspect-ratio: .48; padding:1.2%; background:#151719;
+      box-shadow:inset 0 0 0 2px #4a4b4b,1px 2px 3px #0005,6px 18px 30px #12190d40;
+      transform:rotate(-9deg); border-radius:5cqw;
+    }
+    .phone:first-child {left:14%; top:13%}
+    .phone:last-child {left:53%; bottom:13%}
+    .phone img {display:block; width:100%; height:100%; object-fit:cover; object-position:top; border-radius:4cqw}
+    figcaption {min-height:44px; display:flex; align-items:center; margin-top:.65rem; padding-right:105px; gap:.75rem; flex-wrap:wrap; line-height:1.4}
+    figcaption a {font-weight:700}
+    figcaption a:hover {color:var(--blue)}
+    figcaption span {color:var(--muted); font-size:.94rem}
+    .browse {position:absolute; right:0; bottom:0; display:flex; gap:5px}
+    .browse button,.round {width:44px; height:44px; display:grid; place-items:center; border-radius:50%; border:1px solid #c6ccca}
+    .browse button:hover,.round:hover {background:#e8ebe6}
+    .browse svg,.round svg {width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round}
 
-    .hero,.offer{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:clamp(1.5rem,5vw,4rem)}
-    .hero{align-items:center;padding-block:clamp(2.5rem,7vw,5.5rem)}
-    .hero>div>p{margin-block:1rem 1.75rem;max-width:32ch;color:var(--muted);font-size:1.2rem}
-    .button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.7rem 1.35rem;
-      background:var(--blue);color:#fff;border:0;border-radius:999px;font:inherit;font-weight:750;text-decoration:none;cursor:pointer}
-    .button:hover{background:#05479f}
-    button:disabled{opacity:.65;cursor:wait}
-
-    .steps{counter-reset:step;background:#fff;border:1px solid var(--line);border-radius:1.5rem;padding:.5rem 1.5rem;box-shadow:0 20px 50px #1441831a}
-    .steps li{counter-increment:step;display:grid;grid-template-columns:2.75rem 1fr;gap:1rem;align-items:center;padding-block:1.1rem}
-    .steps li+li{border-top:1px solid var(--line)}
-    .steps li::before{content:counter(step);display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:50%;background:#e5efff;color:var(--blue);font-weight:850}
-    .steps h2{font-size:1.2rem;letter-spacing:-.01em}
-    .steps p{color:var(--muted)}
-
-    .block{padding-block:clamp(2.5rem,6vw,4.5rem);border-top:1px solid var(--line)}
-    .block>h2{margin-bottom:1.5rem}
-    .offer{gap:1rem}
-    .offer article{padding:clamp(1.25rem,3vw,2rem);border-radius:1.25rem;background:#e5efff}
-    .offer article+article{background:#fff0dc}
-    .offer p{margin-top:.5rem}
-
-    .portfolio{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem;align-items:start}
-    .group{background:#fff;border:1px solid var(--line);border-top:.4rem solid var(--blue);border-radius:1rem;padding:1.25rem}
-    .group:nth-child(2){border-top-color:#0b7a6b}
-    .group:nth-child(3){border-top-color:#a34a10}
-    .group li{padding-block:.8rem;border-top:1px solid var(--line)}
-    .group h3{margin-bottom:.75rem}
-    .group li>:first-child{display:block;font-weight:750}
-    .group li a{padding-block:.6rem}
-    .group small{display:block;color:var(--muted);font-size:.9rem}
-
-    .booking{background:var(--navy);color:#fff;padding-block:clamp(2.5rem,6vw,4.5rem)}
-    .booking .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:clamp(1.5rem,5vw,4rem);align-items:start}
-    .booking .wrap>div{min-width:0}
-    .booking .lead{margin-top:.75rem;max-width:30ch;color:#d5e2ff;font-size:1.15rem}
-    form{display:grid;gap:1rem;padding:clamp(1rem,3vw,1.75rem);background:#fff;color:var(--navy);border-radius:1.25rem}
-    form[hidden]{display:none}
-    .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:1rem}
-    .fields>div{min-width:0}
-    label{display:block;margin-bottom:.3rem;font-weight:700}
-    input,select{width:100%;min-width:0;min-height:48px;padding:.55rem .7rem;background:#fff;color:var(--navy);border:1px solid #6d7da3;border-radius:.6rem;font:inherit}
-    .note{color:var(--muted);font-size:.9rem}
-    #appointment-status{min-height:1.5em;margin-top:1rem;font-size:1.15rem;font-weight:700}
-    .booking :focus-visible{outline-color:#ffc58f}
-    .booking form :focus-visible{outline-color:var(--focus)}
-
-    footer{padding-block:1.5rem}
-    @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+    .block {padding-block:clamp(3rem,5vw,5rem); border-top:1px solid var(--line)}
+    .heading {display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:2rem; flex-wrap:wrap}
+    .switch,.filters {display:flex; align-items:center; flex-wrap:wrap}
+    .switch button,.filters button {min-height:44px; padding:.55rem 1.15rem; color:var(--muted)}
+    .switch button:hover,.filters button:hover {color:var(--blue)}
+    .switch button {border:1px solid #b8bebc}
+    .switch button:first-child {border-radius:6px 0 0 6px}
+    .switch button:last-child {border-radius:0 6px 6px 0}
+    .switch button[aria-pressed=true] {background:var(--ink); color:white; border-color:var(--ink)}
+    .service,.project-body {display:grid; grid-template-columns:1.05fr 1.6fr .58fr; align-items:center; gap:2rem; padding:1.65rem 0; border-top:1px solid var(--line)}
+    .service p,.project p,.about p,dialog p {color:var(--muted)}
+    .service {position:relative}
+    .service .text-link,.project .status {justify-self:end}
+    .service button::after {content:""; position:absolute; inset:0}
+    .service:hover .text-link {color:#0a3285}
+    .service:last-child {padding-bottom:0}
+    dialog {color:var(--ink); border:0; padding:clamp(1.5rem,4vw,2.5rem); border-radius:12px; width:min(92%,35rem)}
+    dialog::backdrop {background:#131b21a1}
+    body:has(dialog[open]) {overflow:hidden}
+    dialog .round {position:absolute; right:1rem; top:1rem}
+    dialog h2 {font-size:2.25rem; margin:1rem 2rem 1rem 0}
+    dialog ul {padding-left:1.25rem; margin:1.25rem 0 2rem}
+    dialog li+li {margin-top:.65rem}
+    .filters {gap:1.6rem}
+    .filters button {padding-inline:0}
+    .filters button[aria-pressed=true] {font-weight:700; color:var(--blue)}
+    #projects {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 2rem}
+    .project:has(.screen) {margin-bottom:2rem}
+    .screen {aspect-ratio:1.66; overflow:hidden; display:grid; align-items:center; border:1px solid var(--line); background:white; border-radius:6px}
+    .screen img {display:block; width:100%}
+    .screen+.project-body {display:block; border:0; padding:1.25rem 0 0}
+    .screen+.project-body h3 {margin-bottom:.55rem}
+    .project:not(:has(.screen)) {grid-column:1/-1}
+    .status {color:var(--muted); font-size:.93rem}
+    #more {display:flex; margin:.75rem auto 0}
+    .project {scroll-margin-top:1rem}
+    .about,.booking .wrap {display:grid; grid-template-columns: .92fr 1.08fr; gap:9%; align-items:start}
+    .about h2,.booking h2 {margin-bottom:1.25rem}
+    .about p,.booking .lead {font-size:1.13rem; margin-bottom:1rem}
+    details {border-block-start:1px solid var(--line); padding-block:1.1rem}
+    details:last-child {border-block-end:1px solid var(--line)}
+    summary {list-style:none; display:flex; align-items:center; justify-content:space-between; font-size:1.15rem; font-weight:700; gap:1rem; cursor:pointer; min-height:44px}
+    summary::-webkit-details-marker {display:none}
+    summary:hover {color:var(--blue)}
+    summary::after {content:""; width:8px; height:8px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg); margin-right:.5rem; flex:none}
+    details[open] summary::after {transform:rotate(225deg)}
+    details p {font-size:1rem; margin:.5rem 1rem 0 0}
+    .booking {background:var(--ink); color:white}
+    .booking .lead {color:#dae3e1; max-width:35ch}
+    .booking .text-link {color:white}
+    form {background:white; color:var(--ink); padding:clamp(1.25rem,3vw,2rem); border-radius:10px; display:grid; gap:1.15rem}
+    .fields {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem}
+    label {display:block; font-size:.94rem; font-weight:700; margin-bottom:.35rem}
+    input,select {min-width:0; width:100%; min-height:48px; background:white; padding:.6rem; border:1px solid #9faac0; border-radius:5px}
+    .note {color:var(--muted); font-size:.9rem}
+    .note a {color:var(--blue); font-weight:700}
+    button:disabled {opacity:.65; cursor:wait}
+    #appointment-status:not(:empty) {margin-top:1rem; font-weight:700; color:#ffdf91}
+    form[hidden]+#appointment-status:not(:empty) {color:white; background:#253457; padding:2rem; border-radius:1rem; margin:0; font-size:1.25rem}
+    footer {display:flex; align-items:center; gap:1.5rem; padding-block:1.5rem; font-size:.92rem; color:var(--muted)}
+    footer strong {margin-right:auto; color:var(--ink)}
+    @media(prefers-reduced-motion:no-preference) {
+      html {scroll-behavior:smooth}
+      a,button {transition:background-color .15s,color .15s}
+    }
+    @media(max-width:1100px) {
+      .wrap {width:90%}
+      .hero {grid-template-columns:48% 49%}
+      .hero .actions {gap:1.15rem; font-size:.96rem}
+      .intro {max-width:36ch; font-size:1.04rem; margin:.9rem 0 1.5rem}
+      .button {padding-inline:1.15rem}
+      .about,.booking .wrap {gap:5%}
+      .service,.project-body {gap:1.35rem}
+      figcaption {display:grid; gap:0; font-size:.96rem}
+      figcaption span {font-size:.875rem}
+    }
+    @media(max-width:900px) {
+      :root {--header:70px}
+      .hero .actions {gap:.95rem; font-size:.905rem}
+      .art {aspect-ratio:1.12}
+      .phone {width:40%}
+      .phone:first-child {left:10%}
+      .phone:last-child {left:54%}
+      .booking .wrap {grid-template-columns:1fr; gap:1.75rem}
+      .booking .lead {max-width:48ch}
+      #projects {column-gap:1.25rem}
+      .service,.project-body {grid-template-columns:1.12fr 1.5fr .62fr}
+    }
+    @media(max-width:760px) {
+      .wrap {width:89%}
+      .brand {font-size:1.3rem; gap:5px}
+      .symbol {transform:scale(.82); margin-left:-3px}
+      header .wrap {gap:1rem}
+      header .contact {order:1}
+      #menu {order:2; display:block; font-size:1rem; min-height:44px; color:var(--blue); min-width:48px}
+      nav {position:absolute; inset:100% 0 auto; display:grid; background:var(--paper); gap:.45rem; padding:1rem 5% 1.5rem; border-bottom:1px solid var(--line)}
+      #menu[aria-expanded=false]+nav {display:none}
+      .hero {grid-template-columns:1fr; padding-block:2.6rem; gap:2.25rem}
+      h1 {font-size:clamp(2.75rem,11.4vw,4.4rem)}
+      .intro {max-width:43ch; font-size:1.03rem}
+      .hero .actions {font-size:.96rem; gap:1.3rem}
+      .art {aspect-ratio:1.37}
+      .phone {width:36%}
+      .phone:first-child {left:14%}
+      .phone:last-child {left:53%}
+      .about {grid-template-columns:1fr; gap:2rem}
+      .heading {margin-bottom:1.45rem}
+      .filters {width:100%; gap:1.25rem}
+      .switch button {padding-inline:.9rem}
+      .service,.project-body {grid-template-columns:1fr auto; gap:.65rem; padding:1.5rem 0}
+      .service p,.project p {grid-column:1/-1; grid-row:2}
+      .service h3 {max-width:100%}
+      .service button {min-height:auto; font-size:.92rem}
+      #projects {grid-template-columns:1fr}
+      .project:has(.screen) {margin-bottom:2.25rem}
+      .block {padding-block:2.5rem}
+      form {padding:1.25rem}
+      footer {flex-wrap:wrap; gap:.6rem}
+    }
+    @media(max-width:520px) {
+      .fields {grid-template-columns:1fr}
+      .service {display:block}
+      .service p {margin:.55rem 0 .25rem}
+      .service button {min-height:44px}
+      h2 {font-size:2.3rem}
+      .filters {gap:0; justify-content:space-between; font-size:.88rem}
+      .project-body {display:block}
+      .project-body p {margin:.6rem 0}
+      footer strong {width:100%}
+      footer a:last-child {margin-left:auto}
+    }
+    @media(max-width:365px) {
+      header .wrap,.hero .actions {gap:.75rem}
+      .hero .button {padding-inline:.85rem}
+      .hero .actions,.filters {font-size:.84rem}
+      .filters {column-gap:.6rem}
+      dialog h2 {font-size:1.7rem}
+    }
+    @page {size:A4; margin:15mm}
+    @media print {
+      header,.skip,.hero,.filters,.switch,.about button,.about>div+div,.service button,
+      .screen,.booking h2,.booking .lead,.booking form,footer,dialog,#more,#appointment-status {display:none!important}
+      body {background:white}
+      body,.about p {font-size:10pt; line-height:1.35}
+      main {display:flex; flex-direction:column}
+      .about {order:-1}
+      .block,#servicios {padding:8pt 0}
+      .wrap,.about,.booking .wrap {width:100%; display:block}
+      #projects,#services {display:grid; grid-template-columns:1fr 1fr; gap:10pt 20pt}
+      #services {grid-template-columns:repeat(3,1fr)}
+      .project[hidden],.service {display:block!important}
+      .block,.service {border:none}
+      .project,.service,.project-body {display:block; break-inside:avoid; min-height:auto; background:white; border:0; border-radius:0}
+      .project:not(:has(.screen)) {grid-column:auto}
+      .project:has(.screen) {margin:0}
+      .service,.project-body,.screen+.project-body {padding:0}
+      .project p {margin:0}
+      .project a {color:var(--ink)}
+      .project .status {font-size:8pt}
+      .service h3,.service p,.about p {width:auto; min-height:auto; max-width:none; margin:0 0 3pt}
+      .booking,#portafolio,.booking .text-link {color:black; background:white}
+      .heading,.about h2 {margin-bottom:8pt}
+      h2 {font-size:16pt; color:var(--blue); text-wrap:wrap}
+      h3,.service h3,.project h3,.screen+.project-body h3 {font-size:12pt; margin:0 0 2pt}
+    }
   </style>
 </head>
 <body>
@@ -90,74 +263,221 @@
       <a class="brand" href="/hazlo-tu" aria-label="HazloTú, cambiar a la versión original" title="Cambiar a la versión original">
         <span class="symbol"><img src="/assets/brand/hazlotu-logo.png" alt=""></span>HazloTú
       </a>
-      <nav aria-label="Navegación principal">
+      <button id="menu" aria-expanded="false" aria-controls="nav">Menú</button>
+      <nav id="nav" aria-label="Navegación principal">
+        <a href="#contenido" aria-current="location">Inicio</a>
         <a href="#servicios">Servicios</a>
-        <a href="#portafolio">Portafolio</a>
-        <a href="#citas">Llamada gratuita</a>
+        <a href="#portafolio">Proyectos</a>
+        <a href="#sobre-mi">Sobre mí</a>
       </nav>
+      <a class="contact" href="#citas">Contacto</a>
     </div>
   </header>
 
   <main id="contenido">
     <div class="wrap hero">
       <div>
-        <h1>De tu idea a algo que funciona.</h1>
-        <p>Asesoría, información y fabricación. Elige hasta dónde te acompaño.</p>
-        <a class="button" href="#citas">Solicitar llamada gratuita</a>
+        <h1>Soy Julián.<br> Diseño webs y aplicaciones.</h1>
+        <p class="intro">Trabajo con particulares y empresas. Puedo desarrollar tu proyecto o enseñarte a construirlo conmigo.</p>
+        <div class="actions">
+          <a class="button" href="#citas">Llamada gratuita</a>
+          <a class="text-link" href="#portafolio">Ver proyectos</a>
+        </div>
       </div>
-      <ol class="steps" id="servicios">
-        <li><div><h2>Asesoría</h2><p>Aclaramos tu idea y por dónde empezar.</p></div></li>
-        <li><div><h2>Información</h2><p>Entiendes tus opciones antes de decidir.</p></div></li>
-        <li><div><h2>Fabricación</h2><p>Construimos y probamos tu web o herramienta.</p></div></li>
-      </ol>
+      <div class="showcase" role="group" aria-label="Aplicaciones destacadas">
+        <div aria-live="polite" aria-atomic="true">
+          <figure>
+            <a class="art" href="/cambridge-info" aria-label="Abrir Inglés">
+              <span class="phone"><img src="/assets/landing/hazlotu-ingles-01.webp" alt="" fetchpriority="high"></span>
+              <span class="phone"><img src="/assets/landing/hazlotu-ingles-03.webp" alt="" fetchpriority="high"></span>
+            </a>
+            <figcaption><a href="/cambridge-info">Inglés</a><span>Ruta de estudio y práctica</span></figcaption>
+          </figure>
+          <figure hidden>
+            <a class="art study" href="/e25" aria-label="Abrir ESO Adultos">
+              <span class="phone"><img src="/assets/landing/hazlotu-eso-01.webp" alt="" loading="lazy"></span>
+              <span class="phone"><img src="/assets/landing/hazlotu-eso-07.webp" alt="" loading="lazy"></span>
+            </a>
+            <figcaption><a href="/e25">ESO Adultos</a><span>Sesiones de estudio y exámenes</span></figcaption>
+          </figure>
+          <figure hidden>
+            <a class="art classes" href="/profesor" aria-label="Abrir Profesor Particular">
+              <span class="phone"><img src="/assets/landing/hazlotu-profesor-02.webp" alt="" loading="lazy"></span>
+              <span class="phone"><img src="/assets/landing/hazlotu-profesor-07.webp" alt="" loading="lazy"></span>
+            </a>
+            <figcaption><a href="/profesor">Profesor Particular</a><span>Juegos y ejercicios de clase</span></figcaption>
+          </figure>
+        </div>
+        <div class="browse" hidden>
+          <button aria-label="Proyecto anterior" data-step="-1">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7"/></svg>
+          </button>
+          <button aria-label="Proyecto siguiente" data-step="1">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
     </div>
 
-    <section class="wrap block">
-      <h2>Formación y mejora</h2>
-      <div class="offer">
-        <article><h3>Formación para empresas</h3><p>Tu equipo aprende con ejercicios de su trabajo diario.</p></article>
-        <article><h3>Análisis y mejora de creaciones</h3><p>Reviso lo que ya tienes y propongo mejoras concretas.</p></article>
+    <section class="wrap block" id="servicios">
+      <div class="heading">
+        <h2>Servicios</h2>
+        <div class="switch" role="group" aria-label="Servicios para">
+          <button aria-pressed="true" data-client="personal">Particulares</button>
+          <button aria-pressed="false" data-client="business">Empresas</button>
+        </div>
+      </div>
+      <div class="grid" id="services" aria-live="polite"></div>
+      <noscript>Desarrollo webs y apps, automatizo tareas y doy formación a particulares y equipos. <a class="text-link" href="mailto:julianjm9@gmail.com">Escríbeme</a></noscript>
+      <template id="service">
+        <article class="service">
+          <h3></h3>
+          <p></p>
+          <button class="text-link" aria-haspopup="dialog">Ver detalles</button>
+        </article>
+      </template>
+      <dialog aria-labelledby="service-title">
+        <button class="round" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+        <h2 id="service-title"></h2>
+        <p></p>
+        <ul></ul>
+        <div class="actions">
+          <a class="button" href="#citas">Llamada gratuita</a>
+          <a class="text-link" id="write">Escríbeme</a>
+        </div>
+      </dialog>
+    </section>
+
+    <section class="block" id="portafolio">
+      <div class="wrap">
+        <div class="heading">
+          <h2>Proyectos</h2>
+          <div class="filters" role="group" aria-label="Filtrar proyectos">
+            <button aria-pressed="true">Todos</button>
+            <button aria-pressed="false">Herramientas</button>
+            <button aria-pressed="false">Webs</button>
+            <button aria-pressed="false">Creativo</button>
+          </div>
+        </div>
+        <div class="grid" id="projects">
+          <article class="project" data-group="Herramientas">
+            <div class="screen"><img src="/assets/landing/profesor-dashboard.png" alt="" loading="lazy"></div>
+            <div class="project-body">
+              <h3><a href="/profesor">Profesor Particular</a></h3>
+              <p>Un profesor organiza sus clases y prepara juegos. Sus alumnos practican con un código, sin crear una cuenta.</p>
+            </div>
+          </article>
+          <article class="project" data-group="Herramientas">
+            <div class="screen"><img src="/assets/landing/eso-dashboard.png" alt="" loading="lazy"></div>
+            <div class="project-body">
+              <h3><a href="/e25">ESO Adultos</a></h3>
+              <p>Quien retoma los estudios puede practicar por materias, corregir ejercicios y ver su progreso.</p>
+            </div>
+          </article>
+          <article class="project" data-group="Herramientas">
+            <div class="screen"><img src="/assets/landing/diplomator-dashboard.png" alt="" loading="lazy"></div>
+            <div class="project-body">
+              <h3><a href="/diplomator">Diplomator</a></h3>
+              <p>Convierte el temario de una oposición en guiones para ensayar una exposición oral.</p>
+            </div>
+          </article>
+          <article class="project" data-group="Webs">
+            <div class="project-body">
+              <h3><a href="/">Educame Tech</a></h3>
+              <p>Un catálogo para comparar aplicaciones educativas y entrar en la que encaja con cada objetivo.</p>
+            </div>
+          </article>
+          <article class="project" data-group="Webs">
+            <div class="project-body">
+              <h3><a href="/hazlo-tu">HazloTú</a></h3>
+              <p>La primera versión de esta web permite describir una idea y elegir cuánto participar en el desarrollo.</p>
+            </div>
+          </article>
+          <article class="project" data-group="Webs">
+            <div class="project-body">
+              <h3>Web Óptica</h3>
+              <p>Escaparate para consultar servicios y pedir cita en una óptica.</p>
+              <span class="status">En desarrollo</span>
+            </div>
+          </article>
+          <article class="project" data-group="Herramientas">
+            <div class="project-body">
+              <h3><a href="/cambridge-info">Inglés</a></h3>
+              <p>Práctica por nivel con juegos, expresión oral, escritura y seguimiento del aprendizaje.</p>
+            </div>
+          </article>
+          <article class="project" data-group="Creativo">
+            <div class="project-body">
+              <h3><a href="/profesor/juegos-interactivos">Juegos educativos</a></h3>
+              <p>Actividades interactivas para practicar en clase o en casa, desde vocabulario hasta cálculo.</p>
+            </div>
+          </article>
+          <article class="project" data-group="Creativo">
+            <div class="project-body">
+              <h3>Juegos del Hambre</h3>
+              <p>Una aventura en grupo con pruebas, pistas y decisiones que hacen avanzar la historia.</p>
+              <span class="status">Proyecto privado en pausa</span>
+            </div>
+          </article>
+          <article class="project" data-group="Herramientas">
+            <div class="project-body">
+              <h3>Facturas OCR</h3>
+              <p>Extrae los datos de las facturas para revisarlos antes de exportarlos.</p>
+              <span class="status">En pausa</span>
+            </div>
+          </article>
+          <article class="project" data-group="Herramientas">
+            <div class="project-body">
+              <h3>Universidad +25</h3>
+              <p>Organiza la preparación de las pruebas de acceso a la universidad para mayores de 25 años.</p>
+              <span class="status">En pausa</span>
+            </div>
+          </article>
+          <article class="project" data-group="Herramientas">
+            <div class="project-body">
+              <h3>LA TERRAZA</h3>
+              <p>Un panel para coordinar aplicaciones, encargos y revisiones en un mismo lugar.</p>
+              <span class="status">Uso interno</span>
+            </div>
+          </article>
+        </div>
+        <button id="more" class="button secondary" aria-expanded="false" aria-controls="projects" hidden>Ver los 12 proyectos</button>
       </div>
     </section>
 
-    <section class="wrap block" id="portafolio">
-      <h2>Portafolio</h2>
-      <div class="portfolio">
-        <div class="group">
-          <h3>Herramientas</h3>
-          <ul>
-            <li><a href="/profesor">Profesor Particular</a><small>Gestión de clases y práctica por código.</small></li>
-            <li><a href="/e25">ESO Adultos</a><small>Estudio y autocorrección.</small></li>
-            <li><a href="/cambridge-info">Inglés</a><small>Práctica por nivel.</small></li>
-            <li><a href="/diplomator">Diplomator</a><small>Preparación de pruebas orales.</small></li>
-            <li><span>Universidad +25</span><small>Preparación del acceso. En pausa.</small></li>
-            <li><span>Facturas OCR</span><small>Lectura y revisión de facturas. En pausa.</small></li>
-            <li><span>LA TERRAZA</span><small>Cuadro de mando de apps y encargos.</small></li>
-          </ul>
-        </div>
-        <div class="group">
-          <h3>Webs</h3>
-          <ul>
-            <li><a href="/">Educame Tech</a><small>Catálogo de aplicaciones.</small></li>
-            <li><a href="/hazlo-tu">HazloTú</a><small>Servicios y proyectos.</small></li>
-            <li><span>Web Óptica</span><small>Servicios y contacto. En desarrollo.</small></li>
-          </ul>
-        </div>
-        <div class="group">
-          <h3>Creativo</h3>
-          <ul>
-            <li><a href="/juegos-del-hambre">Juegos del Hambre</a><small>Juego narrativo. Acceso privado.</small></li>
-            <li><a href="/profesor/juegos-interactivos">Juegos educativos</a><small>Actividades de Profesor Particular.</small></li>
-          </ul>
-        </div>
+    <section class="wrap block about" id="sobre-mi">
+      <div>
+        <h2>Julián, creador de HazloTú</h2>
+        <p>Aprendí a programar haciendo herramientas para gente cercana. Para quien preparaba una oposición, creé Diplomator. La idea era poder cerrar el temario y ensayar la exposición en voz alta con un guion.</p>
+        <p>Con HazloTú quiero que puedas participar en el desarrollo tanto como te apetezca. Si prefieres llevar tú la web, te enseño a cambiar los textos, subir fotos y publicar tus novedades.</p>
+        <button class="text-link" id="print">Imprimir perfil y proyectos</button>
+      </div>
+      <div>
+        <details open>
+          <summary>¿Cómo empezamos?</summary>
+          <p>Cuéntame una tarea que te gustaría simplificar. En la primera llamada vemos cómo la haces hoy y elegimos qué parte merece la pena resolver primero.</p>
+        </details>
+        <details>
+          <summary>¿Cuánto cuesta y cuánto tarda?</summary>
+          <p>La primera llamada es gratuita. Después te propongo una primera versión con las funciones, el precio y el plazo estimado para que puedas decidir antes de empezar.</p>
+        </details>
+        <details>
+          <summary>¿Puedes mejorar algo que ya tengo?</summary>
+          <p>Sí. Repasamos juntos tu web o aplicación, localizamos dónde se atascan los usuarios y priorizamos los cambios que más les ayudarán.</p>
+        </details>
+        <details>
+          <summary>¿Podré hacer cambios por mi cuenta?</summary>
+          <p>Podemos incluir una sesión práctica y una guía para que tú o tu equipo sepáis actualizar contenidos y resolver las dudas del día a día.</p>
+        </details>
       </div>
     </section>
 
-    <section class="booking" id="citas">
+    <section class="booking block" id="citas">
       <div class="wrap">
         <div>
-          <h2>Llamada gratuita</h2>
-          <p class="lead">Elige día y hora de Madrid. Te contactaré para confirmar la cita.</p>
+          <h2>Cuéntame tu idea</h2>
+          <p class="lead">La primera llamada es gratuita. Elige un día de lunes a viernes y una hora de Madrid. Te contactaré para confirmar la cita.</p>
+          <a class="text-link" href="mailto:julianjm9@gmail.com">julianjm9@gmail.com</a>
         </div>
         <div>
           <form id="appointment" hidden>
@@ -169,7 +489,7 @@
               <div><label for="mode">Modalidad</label><select id="mode" name="mode"><option value="phone">Teléfono</option><option value="video">Videollamada</option></select></div>
               <div><label id="contact-label" for="contact">Teléfono de contacto</label><input type="tel" id="contact" name="contact" autocomplete="tel" maxlength="25" required></div>
             </div>
-            <p class="note">De lunes a viernes. Usaré tu contacto para gestionar esta solicitud.</p>
+            <p class="note">Usaré tus datos para gestionar la solicitud. <a href="/privacidad">Privacidad</a></p>
             <button class="button" type="submit">Enviar solicitud</button>
           </form>
           <p id="appointment-status" role="status"></p>
@@ -178,7 +498,7 @@
       </div>
     </section>
   </main>
-  <footer class="wrap"><a href="/privacidad">Privacidad</a></footer>
+  <footer class="wrap"><strong>HazloTú · Julián</strong><a href="/privacidad">Privacidad</a><a href="#contenido">Volver arriba</a></footer>
   <script>
     const form = document.getElementById('appointment');
     const {date, mode, contact} = form.elements;
@@ -232,6 +552,157 @@
         for (const field of form.elements) field.disabled = false;
       }
     });
+  </script>
+  <script>
+    const examples = [...document.querySelectorAll('.showcase figure')];
+    const browse = document.querySelector('.browse');
+    let current = 0;
+    for (const control of browse.querySelectorAll('button')) {
+      control.onclick = () => {
+        examples[current].hidden = true;
+        current = (current + Number(control.dataset.step) + examples.length) % examples.length;
+        examples[current].hidden = false;
+      };
+    }
+    browse.hidden = false;
+
+    const services = {
+      personal: [
+        {
+          title: 'Webs y apps a medida',
+          description: 'Te preparo una web para enseñar tu trabajo o una aplicación para organizar tus clases.',
+          examples: ['Una web con tus trabajos y un formulario de contacto.', 'Una agenda que reúne clases, materiales y tareas.', 'Una revisión de tu web actual, con mejoras para móvil.']
+        },
+        {
+          title: 'Automatización de tareas',
+          description: 'Si cada mes copias los datos de tus facturas en una hoja de cálculo, puedo automatizar ese paso.',
+          examples: ['Ordenar archivos por fechas y categorías.', 'Pasar los datos de un formulario a una hoja de cálculo.', 'Generar un resumen de tus gastos a partir de facturas.']
+        },
+        {
+          title: 'Asesoría y formación',
+          description: 'Elegimos las herramientas según tu presupuesto y practicamos con tu propio proyecto.',
+          examples: ['Comparar opciones según tu idea y tu presupuesto.', 'Crear juntos la primera página de tu web.', 'Practicar cómo actualizar tus contenidos sin ayuda.']
+        }
+      ],
+      business: [
+        {
+          title: 'Webs para negocios',
+          description: 'Presenta tus servicios y facilita que tus clientes pidan cita o soliciten presupuesto.',
+          examples: ['Un catálogo de servicios adaptado al móvil.', 'Una página de campaña con solicitudes de presupuesto.', 'Revisión del recorrido de compra o reserva de tu web.']
+        },
+        {
+          title: 'Gestión y automatización',
+          description: 'Reúno los pedidos, las facturas o las citas en un solo panel para que tu equipo pueda hacer el seguimiento.',
+          examples: ['Reunir los encargos y su estado en un panel interno.', 'Extraer datos de facturas para que el equipo los revise.', 'Pasar de solicitudes por correo a una agenda compartida.']
+        },
+        {
+          title: 'Formación para equipos',
+          description: 'Preparo un taller con tareas de vuestra empresa y os dejo una guía para repetirlas por vuestra cuenta.',
+          examples: ['Detectar tareas repetitivas en una sesión de asesoría.', 'Practicar un proceso completo con datos de ejemplo.', 'Preparar una guía de uso para las nuevas incorporaciones.']
+        }
+      ]
+    };
+
+    const dialog = document.querySelector('dialog');
+    const cards = document.getElementById('services');
+    function showService(service, audience) {
+      dialog.querySelector('h2').textContent = service.title;
+      dialog.querySelector('p').textContent = service.description;
+      dialog.querySelector('ul').replaceChildren(...service.examples.map(example => {
+        const item = document.createElement('li');
+        item.textContent = example;
+        return item;
+      }));
+      document.getElementById('write').href = 'mailto:julianjm9@gmail.com?subject=' +
+        encodeURIComponent('HazloTú · ' + audience + ' · ' + service.title);
+      dialog.showModal();
+    }
+    dialog.querySelector('.round').onclick = () => dialog.close();
+    dialog.querySelector('a[href="#citas"]').onclick = () => dialog.close();
+    dialog.addEventListener('click', event => {
+      if (event.target !== dialog) return;
+      const rect = dialog.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+    });
+
+    function selectGroup(selector, update) {
+      const buttons = document.querySelectorAll(selector + ' button');
+      for (const option of buttons) {
+        option.addEventListener('click', () => {
+          for (const button of buttons) button.setAttribute('aria-pressed', String(button === option));
+          update(option);
+        });
+      }
+      update(buttons[0]);
+    }
+
+    selectGroup('.switch', option => {
+      cards.replaceChildren(...services[option.dataset.client].map(service => {
+        const card = document.getElementById('service').content.cloneNode(true);
+        card.querySelector('h3').textContent = service.title;
+        card.querySelector('p').textContent = service.description;
+        const open = card.querySelector('button');
+        open.setAttribute('aria-label', 'Ver detalles de ' + service.title);
+        open.onclick = () => showService(service, option.textContent.trim());
+        return card;
+      }));
+    });
+
+    const projects = [...document.querySelectorAll('.project')];
+    const more = document.getElementById('more');
+    function showProjects(category, expanded) {
+      projects.forEach((project, index) => {
+        project.hidden = category === 'Todos' ? !expanded && index >= 3 : project.dataset.group !== category;
+      });
+      more.hidden = category !== 'Todos';
+      more.setAttribute('aria-expanded', String(expanded));
+      more.textContent = expanded ? 'Mostrar menos' : 'Ver los ' + projects.length + ' proyectos';
+    }
+    selectGroup('.filters', option => showProjects(option.textContent, false));
+    more.onclick = () => {
+      const expand = more.getAttribute('aria-expanded') === 'false';
+      showProjects('Todos', expand);
+      if (expand) projects[3].querySelector('a').focus({preventScroll:true});
+      (expand ? projects[3] : document.getElementById('portafolio')).scrollIntoView();
+    };
+    document.getElementById('print').onclick = () => window.print();
+
+    const header = document.querySelector('header');
+    const menu = document.getElementById('menu');
+    function toggleMenu(open) {
+      menu.setAttribute('aria-expanded', String(open));
+      menu.textContent = open ? 'Cerrar' : 'Menú';
+    }
+    menu.onclick = () => toggleMenu(menu.getAttribute('aria-expanded') === 'false');
+    document.addEventListener('click', event => {
+      if (!menu.contains(event.target) && menu.getAttribute('aria-expanded') === 'true') toggleMenu(false);
+    });
+    header.addEventListener('focusout', event => {
+      if (event.relatedTarget && !header.contains(event.relatedTarget)) toggleMenu(false);
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+        toggleMenu(false);
+        menu.focus();
+      }
+    });
+    const links = [...header.querySelectorAll('a[href^="#"]')];
+    const sections = links.map(link => document.querySelector(link.hash));
+    let activeSection = -1;
+    function highlightSection() {
+      const threshold = header.offsetHeight + 40;
+      const bottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+      const active = bottom ? links.length - 1 : sections.findLastIndex(section => section.getBoundingClientRect().top <= threshold);
+      if (activeSection === active) return;
+      activeSection = active;
+      links.forEach((link, index) => {
+        if (index === active) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+    }
+    addEventListener('scroll', highlightSection, {passive:true});
+    addEventListener('resize', highlightSection);
+    highlightSection();
   </script>
 </body>
 </html>
