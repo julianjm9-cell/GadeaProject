@@ -30,7 +30,7 @@ function redesDe(texto) {
 }
 
 // «lun 11-01-2027 20:30» en horario de Madrid → ISO con su desfase.
-function fechaMadrid(texto) {
+function fechaMadrid(texto, minutosDespues = 0) {
   const m = /(\d{2})-(\d{2})-(\d{4}) (\d{2}):(\d{2})/.exec(texto);
   if (!m) throw new Error(`Fecha sin formato dd-mm-aaaa hh:mm: «${texto}»`);
   const [, d, mes, a, h, min] = m.map(Number);
@@ -39,10 +39,13 @@ function fechaMadrid(texto) {
     year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date(utc));
   const v = Object.fromEntries(partes.map(p => [p.type, p.value]));
   const desfase = (Date.UTC(+v.year, +v.month - 1, +v.day, +v.hour, +v.minute) - utc) / 60000;
-  const instante = new Date(utc - desfase * 60000);
-  const signo = desfase >= 0 ? '+' : '-', abs = Math.abs(desfase);
-  const pad = n => String(n).padStart(2, '0');
-  return { iso: `${a}-${pad(mes)}-${pad(d)}T${pad(h)}:${pad(min)}:00${signo}${pad(abs / 60)}:${pad(abs % 60)}`, instante };
+  // Sumar al instante permite que una serie continúe después de medianoche.
+  const instante = new Date(utc + (minutosDespues - desfase) * 60000);
+  const local = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', hourCycle: 'h23',
+    year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
+    timeZoneName: 'longOffset' }).formatToParts(instante);
+  const f = Object.fromEntries(local.map(p => [p.type, p.value]));
+  return { iso: `${f.year}-${f.month}-${f.day}T${f.hour}:${f.minute}:00${f.timeZoneName.replace('GMT', '')}`, instante };
 }
 
 function filasDe(archivo) {
@@ -101,10 +104,20 @@ function construir(archivos, { titulos = {}, sinteticos = {}, ahora = Date.now()
           envio.contenidoSintetico = Boolean(pieza.hechoConIA || sinteticos[pieza.id]);
           if (destino.red === 'tiktok') envio.nota = 'Llega a la bandeja de TikTok como privado: termina la publicación en la app.';
         }
-        if (!destino.aMano) {
-          if (envio.tipo === 'imagenes') envio.bloqueo = `El panel envía una sola imagen por publicación: este carrusel de ${rutas.length} imágenes no sale entero.`;
-          if (destino.superficie === 'story') envio.bloqueo = 'El panel publica en Instagram como publicación, no como story.';
-        }
+        // LA TERRAZA → Publicar manda carruseles (2 a 10 imágenes) a Instagram y Facebook, y stories a Instagram, mediante Postiz.
+        if (!destino.aMano && envio.tipo === 'imagenes') {
+          if (destino.superficie === 'story') {
+            // Cada story lleva una imagen: la secuencia sale como stories seguidas, un minuto entre cada una.
+            rutas.forEach((ruta, i) => envios.push({ ...envio, id: `${envio.id}-${i + 1}`, archivos: [ruta], tipo: 'imagen',
+              fecha: fechaMadrid(fila.fecha, i).iso, formatoPanel: 'story', orden: `${i + 1} de ${rutas.length}` }));
+            continue;
+          } else if (rutas.length === 1) {
+            envio.tipo = 'imagen';
+            envio.formatoPanel = 'image';
+          } else if (!['instagram', 'facebook'].includes(destino.red)) envio.bloqueo = 'El panel solo publica carruseles en Instagram y Facebook.';
+          else if (rutas.length < 2 || rutas.length > 10) envio.bloqueo = `Un carrusel lleva de 2 a 10 imágenes y este tiene ${rutas.length}.`;
+          else envio.formatoPanel = 'carousel';
+        } else if (!destino.aMano) envio.formatoPanel = destino.superficie === 'story' ? 'story' : envio.tipo === 'video' ? 'video' : 'image';
         envios.push(envio);
       }
     }

@@ -15,7 +15,7 @@ function fixture() {
     if (url.pathname.endsWith('/me')) return Response.json({ organization: { id: 'educame' } });
     if (url.pathname.endsWith('/integrations/connect')) return Response.json({ url: 'https://redes.example.org/integrations/connect/private-link' });
     if (url.pathname.endsWith('/integrations')) return Response.json(rows);
-    if (url.pathname.endsWith('/upload-from-url')) return Response.json({ id: 'media', path: 'https://redes.example.org/uploads/media.mp4' });
+    if (url.pathname.endsWith('/upload-from-url')) { const file = JSON.parse(options.body).url.split('/').pop(); return Response.json({ id: 'media-' + file, path: 'https://redes.example.org/uploads/' + file }); }
     if (url.pathname.endsWith('/posts') && options.method === 'POST') {
       const body = JSON.parse(options.body); posts.push(body);
       if (loseResponse) throw new Error('Lost response');
@@ -73,4 +73,44 @@ test('Postiz programa sin Buffer y un reenvío tras reiniciar no duplica una pub
   connections = await createConnections(directory, mock.fetchImpl);
   assert.deepEqual(await connections.handle('/api/publicaciones', 'POST', uncertain, origin), before);
   assert.equal(mock.posts.length, 2);
+});
+
+test('Postiz publica carruseles en orden y stories de Instagram, y el resto de caminos los rechaza', async t => {
+  const { createConnections } = await import('../scripts/educame-dashboard/connections.mjs');
+  const directory = await mkdtemp(join(tmpdir(), 'educame-postiz-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const mock = fixture(); const origin = 'http://127.0.0.1:4317';
+  const connections = await createConnections(directory, mock.fetchImpl);
+  await connections.handle('/api/conexiones/postiz', 'POST', { url: 'https://redes.example.org', key: 'private-postiz-key' }, origin);
+  mock.rows.push({ id: 'insta', name: 'Instagram ensayo', identifier: 'instagram-standalone' },
+    { id: 'page', name: 'Página ensayo', identifier: 'facebook' }, { id: 'video', name: 'YouTube ensayo', identifier: 'youtube' });
+  for (const channel of ['insta', 'page', 'video']) {
+    await connections.handle('/api/conexiones/asignaciones', 'POST', { channel: 'postiz:' + channel, apps: ['profesor'], expectedApps: [] });
+  }
+  const images = ['https://media.example.org/1.png', 'https://media.example.org/2.png', 'https://media.example.org/3.png'];
+  const base = { appId: 'profesor', app: 'Profesor', text: 'Carrusel de ensayo', mode: 'scheduled',
+    scheduledAt: new Date(Date.now() + 3600000).toISOString() };
+  const carousel = { ...base, id: randomUUID(), channels: ['postiz:insta', 'postiz:page'], mediaType: 'carousel', mediaUrls: images.join('\n') };
+  const receipt = await connections.handle('/api/publicaciones', 'POST', carousel, origin);
+  assert.deepEqual(receipt.results.map(result => result.providerStatus), ['queued', 'queued']);
+  for (const post of mock.posts) {
+    assert.deepEqual(post.posts[0].value[0].image.map(item => item.path.split('/').pop()), ['1.png', '2.png', '3.png']);
+  }
+  const instagram = mock.posts.find(post => post.posts[0].integration.id === 'insta');
+  assert.equal(instagram.posts[0].settings.post_type, 'post');
+  const story = { ...base, id: randomUUID(), channels: ['postiz:insta'], mediaType: 'image', mediaUrl: images[0], placement: 'story' };
+  await connections.handle('/api/publicaciones', 'POST', story, origin);
+  assert.equal(mock.posts.at(-1).posts[0].settings.post_type, 'story');
+  assert.equal(mock.posts.at(-1).posts[0].value[0].image.length, 1);
+  const sent = mock.posts.length;
+  const refuse = (body, pattern) => assert.rejects(connections.handle('/api/publicaciones', 'POST', { ...base, id: randomUUID(), ...body }, origin), pattern);
+  await refuse({ channels: ['postiz:insta'], mediaType: 'carousel', mediaUrls: [images[0]] }, /de 2 a 10/);
+  await refuse({ channels: ['postiz:insta'], mediaType: 'carousel', mediaUrls: [images[0], images[0]] }, /repite/);
+  await refuse({ channels: ['postiz:insta'], mediaType: 'carousel', mediaUrls: Array.from({ length: 11 }, (_, i) => `https://media.example.org/${i}.png`) }, /de 2 a 10/);
+  await refuse({ channels: ['postiz:insta'], mediaType: 'carousel', mediaUrls: [images[0], 'http://127.0.0.1/2.png'] }, /HTTPS pública/);
+  await refuse({ channels: ['postiz:video'], mediaType: 'carousel', mediaUrls: images, title: 'Ensayo', kids: 'no', privacy: 'private' }, /no admite carruseles/);
+  await refuse({ channels: ['postiz:page'], mediaType: 'image', mediaUrl: images[0], placement: 'story' }, /solo se publican en Instagram/);
+  await refuse({ channels: ['postiz:insta'], mediaType: 'carousel', mediaUrls: images, placement: 'story' }, /imagen o un vídeo/);
+  await refuse({ channels: ['postiz:insta'], mediaType: 'image', mediaUrl: images[0], placement: 'portada' }, /dónde publicar/);
+  assert.equal(mock.posts.length, sent);
 });

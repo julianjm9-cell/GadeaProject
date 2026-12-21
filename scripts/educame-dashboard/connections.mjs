@@ -102,22 +102,45 @@ function publicMedia(value) {
   return url.href;
 }
 
+// Un carrusel llega como lista o como texto con una URL por línea: de 2 a 10 imágenes distintas.
+function mediaList(value) {
+  const urls = (Array.isArray(value) ? value : typeof value === 'string' ? value.split(/\r?\n/) : [])
+    .map(item => typeof item === 'string' ? item.trim() : '').filter(Boolean);
+  if (urls.length < 2 || urls.length > 10) throw new ConnectionError(400, 'Un carrusel lleva de 2 a 10 imágenes.');
+  const media = urls.map(publicMedia);
+  if (new Set(media).size !== media.length) throw new ConnectionError(400, 'El carrusel repite una imagen.');
+  return media;
+}
+
 function publicationInput(body, channels) {
   const id = requireText(body.id, 36, 'Falta el identificador de publicación.');
   if (!/^[a-f0-9-]{36}$/.test(id)) throw new ConnectionError(400, 'El identificador de publicación no es válido.');
   if (!Array.isArray(body.channels) || !body.channels.length || body.channels.length > 10 ||
       new Set(body.channels).size !== body.channels.length) throw new ConnectionError(400, 'Elige de uno a diez perfiles.');
   if (!['shareNow', 'addToQueue', 'scheduled'].includes(body.mode)) throw new ConnectionError(400, 'Elige cuándo publicar.');
-  if (!['none', 'image', 'video'].includes(body.mediaType)) throw new ConnectionError(400, 'Elige el formato.');
+  if (!['none', 'image', 'video', 'carousel'].includes(body.mediaType)) throw new ConnectionError(400, 'Elige el formato.');
+  const placement = body.placement === undefined || body.placement === '' ? 'feed' : body.placement;
+  if (!['feed', 'story'].includes(placement)) throw new ConnectionError(400, 'Elige dónde publicar en Instagram.');
+  if (placement === 'story' && !['image', 'video'].includes(body.mediaType)) throw new ConnectionError(400, 'Una story lleva una imagen o un vídeo.');
   if (typeof body.text !== 'string' || body.text.length > 5000) throw new ConnectionError(400, 'El texto admite hasta 5.000 caracteres.');
   const text = inputText(body.text, 5000);
-  const assets = body.mediaType === 'none' ? [] : [{ [body.mediaType]: { url: publicMedia(body.mediaUrl) } }];
+  const mediaUrls = body.mediaType === 'carousel' ? mediaList(body.mediaUrls) : body.mediaType === 'none' ? [] : [publicMedia(body.mediaUrl)];
+  const assets = mediaUrls.map(url => ({ [body.mediaType === 'video' ? 'video' : 'image']: { url } }));
   if (!text && !assets.length) throw new ConnectionError(400, 'Escribe el texto o añade un archivo.');
   const targets = body.channels.map(channelId => {
     const channel = channels.find(item => item.id === channelId && item.canPublish);
     if (!channel) throw new ConnectionError(400, 'Alguno de los perfiles ya no está disponible para publicar.');
     if (body.mode === 'addToQueue' && channel.isQueuePaused) {
       throw new ConnectionError(400, `La cola de ${channel.name} está pausada en Buffer.`);
+    }
+    if ((body.mediaType === 'carousel' || placement === 'story') && channel.provider !== 'postiz') {
+      throw new ConnectionError(400, `Los carruseles y las stories se envían mediante Postiz: quita ${channel.name}.`);
+    }
+    if (body.mediaType === 'carousel' && !['instagram', 'facebook'].includes(channel.service)) {
+      throw new ConnectionError(400, `${channel.name} no admite carruseles desde LA TERRAZA: elige Instagram o Facebook.`);
+    }
+    if (placement === 'story' && channel.service !== 'instagram') {
+      throw new ConnectionError(400, `Las stories solo se publican en Instagram: quita ${channel.name}.`);
     }
     if (['instagram', 'tiktok'].includes(channel.service) && !assets.length) {
       throw new ConnectionError(400, `Añade una imagen o un vídeo para ${channel.name}.`);
@@ -139,7 +162,7 @@ function publicationInput(body, channels) {
     }
     return { channel, input };
   });
-  return { id, targets, text, mode: body.mode, app: inputText(body.app, 100) };
+  return { id, targets, text, mode: body.mode, app: inputText(body.app, 100), mediaUrls, placement };
 }
 
 export async function createConnections(directory, fetchImpl = fetch) {
@@ -380,7 +403,7 @@ export async function createConnections(directory, fetchImpl = fetch) {
       const needsBuffer = Array.isArray(body.channels) && body.channels.some(id => typeof id === 'string' && !id.startsWith('direct:') && !id.startsWith('postiz:'));
       if (body.mode === 'scheduled' && (!needsPostiz || body.channels.some(id => !id.startsWith('postiz:')))) throw new ConnectionError(400, 'Programa únicamente perfiles conectados a Postiz.');
       const key = needsBuffer ? bufferKey() : null;
-      const { id, targets, text, mode, app } = publicationInput(body, [
+      const { id, targets, text, mode, app, mediaUrls, placement } = publicationInput(body, [
         ...direct.channels(), ...(needsPostiz ? await postiz.channels() : []), ...(needsBuffer ? await getChannels(key) : []),
       ]);
       for (const { channel } of targets) if (channel.provider === 'direct') direct.validate(channel, body);
@@ -404,7 +427,7 @@ export async function createConnections(directory, fetchImpl = fetch) {
         const result = entry.results[index];
         try {
           if (channel.provider === 'postiz') {
-            Object.assign(result, await postiz.publish(channel, body));
+            Object.assign(result, await postiz.publish(channel, { ...body, mediaUrls, placement }));
             await persist();
             return;
           }

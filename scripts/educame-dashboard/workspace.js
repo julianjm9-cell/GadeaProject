@@ -147,7 +147,9 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
     if (saved) {
       publicationId = saved.id;
       selectedChannels = saved.channels;
-      for (const field of ['app', 'text', 'mediaType', 'mediaUrl', 'title', 'kids', 'mode']) postForm.elements[field].value = saved.fields[field];
+      for (const field of ['app', 'text', 'mediaType', 'mediaUrl', 'mediaUrls', 'placement', 'title', 'kids', 'mode']) {
+        if (saved.fields[field] !== undefined) postForm.elements[field].value = saved.fields[field];
+      }
       postForm.elements.ai.checked = saved.fields.ai === 'on';
     }
   } catch {
@@ -850,6 +852,10 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
     renderPreview();
   }
 
+  function mediaLines(value) {
+    return String(value || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  }
+
   function renderPreview() {
     const data = new FormData(postForm);
     const mediaType = data.get('mediaType');
@@ -867,9 +873,17 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
     const youtube = services.includes('youtube');
     const tiktokPhoto = mediaType === 'image' && services.includes('tiktok');
     const ai = (mediaType === 'video' && ['youtube', 'tiktok', 'instagram'].some(id => services.includes(id))) ||
-      (mediaType === 'image' && services.includes('instagram'));
-    $('#media-field').hidden = mediaType === 'none';
-    postForm.elements.mediaUrl.required = mediaType !== 'none';
+      (['image', 'carousel'].includes(mediaType) && services.includes('instagram'));
+    const single = ['image', 'video'].includes(mediaType);
+    $('#media-field').hidden = !single;
+    postForm.elements.mediaUrl.disabled = !single;
+    postForm.elements.mediaUrl.required = single;
+    $('#media-list-field').hidden = mediaType !== 'carousel';
+    postForm.elements.mediaUrls.disabled = mediaType !== 'carousel';
+    postForm.elements.mediaUrls.required = mediaType === 'carousel';
+    const placementField = !single || !services.includes('instagram');
+    $('#instagram-placement-field').hidden = placementField;
+    if (placementField) postForm.elements.placement.value = 'feed';
     const inbox = chosen.some(item => ['direct', 'postiz'].includes(item.provider) && item.service === 'tiktok');
     const directYoutube = chosen.some(item => ['direct', 'postiz'].includes(item.provider) && item.service === 'youtube');
     $('#network-options').hidden = !youtube && !tiktokPhoto && !ai && !inbox;
@@ -891,7 +905,11 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
     }));
     $('#preview-copy').textContent = data.get('text').trim() || 'Tu texto aparecerá aquí.';
     $('#preview-media').hidden = mediaType === 'none';
-    $('#preview-media').textContent = `${mediaType === 'video' ? 'Vídeo' : 'Imagen'} · ${data.get('mediaUrl').trim() || 'Pendiente de adjuntar'}`;
+    const listed = mediaLines(postForm.elements.mediaUrls.value);
+    const story = postForm.elements.placement.value === 'story' ? 'Story · ' : '';
+    $('#preview-media').textContent = mediaType === 'carousel'
+      ? `Carrusel · ${listed.length === 1 ? '1 imagen' : listed.length + ' imágenes'}${listed.length ? '' : ' pendientes de adjuntar'}`
+      : `${story}${mediaType === 'video' ? 'Vídeo' : 'Imagen'} · ${postForm.elements.mediaUrl.value.trim() || 'Pendiente de adjuntar'}`;
     postForm.querySelector('[type="submit"]').disabled = !services.length || posting;
   }
   postForm.addEventListener('input', event => {
@@ -900,7 +918,9 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
     const values = new FormData(postForm);
     if (event.target.name === 'channel') selectedChannels = values.getAll('channel');
     try {
-      sessionStorage.setItem(draftKey, JSON.stringify({ id: publicationId, channels: selectedChannels, fields: Object.fromEntries(values) }));
+      sessionStorage.setItem(draftKey, JSON.stringify({ id: publicationId, channels: selectedChannels, fields: {
+        ...Object.fromEntries(values), mediaUrl: postForm.elements.mediaUrl.value, mediaUrls: postForm.elements.mediaUrls.value,
+      } }));
     } catch {
       // The editor still works without session storage.
     }
@@ -914,15 +934,23 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
     const data = Object.fromEntries(values);
     if (data.mode === 'scheduled' && data.scheduledAt) data.scheduledAt = new Date(data.scheduledAt).toISOString();
     const { mediaType, text, mode } = data;
+    const images = mediaType === 'carousel' ? mediaLines(data.mediaUrls) : [];
+    const story = data.placement === 'story';
     const problem = !chosen.length ? 'Elige al menos un perfil.'
+      : mediaType === 'carousel' && chosen.some(item => item.provider !== 'postiz' || !['instagram', 'facebook'].includes(item.service))
+        ? 'Los carruseles se envían a Instagram y Facebook mediante Postiz.'
+      : mediaType === 'carousel' && (images.length < 2 || images.length > 10) ? 'Un carrusel lleva de 2 a 10 imágenes, una URL por línea.'
+      : story && chosen.some(item => item.provider !== 'postiz' || item.service !== 'instagram') ? 'Las stories se envían solo a Instagram mediante Postiz.'
       : !text.trim() && mediaType === 'none' ? 'Escribe el texto o añade un archivo.'
       : chosen.some(item => item.service === 'youtube') && mediaType !== 'video' ? 'YouTube necesita un vídeo.'
       : chosen.some(item => ['instagram', 'tiktok'].includes(item.service)) && mediaType === 'none' ? 'Instagram y TikTok necesitan una imagen o un vídeo.'
       : mode === 'addToQueue' && chosen.some(item => item.isQueuePaused) ? 'Alguno de los perfiles seleccionados tiene la cola pausada en Buffer.' : '';
     if (problem) return formMessage(postForm, problem);
-    pendingPost = { id: publicationId, ...data, appId: data.app, app: (apps[data.app] || apps.ecosistema)[0], channels: chosen.map(item => item.id), ai: values.has('ai') };
+    pendingPost = { id: publicationId, ...data, appId: data.app, app: (apps[data.app] || apps.ecosistema)[0], channels: chosen.map(item => item.id), ai: values.has('ai'),
+      ...(mediaType === 'carousel' ? { mediaUrls: images } : {}) };
     $('#publish-confirm-copy').textContent = `${mode === 'shareNow' ? 'Solicitar envío ahora' : mode === 'scheduled' ? 'Programar para ' + new Date(data.scheduledAt).toLocaleString('es-ES') : 'Añadir a la cola de Buffer'} en ${chosen.map(item => `${item.name} (${networks[item.service] || item.service})`).join(', ')}.` +
-      (chosen.some(item => ['direct', 'postiz'].includes(item.provider) && item.service === 'tiktok') ? ' TikTok recibirá un borrador para terminar allí.' : '');
+      (chosen.some(item => ['direct', 'postiz'].includes(item.provider) && item.service === 'tiktok') ? ' TikTok recibirá un borrador para terminar allí.' : '') +
+      (mediaType === 'carousel' ? ` Carrusel de ${images.length} imágenes en este orden.` : '') + (story ? ' Se publicará como story de Instagram.' : '');
     formMessage(confirmForm);
     $('#publish-dialog').showModal();
   });

@@ -481,8 +481,10 @@
           <h2>Tu publicación</h2>
           <label>App o proyecto<select name="app" id="publish-app"></select></label>
           <label>Texto<textarea name="text" rows="5" maxlength="5000" placeholder="Escribe el texto que acompañará a tu publicación."></textarea></label>
-          <label>Formato<select name="mediaType"><option value="none">Solo texto</option><option value="image">Imagen</option><option value="video">Vídeo</option></select></label>
+          <label>Formato<select name="mediaType"><option value="none">Solo texto</option><option value="image">Imagen</option><option value="video">Vídeo</option><option value="carousel">Carrusel (2 a 10 imágenes)</option></select></label>
           <label id="media-field" hidden>URL pública del archivo<input type="url" name="mediaUrl" maxlength="2048" placeholder="https://…"><small>El archivo debe ser accesible mediante HTTPS.</small></label>
+          <label id="media-list-field" hidden>URL pública de cada imagen<textarea name="mediaUrls" rows="4" maxlength="21000" placeholder="Una URL por línea, en el orden del carrusel"></textarea><small>De 2 a 10 imágenes por HTTPS. Postiz las publica en Instagram y Facebook.</small></label>
+          <label id="instagram-placement-field" hidden>Dónde en Instagram<select name="placement"><option value="feed">Publicación</option><option value="story">Story</option></select><small>Las stories se envían a Instagram mediante Postiz.</small></label>
           <fieldset id="network-options" hidden><legend>Opciones de vídeo o foto</legend>
             <label id="publication-title-field" hidden>Título<input name="title" maxlength="90"></label>
             <label id="publication-kids-field" hidden>¿El vídeo de YouTube está dirigido a niños?<select name="kids"><option value="">Selecciona una opción</option><option value="yes">Sí</option><option value="no">No</option></select></label>

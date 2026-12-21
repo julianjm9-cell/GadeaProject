@@ -134,17 +134,21 @@ export function createPostiz({ vault, fetchImpl = fetch, remote = postizRemote }
     if (body.mode === 'scheduled' && (!Number.isFinite(Date.parse(body.scheduledAt)) || Date.parse(body.scheduledAt) <= Date.now() + 60000)) throw failure(400, 'Elige una fecha futura para programar.');
     if (channel.service === 'youtube' && !['private', 'unlisted', 'public'].includes(body.privacy)) throw failure(400, 'Elige la visibilidad de YouTube.');
     if (channel.service === 'tiktok' && body.mediaType !== 'video') throw failure(400, 'El envío a la bandeja de TikTok requiere un vídeo.');
+    if (body.mediaType === 'carousel' && !['instagram', 'facebook'].includes(channel.service)) throw failure(400, 'Postiz publica carruseles en Instagram y Facebook.');
+    if (body.placement === 'story' && channel.service !== 'instagram') throw failure(400, 'Postiz publica stories en Instagram.');
   }
   async function publish(channel, body) {
     validate(channel, body);
-    let image = [];
-    if (body.mediaType !== 'none') {
-      const media = await request('upload-from-url', { url: body.mediaUrl });
+    const image = [];
+    const urls = body.mediaType === 'none' ? [] : body.mediaType === 'carousel' ? body.mediaUrls : [body.mediaUrl];
+    // Postiz recibe las imágenes en el orden del carrusel; se suben una a una para conservarlo.
+    for (const url of urls) {
+      const media = await request('upload-from-url', { url });
       if (!media.id || !media.path) throw failure(502, 'Postiz no confirmó la subida del archivo.');
-      image = [{ id: media.id, path: media.path }];
+      image.push({ id: media.id, path: media.path });
     }
     const settings = { __type: channel.identifier };
-    if (channel.service === 'instagram') settings.post_type = 'post';
+    if (channel.service === 'instagram') settings.post_type = body.placement === 'story' ? 'story' : 'post';
     if (channel.service === 'youtube') Object.assign(settings, { title: body.title, type: body.privacy,
       selfDeclaredMadeForKids: body.kids, tags: [] });
     if (channel.service === 'tiktok') Object.assign(settings, { title: body.title || '', privacy_level: 'SELF_ONLY', duet: false,

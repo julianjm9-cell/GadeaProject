@@ -36,7 +36,8 @@ for (const [name, engine, viewport] of [
       if (url.pathname.endsWith('/me')) return Response.json({ organization: { id: 'educame' } });
       if (url.pathname.endsWith('/integrations/connect')) { returnUrl = JSON.parse(options.body).redirectUrl; return Response.json({ url: 'https://redes.example.org/integrations/connect/demo' }); }
       if (url.pathname.endsWith('/integrations')) return Response.json(rows);
-      if (url.pathname.endsWith('/posts')) { posts.push(JSON.parse(options.body)); return Response.json([{ postId: 'demo-post', integration: 'facebook-demo' }]); }
+      if (url.pathname.endsWith('/upload-from-url')) { const file = JSON.parse(options.body).url.split('/').pop(); return Response.json({ id: 'media-' + file, path: 'https://redes.example.org/uploads/' + file }); }
+      if (url.pathname.endsWith('/posts')) { posts.push(JSON.parse(options.body)); return Response.json([{ postId: 'demo-post-' + posts.length, integration: 'facebook-demo' }]); }
       return Response.json({});
     } });
     const browser = await engine.launch(name.startsWith('Chromium') ? { channel: 'msedge' } : {}); server.browserForTest = browser;
@@ -73,6 +74,34 @@ for (const [name, engine, viewport] of [
     await page.getByRole('button', { name: 'Confirmar envío', exact: true }).click();
     await page.getByText('Programada en Postiz', { exact: true }).waitFor();
     assert.equal(posts.length, 1); assert.equal(posts[0].type, 'schedule');
+    await page.goto(base + '/#publicar');
+    await form.locator('select[name="app"]').selectOption('profesor');
+    await form.locator('input[name="channel"]').check();
+    await form.locator('textarea[name="text"]').fill('Tres frases, un código');
+    await form.locator('select[name="mediaType"]').selectOption('image');
+    const single = form.locator('input[name="mediaUrl"]');
+    await single.fill('URL incompleta');
+    assert.equal(await single.evaluate(field => field.checkValidity()), false);
+    await form.locator('select[name="mediaType"]').selectOption('carousel');
+    assert.equal(await single.isDisabled(), true);
+    assert.equal(await form.evaluate(node => new FormData(node).has('mediaUrl')), false);
+    assert.equal(await page.locator('#media-field').isHidden(), true);
+    assert.equal(await page.locator('#instagram-placement-field').isHidden(), true);
+    const list = form.getByLabel('URL pública de cada imagen');
+    await list.fill('https://media.example.org/1.png');
+    await form.locator('select[name="mode"]').selectOption('scheduled');
+    await form.locator('input[name="scheduledAt"]').fill('2027-01-18T20:30');
+    await form.getByRole('button', { name: 'Revisar envío', exact: true }).click();
+    await form.getByText('Un carrusel lleva de 2 a 10 imágenes, una URL por línea.', { exact: true }).waitFor();
+    await list.fill('https://media.example.org/1.png\nhttps://media.example.org/2.png\nhttps://media.example.org/3.png');
+    await page.getByText('Carrusel · 3 imágenes', { exact: true }).waitFor();
+    if (process.env.EDUCAME_SCREENSHOT_DIR) await page.screenshot({ path: join(process.env.EDUCAME_SCREENSHOT_DIR, `carrusel-${name.split(' ')[0]}.png`), fullPage: true });
+    await form.getByRole('button', { name: 'Revisar envío', exact: true }).click();
+    await page.locator('#publish-confirm-copy').getByText('Carrusel de 3 imágenes en este orden.', { exact: false }).waitFor();
+    await page.getByRole('button', { name: 'Confirmar envío', exact: true }).click();
+    await page.getByText('Tres frases, un código', { exact: true }).waitFor();
+    assert.equal(posts.length, 2);
+    assert.deepEqual(posts[1].posts[0].value[0].image.map(item => item.path.split('/').pop()), ['1.png', '2.png', '3.png']);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
     assert.deepEqual(errors, []);
   });

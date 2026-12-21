@@ -482,6 +482,9 @@ test('redes valida formatos, registra resultados parciales y evita repetir tras 
   const body = { id: randomUUID(), channels: ['youtube', 'facebook'], mediaType: 'video', mediaUrl: 'https://media.example.org/video.mp4',
     text: 'Publicación ficticia', title: 'Aprende con Educame', mode: 'shareNow', kids: 'no', app: 'Inglés' };
   assert.equal((await request(base, '/api/publicaciones', { ...body, mediaType: 'none' })).status, 400);
+  const carousel = await request(base, '/api/publicaciones', { ...body, channels: ['facebook'], mediaType: 'carousel',
+    mediaUrls: ['https://media.example.org/1.png', 'https://media.example.org/2.png'] });
+  assert.equal(carousel.status, 400); assert.match((await carousel.json()).error, /mediante Postiz/);
   assert.equal(received.mutations.length, 0);
   assert.equal((await request(base, '/api/publicaciones', { ...body, appId: 'profesor' })).status, 409);
   assert.equal(received.mutations.length, 0);

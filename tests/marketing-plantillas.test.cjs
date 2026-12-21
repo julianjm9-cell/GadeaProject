@@ -94,6 +94,7 @@ test('el paquete de programación separa redes y fija la hora de Madrid', () => 
   assert.equal(redesDe('YouTube y LinkedIn (a mano)')[1].aMano, true);
   assert.throws(() => redesDe('Pinterest'), /Red desconocida/);
   assert.equal(fechaMadrid('lun 11-01-2027 20:30').iso, '2027-01-11T20:30:00+01:00');
+  assert.equal(fechaMadrid('dom 31-01-2027 23:59', 2).iso, '2027-02-01T00:01:00+01:00');
   assert.equal(fechaMadrid('jue 15-07-2027 21:00').instante.toISOString(), '2027-07-15T19:00:00.000Z');
 });
 
@@ -102,7 +103,10 @@ test('los paquetes de programación guardados llevan el utm_source de su red', (
   for (const nombre of fs.readdirSync(carpeta).filter(n => n.endsWith('.json'))) {
     const paquete = JSON.parse(fs.readFileSync(path.join(carpeta, nombre), 'utf8'));
     assert.ok(paquete.envios.length > 0, nombre);
+    assert.equal(new Set(paquete.envios.map(e=>e.id)).size, paquete.envios.length, nombre);
     for (const envio of paquete.envios) {
+      if (envio.formatoPanel === 'story') assert.equal(envio.archivos.length, 1, envio.id);
+      if (envio.formatoPanel === 'carousel') assert.ok(envio.archivos.length >= 2 && envio.archivos.length <= 10, envio.id);
       assert.equal(new URL(envio.enlace).searchParams.get('utm_source'), envio.red, envio.id);
       assert.match(envio.fecha, /^\d{4}-\d\d-\d\dT\d\d:\d\d:00[+-]\d\d:\d\d$/, envio.id);
       if (envio.red === 'youtube') assert.ok(envio.titulo && envio.titulo.length <= 100, envio.id);

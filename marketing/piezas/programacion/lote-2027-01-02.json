@@ -33,7 +33,8 @@
         "marketing/renders/profesor/profesor-2027-01/reto-to-be-1x1/reto-to-be.mp4"
       ],
       "texto": "¿Lo detectaría tu alumno? Prepara retos como este en Profesor Particular. Con Premium, los compartes con un código para que los practique en casa. Pruébalo en la demo, sin cuenta. #ProfesorParticular #ClasesDeIngles",
-      "enlace": "https://educame.tech/profesor/demo?utm_source=facebook&utm_medium=video&utm_campaign=profesor-2027-01&utm_content=reto-1x1-reto-to-be"
+      "enlace": "https://educame.tech/profesor/demo?utm_source=facebook&utm_medium=video&utm_campaign=profesor-2027-01&utm_content=reto-1x1-reto-to-be",
+      "formatoPanel": "video"
     },
     {
       "id": "profesor-2027-01/reto-to-be-1x1/instagram-feed",
@@ -50,10 +51,11 @@
         "marketing/renders/profesor/profesor-2027-01/reto-to-be-1x1/reto-to-be.mp4"
       ],
       "texto": "¿Lo detectaría tu alumno? Prepara retos como este en Profesor Particular. Con Premium, los compartes con un código para que los practique en casa. Pruébalo en la demo, sin cuenta. #ProfesorParticular #ClasesDeIngles",
-      "enlace": "https://educame.tech/profesor/demo?utm_source=instagram&utm_medium=video&utm_campaign=profesor-2027-01&utm_content=reto-1x1-reto-to-be"
+      "enlace": "https://educame.tech/profesor/demo?utm_source=instagram&utm_medium=video&utm_campaign=profesor-2027-01&utm_content=reto-1x1-reto-to-be",
+      "formatoPanel": "video"
     },
     {
-      "id": "profesor-2027-01/tres-frases-story-9x16/instagram-story",
+      "id": "profesor-2027-01/tres-frases-story-9x16/instagram-story-1",
       "app": "profesor",
       "campana": "profesor-2027-01",
       "pieza": "tres-frases-story",
@@ -62,17 +64,90 @@
       "superficie": "story",
       "aMano": false,
       "fecha": "2027-01-13T13:30:00+01:00",
-      "tipo": "imagenes",
+      "tipo": "imagen",
       "archivos": [
-        "marketing/renders/profesor/profesor-2027-01/tres-frases-story-9x16/escena-01.png",
-        "marketing/renders/profesor/profesor-2027-01/tres-frases-story-9x16/escena-02.png",
-        "marketing/renders/profesor/profesor-2027-01/tres-frases-story-9x16/escena-03.png",
-        "marketing/renders/profesor/profesor-2027-01/tres-frases-story-9x16/escena-04.png",
+        "marketing/renders/profesor/profesor-2027-01/tres-frases-story-9x16/escena-01.png"
+      ],
+      "texto": "Story: 3 frases, 1 código, 0 fotocopias. Enlace a la demo en la story. (Sesiones con código: Premium).",
+      "enlace": "https://educame.tech/profesor/demo?utm_source=instagram&utm_medium=social&utm_campaign=profesor-2027-01&utm_content=carrusel-9x16-tres-frases-story",
+      "formatoPanel": "story",
+      "orden": "1 de 5"
+    },
+    {
+      "id": "profesor-2027-01/tres-frases-story-9x16/instagram-story-2",
+      "app": "profesor",
+      "campana": "profesor-2027-01",
+      "pieza": "tres-frases-story",
+      "relacion": "9:16",
+      "red": "instagram",
+      "superficie": "story",
+      "aMano": false,
+      "fecha": "2027-01-13T13:31:00+01:00",
+      "tipo": "imagen",
+      "archivos": [
+        "marketing/renders/profesor/profesor-2027-01/tres-frases-story-9x16/escena-02.png"
+      ],
+      "texto": "Story: 3 frases, 1 código, 0 fotocopias. Enlace a la demo en la story. (Sesiones con código: Premium).",
+      "enlace": "https://educame.tech/profesor/demo?utm_source=instagram&utm_medium=social&utm_campaign=profesor-2027-01&utm_content=carrusel-9x16-tres-frases-story",
+      "formatoPanel": "story",
+      "orden": "2 de 5"
+    },
+    {
+      "id": "profesor-2027-01/tres-frases-story-9x16/instagram-story-3",
+      "app": "profesor",
+      "campana": "profesor-2027-01",
+      "pieza": "tres-frases-story",
+      "relacion": "9:16",
+      "red": "instagram",
+      "superficie": "story",
+      "aMano": false,
+      "fecha": "2027-01-13T13:32:00+01:00",
+      "tipo": "imagen",
+      "archivos": [
+        "marketing/renders/profesor/profesor-2027-01/tres-frases-story-9x16/escena-03.png"
+      ],
+      "texto": "Story: 3 frases, 1 código, 0 fotocopias. Enlace a la demo en la story. (Sesiones con código: Premium).",
+      "enlace": "https://educame.tech/profesor/demo?utm_source=instagram&utm_medium=social&utm_campaign=profesor-2027-01&utm_content=carrusel-9x16-tres-frases-story",
+      "formatoPanel": "story",
+      "orden": "3 de 5"
+    },
+    {
+      "id": "profesor-2027-01/tres-frases-story-9x16/instagram-story-4",
+      "app": "profesor",
+      "campana": "profesor-2027-01",
+      "pieza": "tres-frases-story",
+      "relacion": "9:16",
+      "red": "instagram",
+      "superficie": "story",
+      "aMano": false,
+      "fecha": "2027-01-13T13:33:00+01:00",
+      "tipo": "imagen",
+      "archivos": [
+        "marketing/renders/profesor/profesor-2027-01/tres-frases-story-9x16/escena-04.png"
+      ],
+      "texto": "Story: 3 frases, 1 código, 0 fotocopias. Enlace a la demo en la story. (Sesiones con código: Premium).",
+      "enlace": "https://educame.tech/profesor/demo?utm_source=instagram&utm_medium=social&utm_campaign=profesor-2027-01&utm_content=carrusel-9x16-tres-frases-story",
+      "formatoPanel": "story",
+      "orden": "4 de 5"
+    },
+    {
+      "id": "profesor-2027-01/tres-frases-story-9x16/instagram-story-5",
+      "app": "profesor",
+      "campana": "profesor-2027-01",
+      "pieza": "tres-frases-story",
+      "relacion": "9:16",
+      "red": "instagram",
+      "superficie": "story",
+      "aMano": false,
+      "fecha": "2027-01-13T13:34:00+01:00",
+      "tipo": "imagen",
+      "archivos": [
         "marketing/renders/profesor/profesor-2027-01/tres-frases-story-9x16/escena-05.png"
       ],
       "texto": "Story: 3 frases, 1 código, 0 fotocopias. Enlace a la demo en la story. (Sesiones con código: Premium).",
       "enlace": "https://educame.tech/profesor/demo?utm_source=instagram&utm_medium=social&utm_campaign=profesor-2027-01&utm_content=carrusel-9x16-tres-frases-story",
-      "bloqueo": "El panel publica en Instagram como publicación, no como story."
+      "formatoPanel": "story",
+      "orden": "5 de 5"
     },
     {
       "id": "profesor-2027-01/del-tema-al-juego-9x16/instagram-reel",
@@ -89,7 +164,8 @@
         "marketing/renders/profesor/profesor-2027-01/del-tema-al-juego-9x16/del-tema-al-juego.mp4"
       ],
       "texto": "Del tema al juego en unos minutos: escribe tres frases, comparte el código (Premium) y mira qué ha respondido tu alumno. Pruébalo en la demo, sin cuenta. #ProfesorParticular #ClasesParticulares",
-      "enlace": "https://educame.tech/profesor/demo?utm_source=instagram&utm_medium=video&utm_campaign=profesor-2027-01&utm_content=funcion-9x16-del-tema-al-juego"
+      "enlace": "https://educame.tech/profesor/demo?utm_source=instagram&utm_medium=video&utm_campaign=profesor-2027-01&utm_content=funcion-9x16-del-tema-al-juego",
+      "formatoPanel": "video"
     },
     {
       "id": "profesor-2027-01/del-tema-al-juego-9x16/youtube-short",
@@ -110,7 +186,8 @@
       "titulo": "Del tema al juego en un minuto · Profesor Particular",
       "visibilidad": "public",
       "paraNinos": "no",
-      "contenidoSintetico": false
+      "contenidoSintetico": false,
+      "formatoPanel": "video"
     },
     {
       "id": "profesor-2027-01/una-clase-16x9/youtube-video",
@@ -131,7 +208,8 @@
       "titulo": "Una clase de inglés con código de sesión, de principio a fin · Profesor Particular",
       "visibilidad": "public",
       "paraNinos": "no",
-      "contenidoSintetico": false
+      "contenidoSintetico": false,
+      "formatoPanel": "video"
     },
     {
       "id": "profesor-2027-01/tres-frases-4x5/facebook-feed",
@@ -153,7 +231,7 @@
       ],
       "texto": "3 frases, 1 código y 0 fotocopias. Así prepara un profesor una práctica en Profesor Particular. El código de sesión es una función Premium. Desliza para verlo y pruébalo en la demo, sin cuenta. #ProfesorParticular #ClasesParticulares",
       "enlace": "https://educame.tech/profesor/demo?utm_source=facebook&utm_medium=social&utm_campaign=profesor-2027-01&utm_content=carrusel-4x5-tres-frases",
-      "bloqueo": "El panel envía una sola imagen por publicación: este carrusel de 5 imágenes no sale entero."
+      "formatoPanel": "carousel"
     },
     {
       "id": "profesor-2027-01/tres-frases-4x5/instagram-feed",
@@ -175,7 +253,7 @@
       ],
       "texto": "3 frases, 1 código y 0 fotocopias. Así prepara un profesor una práctica en Profesor Particular. El código de sesión es una función Premium. Desliza para verlo y pruébalo en la demo, sin cuenta. #ProfesorParticular #ClasesParticulares",
       "enlace": "https://educame.tech/profesor/demo?utm_source=instagram&utm_medium=social&utm_campaign=profesor-2027-01&utm_content=carrusel-4x5-tres-frases",
-      "bloqueo": "El panel envía una sola imagen por publicación: este carrusel de 5 imágenes no sale entero."
+      "formatoPanel": "carousel"
     },
     {
       "id": "profesor-2027-01/una-clase-9x16/instagram-reel",
@@ -192,7 +270,8 @@
         "marketing/renders/profesor/profesor-2027-01/una-clase-9x16/una-clase.mp4"
       ],
       "texto": "Una clase de inglés de principio a fin: el profesor prepara tres frases, comparte un código y el alumno practica desde el móvil, sin cuenta. Pruébalo en la demo. #ProfesorParticular #ClasesDeIngles",
-      "enlace": "https://educame.tech/profesor/demo?utm_source=instagram&utm_medium=video&utm_campaign=profesor-2027-01&utm_content=paso-a-paso-9x16-una-clase"
+      "enlace": "https://educame.tech/profesor/demo?utm_source=instagram&utm_medium=video&utm_campaign=profesor-2027-01&utm_content=paso-a-paso-9x16-una-clase",
+      "formatoPanel": "video"
     },
     {
       "id": "profesor-2027-01/una-clase-9x16/youtube-short",
@@ -213,7 +292,8 @@
       "titulo": "Una clase de inglés en 40 segundos · Profesor Particular",
       "visibilidad": "public",
       "paraNinos": "no",
-      "contenidoSintetico": false
+      "contenidoSintetico": false,
+      "formatoPanel": "video"
     },
     {
       "id": "profesor-2027-01/reto-articulo-1x1/facebook-feed",
@@ -230,7 +310,8 @@
         "marketing/renders/profesor/profesor-2027-01/reto-articulo-1x1/reto-articulo.mp4"
       ],
       "texto": "Reto rápido para tus alumnos de inglés: ¿a, an o the? Crea retos de completar en Profesor Particular y, con Premium, compártelos con un código. #ProfesorParticular #ClasesDeIngles",
-      "enlace": "https://educame.tech/profesor/demo?utm_source=facebook&utm_medium=video&utm_campaign=profesor-2027-01&utm_content=reto-1x1-reto-articulo"
+      "enlace": "https://educame.tech/profesor/demo?utm_source=facebook&utm_medium=video&utm_campaign=profesor-2027-01&utm_content=reto-1x1-reto-articulo",
+      "formatoPanel": "video"
     },
     {
       "id": "profesor-2027-01/reto-articulo-1x1/instagram-feed",
@@ -247,7 +328,8 @@
         "marketing/renders/profesor/profesor-2027-01/reto-articulo-1x1/reto-articulo.mp4"
       ],
       "texto": "Reto rápido para tus alumnos de inglés: ¿a, an o the? Crea retos de completar en Profesor Particular y, con Premium, compártelos con un código. #ProfesorParticular #ClasesDeIngles",
-      "enlace": "https://educame.tech/profesor/demo?utm_source=instagram&utm_medium=video&utm_campaign=profesor-2027-01&utm_content=reto-1x1-reto-articulo"
+      "enlace": "https://educame.tech/profesor/demo?utm_source=instagram&utm_medium=video&utm_campaign=profesor-2027-01&utm_content=reto-1x1-reto-articulo",
+      "formatoPanel": "video"
     },
     {
       "id": "profesor-2027-01/fichas-vs-juego-4x5/facebook-feed",
@@ -264,7 +346,8 @@
         "marketing/renders/profesor/profesor-2027-01/fichas-vs-juego-4x5/fichas-vs-juego.mp4"
       ],
       "texto": "Fotocopias que vuelven corregidas una semana después, o una práctica que se corrige al momento y te enseña cada respuesta. Pruébalo en la demo de Profesor Particular, sin cuenta. #ProfesorParticular #ClasesParticulares",
-      "enlace": "https://educame.tech/profesor/demo?utm_source=facebook&utm_medium=video&utm_campaign=profesor-2027-01&utm_content=antes-despues-4x5-fichas-vs-juego"
+      "enlace": "https://educame.tech/profesor/demo?utm_source=facebook&utm_medium=video&utm_campaign=profesor-2027-01&utm_content=antes-despues-4x5-fichas-vs-juego",
+      "formatoPanel": "video"
     },
     {
       "id": "profesor-2027-01/fichas-vs-juego-4x5/instagram-feed",
@@ -281,7 +364,8 @@
         "marketing/renders/profesor/profesor-2027-01/fichas-vs-juego-4x5/fichas-vs-juego.mp4"
       ],
       "texto": "Fotocopias que vuelven corregidas una semana después, o una práctica que se corrige al momento y te enseña cada respuesta. Pruébalo en la demo de Profesor Particular, sin cuenta. #ProfesorParticular #ClasesParticulares",
-      "enlace": "https://educame.tech/profesor/demo?utm_source=instagram&utm_medium=video&utm_campaign=profesor-2027-01&utm_content=antes-despues-4x5-fichas-vs-juego"
+      "enlace": "https://educame.tech/profesor/demo?utm_source=instagram&utm_medium=video&utm_campaign=profesor-2027-01&utm_content=antes-despues-4x5-fichas-vs-juego",
+      "formatoPanel": "video"
     },
     {
       "id": "eso-2027-02/porcentaje-rebajas-1x1/facebook-feed",
@@ -298,7 +382,8 @@
         "marketing/renders/eso/eso-2027-02/porcentaje-rebajas-1x1/porcentaje-rebajas.mp4"
       ],
       "texto": "Reto rápido de la ESO para adultos: ¿cuánto te ahorras con un 20 % de descuento en algo de 50 €? Cuéntanos tu respuesta y practica más retos como este en ESO Adultos. #ESOAdultos #VolverAEstudiar",
-      "enlace": "https://educame.tech/e25?utm_source=facebook&utm_medium=video&utm_campaign=eso-2027-02&utm_content=reto-1x1-porcentaje-rebajas"
+      "enlace": "https://educame.tech/e25?utm_source=facebook&utm_medium=video&utm_campaign=eso-2027-02&utm_content=reto-1x1-porcentaje-rebajas",
+      "formatoPanel": "video"
     },
     {
       "id": "ingles-2027-02/reto-b2-collocation-9x16/instagram-reel",
@@ -315,7 +400,8 @@
         "marketing/renders/ingles/ingles-2027-02/reto-b2-collocation-9x16/reto-b2-collocation.mp4"
       ],
       "texto": "¿Did, took up o made? Reto de B2 First sacado de una misión real de la app. Explora la app de Inglés y practica collocations jugando. #InglesB2 #B2First",
-      "enlace": "https://educame.tech/cambridge-info?utm_source=instagram&utm_medium=video&utm_campaign=ingles-2027-02&utm_content=reto-9x16-reto-b2-collocation"
+      "enlace": "https://educame.tech/cambridge-info?utm_source=instagram&utm_medium=video&utm_campaign=ingles-2027-02&utm_content=reto-9x16-reto-b2-collocation",
+      "formatoPanel": "video"
     },
     {
       "id": "eso-2027-02/un-tema-al-dia-9x16/facebook-feed",
@@ -332,7 +418,8 @@
         "marketing/renders/eso/eso-2027-02/un-tema-al-dia-9x16/un-tema-al-dia.mp4"
       ],
       "texto": "¿Llevas años sin estudiar? En ESO Adultos eliges cuánto tiempo tienes hoy, repasas un tema y compruebas lo que has entendido con corrección al momento. Empieza gratis. #ESOAdultos #VolverAEstudiar",
-      "enlace": "https://educame.tech/e25?utm_source=facebook&utm_medium=video&utm_campaign=eso-2027-02&utm_content=funcion-9x16-un-tema-al-dia"
+      "enlace": "https://educame.tech/e25?utm_source=facebook&utm_medium=video&utm_campaign=eso-2027-02&utm_content=funcion-9x16-un-tema-al-dia",
+      "formatoPanel": "video"
     },
     {
       "id": "eso-2027-02/un-tema-al-dia-9x16/instagram-reel",
@@ -349,7 +436,8 @@
         "marketing/renders/eso/eso-2027-02/un-tema-al-dia-9x16/un-tema-al-dia.mp4"
       ],
       "texto": "¿Llevas años sin estudiar? En ESO Adultos eliges cuánto tiempo tienes hoy, repasas un tema y compruebas lo que has entendido con corrección al momento. Empieza gratis. #ESOAdultos #VolverAEstudiar",
-      "enlace": "https://educame.tech/e25?utm_source=instagram&utm_medium=video&utm_campaign=eso-2027-02&utm_content=funcion-9x16-un-tema-al-dia"
+      "enlace": "https://educame.tech/e25?utm_source=instagram&utm_medium=video&utm_campaign=eso-2027-02&utm_content=funcion-9x16-un-tema-al-dia",
+      "formatoPanel": "video"
     },
     {
       "id": "ingles-2027-02/ruta-de-hoy-9x16/instagram-reel",
@@ -366,7 +454,8 @@
         "marketing/renders/ingles/ingles-2027-02/ruta-de-hoy-9x16/ruta-de-hoy.mp4"
       ],
       "texto": "¿Qué estudio hoy? En la app de Inglés tu ruta te dice la siguiente misión, te corrige al momento y guarda tu avance. Explora la app. #InglesB2 #B2First",
-      "enlace": "https://educame.tech/cambridge-info?utm_source=instagram&utm_medium=video&utm_campaign=ingles-2027-02&utm_content=funcion-9x16-ruta-de-hoy"
+      "enlace": "https://educame.tech/cambridge-info?utm_source=instagram&utm_medium=video&utm_campaign=ingles-2027-02&utm_content=funcion-9x16-ruta-de-hoy",
+      "formatoPanel": "video"
     },
     {
       "id": "ingles-2027-02/ruta-de-hoy-9x16/youtube-short",
@@ -387,7 +476,8 @@
       "titulo": "¿Qué estudio hoy? Tu ruta de inglés B2 · Educame",
       "visibilidad": "public",
       "paraNinos": "no",
-      "contenidoSintetico": false
+      "contenidoSintetico": false,
+      "formatoPanel": "video"
     },
     {
       "id": "diplomator-2027-02/tema-del-dia-16x9/linkedin-feed",
@@ -425,7 +515,8 @@
       "titulo": "Cómo preparar un tema del oral en voz alta · Diplomator",
       "visibilidad": "public",
       "paraNinos": "no",
-      "contenidoSintetico": false
+      "contenidoSintetico": false,
+      "formatoPanel": "video"
     },
     {
       "id": "eso-2027-02/escritorio-4x5/instagram-feed",
@@ -447,7 +538,7 @@
       ],
       "texto": "Cada tema que estudias suma: subes de nivel y decoras tu escritorio. Así se ve el progreso en ESO Adultos. Empieza gratis. #ESOAdultos #VolverAEstudiar",
       "enlace": "https://educame.tech/e25?utm_source=instagram&utm_medium=social&utm_campaign=eso-2027-02&utm_content=carrusel-4x5-escritorio",
-      "bloqueo": "El panel envía una sola imagen por publicación: este carrusel de 5 imágenes no sale entero."
+      "formatoPanel": "carousel"
     },
     {
       "id": "ingles-2027-02/listening-estacion-9x16/tiktok-bandeja",
@@ -466,7 +557,8 @@
       "texto": "Escucha y elige: ¿qué ha cambiado para los pasajeros? Reto de Listening B2 con un audio de la app. Practica Listening B2 en la app de Inglés. #InglesB2 #Listening",
       "enlace": "https://educame.tech/cambridge-info?utm_source=tiktok&utm_medium=video&utm_campaign=ingles-2027-02&utm_content=reto-9x16-listening-estacion",
       "contenidoSintetico": true,
-      "nota": "Llega a la bandeja de TikTok como privado: termina la publicación en la app."
+      "nota": "Llega a la bandeja de TikTok como privado: termina la publicación en la app.",
+      "formatoPanel": "video"
     },
     {
       "id": "eso-2027-02/reto-cuota-9x16/facebook-feed",
@@ -483,7 +575,8 @@
         "marketing/renders/eso/eso-2027-02/reto-cuota-9x16/reto-cuota.mp4"
       ],
       "texto": "Reto de la ESO para adultos: una cuota de 50 € sube un 6 %. ¿Cuánto pagas ahora? La solución, en el vídeo. Practica más retos así en ESO Adultos. #ESOAdultos #VolverAEstudiar",
-      "enlace": "https://educame.tech/e25?utm_source=facebook&utm_medium=video&utm_campaign=eso-2027-02&utm_content=reto-9x16-reto-cuota"
+      "enlace": "https://educame.tech/e25?utm_source=facebook&utm_medium=video&utm_campaign=eso-2027-02&utm_content=reto-9x16-reto-cuota",
+      "formatoPanel": "video"
     },
     {
       "id": "eso-2027-02/reto-cuota-9x16/tiktok-bandeja",
@@ -502,7 +595,8 @@
       "texto": "Reto de la ESO para adultos: una cuota de 50 € sube un 6 %. ¿Cuánto pagas ahora? La solución, en el vídeo. Practica más retos así en ESO Adultos. #ESOAdultos #VolverAEstudiar",
       "enlace": "https://educame.tech/e25?utm_source=tiktok&utm_medium=video&utm_campaign=eso-2027-02&utm_content=reto-9x16-reto-cuota",
       "contenidoSintetico": false,
-      "nota": "Llega a la bandeja de TikTok como privado: termina la publicación en la app."
+      "nota": "Llega a la bandeja de TikTok como privado: termina la publicación en la app.",
+      "formatoPanel": "video"
     },
     {
       "id": "ingles-2027-02/explora-4x5/instagram-feed",
@@ -525,7 +619,7 @@
       ],
       "texto": "Mira la app de Inglés por dentro: tu ruta de misiones, el temario, la práctica de Speaking, Writing y Listening B2, y una ruta para cada nivel. Desliza y explora la app. #InglesB2 #B2First",
       "enlace": "https://educame.tech/cambridge-info?utm_source=instagram&utm_medium=social&utm_campaign=ingles-2027-02&utm_content=carrusel-4x5-explora",
-      "bloqueo": "El panel envía una sola imagen por publicación: este carrusel de 6 imágenes no sale entero."
+      "formatoPanel": "carousel"
     },
     {
       "id": "diplomator-2027-02/vocabulario-tema-1x1/linkedin-feed",
