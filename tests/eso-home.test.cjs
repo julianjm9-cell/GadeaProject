@@ -6,6 +6,8 @@ const source=fs.readFileSync('apps/e25/index.html','utf8');
 // Exercise existing session logic used by the new home, including resume safety.
 function harness(){
  const ctx=vm.createContext({state:{done:{},sessionDuration:null},MODULES:[{id:'lengua',tasks:[{id:'reading',title:'Lectura'}]}],todayKey:()=> '2026-09-27',renderStudyCockpit(){},renderTeacherPanel(){},saveState(){},crypto:{randomUUID:()=> 'new-session'}});
+ ctx.LESSON_TITLES={reading:['Idea principal']};
+ ctx.nextStudyItem=()=>ctx.state.done.reading?null:{module:ctx.MODULES[0],topic:ctx.MODULES[0].tasks[0],index:0};
  for(const name of ['recommendedStudyModule','buildSessionSteps','setSessionDuration']){
   const start=source.indexOf('function '+name+'('); const end=source.indexOf('\nfunction ',start+1);
   vm.runInContext(source.slice(start,end),ctx);

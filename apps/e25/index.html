@@ -3310,6 +3310,44 @@
     .exam-choice-form { display:grid; gap:7px; margin:20px 0 8px; padding:18px; border:1px solid #dce8f6; border-radius:16px; background:#f7faff; }
     .exam-choice-form label,.exam-answer-card > label { color:#142b50; font-size:14px; font-weight:800; }
     .exam-extra { margin-top:22px; padding-top:0; overflow:hidden; border:1px solid #dce8f6; border-radius:14px; background:#f8fbff; }
+    .study-review-band,.study-count,.review-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
+    .study-review-band { background:#f0f7ff; border:1px solid #cfe2fa; border-radius:17px; padding:18px 22px; color:#102e58; }
+    .study-review-band>div { flex:1 1 270px; min-width:0; }
+    .study-review-band h3 { margin:5px 0; font-size:19px; line-height:1.35; }
+    .study-review-band p,.study-report p { font-size:14px; color:#455e7b; line-height:1.5; margin:4px 0; }
+    .study-review-band small,.review-label { color:#145eb7; font-size:13px; font-weight:800; }
+    #homeReview:not(:empty) { margin:16px 0 0; }
+    #reviewView { width:min(720px,100%); margin:22px auto; padding:clamp(16px,4vw,36px); color:#142c52; overflow-wrap:anywhere; }
+    #reviewView h2 { font-size:clamp(19px,2.4vw,23px); line-height:1.45; margin:12px 0 20px; outline:none; }
+    #reviewView p { line-height:1.6; }
+    #reviewView .review-actions { margin:12px 0; }
+    .review-options,.study-subjects,.study-numbers { display:grid; gap:12px; }
+    .review-options button { text-align:left; height:auto; line-height:1.5; padding:13px 15px; color:#17385f; border:1px solid #cbdced; background:white; }
+    .review-options button:hover:not(:disabled) { background:#f0f7ff; border-color:#2771ca; }
+    .review-options button.right { background:#effbf4; border-color:#289968; color:#106544; opacity:1; }
+    .review-options button.miss { background:#fff3f1; border-color:#d35642; color:#912d22; opacity:1; }
+    .study-numbers { grid-template-columns:repeat(4,minmax(0,1fr)); margin:16px 0 8px; }
+    .study-numbers>div,.study-subjects article { background:white; border:1px solid #d5e4f6; padding:16px; border-radius:15px; }
+    .study-numbers>div { font-size:13px; color:#496280; }
+    .study-numbers strong { display:block; font-size:24px; color:#142c52; margin-bottom:5px; }
+    .study-report { margin:0 0 18px; color:#152e54; }
+    .study-report>h3 { margin:20px 0 4px; }
+    .study-subjects { grid-template-columns:repeat(3,minmax(0,1fr)); margin:14px 0; }
+    .study-subjects article { display:flex; flex-direction:column; gap:6px; min-width:0; }
+    .study-subjects progress { width:100%; accent-color:var(--subject); height:13px; }
+    .study-subjects .review-actions { margin-top:auto; justify-content:flex-start; }
+    .study-subjects button,.review-actions button { min-height:42px; white-space:normal; }
+    .review-legacy { padding:12px; overflow-wrap:anywhere; }
+    .test-review-link { margin:12px 0; }
+    .study-review-band>div>p { text-wrap:pretty; }
+    .review-legacy summary { cursor:pointer; }
+    @media(max-width:880px) { .study-subjects,.study-numbers { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:570px) {
+      .study-subjects { grid-template-columns:1fr; }
+      .study-review-band { padding:15px; }
+      .study-review-band button { width:100%; }
+      .study-numbers>div { padding:12px; }
+    }
     .exam-guide-text { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.6; color:#203e5c; }
     #examReading { min-width:0; color:#213e62; }
     #examReading details { border:1px solid #d5e4f6; border-radius:12px; margin:9px 0; overflow:hidden; }
@@ -3456,6 +3494,7 @@
   </section>
 
   <section class="session-flow view-section" id="homeView">
+    <div id="homeReview"></div>
     <article class="panel session-chooser" id="sessionChooser">
 <div class="today-hero"><div class="today-session"><h2>Sesión de hoy</h2>        <div class="duration-options" role="group" aria-label="Duración de la sesión">
           <button type="button" data-home-duration="15" onclick="selectHomeDuration(15)"><strong>15 min</strong><span>Repaso rápido</span></button>
@@ -3511,6 +3550,7 @@
     <div id="nextProgressBody"></div><div class="next-message" id="nextDeskMessage" role="status" aria-live="polite"></div>
   </section>
 
+  <section id="reviewView" class="panel view-section" aria-label="Repaso de fallos" hidden></section>
   <section class="module-grid view-section" id="moduleGrid" hidden></section>
   <section class="eso-games view-section" id="gamesView" hidden aria-label="Juegos para practicar por asignatura y tema"></section>
 
@@ -6562,22 +6602,23 @@ function renderNextProgress() {
     button.classList.toggle('active', selected);
     button.setAttribute('aria-pressed', String(selected));
   });
+  $('nextProgressHeading').textContent=nextProgressTab==='stats'?'Tu progreso':'Tu escritorio';
+  $('nextProgressView').querySelector('.next-lede').textContent=nextProgressTab==='stats'
+    ? 'Revisa tus resultados y elige qué practicar hoy.' : 'Estudia, consigue objetos y crea un espacio a tu gusto.';
   if ($('progressView')) $('progressView').hidden = true;
   $('nextDeskMessage').hidden = nextProgressTab === 'stats';
   const profile = gamification.profile;
-  if (!profile && gamification.lastError) {
+  if (nextProgressTab !== 'stats' && !profile && gamification.lastError) {
     $('nextProgressBody').innerHTML = `<div class="next-card next-retry" role="alert"><h3>No hemos podido cargar tu escritorio</h3><p>${escapeHtml(gamification.lastError)} Tu progreso académico sigue guardado.</p><button class="primary next-primary" type="button" onclick="loadGamification()">Reintentar</button></div>`;
     return;
   }
-  if (!profile) { $('nextProgressBody').innerHTML='<div class="next-card next-empty" role="status">Cargando el progreso del escritorio…</div>'; return; }
+  if (nextProgressTab !== 'stats' && !profile) { $('nextProgressBody').innerHTML='<div class="next-card next-empty" role="status">Cargando el progreso del escritorio…</div>'; return; }
   if (nextProgressTab === 'stats') {
     const topics = studyTasks();
-    const tests = Object.values(state.testAttempts || {});
-    const average = tests.length ? Math.round(tests.reduce((sum,item)=>sum+Number(item.score||0),0)/tests.length) : 0;
     const games = Object.values(state.gameResults || {}).flatMap(result => [result?.quiz, result?.pairs, result?.quest].filter(Boolean));
-    const earned = new Set((profile.achievements || []).map(item => item.id));
+    const earned = new Set((profile?.achievements || []).map(item => item.id));
     const achievements = gamification.config?.achievements || [];
-    $('nextProgressBody').innerHTML = `<div class="next-catalog"><article class="next-card next-info"><strong>${topics.filter(item=>state.done[item.id]).length}/${topics.length}</strong><span>temas completados</span></article><article class="next-card next-info"><strong>${(state.activityDates||[]).length}</strong><span>días con actividad registrados</span></article><article class="next-card next-info"><strong>${tests.length ? `${average} %` : '—'}</strong><span>media en tests realizados</span></article><article class="next-card next-info"><strong>${games.length}</strong><span>juegos practicados</span></article><article class="next-card next-info"><strong>${games.length ? `${Math.max(...games.map(game => Number(game.best || 0)))} %` : '—'}</strong><span>mejor resultado en juegos</span></article><article class="next-card next-info"><strong>${earned.size}/${achievements.length}</strong><span>logros conseguidos</span></article></div>${achievements.length ? `<section class="next-stats-achievements"><h3>Logros</h3><div class="next-achievement-list">${achievements.map(item => `<div class="next-achievement-row ${earned.has(item.id) ? 'earned' : ''}"><strong>${escapeHtml(item.name)}</strong><span>${earned.has(item.id) ? 'Conseguido' : 'Pendiente'} · +${item.xp} XP</span></div>`).join('')}</div></section>` : ''}`;
+    $('nextProgressBody').innerHTML = `${studyStatsHtml()}<div class="next-catalog"><article class="next-card next-info"><strong>${topics.filter(item=>state.done[item.id]).length}/${topics.length}</strong><span>temas completados</span></article><article class="next-card next-info"><strong>${(state.activityDates||[]).length}</strong><span>días con actividad registrados</span></article><article class="next-card next-info"><strong>${games.length}</strong><span>juegos practicados</span></article><article class="next-card next-info"><strong>${games.length ? `${Math.max(...games.map(game => Number(game.best || 0)))} %` : '—'}</strong><span>mejor resultado en juegos</span></article><article class="next-card next-info"><strong>${profile && achievements.length ? earned.size+'/'+achievements.length : '—'}</strong><span>logros conseguidos</span></article></div>${achievements.length ? `<section class="next-stats-achievements"><h3>Logros</h3><div class="next-achievement-list">${achievements.map(item => `<div class="next-achievement-row ${earned.has(item.id) ? 'earned' : ''}"><strong>${escapeHtml(item.name)}</strong><span>${earned.has(item.id) ? 'Conseguido' : 'Pendiente'} · +${item.xp} XP</span></div>`).join('')}</div></section>` : ''}`;
     return;
   }
   const level = profile.level;
@@ -7127,18 +7168,339 @@ function openScopeLibrary(scopeId) {
   openLibrary('subjects');
   requestAnimationFrame(() => jumpTo(document.getElementById(`scope-${scopeId}`)));
 }
+// Índices del banco histórico QUESTIONS. La coincidencia con el cuaderno se verifica también por el texto y la respuesta.
+const PREVIOUS_TEST_GUIDES = {
+  lengua:[
+    ["len-gramatica",3,"«Aunque» presenta un obstáculo que no impide salir. Eso es una concesión."],
+    ["len-literatura",1,"Los ojos se identifican con luceros sin un nexo como «parecen». Es una metáfora."],
+    ["len-resumen",0,"Conserva las ideas que cambiarían el sentido si las quitaras. Elimina ejemplos secundarios y opiniones añadidas."],
+    ["len-argumentacion",0,"El tema nombra el asunto. La tesis expresa la postura que se sostiene sobre ese asunto."],
+    ["len-gramatica",1,"Al pasar «los alumnos» a singular, «entregaron» cambia a «entregó». Esa concordancia señala el sujeto."],
+    ["len-ortografia",2,"«A ver si vienes» expresa un deseo. «Haber» es un verbo y no cumple esa función aquí."],
+    ["len-redaccion",1,"«Por tanto» introduce el resultado de lo anterior. Por ejemplo, ha llovido y, por tanto, el suelo está mojado."],
+    ["len-medios",1,"Distingue lo comprobable de las valoraciones de quien escribe para que el lector pueda formarse su propia opinión."],
+    ["len-textos-vida",0,"Quien recibe la solicitud debe saber qué se pide, por qué y cómo responder."],
+    ["len-medios",3,"La autoría, la fecha y la procedencia permiten contrastar una afirmación. La popularidad por sí sola no acredita su veracidad."],
+    ["len-literatura",0,"Una voz cuenta qué les sucede a unos personajes en un lugar y un tiempo."],
+    ["len-presentacion",1,"Lee una vez para comprobar el sentido y otra para revisar los signos y la escritura de las palabras."]
+  ],
+  ingles:[
+    ["ing-listening",1,"From 5:30 to 6:00 there is half an hour, or thirty minutes."],
+    ["ing-grammar",0,"Milk is uncountable here. Use the singular form «there is» and add «not» for the negative."],
+    ["ing-grammar",0,"In the present simple, add -s to work after she, he or it."],
+    ["ing-grammar",0,"Yesterday refers to a finished time. The past of go is went."],
+    ["ing-dialogues",3,"«Could you…?» asks someone to do something politely."],
+    ["ing-vocabulary",3,"Expensive means something costs a lot. Cheap means it costs very little."],
+    ["ing-grammar",2,"Must followed by a verb expresses an obligation here."],
+    ["ing-writing",2,"«Kind regards» is a polite way to finish an email before signing your name."],
+    ["ing-forms",2,"The sign tells you that entering is forbidden."],
+    ["ing-dialogues",0,"Use «how much» for the price. After «does», use the base form «cost»."],
+    ["ing-connectors",1,"First introduces the beginning, then continues the sequence and finally signals the last step."],
+    ["ing-exam-strategy",1,"When you scan, look for a particular time or destination instead of reading every word."]
+  ],
+  geografia:[
+    ["geo-poblacion",3,"Divide 12 000 habitantes entre 40 km². Corresponden 300 habitantes a cada km²."],
+    ["geo-poblacion",0,"El saldo natural es 80 − 100 = −20 y el migratorio 50 − 20 = 30. El aumento neto es de 10 personas."],
+    ["geo-mapas",1,"Un centímetro equivale a 100 000 cm reales, es decir, 1 000 m o 1 km."],
+    ["geo-poblacion",3,"La densidad indica cuántas personas hay por unidad de superficie. Por eso se divide población entre área."],
+    ["geo-poblacion",1,"Una base estrecha respecto a las edades adultas indica pocas generaciones jóvenes y mayor peso de las edades avanzadas."],
+    ["geo-economia",2,"Transporte, educación y comercio son servicios del sector terciario."],
+    ["geo-relieve",2,"El climograma representa las precipitaciones y las temperaturas de los meses del año."],
+    ["geo-relieve",1,"El agua se calienta y se enfría más despacio que la tierra. En la costa modera los cambios de temperatura."],
+    ["geo-poblacion",2,"Emigrar es salir del lugar de origen. La misma persona inmigra al llegar a su destino."],
+    ["geo-espana-europa",2,"La Unión Europea reúne países que comparten instituciones y acuerdos. Europa es el continente."],
+    ["geo-fuentes",1,"Sin el título, las unidades y los ejes no puedes saber qué mide una subida ni a qué periodo corresponde."],
+    ["geo-global",3,"El objetivo es satisfacer necesidades actuales preservando las posibilidades de las generaciones futuras."]
+  ],
+  historia:[
+    ["his-fuentes",2,"Compara las fechas de inicio de la Revolución francesa en 1789, la Primera Guerra Mundial en 1914 y la Constitución española de 1978."],
+    ["his-ciudadania",0,"La soberanía nacional sitúa en la nación el origen de la autoridad política."],
+    ["his-fuentes",0,"Una carta escrita durante el hecho estudiado es un testimonio directo de su época."],
+    ["his-medieval",0,"Los vínculos de fidelidad y el control de las tierras organizaban las relaciones feudales."],
+    ["his-contemporanea",1,"Las máquinas y las fábricas cambiaron el modo y el lugar de producción."],
+    ["his-contemporanea",0,"La Ilustración impulsó la crítica razonada del poder absoluto y el valor de la educación."],
+    ["his-ciudadania",0,"La Constitución española de la Transición se aprobó en referéndum en diciembre de 1978."],
+    ["his-espana",3,"La Transición condujo del franquismo a un sistema democrático con elecciones y pluralidad política."],
+    ["his-fuentes",3,"Una causa contribuye a explicar lo que sucede. Que dos hechos sean sucesivos no basta para relacionarlos."],
+    ["his-valores",0,"Los derechos humanos corresponden a toda persona por su condición humana."],
+    ["his-fuentes",2,"Una línea del tiempo permite distinguir lo anterior, lo simultáneo y lo posterior."],
+    ["his-andalucia",1,"Un monumento aporta información sobre las técnicas, las costumbres y la sociedad que lo creó."]
+  ],
+  matematicas:[
+    ["mat-proporciones",1,"Si cuatro raciones llevan 300 g, cada una necesita 75 g. Para seis hacen falta 75 × 6 = 450 g."],
+    ["mat-geometria",0,"Suma las cuatro longitudes del contorno. Dos lados miden 8 m y dos miden 3 m, en total 22 m."],
+    ["mat-proporciones",2,"Multiplica la base por el porcentaje dividido entre cien. Así, 200 × 0,15 = 30."],
+    ["mat-algebra",1,"Resta 2 a ambos lados para obtener 3x = 12. Divide entre 3 y queda x = 4."],
+    ["mat-geometria",0,"Dos triángulos iguales forman un paralelogramo con la misma base y altura. El área de uno es la mitad."],
+    ["mat-geometria",1,"En un triángulo rectángulo, la suma de los cuadrados de los catetos es el cuadrado de la hipotenusa."],
+    ["mat-estadistica",1,"Suma los tres datos y divide por tres. (5 + 7 + 9) ÷ 3 = 7."],
+    ["mat-medida",0,"Cada kilómetro equivale a mil metros. Multiplica 2,5 por 1 000 y obtienes 2 500 m."],
+    ["mat-finanzas",1,"El 25 % de 80 € son 20 €. Resta el descuento al precio inicial para obtener 60 €."],
+    ["mat-graficas-examen",0,"El eje horizontal suele ser X o eje de abscisas. El vertical es Y."],
+    ["mat-estadistica",3,"Hay dos resultados igualmente probables y uno favorable a obtener cara. La probabilidad es 1/2."],
+    ["mat-algebra",1,"Sustituye la incógnita por el valor obtenido en la ecuación original y comprueba la igualdad."]
+  ],
+  ciencias:[
+    ["cie-fisica",0,"Divide 150 m entre 30 s. La rapidez media es de 5 m por segundo."],
+    ["cie-materia",1,"El filtro retiene la arena insoluble y deja pasar el agua."],
+    ["cie-metodo",1,"La variable independiente es la condición que cambias para observar su efecto en otra medida."],
+    ["cie-biologia",0,"En la mitosis se reparte una copia del material genético a cada núcleo hijo."],
+    ["cie-biologia",1,"La fotosíntesis usa la luz para formar compuestos como los azúcares, donde queda almacenada energía química."],
+    ["cie-ecologia",1,"Los productores elaboran materia orgánica a partir de sustancias inorgánicas, como hacen las plantas."],
+    ["cie-materia",1,"Una mezcla heterogénea tiene fases diferenciables, como aceite y agua."],
+    ["cie-fisica",2,"La energía se mide en julios (J). El vatio mide potencia."],
+    ["cie-fisica",0,"La rapidez media expresa cuánta distancia se recorre por unidad de tiempo."],
+    ["cie-fisica",3,"Un camino cerrado permite que circule corriente si existe una fuente de tensión."],
+    ["cie-tierra",2,"Al aumentar ciertos gases de la atmósfera se retiene más energía y se intensifica el efecto invernadero."],
+    ["cie-digitalizacion",2,"Una clave larga y distinta para cada cuenta evita que reutilizarla ponga en riesgo otras cuentas."]
+  ]
+};
+// El enunciado y la solución identifican la pregunta incluso si cambian de posición las opciones.
+// Las entradas antiguas que no coinciden siguen en el cuaderno, sin atribuirles un tema por aproximación.
+let reviewIndex;
+function reviewQuestion(prompt,correct) {
+  const key = (text,answer) => JSON.stringify([text,answer]);
+  if (!reviewIndex) {
+    reviewIndex = new Map();
+    for (const module of MODULES.filter(m=>!['exam','oficial'].includes(m.id))) {
+      for (const [i,[topicId,lesson,reason]] of PREVIOUS_TEST_GUIDES[module.id].entries()) {
+        const [text,options,answer]=QUESTIONS[module.id][i];
+        const topic=module.tasks.find(t=>t.id===topicId);
+        reviewIndex.set(key(text,options[answer]),{module,topic,lesson,question:[text,options,answer,reason]});
+      }
+      for (const topic of module.tasks) {
+        standaloneQuestions(topic.id).forEach((question,i)=>{
+          const answer = question[1][question[2]];
+          const entry = {module,topic,lesson:Math.floor(i/2),question};
+          for (const text of [question[0],MODEL_UNITS[topic.id].questions[i][0]]) {
+            const id = key(text,answer);
+            if (!reviewIndex.has(id)) reviewIndex.set(id,entry);
+            else if (reviewIndex.get(id)!==entry) reviewIndex.set(id,null);
+          }
+        });
+      }
+    }
+  }
+  return reviewIndex.get(key(prompt,correct));
+}
+function reviewQueue() {
+  const today = todayKey(), known = new Map(), legacy = [];
+  for (const row of state.mistakes || []) {
+    if (!row?.question || !row.correct) continue;
+    const entry = reviewQuestion(row.question,row.correct);
+    if (!entry) { legacy.push(row);continue; }
+    const previous = known.get(entry);
+    const errors = Math.max(1,Number(row.errors)||1) + (previous?.errors || 0);
+    known.set(entry,{...entry,row:previous?.row || row,errors});
+  }
+  const due = [], later = [];
+  for (const item of known.values()) {
+    if (item.row.dueDay > today) later.push(item);
+    else due.push(item);
+  }
+  // Confirmaciones pendientes primero. Después, errores repetidos y, en empate, los más recientes.
+  due.sort((a,b)=>Number(Boolean(b.row.dueDay))-Number(Boolean(a.row.dueDay)) || b.errors-a.errors);
+  return {due,later,legacy};
+}
+function trackQuestion(prompt,correct,selected) {
+  const entry = reviewQuestion(prompt,correct);
+  if (!entry) return;
+  const matches = row => row && reviewQuestion(row.question,row.correct)===entry;
+  const previous = state.mistakes.filter(matches);
+  const old = previous[0];
+  const passed = selected===correct;
+  if (passed && (!old || old.dueDay>todayKey())) return;
+  const row = {module:entry.module.title,topicId:entry.topic.id,question:entry.question[0],correct,
+    at:old?.at || new Date().toISOString(),errors:previous.reduce((count,r)=>count+Math.max(1,Number(r.errors)||1),0)};
+  state.mistakes = state.mistakes.filter(r=>!matches(r));
+  if (!passed) {
+    state.mistakes.unshift({...row,errors:row.errors+1,at:new Date().toISOString(),selected});
+    return;
+  }
+  if (!old.dueDay) {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate()+1);
+    state.mistakes.unshift({...row,dueDay:todayKey(tomorrow)});
+  } else {
+    state.reviewConfirmations = (Number(state.reviewConfirmations)||0)+1;
+  }
+  if (!reviewQueue().due.some(item=>item.topic.id===entry.topic.id)) markStudySessionStep('review:'+entry.topic.id);
+}
+function reviewGroups(items) {
+  const groups = new Map();
+  for (const entry of items) {
+    const id = entry.topic.id;
+    if (!groups.has(id)) groups.set(id,{...entry,count:0,weight:0});
+    const group = groups.get(id);
+    group.count++;
+    group.weight+=entry.errors;
+  }
+  return [...groups.values()].sort((a,b)=>b.weight-a.weight);
+}
+function reviewTitle(item) {
+  return LESSON_TITLES[item.topic.id][item.lesson];
+}
+function reviewSummary(queue) {
+  const {due,later} = queue;
+  const top = reviewGroups(due)[0];
+  const waiting = later.length ? `${later.length} ${later.length===1?'pregunta':'preguntas'} para confirmar mañana` : '';
+  if (!top && !waiting) return '';
+  return `<section class="study-review-band">
+    <div><small>${top ? 'Repaso de hoy' : 'Repaso al día'}</small>
+      <h3>${top ? escapeHtml(top.module.title+' · '+reviewTitle(top)) : 'Has acertado en el primer repaso'}</h3>
+      <p>${top ? `${due.length} ${due.length===1?'pregunta pendiente':'preguntas pendientes'}${waiting?' · ':''}` : ''}${waiting}${top && top.errors>1 ? '. Empezamos por un error que se repitió '+top.errors+' veces.' : ''}</p>
+    </div>
+    ${top?`<button class="primary" type="button" onclick="startReview()">Repasar ${Math.min(due.length,5)} ${due.length===1?'pregunta':'preguntas'} →</button>`:
+      '<button type="button" onclick="continueProgress()">Seguir estudiando →</button>'}
+  </section>`;
+}
+let reviewRun=null;
+function addTestReviewButton(target,rows) {
+  const missed=new Set(rows.filter(row=>row.selected!==row.correct).map(row=>reviewQuestion(row.question,row.correct)?.question));
+  if (!reviewQueue().due.some(item=>missed.has(item.question))) return;
+  const link=document.createElement('button');
+  link.type='button';
+  link.className='primary test-review-link';
+  link.textContent='Repasar fallos de este test →';
+  link.onclick=()=>startReview('',missed);
+  target.after(link);
+}
+function startReview(topicId='',missed=null) {
+  captureExamDraft();
+  closeProfile();
+  const due=reviewQueue().due.filter(item=>!missed || missed.has(item.question));
+  const focus=topicId || reviewGroups(due)[0]?.topic.id;
+  const questions=due.filter(item=>!topicId || item.topic.id===topicId)
+    .sort((a,b)=>Number(b.topic.id===focus)-Number(a.topic.id===focus)).slice(0,5);
+  reviewRun={questions,position:0,hits:0};
+  currentView='review';
+  renderView();
+  renderReviewQuestion();
+}
+function renderReviewQuestion() {
+  const run=reviewRun, item=run.questions[run.position], root=$('reviewView');
+  run.current=item;
+  renderTeacherPanel();
+  if (!item) {
+    const queue=reviewQueue();
+    root.innerHTML=`<h2 tabindex="-1">Repaso terminado</h2>
+      <p>${run.hits} de ${run.questions.length} aciertos. ${queue.due.length ? 'Quedan '+queue.due.length+' preguntas para hoy.' : 'Has terminado las preguntas de hoy.'}</p>
+      ${reviewSummary(queue)}
+      <div class="review-actions"><button type="button" onclick="showView('home')">Volver a Inicio</button><button type="button" onclick="openStudyStats()">Ver mi progreso</button></div>`;
+  } else {
+    const [prompt,options,correct,explanation]=prepareTestQuestions([item.question])[0];
+    const title=reviewTitle(item);
+    root.innerHTML=`<div class="review-actions"><button type="button" onclick="showView('home')">← Inicio</button>
+      <span>Pregunta ${run.position+1} de ${run.questions.length}</span></div>
+      <p class="review-label">${escapeHtml(item.module.title)} · ${escapeHtml(title)}</p>
+      <h2 tabindex="-1">${escapeHtml(prompt)}</h2>
+      <div class="review-options">${options.map(text=>`<button type="button">${escapeHtml(text)}</button>`).join('')}</div>
+      <div id="reviewFeedback" role="status"></div>`;
+    const buttons=[...root.querySelectorAll('.review-options button')];
+    buttons.forEach((button,index)=>button.onclick=()=>{
+      if (button.disabled || reviewRun!==run || run.questions[run.position]!==item) return;
+      buttons.forEach(b=>b.disabled=true);
+      const passed=index===correct;
+      buttons[correct].classList.add('right');
+      if (!passed) button.classList.add('miss');
+      trackQuestion(prompt,options[correct],options[index]);
+      if (passed) run.hits++;
+      run.position++;
+      if (run.position===1) recordStudyActivity();
+      renderShell();
+      renderStudyCockpit();
+      saveState();
+      $('reviewFeedback').innerHTML=`<p><strong>${passed ? (item.row.dueDay?'Confirmado. Sale del repaso.':'¡Bien! Vuelve mañana para confirmarlo.'):'Vuelve a intentarlo después. La respuesta es «'+escapeHtml(options[correct])+'».'}</strong></p>
+        <p>${escapeHtml(explanation)}</p>
+        <div class="review-actions"><button type="button" class="primary" id="reviewNext">${run.position===run.questions.length?'Ver resultado':'Siguiente pregunta →'}</button>
+        <button type="button" id="reviewLesson">Ver lección · ${escapeHtml(title)}</button></div>`;
+      $('reviewLesson').onclick=()=>openReviewLesson(item.topic.id,item.lesson);
+      $('reviewNext').onclick=renderReviewQuestion;
+      $('reviewNext').focus({preventScroll:true});
+      $('reviewFeedback').scrollIntoView({block:'nearest'});
+    });
+  }
+  root.querySelector('h2').focus({preventScroll:true});
+  jumpTo(root);
+}
+function openReviewLesson(topicId,index) {
+  const topic=studyTasks().find(t=>t.id===topicId);
+  if (!topic) return;
+  openSessionStep(topic.module,'contenidos',topic.id,index);
+}
+function openStudyStats() {
+  setNextProgressTab('stats');
+  showView('progress');
+}
+function studyStatsHtml() {
+  const subjects=MODULES.filter(m=>!['exam','oficial'].includes(m.id));
+  const queue=reviewQueue();
+  const next=nextStudyItem();
+  const counts=subjects.map(module=>{
+    const lessons=module.tasks.flatMap(topic=>LESSON_TITLES[topic.id].map((_,i)=>isLessonDone(topic,i)));
+    const pending=queue.due.filter(entry=>entry.module===module);
+    const focus=reviewGroups(pending)[0];
+    const lesson=subjectNextLesson(module);
+    const step=focus || lesson;
+    return {module,total:lessons.length,done:lessons.filter(Boolean).length,pending,focus,step};
+  });
+  const done=counts.reduce((sum,row)=>sum+row.done,0);
+  const total=counts.reduce((sum,row)=>sum+row.total,0);
+  const scores=(state.scores || []).filter(score=>Number.isFinite(score) && score>=0 && score<=100);
+  const fallback=Object.values(state.testAttempts || {}).map(test=>test?.score).filter(score=>Number.isFinite(score) && score>=0 && score<=100);
+  const results=scores.length?scores:fallback;
+  const testAverage=results.length ? Math.round(results.reduce((sum,n)=>sum+n,0)/results.length)+' %' : '—';
+  const recent=scores.slice(-2);
+  const change=recent[1]-recent[0];
+  const exams=state.attempts.filter(a=>a?.exam?.correction).length;
+  return `<section class="study-report" aria-label="Seguimiento del estudio">
+    ${reviewSummary(queue) || `<div class="study-review-band"><div><small>Siguiente paso</small>
+      <h3>${next?escapeHtml(next.module.title+' · '+LESSON_TITLES[next.topic.id][next.index]):'Temario completado'}</h3>
+      <p>${next?'Continúa desde la primera lección pendiente del tema.':'Puedes practicar una prueba completa.'}</p></div>
+      <button type="button" class="primary" onclick="continueProgress()">${next?'Continuar →':'Ir a Exámenes →'}</button></div>`}
+    <div class="study-numbers">
+      <div><strong>${done}/${total}</strong>Lecciones completadas</div>
+      <div><strong>${testAverage}</strong>${scores.length?'Media de '+scores.length+' '+(scores.length===1?'intento':'intentos'):fallback.length?'Media de tests guardados':'Aún sin tests'}</div>
+      <div><strong>${exams}</strong>Exámenes corregidos</div>
+      <div><strong>${Number(state.reviewConfirmations)||0}</strong>Repasos confirmados</div>
+    </div>
+    ${recent.length?`<p class="study-trend">Último test · ${recent.at(-1)} %${recent.length===2?` · Anterior · ${recent[0]} % (${change>0?'+':''}${change} puntos)`:''}</p>`:''}
+    <h3>Progreso por asignatura</h3>
+    <p>Para sacar una pregunta del repaso, aciértala en dos días distintos. Guardamos el resultado al responder.</p>
+    <div class="study-subjects">${counts.map(({module,total,done,pending,focus,step})=>{
+      const index=focus?.lesson ?? step?.index;
+      return `<article style="--subject:${moduleColor(module.id)}">
+        <div class="study-count"><strong>${escapeHtml(module.title)}</strong><span>${done}/${total}</span></div>
+        <progress value="${done}" max="${total}" aria-label="Lecciones de ${escapeHtml(module.title)}"></progress>
+        <p>${step?escapeHtml(LESSON_TITLES[step.topic.id][index]):'Todas las lecciones completadas'}</p>
+        <div class="review-actions">${focus?`<button type="button" onclick="startReview('${focus.topic.id}')">Repasar ${Math.min(5,focus.count)} ${focus.count===1?'fallo':'fallos'}</button>`:''}
+          ${step?`<button type="button" onclick="openReviewLesson('${step.topic.id}',${index})">${focus?'Ver lección':'Continuar →'}</button>`:`<button type="button" onclick="openModule('${module.id}')">Ver temas</button>`}
+        </div></article>`;
+    }).join('')}</div>
+    ${queue.legacy.length?`<details class="review-legacy"><summary>Fallos anteriores sin ejercicio asociado (${queue.legacy.length})</summary><ul>${queue.legacy.map(m=>`<li>${escapeHtml(m.question)} · ${escapeHtml(m.correct)}</li>`).join('')}</ul></details>`:''}
+  </section>`;
+}
 function nextStudyItem() {
-  for (const module of MODULES.filter(item => !['exam','oficial'].includes(item.id))) {
-    const topic = module.tasks.find(item => !state.done[item.id]);
-    if (topic) return {module, topic};
+  const focus=reviewGroups(reviewQueue().due)[0];
+  if (focus) return {module:focus.module,topic:focus.topic,index:focus.lesson,review:true};
+  const subjects=MODULES.filter(m=>!['exam','oficial'].includes(m.id));
+  const recent=subjects.find(m=>m.tasks.some(t=>t.id===state.lastStudyTopic));
+  if (recent) {
+    const topic=recent.tasks.find(t=>t.id===state.lastStudyTopic);
+    const index=LESSON_TITLES[topic.id].findIndex((_,i)=>!isLessonDone(topic,i));
+    if (index>=0) return {module:recent,topic,index};
+  }
+  for (const module of recent?[recent,...subjects.filter(m=>m!==recent)]:subjects) {
+    const next=subjectNextLesson(module);
+    if (next) return {module,...next};
   }
   return null;
 }
 function continueProgress() {
-  const next = nextStudyItem();
-  if (!next) return showView('modules');
-  openModule(next.module.id);
-  openTopic(next.topic.id);
+  const next=nextStudyItem();
+  if (!next) return openModule('exam');
+  if (next.review) return startReview(next.topic.id);
+  openReviewLesson(next.topic.id,next.index);
 }
 function todayKey(date = new Date()) { return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`; }
 function isoWeekKey(date = new Date()) {
@@ -7165,6 +7527,8 @@ function showView(view) {
   currentView = view;
   closeProfile();
   if (view === 'modules') renderModuleGrid();
+  if (view === 'home') renderStudyCockpit();
+  if (view === 'progress') renderNextProgress();
   renderView();
   renderTeacherPanel();
   const target = view === 'home' ? $('homeView') : view === 'modules' ? $('moduleGrid') : view === 'progress' ? (PROGRESS_REDESIGN ? $('nextProgressView') : $('progressView')) : $('workspace');
@@ -7180,6 +7544,7 @@ function jumpTo(target) {
 function renderView() {
   const profileOpen = $('profilePanel') && !$('profilePanel').hidden;
   if ($('homeView')) $('homeView').hidden = profileOpen || currentView !== 'home';
+  $('reviewView').hidden=profileOpen || currentView!=='review';
   if ($('nextHomeView')) $('nextHomeView').hidden = true;
   if ($('planView')) $('planView').hidden = profileOpen || currentView !== 'home';
   if ($('progressView')) $('progressView').hidden = PROGRESS_REDESIGN || profileOpen || currentView !== 'progress';
@@ -7230,11 +7595,19 @@ function topicStatusHtml(topic, module, index) {
   return `<span class="topic-status"><span class="topic-visual">${escapeHtml(topicVisual(topic, module.id))}</span><small>${state.done[topic.id] ? 'OK' : index + 1}</small></span>`;
 }
 function buildSessionSteps() {
-  const module = recommendedStudyModule();
-  const task = module.tasks.find(t => !state.done[t.id]) || module.tasks[0];
-  const steps = [{key:`study:${task.id}`, module:module.id, topic:task.id, tab:'contenidos', title:task.title, detail:'Tema'}];
-  if (state.sessionDuration >= 30) steps.push({key:`test:${module.id}`, module:module.id, topic:null, tab:'test', title:'Test corto', detail:'Práctica'});
-  if (state.sessionDuration >= 45) steps.push({key:'exam', module:'exam', topic:null, tab:'examen', title:'Examen rápido', detail:'Comprobar'});
+  const next=nextStudyItem();
+  const module=next?.module || recommendedStudyModule();
+  const task=next?.topic || module.tasks[0];
+  const steps=[];
+  if (next?.review) {
+    steps.push({key:'review:'+task.id,module:module.id,topic:task.id,tab:'review',title:'Repasar errores',detail:module.title+' · '+LESSON_TITLES[task.id][next.index]});
+  } else if (next) {
+    steps.push({key:'study:'+task.id,module:module.id,topic:task.id,lesson:next.index,tab:'contenidos',title:LESSON_TITLES[task.id][next.index],detail:module.title+' · Lección '+(next.index+1)});
+  } else {
+    steps.push({key:'test:'+module.id,module:module.id,topic:task.id,tab:'test',title:task.title,detail:'Repasar el tema'});
+  }
+  if (state.sessionDuration >= 30 && next) steps.push({key:'test:'+module.id,module:module.id,topic:task.id,tab:'test',title:'Test del tema',detail:module.title+' · 8 preguntas'});
+  if (state.sessionDuration >= 45 || (!next && state.sessionDuration >= 30)) steps.push({key:'exam',module:'exam',subject:module.id,topic:null,tab:'examen',title:'Prueba de 6 preguntas',detail:module.title+' · Autocorrección sin IA'});
   return steps;
 }
 function sessionSteps() {
@@ -7272,11 +7645,32 @@ function markStudySessionStep(stepKey) {
   }
   return true;
 }
-function openSessionStep(moduleId, tab, topicId='') {
+function openPlanStep(index) {
+  const step=sessionSteps()[index];
+  if (!step) return;
+  if (step.tab==='review') {
+    if (reviewQueue().due.some(item=>item.topic.id===step.topic)) return startReview(step.topic);
+    return openStudyStats();
+  }
+  if (step.tab==='examen' && step.module==='exam') {
+    const subject=step.subject || sessionSteps()[0]?.module;
+    openSessionStep('exam','practicar');
+    renderExamTestChooser();
+    if (examTopicModules('all').includes(subject)) $('examTestSubject').value=subject;
+    startExamPracticeTest(6);
+    return;
+  }
+  if (!examTopicModules('all').includes(step.module)) return;
+  const topic=moduleById(step.module).tasks.find(item=>item.id===step.topic);
+  openSessionStep(step.module,step.tab,topic?.id,step.lesson);
+  if (step.tab==='test' && topic) startTopicTest(step.module+':'+topic.id+':0');
+}
+function openSessionStep(moduleId, tab, topicId='', lesson=null) {
+  captureExamDraft();
   closeProfile();
   state.activeModule = moduleId;
   state.activeTopic = topicId || null;
-  state.activeLesson = null;
+  state.activeLesson = Number.isInteger(lesson) ? lesson : null;
   state.activeTab = tab;
   if (moduleId === 'exam' && !state.examMode) state.examMode = 'quick';
   currentView = 'workspace';
@@ -7287,27 +7681,49 @@ function openSessionStep(moduleId, tab, topicId='') {
   jumpTo($('workspace'));
 }
 function renderStudyCockpit() {
-  const duration = state.sessionDuration;
+  const queue=reviewQueue();
+  $('homeReview').innerHTML=reviewSummary(queue);
+  const duration=state.activeSession?.day===todayKey() ? state.sessionDuration : null;
   $('sessionChooser').hidden = Boolean(duration);
   $('sessionPlan').hidden = !duration;
   if (!duration) { selectHomeDuration(homeDuration); return; }
   const steps = sessionSteps();
   $('sessionDurationPill').textContent = `${duration} minutos`;
-  $('sessionPlanTitle').textContent = 'Sesión diaria';
+  $('sessionPlanTitle').textContent = state.activeSession.completedAt ? 'Sesión completada' : 'Sesión diaria';
   const completed = state.activeSession?.completedStepKeys?.length || 0;
   $('sessionPlanText').textContent = `${completed} de ${steps.length} pasos completados`;
-  if ($('sessionCoach')) $('sessionCoach').innerHTML = `<span><strong>OBJETIVO</strong><small>${duration === 15 ? 'Entender una idea y cerrar con una accion.' : duration === 30 ? 'Aprender, practicar y detectar fallos.' : 'Aprender, practicar y terminar con una prueba realista.'}</small></span>`;
-  $('todayPlan').innerHTML = steps.map((step,index) => { const done = state.activeSession?.completedStepKeys?.includes(step.key); return `<li class="session-step-row"><button class="session-step ${done ? 'complete' : index === completed ? 'primary' : ''}" type="button" onclick="openSessionStep('${step.module}','${step.tab}','${step.topic || ''}')"><span class="step-number">${done ? '✓' : index + 1}</span><span><strong>${escapeHtml(step.title)}</strong><small>${done ? 'Completado' : escapeHtml(step.detail)}</small></span><span class="topic-arrow">&rsaquo;</span></button></li>`; }).join('');
+  const pending=steps.findIndex(step=>!state.activeSession.completedStepKeys.includes(step.key));
+  $('sessionCoach').textContent=pending<0 ? 'Has terminado el plan de hoy. Puedes cambiar el tiempo para empezar otra sesión.' :
+    steps[pending].tab==='review' ? 'Resuelve los fallos de este tema. Si dudas, abre la lección desde la explicación.' :
+    steps[pending].tab==='contenidos' ? 'Lee el ejemplo, resuelve el mini reto y guarda la lección.' :
+    'Responde todas las preguntas y pulsa Corregir test para terminar este paso.';
+  $('todayPlan').innerHTML = steps.map((step,index) => { const done = state.activeSession?.completedStepKeys?.includes(step.key); return `<li class="session-step-row"><button class="session-step ${done ? 'complete' : index === pending ? 'primary' : ''}" type="button" onclick="openPlanStep(${index})"><span class="step-number">${done ? '✓' : index + 1}</span><span><strong>${escapeHtml(step.title)}</strong><small>${done ? 'Completado' : escapeHtml(step.detail)}</small></span><span class="topic-arrow">&rsaquo;</span></button></li>`; }).join('');
   $('officialStructure').innerHTML = OFFICIAL_SCOPES.map(scope =>
     `<li><strong>${escapeHtml(scope.title)}</strong><span>${escapeHtml(scope.pass)}. ${escapeHtml(scope.summary)}</span></li>`
   ).join('');
-  const mistakes = (state.mistakes || []).slice(0,4);
-  $('mistakeNotebook').innerHTML = mistakes.length ? mistakes.map(m => `<li><strong>${escapeHtml(m.module || 'Test')}</strong>${escapeHtml(m.question)}<br><span class="result-label">Respuesta buena: ${escapeHtml(m.correct)}</span></li>`).join('') : '<li>Aun no hay fallos. Cuando hagas un test, se guardaran aqui.</li>';
+  const mistakes=[...queue.due,...queue.later].map(item=>item.row).concat(queue.legacy);
+  $('mistakeNotebook').innerHTML=mistakes.length ? mistakes.map(m=>`<li><strong>${escapeHtml(m.module || 'Test')}</strong>${escapeHtml(m.question)}<br><span class="result-label">Respuesta correcta · ${escapeHtml(m.correct)}</span></li>`).join('') : '<li>Aún no hay fallos. Cuando hagas un test, podrás revisarlos aquí.</li>';
 }
 function openRecommendedModule() { openModule(recommendedModule().id); }
 function clearMistakes() {
+  if (!state.mistakes.length || !confirm('¿Vaciar el cuaderno y cancelar los repasos pendientes? Los tests y las notas se conservarán.')) return;
   state.mistakes = [];
-  renderStudyCockpit();
+  const session=state.activeSession;
+  if (session?.day===todayKey() && !session.completedAt) {
+    // Al vaciar el cuaderno la sesión se conserva. Sustituir solo el repaso que ya no se puede abrir.
+    const step=session.steps.find(item=>item.tab==='review' && !session.completedStepKeys.includes(item.key));
+    if (step) {
+      const topic=moduleById(step.module).tasks.find(t=>t.id===step.topic);
+      if (topic) {
+        const lesson=LESSON_TITLES[topic.id].findIndex((_,i)=>!isLessonDone(topic,i));
+        if (lesson>=0) Object.assign(step,{tab:'contenidos',key:'study:'+topic.id,lesson,title:LESSON_TITLES[topic.id][lesson],detail:'Lección pendiente'});
+        else Object.assign(step,{tab:'test',key:'test:'+step.module,title:'Repasar con un test',detail:'Tema ya estudiado'});
+        session.steps=session.steps.filter((item,index,steps)=>steps.findIndex(s=>s.key===item.key)===index);
+        session.stepKeys=session.steps.map(item=>item.key);
+      }
+    }
+  }
+  renderShell();renderStudyCockpit();
   saveState();
 }
 function openModule(id) {
@@ -7360,6 +7776,7 @@ function renderWorkspace() {
   </article>`).join('');
   if (state.activeTab === 'contenidos') renderContents(module);
   if (state.activeTab === 'contenidos' && state.activeLesson !== null && MODEL_UNITS[state.activeTopic]?.questions?.length) {
+    state.lastStudyTopic=state.activeTopic;
     const practiceButton = document.createElement('button');
     practiceButton.type = 'button';
     practiceButton.textContent = 'Practicar este tema: test con explicación';
@@ -7384,13 +7801,22 @@ function teacherContext() {
   const topic = module.tasks.find(t => t.id === state.activeTopic);
   const lessons = topic ? subtopicsFor(topic) : [];
   const lesson = Number.isInteger(state.activeLesson) ? lessons[state.activeLesson] : null;
-  if (currentView === 'home') {
-    const plan = state.sessionDuration ? sessionSteps().map(step => `${step.detail}: ${step.title}`).join(' | ') : 'Elegir 15, 30 o 45 minutos.';
-    return {key:`home:${state.sessionDuration || 'choose'}`, title:'Sesion de hoy', brief:`Pantalla de hoy. Tiempo elegido: ${state.sessionDuration || 'sin elegir'} minutos. Plan: ${plan}`};
+  if (currentView==='review' && reviewRun?.current) {
+    const item=reviewRun.current;
+    return {key:'review:'+item.topic.id+':'+item.lesson,title:reviewTitle(item),brief:`Repaso de ${item.module.title}, ${reviewTitle(item)}. Pregunta: ${item.question[0]}. Da una pista antes de revelar la respuesta.`};
   }
-  if (currentView === 'progress') {
+  if (['home','progress','review'].includes(currentView)) {
+    const queue=reviewQueue();
+    const pending=reviewGroups(queue.due).slice(0,3).map(item=>item.module.title+' · '+reviewTitle(item)+' ('+item.count+')');
+    const next=nextStudyItem();
+    const guidance=`Pendientes de hoy: ${queue.due.length}. Prioridades: ${pending.join(', ')||'ninguna'}. Para confirmar mañana: ${queue.later.length}. Siguiente lección: ${next?LESSON_TITLES[next.topic.id][next.index]:'temario completo'}.`;
+    if (currentView==='home') {
+      const duration=state.activeSession?.day===todayKey()?state.sessionDuration:null;
+      const plan=duration ? sessionSteps().map(step=>(state.activeSession.completedStepKeys.includes(step.key)?'Hecho':'Pendiente')+' · '+step.title).join(' | ') : 'Elegir 15, 30 o 45 minutos.';
+      return {key:'home:'+(duration || 'choose'),title:'Sesión de hoy',brief:`Tiempo: ${duration||'sin elegir'}. Plan: ${plan}. ${guidance}`};
+    }
     const monthly = monthlyStats();
-    return {key:'progress', title:'Progreso mensual', brief:`Progreso del mes ${progressPct()}%. Acciones este mes: ${monthly.items}. Tests este mes: ${monthly.tests}. Examenes este mes: ${monthly.exams}.`};
+    return {key:'progress',title:'Mi progreso',brief:`Acciones este mes: ${monthly.items}. Tests este mes: ${monthly.tests}. ${guidance}`};
   }
   if (module.id === 'exam') {
     const topics = (state.currentExamTopics || []).map(item => `${item.moduleTitle}: ${item.title}`).join(' | ') || 'Todavia sin temas elegidos.';
@@ -7413,18 +7839,20 @@ function teacherContext() {
   return {key:`module:${module.id}:${state.activeTab}`, title:module.title, brief:`Asignatura: ${module.title}. Pestaña: ${state.activeTab}. Temas: ${module.tasks.map(t => t.title).join(', ')}.`};
 }
 function teacherIntro(ctx) {
-  if (ctx.key.startsWith('home:')) return state.sessionDuration ? 'Te acompaño en la sesion de hoy. Si quieres, te explico el primer paso y como hacerlo rapido.' : 'Elige cuanto tiempo tienes y te ayudo a convertirlo en una sesion concreta.';
+  if (ctx.key.startsWith('review:')) return 'Puedo darte una pista para resolver esta pregunta paso a paso.';
+  if (ctx.key.startsWith('home:')) return 'Puedo ayudarte a elegir el primer paso de hoy según tus resultados y el tiempo que tienes.';
   if (ctx.key.startsWith('exam:')) return 'Estoy aqui para explicarte que entra, como repartir el tiempo y como responder antes de corregir.';
   if (ctx.key.startsWith('lesson:')) return 'Puedo explicarte esta leccion con ejemplos, pasos sencillos o una mini pregunta tipo examen.';
   if (ctx.key.startsWith('topic:')) return 'Puedo ayudarte a ordenar el tema antes de entrar en las lecciones.';
-  if (ctx.key === 'progress') return 'Veo tu avance y puedo decirte el siguiente paso mas rentable.';
+  if (ctx.key === 'progress') return 'Puedo explicarte qué te queda por practicar y qué preguntas conviene repetir mañana.';
   return 'Preguntame dudas concretas de esta asignatura o pide una ruta corta para empezar.';
 }
 function teacherSuggestions(ctx) {
-  if (ctx.key.startsWith('home:')) return ['Que hago primero?', 'Explicamelo en 5 minutos', 'Como cierro la sesion?'];
+  if (ctx.key.startsWith('review:')) return ['Dame una pista', 'Ponme un ejemplo parecido', 'Explícame el razonamiento'];
+  if (ctx.key.startsWith('home:')) return ['¿Qué hago primero?', 'Explícamelo en 5 minutos', '¿Cómo termino la sesión?'];
   if (ctx.key.startsWith('exam:')) return ['Explícame la puntuación', 'Cómo reparto las 2 horas', 'Revisa mi estrategia'];
   if (ctx.key.startsWith('lesson:')) return ctx.brief.includes('dos respuestas correctas') ? ['Qué puedo mejorar', 'Ponme otro ejemplo', 'Hazme otra pregunta'] : ['Dame una pista, no la solución', 'Ponme otro ejemplo', 'Explícame el mini reto'];
-  if (ctx.key === 'progress') return ['Que me falta para subir?', 'Que hago manana?', 'Donde estoy flojo?'];
+  if (ctx.key === 'progress') return ['¿Qué repaso primero?', '¿Qué hago mañana?', '¿Dónde tengo más fallos?'];
   return ['Por donde empiezo?', 'Resumen rapido', 'Errores tipicos'];
 }
 function renderTeacherPanel() {
@@ -7794,6 +8222,11 @@ function checkLessonAnswers(topicId,index) {
   }
   const ready = questions.every((question,questionIndex) => current.answers[questionIndex] === question.correct);
   state.learningEvidence[evidenceKey(topicId,index)] = {...previous,...current,checked:true,ready,attempts:Number(previous.attempts || 0) + 1,submittedAt:new Date().toISOString()};
+  questions.forEach((question,i)=>{
+    const selected=question.choices.find(choice=>choice.original===current.answers[i]);
+    if (selected) trackQuestion(question.prompt,question.correctText,selected.text);
+  });
+  renderStudyCockpit();
   $('modelLessonCheck').innerHTML = lessonCheckHtml(topicId,index);
   saveState();
 }
@@ -7997,9 +8430,10 @@ function scoreTest(testId='') {
     if (explanation) q.querySelector('.question-feedback').insertAdjacentHTML('beforeend', `<p class="question-explanation">${escapeHtml(explanation)}</p>`);
   });
   const module = moduleById(state.activeModule);
-  qs.filter(q => q.dataset.selected !== q.dataset.answer).forEach(q => {
-    state.mistakes = [{module:q.dataset.subject || module.title, question:q.dataset.question || '', correct:q.dataset.correct || '', at:new Date().toISOString()}, ...(state.mistakes || [])].slice(0,24);
-  });
+  for (const q of qs) {
+    const selected=q.querySelectorAll('.answers button')[Number(q.dataset.selected)].textContent;
+    trackQuestion(q.dataset.question,q.dataset.correct,selected);
+  }
   const pct = Math.round(ok / Math.max(1, qs.length) * 100);
   const id = testId || qs[0]?.dataset.testId || `${state.activeModule}:mixed:0`;
   const previousBest = Number(state.testAttempts[id]?.score || 0);
@@ -8025,13 +8459,16 @@ function scoreTest(testId='') {
   const subjects = [...new Set(review.map(row => row.subject))];
   state.attempts.unshift({type:'test', at:new Date().toISOString(), note:`${subjects.length === 1 ? subjects[0] : 'Todos los ámbitos'} · ${ok}/${qs.length} (${pct}%)`, review});
   if (pct >= 70 && previousBest < 70) void grantGamificationReward('TEST_PASSED', id, {score:pct, module_id:state.activeModule});
-  markStudySessionStep(`test:${module.id}`);
+  const step=state.activeSession?.steps?.find(item=>item.key==='test:'+module.id);
+  if (module.id==='exam') markStudySessionStep('exam');
+  else if (!step?.topic || testById(id).topic?.id===step.topic) markStudySessionStep('test:'+module.id);
   $('testResult').textContent = `RESULTADO: ${ok}/${qs.length} (${pct}%) - ${ok === qs.length ? 'LISTO PARA AVANZAR' : 'FALLOS GUARDADOS PARA REPASAR'}`;
   $('testResult').classList.add(ok === qs.length ? 'done-ok' : 'done-ko');
   if ($('scoreTestButton')) { $('scoreTestButton').disabled = true; $('scoreTestButton').textContent = 'Test corregido'; }
   if ($('testExit')) $('testExit').innerHTML = module.id === 'exam'
     ? '<button type="button" onclick="renderExamTestChooser()">Practicar otro test</button>'
     : `<button type="button" onclick="renderTest(moduleById('${module.id}'))">Volver a los tests</button>`;
+  if (ok<qs.length) addTestReviewButton($('testResult'),review);
   jumpTo($('testResult'));
   renderShell();
   renderStudyCockpit();
@@ -8438,6 +8875,20 @@ function startExamPracticeTest(count) {
   const selected = $('examTestSubject').value;
   const modules = selected === 'all' ? MODULES.filter(module => !['test','exam','oficial'].includes(module.id)) : [moduleById(selected)];
   const questions = mixedExamQuestions(modules,count);
+  renderExamPracticeTest(questions);
+}
+function practiceWrittenTopics() {
+  const topics=state.currentExamTopics || [];
+  const modules=MODULES.filter(m=>examTopicModules('all').includes(m.id))
+    .map(m=>({...m,tasks:m.tasks.filter(t=>topics.some(item=>item.topicId===t.id))}))
+    .filter(m=>m.tasks.length);
+  if (!modules.length) return;
+  const questions=mixedExamQuestions(modules,Math.max(6,topics.length));
+  setTab('practicar');
+  renderExamPracticeTest(questions);
+  jumpTo($('viewer'));
+}
+function renderExamPracticeTest(questions) {
   const testId = `exam:practice:${Date.now()}`;
   $('viewer').innerHTML = `${examSectionHeader('Test de repaso',`${questions.length} preguntas · elige una respuesta por pregunta`,'renderExamTestChooser()','Tipo test')}<div class="test-status result-label" id="testResult">PENDIENTE</div>` + questions.map((q,index) => `<div class="question" data-test-id="${testId}" data-explanation="${escapeHtml(q[3])}" data-subject="${escapeHtml(q[4])}" data-answer="${q[2]}" data-question="${escapeHtml(q[0])}" data-correct="${escapeHtml(q[1][q[2]])}"><strong>${index + 1}. ${escapeHtml(q[0])}</strong><div class="answers">${q[1].map((answer,option) => `<button type="button" onclick="answer(this,${option})">${escapeHtml(answer)}</button>`).join('')}</div></div>`).join('') + `<button class="primary" id="scoreTestButton" type="button" onclick="scoreTest('${testId}')">Corregir test</button><div id="testExit"></div>`;
 }
@@ -8506,6 +8957,7 @@ function invalidateExamFeedback(promptChanged) {
     draft.guide='';draft.title='';
     state.currentExamScope=null;state.currentExamTopics=[];
     if ($('examGuide')) $('examGuide').hidden=true;
+    if ($('practiceWritten')) $('practiceWritten').hidden=true;
     if ($('examCriteria')) $('examCriteria').hidden=true;
   }
   if ($('correctionOutput') && !examCorrectionBusy) $('correctionOutput').hidden=true;
@@ -8597,6 +9049,7 @@ function renderExamCorrection() {
       </div></details>
       <details id="examCriteria" class="exam-extra exam-criteria" ${state.currentExamScope?'':'hidden'}><summary>Ver criterios del simulacro</summary>${officialRubricHtml()}${examTopicsHtml()}</details>
       ${draft.guide?`<details id="examGuide" class="exam-extra"><summary>Ver soluciones y criterios sin usar IA</summary><p>Compara tus respuestas. En las preguntas abiertas también son válidas otras soluciones bien justificadas.</p><div class="exam-guide-text">${escapeHtml(draft.guide)}</div></details>`:''}
+      ${state.currentExamTopics?.length?'<button id="practiceWritten" type="button" onclick="practiceWrittenTopics()">Hacer un test de estos temas sin IA</button>':''}
       <p class="exam-ai-hint">La lectura de fotos y la corrección utilizan tus créditos de IA. La valoración es orientativa.</p>
       <div class="exam-submit-row"><button type="button" class="primary exam-correct-main" id="examCorrectButton" onclick="correctExamAi()" ${examCorrectionBusy||examOcrBusy?'disabled':''}>${examCorrectionBusy?'Corrigiendo…':'Corregir mi respuesta'}</button><button type="button" id="examSaveButton" onclick="saveOnlyAttempt()">Guardar para después</button></div>
       <p id="examDraftStatus" class="exam-feedback" role="status" aria-live="polite"></p>
@@ -8717,6 +9170,7 @@ function showTestReview(item) {
       <p>Tu respuesta: ${escapeHtml(row.selected)}</p>
       <div class="question-feedback ${row.selected===row.correct?'ok':'ko'}">${row.selected===row.correct?'✓ Acierto':'✕ Respuesta correcta: '+escapeHtml(row.correct)}
       <p class="question-explanation">${escapeHtml(row.explanation)}</p></div></article>`).join('');
+  addTestReviewButton($('viewer').firstElementChild,item.review);
   jumpTo($('viewer'));
 }
 function renderExamHistory() {
