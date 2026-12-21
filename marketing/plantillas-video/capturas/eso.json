@@ -4,7 +4,7 @@
   "ruta": "/eso-adultos",
   "tamano": [390, 844],
   "nombre": "Cuenta de prueba",
-  "ocultar": "#esoSaveStatus",
+  "ocultar": "#esoSaveStatus, #teacherPanel",
   "tomas": [
     { "nombre": "movil-01-inicio", "completa": false },
     { "nombre": "movil-02-asignaturas", "pasos": [{ "js": "openLibrary()", "esperar": 800 }] },
