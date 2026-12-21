@@ -1,5 +1,5 @@
 {
-  "_nota": "Paquete de programación del primer lote. Lo regenera node marketing/plantillas-video/paquete.cjs marketing/piezas/programacion/lote-2027-01-02.json docs/marketing/profesor-2027-01.md docs/marketing/eso-2027-02.md docs/marketing/ingles-2027-02.md docs/marketing/diplomator-2027-02.md. Los títulos de YouTube son propuestas pendientes de aprobar. Nada está programado.",
+  "_nota": "Paquete de programación del primer lote. Lo regenera node marketing/plantillas-video/paquete.cjs marketing/piezas/programacion/lote-2027-01-02.json docs/marketing/profesor-2027-01.md docs/marketing/eso-2027-02.md docs/marketing/ingles-2027-02.md docs/marketing/diplomator-2027-02.md. Julian aprobó los títulos de YouTube el 22-12-2026. Nada está programado.",
   "titulos": {
     "del-tema-al-juego-9x16": "Del tema al juego en un minuto · Profesor Particular",
     "una-clase-16x9": "Una clase de inglés con código de sesión, de principio a fin · Profesor Particular",
@@ -639,5 +639,6 @@
       "enlace": "https://educame.tech/diplomator?utm_source=linkedin&utm_medium=video&utm_campaign=diplomator-2027-02&utm_content=reto-1x1-vocabulario-tema"
     }
   ],
-  "avisos": []
+  "avisos": [],
+  "titulosAprobados": "2026-12-22"
 }

@@ -16,8 +16,17 @@ Avisa si una pieza no está aprobada, si su texto no coincide con la ficha, si l
 | --- | --- | --- |
 | Postiz actualizado y con Instagram, Facebook, YouTube y TikTok autorizados | 30 | Tú, desde LA TERRAZA → Conexiones |
 | Una **dirección pública** para cada archivo: el panel sube a Postiz con `upload-from-url` | 30 | Decidir dónde alojar los vídeos. Subirlos a educame.tech sería un despliegue y necesita tu sí. |
-| **Títulos de YouTube**, que son propuestas sin aprobar | 5: `del-tema-al-juego`, `una-clase` (16:9 y 9:16), `ruta-de-hoy`, `tema-del-dia` | Aprobarlos o cambiarlos en el campo `titulos` del paquete |
 | LinkedIn no está en Postiz | 2: `tema-del-dia`, `vocabulario-tema` | Publicarlos a mano |
+
+**Títulos de YouTube.** Julian los aprobó el 22-12-2026. Se guardan en el campo `titulos` del paquete:
+
+| Pieza | Título |
+| --- | --- |
+| `del-tema-al-juego` 9:16 (Shorts) | Del tema al juego en un minuto · Profesor Particular |
+| `una-clase` 16:9 | Una clase de inglés con código de sesión, de principio a fin · Profesor Particular |
+| `una-clase` 9:16 (Shorts) | Una clase de inglés en 40 segundos · Profesor Particular |
+| `ruta-de-hoy` 9:16 (Shorts) | ¿Qué estudio hoy? Tu ruta de inglés B2 · Educame |
+| `tema-del-dia` 16:9 | Cómo preparar un tema del oral en voz alta · Diplomator |
 
 **Carruseles y stories.** Desde el 22-12-2026, LA TERRAZA → Publicar tiene el formato **Carrusel (2 a 10 imágenes)**, que admiten Instagram y Facebook, y en Instagram deja elegir **Publicación o Story**. Los dos van solo por Postiz; Buffer y las conexiones directas los rechazan. Cada envío del paquete indica su `formatoPanel`. La story `tres-frases-story` sale como 5 stories seguidas, con un minuto entre cada una.
 
