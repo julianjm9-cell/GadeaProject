@@ -712,7 +712,666 @@
     }).filter(question => question.correct >= 0 && question.choices.length >= 3);
   }
 
-  function topicPairs(topic, module) {
+// Las etapas siguen el relato de cada misión. El número indica la lección de apoyo (1–4).
+  const activities = {
+    'len-comprension': {
+      missionLessons: [4, 2, 3, 2],
+      pairs: [
+        ["Tema", "El transporte del barrio"],
+        ["Dato explícito", "«El bus sale a las ocho»"],
+        ["Inferencia", "Hay paraguas mojados, quizá llovió"],
+        ["Intención de persuadir", "«¡Anímate a venir!»"],
+      ],
+    },
+    'len-resumen': {
+      missionLessons: [1, 1, 2, 4],
+      pairs: [
+        ["Idea central", "El barrio pide más autobuses"],
+        ["Detalle prescindible", "El portavoz llevaba gorra"],
+        ["Paráfrasis de «acabó»", "Terminó"],
+        ["Opinión que sobra", "A mí me parece genial"],
+      ],
+    },
+    'len-gramatica': {
+      missionLessons: [1, 2, 2, 1],
+      pairs: [
+        ["Adjetivo", "Luminoso"],
+        ["Sujeto de «Llegaron dos trenes»", "Dos trenes"],
+        ["Objeto directo de «Leo una novela»", "Una novela"],
+        ["Nexo adversativo", "Pero"],
+      ],
+    },
+    'len-ortografia': {
+      missionLessons: [1, 2, 3, 4],
+      pairs: [
+        ["Aguda con tilde", "Canción"],
+        ["Coma de vocativo", "Ana, ven aquí."],
+        ["Del verbo haber", "Había"],
+        ["Pregunta directa", "¿Cuándo sales?"],
+      ],
+    },
+    'len-redaccion': {
+      missionLessons: [1, 1, 1, 3],
+      pairs: [
+        ["Destinatario de una instancia", "A la dirección del centro"],
+        ["Orden temporal", "A continuación"],
+        ["Saludo cercano", "Hola, Dani"],
+        ["Justificación", "Lo apoyo porque ahorra agua"],
+      ],
+    },
+    'len-literatura': {
+      missionLessons: [1, 4, 4, 4],
+      pairs: [
+        ["Diálogo teatral", "ANA.—¿Ya es tarde?"],
+        ["Personificación", "La ciudad despertó"],
+        ["Autor del Quijote", "Cervantes"],
+        ["Narrador en primera persona", "Yo vi llegar el barco"],
+      ],
+    },
+    'len-textos-vida': {
+      missionLessons: [1, 3, 1, 3],
+      pairs: [
+        ["Petición formal", "Solicito un certificado"],
+        ["Instrucción", "Pulse el botón verde"],
+        ["Campo de domicilio", "Calle Olmo, 3"],
+        ["Despedida formal", "Atentamente"],
+      ],
+    },
+    'len-medios': {
+      missionLessons: [1, 2, 2, 4],
+      pairs: [
+        ["Titular informativo", "Abre la biblioteca municipal"],
+        ["Opinión", "Es la mejor sala del mundo"],
+        ["Reclamo comercial", "Compra dos y paga uno"],
+        ["Verificación", "Contrastar fecha y fuente"],
+      ],
+    },
+    'len-argumentacion': {
+      missionLessons: [1, 2, 3, 4],
+      pairs: [
+        ["Tesis", "Conviene ampliar el horario"],
+        ["Razón a favor", "Permitiría estudiar tras trabajar"],
+        ["Objeción", "Subiría el gasto de personal"],
+        ["Conclusión", "Por eso propongo probar un mes"],
+      ],
+    },
+    'len-comentario': {
+      missionLessons: [1, 2, 3, 4],
+      pairs: [
+        ["Tema", "La soledad urbana"],
+        ["Estructura", "Tres partes y un cierre"],
+        ["Registro coloquial", "¡Qué pasada!"],
+        ["Valoración razonada", "Convence por sus ejemplos"],
+      ],
+    },
+    'len-presentacion': {
+      missionLessons: [1, 1, 2, 4],
+      pairs: [
+        ["Jerarquía visual", "Destacar el título"],
+        ["Revisión de tildes", "De «tambien» a «también»"],
+        ["Coherencia", "Eliminar una contradicción"],
+        ["Entrega", "Comprobar el archivo adjunto"],
+      ],
+    },
+    'ing-reading': {
+      missionLessons: [1, 2, 2, 4],
+      pairs: [
+        ["Main idea", "Asunto central"],
+        ["Opening hours", "Horario de apertura"],
+        ["False", "El texto lo contradice"],
+        ["Inference", "Deducción a partir de pistas"],
+      ],
+    },
+    'ing-vocabulary': {
+      missionLessons: [1, 3, 2, 3],
+      pairs: [
+        ["Do the laundry", "Lavar la ropa"],
+        ["Apply for a job", "Solicitar empleo"],
+        ["Boarding pass", "Tarjeta de embarque"],
+        ["Book a room", "Reservar habitación"],
+      ],
+    },
+    'ing-grammar': {
+      missionLessons: [1, 1, 1, 3],
+      pairs: [
+        ["Pasado de go", "Went"],
+        ["Futuro con will", "I will travel."],
+        ["Consejo con should", "You should rest."],
+        ["Comparativo de cheap", "Cheaper"],
+      ],
+    },
+    'ing-writing': {
+      missionLessons: [3, 3, 3, 3],
+      pairs: [
+        ["Personal description", "I am patient and friendly."],
+        ["Daily routine", "I start work at eight every day."],
+        ["Email greeting", "Hi, Sam!"],
+        ["Opinion", "I think the film is great."],
+      ],
+    },
+    'ing-listening': {
+      missionLessons: [1, 3, 1, 1],
+      pairs: [
+        ["How much?", "Precio"],
+        ["Half past six", "Las seis y media"],
+        ["Turn left", "Gira a la izquierda"],
+        ["Night shift", "Turno de noche"],
+      ],
+    },
+    'ing-dialogues': {
+      missionLessons: [1, 2, 3, 4],
+      pairs: [
+        ["Can I try it on?", "Probarse una prenda"],
+        ["I have a sore throat.", "Explicar un síntoma"],
+        ["A return ticket, please.", "Comprar ida y vuelta"],
+        ["Could you repeat that?", "Pedir una repetición"],
+      ],
+    },
+    'ing-forms': {
+      missionLessons: [2, 2, 3, 3],
+      pairs: [
+        ["Surname", "Apellido"],
+        ["Date of birth", "Fecha de nacimiento"],
+        ["Staff only", "Solo personal"],
+        ["Call me back", "Devuélveme la llamada"],
+      ],
+    },
+    'ing-connectors': {
+      missionLessons: [3, 1, 1, 3],
+      pairs: [
+        ["Because", "Causa"],
+        ["But", "Contraste"],
+        ["Then", "Secuencia"],
+        ["Therefore", "Consecuencia"],
+      ],
+    },
+    'ing-exam-strategy': {
+      missionLessons: [1, 2, 3, 4],
+      pairs: [
+        ["Skimming", "Captar la idea general"],
+        ["Where?", "Buscar un lugar"],
+        ["One word only", "Escribir una sola palabra"],
+        ["Final check", "Revisar las respuestas"],
+      ],
+    },
+    'geo-mapas': {
+      missionLessons: [1, 4, 2, 4],
+      pairs: [
+        ["Este", "Derecha si el norte está arriba"],
+        ["Escala 1 a 100 000", "1 cm representa 1 km"],
+        ["Latitud", "Distancia angular al ecuador"],
+        ["Leyenda", "Significado de los símbolos"],
+      ],
+    },
+    'geo-relieve': {
+      missionLessons: [1, 1, 2, 4],
+      pairs: [
+        ["Meseta", "Llanura elevada"],
+        ["Clima mediterráneo", "Verano seco"],
+        ["Barras de lluvia", "Precipitación mensual"],
+        ["Paisaje agrario", "Campos de cultivo"],
+      ],
+    },
+    'geo-poblacion': {
+      missionLessons: [2, 3, 1, 4],
+      pairs: [
+        ["Saldo natural", "Nacimientos menos defunciones"],
+        ["Pirámide de base ancha", "Abundancia de población infantil"],
+        ["Emigrar", "Salir del lugar de origen"],
+        ["Densidad de población", "Habitantes por km²"],
+      ],
+    },
+    'geo-economia': {
+      missionLessons: [1, 2, 3, 4],
+      pairs: [
+        ["Sector primario", "Cultivar trigo"],
+        ["Sector secundario", "Fabricar harina"],
+        ["Sector terciario", "Vender pan"],
+        ["Ventaja de un puerto", "Acceso al transporte marítimo"],
+      ],
+    },
+    'geo-global': {
+      missionLessons: [1, 1, 3, 4],
+      pairs: [
+        ["Importación", "Comprar bienes del exterior"],
+        ["Brecha digital", "Acceso desigual a internet"],
+        ["Desigualdad de renta", "Diferencias de ingresos"],
+        ["Economía circular", "Reparar y reutilizar productos"],
+      ],
+    },
+    'geo-espana-europa': {
+      missionLessons: [1, 1, 3, 1],
+      pairs: [
+        ["Capital de Andalucía", "Sevilla"],
+        ["Cordillera", "Pirineos"],
+        ["Moneda de la eurozona", "Euro"],
+        ["Parlamento Europeo", "Representantes elegidos por la ciudadanía"],
+      ],
+    },
+    'geo-medioambiente': {
+      missionLessons: [2, 1, 1, 4],
+      pairs: [
+        ["Recurso renovable", "Viento"],
+        ["Riesgo de inundación", "Construir en una zona inundable"],
+        ["Calentamiento global", "Aumento de la temperatura media del planeta"],
+        ["Ahorro de agua", "Riego por goteo"],
+      ],
+    },
+    'geo-fuentes': {
+      missionLessons: [1, 3, 3, 4],
+      pairs: [
+        ["Mapa temático", "Paro por provincias en colores"],
+        ["Gráfico de líneas", "Evolución anual de las ventas"],
+        ["Tabla", "Datos en filas y columnas"],
+        ["Conclusión cuantificada", "De 40 a 50 hay 10 más"],
+      ],
+    },
+    'geo-ciudad': {
+      missionLessons: [3, 3, 4, 4],
+      pairs: [
+        ["Centro urbano", "Alta concentración de servicios"],
+        ["Poblamiento disperso", "Casas aisladas en el campo"],
+        ["Movilidad colectiva", "Autobús urbano"],
+        ["Congestión", "Atascos frecuentes"],
+      ],
+    },
+    'geo-trabajo': {
+      missionLessons: [3, 3, 3, 4],
+      pairs: [
+        ["Empleo industrial", "Montaje de automóviles"],
+        ["Oferta de empleo", "Vacante con requisitos"],
+        ["Gasto fijo", "Alquiler mensual pactado"],
+        ["Compra responsable", "Comparar duración y reparabilidad"],
+      ],
+    },
+    'his-antigua': {
+      missionLessons: [1, 2, 3, 4],
+      pairs: [
+        ["Egipto antiguo", "Río Nilo"],
+        ["Polis griega", "Atenas"],
+        ["Ciudad romana", "Foro y termas"],
+        ["Herencia del latín", "Origen del castellano"],
+      ],
+    },
+    'his-medieval': {
+      missionLessons: [1, 1, 4, 4],
+      pairs: [
+        ["Vasallaje", "Fidelidad a un señor a cambio de protección"],
+        ["Al-Ándalus", "Califato de Córdoba"],
+        ["Corona de Aragón", "Expansión por el Mediterráneo"],
+        ["Arte gótico", "Arco apuntado"],
+      ],
+    },
+    'his-moderna': {
+      missionLessons: [3, 1, 2, 2],
+      pairs: [
+        ["Viaje de Colón de 1492", "Llegada al Caribe"],
+        ["Absolutismo", "Poder concentrado en el monarca"],
+        ["Renacimiento", "Recuperación de modelos clásicos"],
+        ["Reforma protestante", "Martín Lutero"],
+      ],
+    },
+    'his-contemporanea': {
+      missionLessons: [1, 2, 2, 4],
+      pairs: [
+        ["Revolución francesa", "Toma de la Bastilla"],
+        ["Industrialización", "Expansión de las fábricas"],
+        ["Liberalismo político", "Límite constitucional al poder"],
+        ["Sindicato", "Defensa de los trabajadores"],
+      ],
+    },
+    'his-sigloxx': {
+      missionLessons: [1, 2, 3, 4],
+      pairs: [
+        ["Primera Guerra Mundial", "1914–1918"],
+        ["Dictadura", "Supresión del pluralismo político"],
+        ["Guerra Fría", "Rivalidad entre EE. UU. y la URSS"],
+        ["Revolución digital", "Expansión de internet"],
+      ],
+    },
+    'his-ciudadania': {
+      missionLessons: [4, 3, 2, 4],
+      pairs: [
+        ["Constitución", "Norma suprema del Estado"],
+        ["Libertad de expresión", "Poder manifestar opiniones"],
+        ["Cortes Generales", "Congreso y Senado"],
+        ["Sufragio", "Derecho al voto"],
+      ],
+    },
+    'his-espana': {
+      missionLessons: [1, 2, 3, 4],
+      pairs: [
+        ["Restauración borbónica", "1874"],
+        ["Segunda República", "1931"],
+        ["Fin de la Guerra Civil", "1939"],
+        ["Referéndum constitucional de la Transición", "1978"],
+      ],
+    },
+    'his-andalucia': {
+      missionLessons: [1, 1, 2, 2],
+      pairs: [
+        ["Hispania romana", "Itálica"],
+        ["Arte nazarí", "Alhambra"],
+        ["Cultura popular andaluza", "Flamenco"],
+        ["Conservación preventiva", "Control de la humedad de un archivo"],
+      ],
+    },
+    'his-valores': {
+      missionLessons: [4, 2, 4, 4],
+      pairs: [
+        ["Universalidad", "Derechos de todas las personas"],
+        ["Accesibilidad", "Eliminar barreras"],
+        ["Diversidad lingüística", "Varias lenguas en un aula"],
+        ["Mediación", "Facilitar un acuerdo entre partes"],
+      ],
+    },
+    'his-fuentes': {
+      missionLessons: [1, 4, 4, 4],
+      pairs: [
+        ["Fuente primaria", "Diario de una testigo"],
+        ["Fuente secundaria", "Manual posterior sobre la guerra"],
+        ["Cronología", "Ordenar sucesos por fecha"],
+        ["Contraste", "Comparar testimonios independientes"],
+      ],
+    },
+    'his-musica-cultura': {
+      missionLessons: [2, 2, 4, 4],
+      pairs: [
+        ["Identidad colectiva", "Himno de una comunidad"],
+        ["Canción de protesta", "Letra que denuncia una injusticia"],
+        ["Tradición oral", "Coplas aprendidas de los abuelos"],
+        ["Cambio tecnológico", "Del vinilo a la música en línea"],
+      ],
+    },
+    'mat-numeros': {
+      missionLessons: [1, 1, 1, 1],
+      pairs: [
+        ["−3 + 8", "5", "Desde −3 avanzas 8 unidades y llegas a 5."],
+        ["¾ de 20", "15", "Divide 20 entre 4 y toma 3 grupos de 5."],
+        ["√81", "9", "9 × 9 da 81."],
+        ["2 + 3 × 4", "14", "Multiplica primero 3 × 4 y suma 2."],
+      ],
+    },
+    'mat-proporciones': {
+      missionLessons: [2, 2, 3, 4],
+      pairs: [
+        ["Razón 6 a 4 simplificada", "3 a 2", "Divide las dos cantidades entre 2."],
+        ["3 kg a 2 €/kg", "6 €", "Multiplica los 3 kg por 2 € cada kilo."],
+        ["25 % de 80 €", "20 €", "Una cuarta parte de 80 € son 20 €."],
+        ["1 cm a escala 1 a 1000", "10 m reales", "1000 cm equivalen a 10 metros."],
+      ],
+    },
+    'mat-algebra': {
+      missionLessons: [2, 2, 4, 2],
+      pairs: [
+        ["El doble de x más uno", "2x + 1", "Duplica la incógnita y después suma 1."],
+        ["x + 4 = 11", "x = 7", "Resta 4 a ambos lados de la igualdad."],
+        ["x + y = 9, x − y = 1", "x = 5, y = 4", "Suma ambas ecuaciones para obtener 2x = 10. Luego y = 9 − 5."],
+        ["Coste de tres entradas a x euros", "3x", "Suma x + x + x."],
+      ],
+    },
+    'mat-geometria': {
+      missionLessons: [1, 1, 1, 2],
+      pairs: [
+        ["Área de 3 m por 4 m", "12 m²", "Multiplica las dos dimensiones del rectángulo."],
+        ["Hipotenusa con catetos de 3 y 4 m", "5 m", "Los cuadrados de los catetos suman 25. Su raíz es 5."],
+        ["Volumen de un cubo de 2 m de lado", "8 m³", "Multiplica 2 × 2 × 2."],
+        ["1 m²", "10 000 cm²", "Un metro contiene 100 cm. Un cuadrado de un metro de lado contiene 100 × 100 cm²."],
+      ],
+    },
+    'mat-funciones': {
+      missionLessons: [3, 3, 3, 3],
+      pairs: [
+        ["Punto (2, 5)", "x vale 2 e y vale 5", "La primera coordenada es horizontal y la segunda vertical."],
+        ["Recta horizontal", "Valor constante", "Una recta horizontal mantiene la misma altura."],
+        ["y = 3x con x = 4", "y vale 12", "Sustituye x por 4 y calcula 3 × 4."],
+        ["Pendiente negativa", "Al crecer x disminuye y", "La gráfica desciende al avanzar hacia la derecha."],
+      ],
+    },
+    'mat-estadistica': {
+      missionLessons: [1, 2, 2, 4],
+      pairs: [
+        ["Veces que aparece un valor", "Frecuencia absoluta", "Se cuenta el número de apariciones del valor."],
+        ["Valor central al ordenar 3, 5 y 10", "Mediana de 5", "El valor central de los tres datos ordenados es 5."],
+        ["Sectores de un círculo", "Partes de un total", "El círculo completo representa el cien por cien."],
+        ["Sacar un 6 en un dado justo", "Probabilidad de 1/6", "Solo una cara de las seis tiene un 6."],
+      ],
+    },
+    'mat-medida': {
+      missionLessons: [1, 1, 1, 3],
+      pairs: [
+        ["2,5 km", "2500 m", "Cada kilómetro contiene 1000 metros."],
+        ["3 dm³", "3 litros", "Cada decímetro cúbico equivale a un litro."],
+        ["Una hora y cuarto", "75 minutos", "Suma 60 minutos y la cuarta parte de 60."],
+        ["19,8 kg al kilo más cercano", "20 kg", "19,8 está más cerca de 20 que de 19."],
+      ],
+    },
+    'mat-finanzas': {
+      missionLessons: [2, 1, 4, 3],
+      pairs: [
+        ["IVA del 10 % sobre 80 €", "8 € de impuesto", "El impuesto es la décima parte de 80 €. Divide 80 entre 10."],
+        ["80 € con un 25 % de rebaja", "60 € a pagar", "El descuento es la cuarta parte de 80 €. Resta esos 20 € al precio inicial."],
+        ["3 % anual de 1000 € en un año", "30 € de interés", "Multiplica 1000 por 0,03 para calcular solo los intereses."],
+        ["2 × 12 € más 5 € de envío", "29 € en total", "Multiplica 2 × 12 y suma el envío una sola vez."],
+      ],
+    },
+    'mat-problemas': {
+      missionLessons: [1, 2, 3, 4],
+      pairs: [
+        ["Dinero disponible", "50 € de presupuesto", "El presupuesto es el dinero del que puedes disponer."],
+        ["Coste de tres menús a 9 €", "3 × 9", "Multiplica la cantidad de menús por el precio de uno."],
+        ["Cambio al pagar 27 € con 50 €", "23 €", "Resta el gasto de 27 € a los 50 € entregados."],
+        ["Distancia a 60 km/h en 2 h", "120 km", "Multiplica la velocidad por las dos horas de viaje."],
+      ],
+    },
+    'mat-graficas-examen': {
+      missionLessons: [1, 2, 3, 4],
+      pairs: [
+        ["Eje horizontal", "Eje X", "En el plano cartesiano habitual las abscisas se leen en horizontal."],
+        ["De 40 a 55", "Aumento de 15", "Resta al valor final el inicial, 55 − 40."],
+        ["Serie 10, 9, 8, 6", "Tendencia descendente", "Cada dato es menor que el anterior."],
+        ["De 50 a 100 ventas", "Se duplicaron las ventas", "El cociente entre 100 y 50 es 2."],
+      ],
+    },
+    'mat-calculadora': {
+      missionLessons: [1, 1, 3, 1],
+      pairs: [
+        ["6 + 2 × 3", "12", "Primero multiplica 2 × 3 y suma 6."],
+        ["(6 + 2) × 3", "24", "El paréntesis obliga a sumar 6 y 2 antes de multiplicar."],
+        ["4,678 con dos decimales", "4,68", "El tercer decimal es 8. Sube una centésima."],
+        ["Comprobar 72 ÷ 8 = 9", "9 × 8 = 72", "El cociente por el divisor recupera el dividendo."],
+      ],
+    },
+    'mat-razonamiento': {
+      missionLessons: [1, 2, 3, 4],
+      pairs: [
+        ["Sigue a 3, 6, 12, 24", "48", "Cada número se obtiene duplicando el anterior."],
+        ["Único número primo par", "2", "El 2 solo tiene como divisores positivos el 1 y el 2. Cualquier otro par positivo mayor que 2 admite el 2 como divisor adicional."],
+        ["Máxima suma de dos dados de seis caras", "12", "El mayor resultado por dado es 6. Suma 6 + 6."],
+        ["Prueba de que 21 no es primo", "21 = 3 × 7", "Además de 1 y 21, tiene como divisores 3 y 7."],
+      ],
+    },
+    'cie-metodo': {
+      missionLessons: [1, 1, 3, 4],
+      pairs: [
+        ["Pregunta investigable", "¿Influye la luz en el crecimiento?"],
+        ["Variable que se modifica", "Horas de luz"],
+        ["Condición controlada", "Misma cantidad de agua"],
+        ["Resultado observado", "El tallo creció 2 cm"],
+      ],
+    },
+    'cie-biologia': {
+      missionLessons: [1, 2, 3, 4],
+      pairs: [
+        ["Membrana celular", "Regula el paso de sustancias"],
+        ["Digestión", "Descomposición de alimentos"],
+        ["Aparato respiratorio", "Intercambio de gases"],
+        ["Sistema circulatorio", "Transporte de sangre"],
+      ],
+    },
+    'cie-ecologia': {
+      missionLessons: [2, 2, 2, 4],
+      pairs: [
+        ["Factor abiótico", "Temperatura del agua"],
+        ["Productor", "Hierba que realiza fotosíntesis"],
+        ["Consumidor primario", "Conejo que come hierba"],
+        ["Fragmentación de un hábitat", "Carretera que divide un bosque"],
+      ],
+    },
+    'cie-materia': {
+      missionLessons: [2, 2, 1, 4],
+      pairs: [
+        ["Condensación", "De gas a líquido"],
+        ["Mezcla heterogénea", "Agua y arena"],
+        ["Elemento químico", "Hierro"],
+        ["Reacción química", "Oxidación de un clavo"],
+      ],
+    },
+    'cie-fisica': {
+      missionLessons: [1, 1, 2, 1],
+      pairs: [
+        ["Velocidad media", "Metros por segundo"],
+        ["Fuerza", "Newton"],
+        ["Energía", "Julio"],
+        ["Intensidad de corriente", "Amperio"],
+      ],
+    },
+    'cie-tecnologia': {
+      missionLessons: [1, 2, 2, 2],
+      pairs: [
+        ["Hardware", "Teclado"],
+        ["Software", "Procesador de textos"],
+        ["Suma de dos celdas", "=A1+B1"],
+        ["Diagnóstico de un fallo", "Probar con un cable que funciona"],
+      ],
+    },
+    'cie-tierra': {
+      missionLessons: [1, 1, 2, 4],
+      pairs: [
+        ["Capa sólida exterior", "Corteza terrestre"],
+        ["Roca sedimentaria", "Arenisca"],
+        ["Capa con fenómenos meteorológicos habituales", "Troposfera"],
+        ["Riesgo sísmico elevado", "Edificios frágiles en zona de terremotos"],
+      ],
+    },
+    'cie-cuerpo': {
+      missionLessons: [1, 1, 1, 3],
+      pairs: [
+        ["Aparato digestivo", "Intestino delgado"],
+        ["Sistema nervioso", "Cerebro"],
+        ["Aparato urinario", "Riñones"],
+        ["Sistema locomotor", "Huesos y músculos"],
+      ],
+    },
+    'cie-laboratorio': {
+      missionLessons: [1, 2, 3, 4],
+      pairs: [
+        ["Variable independiente", "Lo que se modifica"],
+        ["Encabezado con unidad", "Tiempo (s)"],
+        ["Gráfica de líneas", "Evolución de la temperatura"],
+        ["Límite de una conclusión", "Solo se ensayó un material"],
+      ],
+    },
+    'cie-sostenibilidad': {
+      missionLessons: [1, 2, 3, 4],
+      pairs: [
+        ["Energía eólica", "Viento"],
+        ["Consumo de 1 kW durante 2 horas", "2 kWh"],
+        ["Reutilización", "Volver a llenar una botella"],
+        ["Huella de carbono", "Emisiones en CO₂ equivalente"],
+      ],
+    },
+    'cie-digitalizacion': {
+      missionLessons: [3, 1, 3, 2],
+      pairs: [
+        ["Identidad pública", "Alias visible en el perfil"],
+        ["Privacidad", "Restringir quién ve una foto"],
+        ["Clave reutilizada", "Una filtración afecta a varias cuentas"],
+        ["Atribución", "Indicar autor y procedencia"],
+      ],
+    },
+    'cie-proyecto': {
+      missionLessons: [1, 2, 3, 4],
+      pairs: [
+        ["Requisito de diseño", "Debe caber en 60 cm"],
+        ["Plano", "Dibujo con medidas"],
+        ["Prototipo", "Primer modelo para probar"],
+        ["Evaluación", "Comparar el resultado con los requisitos"],
+      ],
+    },
+  };
+
+  // Keep the original topic strings used to match saved lesson answers.
+  const gameTitles = new Map([
+    ['ing-grammar','Gramática'],
+    ['ing-listening','Inglés funcional'],
+    ['ing-dialogues','Diálogos prácticos'],
+    ['ing-connectors','Conectores y cohesión'],
+    ['geo-poblacion','Población'],
+    ['geo-economia','Actividades económicas'],
+    ['geo-global','Globalización'],
+    ['geo-espana-europa','España y Europa'],
+    ['geo-fuentes','Fuentes geográficas'],
+    ['geo-trabajo','Trabajo y economía familiar'],
+    ['his-contemporanea','Edad Contemporánea'],
+    ['his-ciudadania','Ciudadanía'],
+    ['his-espana','Historia de España'],
+    ['his-andalucia','Andalucía y patrimonio'],
+    ['his-valores','Valores cívicos y éticos'],
+    ['his-fuentes','Fuentes históricas'],
+    ['his-musica-cultura','Música y cultura social'],
+    ['mat-algebra','Álgebra'],
+    ['mat-geometria','Geometría y medida'],
+    ['mat-funciones','Funciones y gráficas'],
+    ['mat-estadistica','Estadística y probabilidad'],
+    ['mat-finanzas','Matemáticas financieras'],
+    ['mat-graficas-examen','Gráficas de examen'],
+    ['mat-calculadora','Cálculo y calculadora'],
+    ['mat-razonamiento','Razonamiento matemático'],
+    ['cie-metodo','Método científico'],
+    ['cie-materia','Materia y química'],
+    ['cie-fisica','Fuerzas y energía'],
+    ['cie-tecnologia','Tecnología digital'],
+    ['cie-laboratorio','Datos científicos'],
+    ['cie-sostenibilidad','Sostenibilidad y energía'],
+    ['cie-digitalizacion','Digitalización y seguridad'],
+    ['cie-proyecto','Proceso tecnológico'],
+    ['matematicas','Matemáticas'], ['mat-numeros','Números y operaciones'],
+    ['ingles','Inglés'], ['geografia','Geografía']
+  ]);
+  const gameTitle = item => gameTitles.get(item.id) || item.title;
+
+  function gameReviews(topic, module) {
+    const activity = activities[topic.id];
+    if (!activity) return [];
+    const result = (missionFor(topic,module)?.stages || []).map((s,i)=>({
+      prompt: s.context + ' ' + s.prompt, choices: s.choices, correct: s.correct,
+      explanation: s.explanation, lesson: activity.missionLessons[i]-1
+    }));
+    const answers = activity.pairs.map(row=>row[1]);
+    for (const [i,[term,answer,hint]] of activity.pairs.entries()) {
+      result.push({
+        prompt: gameTitle(topic) + ' · ¿Qué corresponde a «' + term + '»?',
+        choices: answers, correct:i, explanation: hint || term + ' → ' + answer + '.', lesson:i
+      });
+    }
+    return result;
+  }
+
+  function topicPairs(topic, module, seed = topic.id) {
+    const activity = activities[topic.id];
+    if (activity) {
+      const prompts = [], matches = [];
+      activity.pairs.forEach(([term,answer],i)=>{
+        const pair = topic.id + ':' + i;
+        prompts.push({id:pair+':term', pair, text:term, kind:'reto', lesson:i});
+        matches.push({id:pair+':answer', pair, text:answer, kind:'respuesta', lesson:i});
+      });
+      const left = shuffle(prompts, seed+':left');
+      const right = shuffle(matches, seed+':right');
+      if (left.every((card,i)=>card.pair===right[i].pair)) right.push(right.shift());
+      return left.flatMap((card,i)=>[card,right[i]]);
+    }
     const peers = companions(topic, module, 3);
     const entries = [topic, ...peers].filter(item => item.title && item.detail);
     const cards = entries.flatMap(item => [
@@ -938,19 +1597,14 @@
     return practiceQuizzes[topicId]?.map(([prompt, choices, correct, reason]) =>
       [prompt, [...choices], correct, reason]);
   }
-  const api = {topicQuiz, topicPairs, topicQuest, topicArt, englishScene, missionFor, missionBoard, pairsScore, questScore, practiceForLessons};
+  const api = {gameTitle, hash, gameReviews, topicQuiz, topicPairs, topicQuest, topicArt, englishScene, missionFor, missionBoard, pairsScore, questScore, practiceForLessons};
   root.EsoAdultGames = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window === 'undefined' ? globalThis : window);
 
 if (typeof window !== 'undefined') {
   let gameSubject = null;
-  // Keep the original topic strings used to match saved lesson answers.
-  const gameTitles = new Map([
-    ['matematicas','Matemáticas'], ['mat-numeros','Números y operaciones'],
-    ['ingles','Inglés'], ['geografia','Geografía']
-  ]);
-  const gameTitle = item => gameTitles.get(item.id) || item.title;
+  const gameTitle = EsoAdultGames.gameTitle;
   let gameRun = null;
   const dockVerbs = {
     document:'Sellar el documento', map:'Marcar en el mapa', dialogue:'Enviar el mensaje',
@@ -1009,7 +1663,7 @@ if (typeof window !== 'undefined') {
     gameRun = null;
     currentView = 'games';
     closeProfile();
-    if (topicId) startGame(topicId);
+    if (topicId) startGame(topicId,'quiz',true);
     else renderGames();
     renderView();
     window.scrollTo({top: 0, behavior: 'auto'});
@@ -1032,23 +1686,107 @@ if (typeof window !== 'undefined') {
       <div class="eso-games-groups">${visible.map(module => `<section class="eso-game-subject" style="--subject-color:${moduleColor(module.id)}"><div class="eso-game-subject-head"><span class="subject-symbol" aria-hidden="true">${escapeHtml(topicVisual({}, module.id))}</span><div><h3>${escapeHtml(gameTitle(module))}</h3><small>${module.tasks.length} temas · tres juegos propios y uno externo por tema</small></div></div><div class="eso-game-cards">${module.tasks.map((topic, index) => {
         const results = state.gameResults?.[topic.id] || {};
         const scores = [results.quiz?.best, results.pairs?.best, results.quest?.best].filter(Number.isFinite);
+        const action = (kind,label) => (state.gameDrafts?.[topic.id+':'+kind] ? 'Retomar · ' : '') + label;
         const external = window.EsoExternalGames?.forTopic(topic.id);
-        return `<article class="eso-game-card ${module.id === 'ingles' ? 'eso-english-game-card' : ''}"><img class="game-card-art" src="${EsoAdultGames.topicArt(topic,module)}" alt="" loading="lazy" width="640" height="360"><div class="game-card-top"><span class="game-card-index">${String(index + 1).padStart(2, '0')}</span><span class="game-card-best">${scores.length ? `Mejor: ${Math.max(...scores)} %` : 'Por descubrir'}</span></div><h4>${escapeHtml(gameTitle(topic))}</h4><p>${escapeHtml(topic.detail)}</p><div class="game-card-actions"><button type="button" onclick="startGame('${topic.id}','quiz')">Reto rápido</button><button type="button" onclick="startGame('${topic.id}','pairs')">Parejas</button><button type="button" onclick="startGame('${topic.id}','quest')">${EsoAdultGames.missionFor(topic,module) ? 'Misión del tema' : 'Mapa del tema'} ✦</button>${external ? `<a class="eso-external-game" href="${escapeHtml(external.url)}" target="_blank" rel="noopener noreferrer" aria-label="Abrir juego externo de ${escapeHtml(gameTitle(topic))} en ${escapeHtml(external.provider)}, se abre en otra pestaña">Juego externo ↗<small>${escapeHtml(external.provider)}</small></a>` : ''}</div></article>`;
+        return `<article class="eso-game-card ${module.id === 'ingles' ? 'eso-english-game-card' : ''}"><img class="game-card-art" src="${EsoAdultGames.topicArt(topic,module)}" alt="" loading="lazy" width="640" height="360"><div class="game-card-top"><span class="game-card-index">${String(index + 1).padStart(2, '0')}</span><span class="game-card-best">${scores.length ? `Mejor: ${Math.max(...scores)} %` : 'Por descubrir'}</span></div><h4>${escapeHtml(gameTitle(topic))}</h4><p>${escapeHtml(topic.detail)}</p><div class="game-card-actions"><button type="button" onclick="startGame('${topic.id}','quiz',true)">${action('quiz','Reto rápido')}</button><button type="button" onclick="startGame('${topic.id}','pairs',true)">${action('pairs','Parejas')}</button><button type="button" onclick="startGame('${topic.id}','quest',true)">${action('quest',EsoAdultGames.missionFor(topic,module) ? 'Misión del tema' : 'Mapa del tema')} ✦</button>${external ? `<a class="eso-external-game" href="${escapeHtml(external.url)}" target="_blank" rel="noopener noreferrer" aria-label="Abrir juego externo de ${escapeHtml(gameTitle(topic))} en ${escapeHtml(external.provider)}, se abre en otra pestaña">Juego externo ↗<small>${escapeHtml(external.provider)}</small></a>` : ''}</div></article>`;
       }).join('')}</div></section>`).join('')}</div><p class="eso-games-empty">${completed} juegos completados · puedes repetirlos cuando quieras.</p>`;
   };
 
-  window.startGame = function (topicId, kind = 'quiz') {
+function draftKey(run) { return run.topic.id + ':' + run.kind; }
+
+  // Solo guardamos decisiones, nunca los textos, soluciones ni el resultado de una partida en curso.
+  function checkpoint(run) {
+    state.gameDrafts ??= {};
+    const data = run.kind === 'quiz'
+      ? {round:run.round, picks:run.picks}
+      : run.kind === 'pairs'
+        ? {seed:run.seed, matched:[...run.matched], moves:run.moves, first:run.first}
+        : {step:run.missionStep, tried:run.missionTried, solved:Object.keys(run.questPlaced).length};
+    state.gameDrafts[draftKey(run)] = {version:run.version, missed:[...run.missed], ...data};
+    void saveState();
+  }
+
+  function restoreGame(run, data) {
+    if (!data || data.version !== run.version || !Array.isArray(data.missed)) return;
+    const valid = (i,n) => Number.isInteger(i) && i>=0 && i<n;
+    if (run.kind === 'quiz') {
+      const {round,picks} = data;
+      if (!valid(round,run.questions.length) || !Array.isArray(picks) ||
+          ![round,round+1].includes(picks.length) || !picks.every((v,i)=>valid(v,run.questions[i].choices.length))) return;
+      run.round = round;
+      run.picks = picks.slice();
+      run.answers = picks.map((v,i)=>run.questions[i].correct===v);
+      run.selected = picks[round] ?? null;
+    } else if (run.kind === 'pairs') {
+      const {matched,moves,first} = data;
+      const ids = new Set(run.cards.map(c=>c.pair));
+      if (!Array.isArray(matched) || matched.length>=ids.size || !matched.every(id=>ids.has(id)) ||
+          !Number.isSafeInteger(moves) || moves<matched.length) return;
+      run.matched = new Set(matched);
+      run.moves = moves;
+      if (valid(first,run.cards.length) && !run.matched.has(run.cards[first].pair)) run.first=first;
+    } else {
+      const {step,tried,solved} = data;
+      const stages = run.quest.stations;
+      if (!valid(step,stages.length) || ![step,step+1].includes(solved) || !tried || typeof tried!=='object') return;
+      const attempts = {}, placed = {};
+      let errors=0;
+      for (let i=0;i<=step;i++) {
+        const s = stages[i], wrong = tried[i] ?? [];
+        if (!Array.isArray(wrong) || !wrong.every(v=>valid(v,s.choices.length)&&v!==s.correct)) return;
+        attempts[i] = [...new Set(wrong)];
+        errors += attempts[i].length;
+        if (i<solved) placed[i]=s.correct;
+      }
+      Object.assign(run,{missionStep:step,missionTried:attempts,questPlaced:placed,questMistakes:errors});
+      run.missionWrong = solved>step ? null : attempts[step].at(-1) ?? null;
+      if (solved>step || run.missionWrong!==null) run.missionFeedback=missionFeedback(run,stages[step]);
+    }
+    run.missed = new Set(data.missed.filter(i=>valid(i,run.reviews.length)));
+    run.resumed = true;
+  }
+
+  function recordGameChoice(run, index, choice) {
+    const q = run.reviews[index];
+    if (!q || run.missed.has(index)) return;
+    // El acierto asistido tras revelar la solución no cuenta como un repaso independiente.
+    if (q.correct!==choice) run.missed.add(index);
+    trackQuestion(q.prompt,q.choices[q.correct],q.choices[choice]);
+  }
+
+  function missionFeedback(run,stage) {
+    return run.missionWrong===null ? '¡Correcto! '+stage.explanation :
+      '«'+stage.choices[run.missionWrong]+'» no encaja. '+stage.explanation+' Elige otra pieza.';
+  }
+
+  function missedQuestions(run) {
+    return new Set([...run.missed].map(i=>{
+      const q=run.reviews[i];
+      return reviewQuestion(q.prompt,q.choices[q.correct])?.question;
+    }).filter(Boolean));
+  }
+  window.reviewGame = function () {
+    if (gameRun?.finished) startReview('',missedQuestions(gameRun));
+  };
+
+  window.startGame = function (topicId, kind = 'quiz', resume = false) {
     const topic = allTasks().find(item => item.id === topicId);
     if (!topic) return;
     const module = moduleById(topic.module);
     const mode = ['quiz', 'pairs', 'quest'].includes(kind) ? kind : 'quiz';
     const questions = mode === 'quiz' ? EsoAdultGames.topicQuiz(topic, module, MODEL_UNITS) : [];
-    const cards = mode === 'pairs' ? EsoAdultGames.topicPairs(topic, module) : [];
+    const draft = resume ? state.gameDrafts?.[topic.id+':'+mode] : null;
+    const seed = Number.isSafeInteger(draft?.seed) ? draft.seed : Math.floor(Math.random()*1e9);
+    const cards = mode === 'pairs' ? EsoAdultGames.topicPairs(topic, module, seed) : [];
     const quest = mode === 'quest' ? EsoAdultGames.topicQuest(topic, module, MODEL_UNITS) : null;
     if ((mode === 'quiz' && !questions.length) || (mode === 'pairs' && cards.length < 4) || (mode === 'quest' && !quest)) return;
     gameSubject = module.id;
     currentView = 'games';
-    gameRun = {topic, module, kind: mode, questions, cards, quest, questSelected:null, questPlaced:{}, questMistakes:0, questFeedback:'Elige una pieza y colócala en su estación, o arrástrala.', missionStep:0, missionWrong:null, missionTried:{}, missionFeedback:'', round: 0, answers: [], selected: null, first: null, second: null, matched: new Set(), moves: 0, locked: false, finished: false};
+    gameRun = {topic, module, kind: mode, questions, cards, quest, questSelected:null, questPlaced:{}, questMistakes:0, questFeedback:'Elige una pieza y colócala en su estación, o arrástrala.', missionStep:0, missionWrong:null, missionTried:{}, missionFeedback:'', round: 0, answers: [], selected: null, first: null, second: null, matched: new Set(), moves: 0, finished: false,
+      seed, picks:[], missed:new Set(), version:EsoAdultGames.hash(JSON.stringify([questions,cards,quest?.stations]))};
+    const reviews = EsoAdultGames.gameReviews(topic,module);
+    gameRun.reviews = mode==='quiz' ? questions : mode==='pairs' ? reviews.slice(4) : reviews.slice(0,4);
+    restoreGame(gameRun,draft);
     renderGames();
     renderView();
     window.scrollTo({top: 0, behavior: 'auto'});
@@ -1061,12 +1799,16 @@ if (typeof window !== 'undefined') {
     const label = run.kind === 'quiz' ? 'Reto rápido' : run.kind === 'pairs' ? 'Parejas de conceptos' : run.quest?.mode === 'story' ? 'Misión del tema' : 'Mapa del tema';
     const total = run.kind === 'quiz' ? run.questions.length : run.kind === 'pairs' ? run.cards.length / 2 : run.quest.stations.length;
     const progress = run.kind === 'quiz' ? run.round + (run.selected === null ? 0 : 1) : run.kind === 'pairs' ? run.matched.size : Object.keys(run.questPlaced).length;
-    const head = `<div class="eso-game-run-head"><button type="button" onclick="openGames('${run.module.id}')" aria-label="Volver a los juegos">←</button><div><h2>${escapeHtml(gameTitle(run.topic))}</h2><p>${escapeHtml(gameTitle(run.module))} · ${label}</p></div></div>`;
+    const head = `<div class="eso-game-run-head"><button type="button" onclick="openGames('${run.module.id}')" aria-label="Volver a los juegos">←</button><div><h2>${escapeHtml(gameTitle(run.topic))}</h2><p>${escapeHtml(gameTitle(run.module))} · ${label}${run.resumed && !run.finished?' · Partida retomada':''}</p></div></div>`;
     if (run.finished) {
+      const missed = missedQuestions(run);
+      const pending = reviewQueue().due.filter(item=>missed.has(item.question)).length;
+      const review = pending ? `<button class="primary" type="button" onclick="reviewGame()">Repasar ${pending} ${pending===1?'fallo':'fallos'} de la partida</button>` : '';
+      const recap = run.kind==='pairs' ? '<details class="eso-mission-collection"><summary>Ver las cuatro parejas</summary><ol>'+run.cards.filter(c=>c.kind==='reto').map(c=>'<li><span><small>'+escapeHtml(c.text)+'</small><strong>'+escapeHtml(run.cards.find(other=>other.pair===c.pair && other!==c).text)+'</strong></span></li>').join('')+'</ol></details>' : missionCollection(run);
       const score = run.score;
-      const detail = run.kind === 'quiz' ? `${run.answers.filter(Boolean).length} de ${total} respuestas correctas` : run.kind === 'pairs' ? `${total} parejas encontradas en ${run.moves} intentos` : `${total} ${run.quest?.mode === 'story' ? 'etapas' : 'estaciones'} completadas con ${run.questMistakes} intentos fallidos`;
+      const detail = run.kind === 'quiz' ? `${run.answers.filter(Boolean).length} de ${total} respuestas correctas` : run.kind === 'pairs' ? `${total} parejas encontradas en ${run.moves} ${run.moves===1?'intento':'intentos'}` : `${total} ${run.quest?.mode === 'story' ? 'etapas' : 'estaciones'} completadas con ${run.questMistakes} ${run.questMistakes===1?'intento fallido':'intentos fallidos'}`;
       const saveMessage = run.saveStatus === 'saved' ? 'Tu resultado está guardado.' : run.saveStatus === 'failed' ? 'No se ha podido guardar el resultado. Sigue en esta pantalla; puedes reintentar o descargar una copia de tu progreso.' : 'Guardando tu resultado…';
-      root.innerHTML = `<div class="eso-game-run">${head}<div class="eso-game-result"><span class="result-medal" aria-hidden="true">${score >= 70 ? '★' : '↻'}</span><h3>${run.kind==='quest' ? '¡Misión completada!' : score >= 70 ? '¡Buen trabajo!' : 'Sigue practicando'}</h3><p>${detail} · ${score} %.</p><p role="status">${saveMessage}</p>${missionCollection(run)}<div class="result-actions">${run.saveStatus === 'failed' ? '<button type="button" onclick="retryGameSave()">Reintentar guardado</button><button type="button" onclick="downloadEsoProgress()">Descargar copia</button>' : ''}<button class="primary" type="button" onclick="startGame('${run.topic.id}','${run.kind}')">Jugar de nuevo</button><button type="button" onclick="openGames('${run.module.id}')">Ver más juegos</button><button type="button" onclick="openModule('${run.module.id}');openTopic('${run.topic.id}')">Estudiar el tema</button></div></div></div>`;
+      root.innerHTML = `<div class="eso-game-run">${head}<div class="eso-game-result"><span class="result-medal" aria-hidden="true">${score >= 70 ? '★' : '↻'}</span><h3>${run.kind==='quest' ? '¡Misión completada!' : score >= 70 ? '¡Buen trabajo!' : 'Sigue practicando'}</h3><p>${detail} · ${score} %.</p><p role="status">${saveMessage}</p>${recap}<div class="result-actions">${review}${run.saveStatus === 'failed' ? '<button type="button" onclick="retryGameSave()">Reintentar guardado</button><button type="button" onclick="downloadEsoProgress()">Descargar copia</button>' : ''}<button class="primary" type="button" onclick="startGame('${run.topic.id}','${run.kind}')">Jugar de nuevo</button><button type="button" onclick="openGames('${run.module.id}')">Ver más juegos</button><button type="button" onclick="openModule('${run.module.id}');openTopic('${run.topic.id}')">Estudiar el tema</button></div></div></div>`;
       return;
     }
     if (run.kind === 'quiz') {
@@ -1084,14 +1826,7 @@ if (typeof window !== 'undefined') {
       renderQuestRun(root, head, run, total, progress);
       return;
     }
-    if (EsoAdultGames.englishScene(run.topic)) {
-      renderEnglishPairs(root, head, run, total, progress);
-      return;
-    }
-    root.innerHTML = `<div class="eso-game-run">${head}<div class="eso-game-progress" role="progressbar" aria-label="Parejas encontradas" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${progress}"><span style="width:${progress / total * 100}%"></span></div><div class="eso-game-question"><span class="round-label">${progress} de ${total} parejas</span><h3>Une cada tema con su idea principal</h3><div class="eso-game-pairs">${run.cards.map((card, index) => {
-      const revealed = run.matched.has(card.pair) || run.first === index || run.second === index;
-      return `<button type="button" class="${run.matched.has(card.pair) ? 'matched' : revealed ? 'revealed' : ''}" onclick="flipGameCard(${index})" aria-label="${revealed ? escapeHtml(card.kind + ': ' + card.text) : `Destapar tarjeta ${index + 1}`}" ${run.matched.has(card.pair) || run.locked ? 'disabled' : ''}>${revealed ? escapeHtml(card.text) : '✦'}</button>`;
-    }).join('')}</div><div class="eso-game-pairs-status" role="status">${run.locked ? 'Estas tarjetas no forman pareja.' : run.first !== null ? 'Elige la tarjeta que completa la pareja.' : `${run.moves} intentos · observa los temas y sus ideas.`}</div></div></div>`;
+    renderPairs(root, head, run, total, progress);
   }
 
   function renderEnglishQuiz(root, head, run, question, answered, total, progress) {
@@ -1108,21 +1843,26 @@ if (typeof window !== 'undefined') {
       </div><div class="eso-game-next">${answered ? `<button class="primary" type="button" onclick="nextGameRound()">${run.round + 1 < total ? 'Siguiente ronda' : 'Ver resultado'} →</button>` : ''}</div></div>`;
   }
 
-  function renderEnglishPairs(root, head, run, total, progress) {
+function renderPairs(root, head, run, total, progress) {
     const scene = EsoAdultGames.englishScene(run.topic);
-    const art = EsoAdultGames.topicArt(run.topic, run.module);
-    root.innerHTML = `<div class="eso-game-run eso-english-run" data-scene="${scene.kind}">${head}
+    const art = scene ? '<img class="eso-english-backdrop" alt="" src="'+EsoAdultGames.topicArt(run.topic, run.module)+'">' : '';
+    const first = run.cards[run.first];
+    const feedback = run.pairHint || (first ? 'Elige una tarjeta de la otra columna.' : 'Elige una tarjeta de cada columna.');
+    root.innerHTML = `<div class="eso-game-run ${scene?'eso-english-run':''}">${head}
       <div class="eso-game-progress" role="progressbar" aria-label="Parejas encontradas" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${progress}"><span style="width:${progress / total * 100}%"></span></div>
-      <div class="eso-english-play-scene eso-english-pairs-scene"><img class="eso-english-backdrop" src="${art}" alt="" width="1440" height="810">
-        <div class="eso-english-scene-tag"><span aria-hidden="true">${escapeHtml(scene.symbol)}</span>${escapeHtml(scene.place)}</div>
-        <div class="eso-game-question"><div class="eso-english-prompt"><span class="round-label">${progress} de ${total} parejas</span><h3>Encuentra cada tema y su idea principal</h3></div>
-          <div class="eso-game-pairs">${run.cards.map((card, index) => {
-            const matched = run.matched.has(card.pair);
-            const revealed = matched || run.first === index || run.second === index;
-            return `<button type="button" class="${matched ? 'matched' : revealed ? 'revealed' : ''}" onclick="flipGameCard(${index})" aria-label="${revealed ? escapeHtml(card.kind + ': ' + card.text) : `Destapar tarjeta ${index + 1}`}" ${matched || run.locked ? 'disabled' : ''}>${revealed ? `<small>${escapeHtml(card.kind === 'tema' ? 'Tema' : 'Idea')}</small><span>${escapeHtml(card.text)}</span>` : `<span class="eso-english-card-symbol" aria-hidden="true">${escapeHtml(scene.symbol)}</span><small>${escapeHtml(scene.piece)}</small>`}</button>`;
-          }).join('')}</div><div class="eso-game-pairs-status" role="status">${run.locked ? 'Estas piezas no forman pareja.' : run.first !== null ? 'Busca la pieza que completa la pareja.' : `${run.moves} intentos · destapa dos piezas.`}</div>
+      <section class="pair-board">${art}
+        <div class="pair-title"><h3>Une las parejas</h3><span>${progress} de ${total} · ${run.moves} ${run.moves===1?'intento':'intentos'}</span></div>
+        <div class="eso-game-pairs-status" role="status">${escapeHtml(feedback)}</div>
+        <div class="eso-game-pairs pair-columns">
+          ${run.cards.map((card,i)=>{
+            const matched=run.matched.has(card.pair), selected=run.first===i;
+            const label=matched ? '✓ '+([...run.matched].indexOf(card.pair)+1) : i%2 ? String((i+1)/2) : String.fromCharCode(65+i/2);
+            return `<button type="button" class="${matched?'matched':selected?'revealed':run.second===i?'missed':''}"
+              onclick="flipGameCard(${i})" aria-pressed="${selected}" ${matched?'disabled':''}>
+              <b>${label}</b><span>${escapeHtml(card.text)}</span></button>`;
+          }).join('')}
         </div>
-      </div></div>`;
+      </section></div>`;
   }
 
   function renderStoryMission(root, head, run, total, progress) {
@@ -1250,17 +1990,19 @@ if (typeof window !== 'undefined') {
     const stage = run.quest.stations[run.missionStep];
     if (!stage || Number.isInteger(run.questPlaced[stage.id]) || !Number.isInteger(index) || index < 0 || index >= stage.choices.length || run.missionTried[stage.id]?.includes(index)) return;
     run.missionSelected = null;
+    recordGameChoice(run,stage.id,index);
     if (index !== stage.correct) {
       run.questMistakes += 1;
       (run.missionTried[stage.id] ||= []).push(index);
       run.missionWrong = index;
-      run.missionFeedback = `La pieza «${stage.choices[index]}» no encaja en ${stage.place}. Prueba otra.`;
     } else {
       run.questPlaced[stage.id] = index;
       run.missionWrong = null;
-      run.missionFeedback = `¡Correcto! ${stage.explanation}`;
     }
+    run.missionFeedback = missionFeedback(run,stage);
+    checkpoint(run);
     renderGameRun();
+    document.querySelector('#gamesView [onclick="nextMissionStep()"],#gamesView [data-eso-piece]:not(:disabled)')?.focus({preventScroll:true});
   };
 
   window.nextMissionStep = function () {
@@ -1272,7 +2014,9 @@ if (typeof window !== 'undefined') {
     run.missionStep += 1;
     run.missionWrong = null;
     run.missionFeedback = '';
+    checkpoint(run);
     renderGameRun();
+    document.querySelector('#gamesView [data-eso-piece]')?.focus({preventScroll:true});
   };
 
   function renderQuestRun(root, head, run, total, progress) {
@@ -1351,48 +2095,64 @@ if (typeof window !== 'undefined') {
     if (!Number.isInteger(index) || index < 0 || index >= question.choices.length) return;
     run.selected = index;
     run.answers.push(index === question.correct);
+    run.picks.push(index);
+    recordGameChoice(run,run.round,index);
+    checkpoint(run);
     renderGameRun();
+    document.querySelector('#gamesView .eso-game-next button')?.focus({preventScroll:true});
   };
 
   window.nextGameRound = function () {
     const run = gameRun;
-    if (!run || run.selected === null) return;
+    if (!run || run.finished || run.kind!=='quiz' || run.selected === null) return;
     if (run.round + 1 >= run.questions.length) return finishGame(Math.round(run.answers.filter(Boolean).length / run.questions.length * 100));
     run.round += 1;
     run.selected = null;
+    checkpoint(run);
     renderGameRun();
+    document.querySelector('#gamesView .eso-game-options button')?.focus({preventScroll:true});
   };
 
-  window.flipGameCard = function (index) {
+window.flipGameCard = function (index) {
     const run = gameRun;
-    if (!run || run.kind !== 'pairs' || run.finished || run.locked || !run.cards[index] || run.matched.has(run.cards[index].pair) || index === run.first) return;
-    if (run.first === null) { run.first = index; renderGameRun(); return; }
-    run.second = index;
-    run.moves += 1;
-    run.locked = true;
-    renderGameRun();
-    if (run.cards[run.first].pair === run.cards[index].pair) {
-      run.matched.add(run.cards[index].pair);
-      run.first = null;
-      run.second = null;
-      run.locked = false;
-      if (run.matched.size === run.cards.length / 2) finishGame(EsoAdultGames.pairsScore(run.moves, run.matched.size));
-      else renderGameRun();
-      return;
+    if (!run || run.kind!=='pairs' || run.finished || !Number.isInteger(index)) return;
+    const card = run.cards[index], first = run.cards[run.first];
+    if (!card || run.matched.has(card.pair)) return;
+    run.second = null;
+    run.pairHint = '';
+    if (!first || first.kind===card.kind) {
+      run.first = run.first===index ? null : index;
+    } else {
+      const term = first.kind==='reto' ? first : card;
+      const answer = term===first ? card : first;
+      run.moves++;
+      recordGameChoice(run,term.lesson,answer.lesson);
+      if (first.pair===card.pair) {
+        run.matched.add(card.pair);
+        run.first = null;
+        run.pairHint = '✓ '+(run.reviews[term.lesson]?.explanation || term.text+' → '+answer.text+'.');
+        if (run.matched.size===run.cards.length/2) return finishGame(EsoAdultGames.pairsScore(run.moves,run.matched.size));
+      } else {
+        const partner = run.cards.find(c=>c.kind===term.kind && c.pair===answer.pair);
+        run.pairHint = '«'+answer.text+'» corresponde a «'+partner.text+'». Busca la respuesta de «'+term.text+'».';
+        const clue = run.reviews[term.lesson]?.explanation;
+        if (clue && !clue.includes(' → ')) run.pairHint = '«'+answer.text+'» no encaja. '+clue;
+        run.first = run.cards.indexOf(term);
+        run.second = run.cards.indexOf(answer);
+      }
     }
-    window.setTimeout(() => {
-      if (gameRun !== run || run.finished) return;
-      run.first = null;
-      run.second = null;
-      run.locked = false;
-      renderGameRun();
-    }, 850);
+    checkpoint(run);
+    renderGameRun();
+    const nodes = [...document.querySelectorAll('#gamesView .pair-columns button')];
+    const target = run.first===null ? nodes.find(b=>!b.disabled) : nodes.find((b,i)=>!b.disabled && i%2!==run.first%2);
+    target?.focus({preventScroll:true});
   };
 
   function finishGame(score) {
     const run = gameRun;
     if (!run || run.finished) return;
     run.finished = true;
+    if (state.gameDrafts) delete state.gameDrafts[draftKey(run)];
     run.score = score;
     run.saveStatus = 'pending';
     state.gameResults = state.gameResults && typeof state.gameResults === 'object' ? state.gameResults : {};

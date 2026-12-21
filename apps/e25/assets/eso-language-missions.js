@@ -10,7 +10,7 @@
         step('Aviso','«La biblioteca abrirá los sábados de 10:00 a 14:00 a partir de noviembre».','¿De qué trata principalmente el aviso?',['De una nueva novela','Del horario de la biblioteca','De un examen de lectura'],1,'La información central es el nuevo horario de apertura.'),
         step('Dato','El aviso indica «de 10:00 a 14:00».','¿Cuántas horas abrirá cada sábado?',['Cuatro horas','Dos horas','Seis horas'],0,'De las 10:00 a las 14:00 transcurren cuatro horas.'),
         step('Deducción','Hoy es un sábado de octubre; el horario anunciado empieza en noviembre.','¿Qué puedes concluir con seguridad?',['Hoy ya abre con el nuevo horario','Hoy no existe biblioteca','El nuevo horario aún no ha comenzado'],2,'El texto solo afirma que el nuevo horario empieza en noviembre.'),
-        step('Evidencia','Alguien afirma que la biblioteca cerrará los domingos.','¿Qué respuesta respeta el aviso?',['El aviso no informa sobre los domingos','Sí, lo dice expresamente','Abrirá los domingos por la tarde'],0,'No añadas información que el texto no proporciona.')
+        step('Evidencia','El aviso dice «Abrimos los sábados de 10 a 14». ¿Cierra la biblioteca los domingos?','¿Qué respuesta respeta el aviso?',['El aviso no informa sobre los domingos','Sí, lo dice expresamente','Abrirá los domingos por la tarde'],0,'No añadas información que el texto no proporciona.')
       ]
     },
     'len-resumen': {
@@ -19,7 +19,7 @@
         step('Tema','«Ir en bicicleta reduce el tráfico. Además, permite realizar actividad física. En la ciudad se han abierto nuevos carriles».','¿Cuál es el tema general?',['Una carrera profesional','La bicicleta en la ciudad y sus beneficios','La historia de una bicicleta concreta'],1,'Las tres frases tratan del uso urbano de la bicicleta.'),
         step('Idea esencial','El texto menciona menos tráfico y más actividad física.','¿Qué debes conservar en el resumen?',['Los dos beneficios principales','Solo la palabra “ciudad”','Una opinión no presente en el texto'],0,'Un resumen recoge las ideas principales sin añadir otras.'),
         step('Detalle','«En la ciudad se han abierto nuevos carriles».','¿Cuál de estas frases añade un dato inexistente?',['Se han abierto carriles','Los carriles son rojos','Hay nuevos carriles para bicicletas'],1,'El texto no menciona el color de los carriles.'),
-        step('Versión final','Necesitas una sola frase fiel al texto.','¿Qué resumen elegirías?',['La bicicleta es el mejor transporte del mundo.','La ciudad prohíbe los coches y obliga a ir en bicicleta.','La bicicleta puede reducir el tráfico y favorecer la actividad física; la ciudad ha añadido carriles.'],2,'Esta versión conserva las ideas sin exagerar ni inventar datos.')
+        step('Versión final','«La bici reduce el tráfico y permite hacer ejercicio. La ciudad ha abierto nuevos carriles».','¿Qué resumen elegirías?',['La bicicleta es el mejor transporte del mundo.','La ciudad prohíbe los coches y obliga a ir en bicicleta.','La bicicleta puede reducir el tráfico y favorecer la actividad física; la ciudad ha añadido carriles.'],2,'Esta versión conserva las ideas sin exagerar ni inventar datos.')
       ]
     },
     'len-gramatica': {
@@ -82,7 +82,7 @@
         step('Tesis','Debates si conviene ampliar el horario de la biblioteca.','¿Qué frase formula una postura clara?',['La biblioteca tiene mesas.','Conviene ampliar el horario de la biblioteca los sábados.','Ayer pasé por la biblioteca.'],1,'Una tesis expresa la idea que defenderás.'),
         step('Argumento','Quieres apoyar la ampliación del horario.','¿Qué razón es pertinente?',['Permitiría estudiar a quienes trabajan entre semana.','Los libros pesan distinto.','El edificio es de ladrillo.'],0,'La razón conecta directamente con la utilidad del horario.'),
         step('Objeción','Otra persona dice que ampliar el horario tiene un coste.','¿Qué frase reconoce esa dificultad?',['No existe ningún coste posible.','Las ventanas son grandes.','Ampliar el horario puede aumentar los gastos.'],2,'Reconocer una objeción permite responderla con argumentos.'),
-        step('Conclusión','Has expuesto tu postura, una razón y una dificultad.','¿Qué cierre sintetiza sin inventar datos?',['En resumen, ampliar el horario puede ayudar, aunque habría que valorar su coste.','Quien no está de acuerdo no sabe leer.','Está demostrado que no cuesta nada.'],0,'Una conclusión retoma la tesis y considera la objeción.')
+        step('Conclusión','Defiendes ampliar el horario de la biblioteca pese al coste.','¿Qué cierre sintetiza sin inventar datos?',['En resumen, ampliar el horario puede ayudar, aunque habría que valorar su coste.','Quien no está de acuerdo no sabe leer.','Está demostrado que no cuesta nada.'],0,'Una conclusión retoma la tesis y considera la objeción.')
       ]
     },
     'len-comentario': {
@@ -91,7 +91,7 @@
         step('Tema','«Los parques ofrecen sombra y lugares de encuentro. Por ello, cuidarlos beneficia al barrio».','¿Cuál es el tema?',['El precio de los árboles','La utilidad de los parques y su cuidado','Una excursión de verano'],1,'El texto relaciona beneficios de los parques con la necesidad de cuidarlos.'),
         step('Estructura','La primera oración presenta beneficios; la segunda extrae una consecuencia.','¿Qué relación hay entre ambas?',['Causa y consecuencia','Dos fechas sin relación','Una lista de personajes'],0,'Por ello introduce una consecuencia de lo anterior.'),
         step('Lenguaje','El texto emplea «Por ello».','¿Qué función tiene esa expresión?',['Nombrar un lugar','Indicar una pregunta','Conectar las ideas'],2,'Por ello es un conector consecutivo.'),
-        step('Valoración','Quieres añadir tu opinión al comentario.','¿Cuál está razonada y distingue opinión de dato?',['En mi opinión, cuidar los parques es útil porque mantienen espacios de encuentro.','Todos los parques son idénticos, está demostrado.','El texto dice exactamente lo contrario.'],0,'La valoración se presenta como opinión y se apoya en una razón del texto.')
+        step('Valoración','«Los parques dan sombra y facilitan el encuentro». Quieres opinar sobre el texto.','¿Cuál está razonada y distingue opinión de dato?',['En mi opinión, cuidar los parques es útil porque mantienen espacios de encuentro.','Todos los parques son idénticos, está demostrado.','El texto dice exactamente lo contrario.'],0,'La valoración se presenta como opinión y se apoya en una razón del texto.')
       ]
     },
     'len-presentacion': {

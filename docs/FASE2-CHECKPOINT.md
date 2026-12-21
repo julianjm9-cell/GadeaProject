@@ -1,5 +1,9 @@
 # Educame · checkpoint común y hoja de ruta de la fase 2
 
+**21/12/2026** · [ESO Adultos · juegos y repaso](relevos/eso-juegos-2026-12-21.md). Sobre `39beed1`, los tres juegos de los 65 temas conservan la partida y permiten repasar los fallos. Parejas tiene 260 asociaciones propias. La verificación en el VPS se registra por separado.
+
+**21/12/2026** · [ESO Adultos · seguimiento y repaso](relevos/eso-repaso-2026-12-21.md). Exámenes publicados en `6582647`. La revisión siguiente conecta los errores de los tests y los mini retos con las sesiones diarias, las lecciones y las estadísticas. La publicación tiene su propio recibo.
+
 **20/12/2026** · [ESO Adultos · exámenes y simulacros](relevos/eso-examenes-2026-12-20.md). Teoría publicada en `e1cac7e`. La revisión de exámenes incorpora ejercicios de desarrollo para los 65 temas, tres modelos con soluciones y revisión de tests desde Historial. La publicación se comprueba por separado.
 
 **19/12/2026** · [ESO Adultos · teoría y práctica](relevos/eso-teoria-2026-12-19.md). La base `46c2b90` se publicó con copia verificada. La siguiente revisión sustituye las plantillas de 160 lecciones y actualiza las explicaciones, los errores frecuentes y los apuntes de apoyo.

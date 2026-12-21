@@ -10,7 +10,7 @@
         step('Aviso','The library closes at 6 p.m. on Fridays.','¿A qué hora cierra los viernes?',['A las 16:00','A las 18:00','A las 20:00'],1,'6 p.m. equivale a las 18:00.'),
         step('Préstamo','Please return borrowed books by Monday.','¿Qué debe devolver Maya como muy tarde el lunes?',['Los libros prestados','Su tarjeta de transporte','Un formulario'],0,'Borrowed books significa libros prestados; by Monday indica el plazo máximo.'),
         step('Acceso','The study room is upstairs, next to the computers.','¿Dónde está la sala de estudio?',['Fuera del edificio','Junto a la entrada','Arriba, al lado de los ordenadores'],2,'Upstairs indica la planta superior; next to significa al lado.'),
-        step('Conclusión','It is Friday, 5:45 p.m. Maya needs an hour in the study room.','¿Le queda una hora antes del cierre?',['Sí, exactamente','No, solo quince minutos','El aviso no indica el horario'],1,'De 17:45 a 18:00 quedan quince minutos.')
+        step('Conclusión','The library closes at 6 p.m. Maya arrives at 5:45 p.m. to study.','¿Le queda una hora antes del cierre?',['Sí, exactamente','No, solo quince minutos','El aviso no indica el horario'],1,'De 17:45 a 18:00 quedan quince minutos.')
       ]
     },
     'ing-vocabulary': {

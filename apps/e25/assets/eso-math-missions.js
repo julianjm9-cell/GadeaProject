@@ -17,7 +17,7 @@
       title:'Prepara un encargo', place:'Puesto de fruta', symbol:'%', art:'eso-math-fruit-order-v2.webp',
       brief:'Ajusta cantidades, descuento y escala antes de cerrar el pedido.', stages:[
         step('Precio por kilo','3 kg de fruta cuestan 6 €.','¿Cuánto cuesta 1 kg?',['2 €','3 €','6 €'],0,'6 ÷ 3 = 2 € por kilogramo.'),
-        step('Pedido','Mantienes el mismo precio por kilo y compras 5 kg.','¿Cuál es el precio?',['8 €','10 €','15 €'],1,'5 × 2 = 10 €.'),
+        step('Pedido','Compras 5 kg de fruta a 2 € el kilo.','¿Cuál es el precio?',['8 €','10 €','15 €'],1,'5 × 2 = 10 €.'),
         step('Rebaja','Una cesta de 50 € tiene un 20 % de descuento.','¿Cuánto pagarás?',['30 €','45 €','40 €'],2,'El 20 % de 50 es 10; 50 − 10 = 40 €.'),
         step('Mapa','En el plano, 1 cm representa 2 km.','¿Qué distancia representan 3 cm?',['6 km','3 km','1,5 km'],0,'3 × 2 = 6 km.')
       ]
@@ -35,7 +35,7 @@
       title:'Diseña un jardín', place:'Taller de planos', symbol:'△', art:'public-laboratorio-medidas.webp',
       brief:'Calcula superficies y longitudes de un espacio real.', stages:[
         step('Superficie','El jardín rectangular mide 8 m por 5 m.','¿Cuál es su área?',['13 m²','40 m²','26 m²'],1,'Área = largo × ancho = 8 × 5 = 40 m².'),
-        step('Valla','Quieres rodear ese rectángulo con una valla.','¿Cuántos metros de valla necesitas?',['26 m','40 m','13 m'],0,'Perímetro = 2 × (8 + 5) = 26 m.'),
+        step('Valla','Vas a vallar un rectángulo de 8 m por 5 m.','¿Cuántos metros de valla necesitas?',['26 m','40 m','13 m'],0,'Perímetro = 2 × (8 + 5) = 26 m.'),
         step('Parterre','Un triángulo tiene base de 6 m y altura de 4 m.','¿Cuál es su área?',['24 m²','10 m²','12 m²'],2,'Área del triángulo = 6 × 4 ÷ 2 = 12 m².'),
         step('Diagonal','Un sendero forma un triángulo rectángulo con catetos de 3 m y 4 m.','¿Cuánto mide la hipotenusa?',['7 m','5 m','12 m'],1,'Por Pitágoras: √(3² + 4²) = 5 m.')
       ]
@@ -45,8 +45,8 @@
       brief:'Lee una relación entre tiempo de uso y precio.', stages:[
         step('Modelo','Alquilar una bicicleta cuesta 3 € fijos más 2 € por hora.','Si h son las horas, ¿qué fórmula da el precio?',['P = 3h + 2','P = 3 + 2h','P = 5h'],1,'El coste fijo es 3; se suman 2 € por cada hora.'),
         step('Inicio','Usa P = 3 + 2h.','¿Cuánto indica el modelo cuando h = 0?',['3 €','0 €','2 €'],0,'El término fijo es 3 €.'),
-        step('Cálculo','Alquilas la bicicleta durante 4 horas.','¿Qué precio marca el modelo?',['8 €','7 €','11 €'],2,'P = 3 + 2 × 4 = 11 €.'),
-        step('Pendiente','Comparas precios al añadir una hora.','¿Cuánto aumenta el precio por hora?',['3 €','2 €','5 €'],1,'El coeficiente de h es 2 € por hora.')
+        step('Cálculo','La bici cuesta 3 € más 2 € por hora. La usas 4 horas.','¿Qué precio marca el modelo?',['8 €','7 €','11 €'],2,'P = 3 + 2 × 4 = 11 €.'),
+        step('Pendiente','La tarifa en euros por h horas es P = 3 + 2h.','¿Cuánto aumenta el precio por hora?',['3 €','2 €','5 €'],1,'El coeficiente de h es 2 € por hora.')
       ]
     },
     'mat-estadistica': {
@@ -72,7 +72,7 @@
       brief:'Comprueba un descuento, un impuesto y el total a pagar.', stages:[
         step('Descuento','Un producto cuesta 80 € y tiene una rebaja del 25 %.','¿Cuál es el precio rebajado?',['60 €','20 €','100 €'],0,'El 25 % de 80 es 20; 80 − 20 = 60 €.'),
         step('Impuesto','A los 60 € se añade un IVA hipotético del 10 %.','¿Cuál es el subtotal con IVA?',['64 €','70 €','66 €'],2,'El 10 % de 60 es 6; 60 + 6 = 66 €.'),
-        step('Envío','El envío cuesta 4 € adicionales.','¿Cuál es el total de esa factura?',['66 €','70 €','74 €'],1,'66 + 4 = 70 €.'),
+        step('Envío','El subtotal es de 66 € y el envío cuesta 4 € más.','¿Cuál es el total de esa factura?',['66 €','70 €','74 €'],1,'66 + 4 = 70 €.'),
         step('Ahorro','Un ahorro de 1 000 € genera un 3 % de interés simple anual.','¿Cuánto interés produce en un año?',['30 €','300 €','3 €'],0,'1 000 × 0,03 = 30 € de interés.')
       ]
     },
@@ -80,7 +80,7 @@
       title:'Una receta para seis', place:'Cocina de proporciones', symbol:'◒', art:'eso-math-recipe-kitchen-v2.webp',
       brief:'Lee los datos, plantea la proporción y comprueba la respuesta.', stages:[
         step('Datos','La receta para 4 personas usa 300 g de arroz.','¿Cuántos gramos corresponden a una persona?',['75 g','100 g','120 g'],0,'300 ÷ 4 = 75 g por persona.'),
-        step('Ajuste','Ahora cocinarás para 6 personas.','¿Cuánto arroz necesitas?',['350 g','450 g','600 g'],1,'6 × 75 = 450 g.'),
+        step('Ajuste','Con 300 g de arroz comen 4 personas. Cocinas para 6.','¿Cuánto arroz necesitas?',['350 g','450 g','600 g'],1,'6 × 75 = 450 g.'),
         step('Compra','Cada kilogramo de arroz cuesta 2,40 €.','¿Cuánto cuestan 3 kg?',['5,40 €','6,40 €','7,20 €'],2,'3 × 2,40 = 7,20 €.'),
         step('Comprobación','Para 6 personas necesitas 450 g de arroz.','¿Qué cantidad necesitas para 2 personas?',['150 g','225 g','900 g'],0,'2 × 75 = 150 g; la proporción es coherente.')
       ]
@@ -90,7 +90,7 @@
       brief:'Lee una serie de visitantes y extrae una conclusión comprobable.', stages:[
         step('Ejes','Un gráfico muestra años en horizontal y visitantes en vertical.','¿Qué representa el eje vertical?',['Los años','Los visitantes','La distancia'],1,'El eje vertical indica el número de visitantes.'),
         step('Máximo','Visitantes: 2022 → 100; 2023 → 150; 2024 → 120.','¿En qué año hubo más visitantes?',['2022','2024','2023'],2,'El máximo es 150 en 2023.'),
-        step('Cambio','Comparas 2023 y 2024.','¿Cuántos visitantes menos hubo en 2024?',['30','20','270'],0,'150 − 120 = 30 visitantes menos.'),
+        step('Cambio','Hubo 150 visitantes en 2023 y 120 en 2024.','¿Cuántos visitantes menos hubo en 2024?',['30','20','270'],0,'150 − 120 = 30 visitantes menos.'),
         step('Porcentaje','La caída fue de 30 respecto a los 150 visitantes de 2023.','¿Qué porcentaje disminuyó?',['30 %','20 %','15 %'],1,'30 ÷ 150 = 0,20, es decir, 20 %.')
       ]
     },
@@ -99,7 +99,7 @@
       brief:'Plantea la operación antes de usar la calculadora.', stages:[
         step('Operación','Compras 3 artículos de 4,50 € y 2 de 1,80 €.','¿Qué operación calcula el total?',['3 × 4,50 + 2 × 1,80','5 × (4,50 + 1,80)','3 + 4,50 + 2 + 1,80'],0,'Multiplica cada precio por su cantidad y suma los importes.'),
         step('Cálculo','3 × 4,50 = 13,50; 2 × 1,80 = 3,60.','¿Cuál es el total?',['16,10 €','17,10 €','18,10 €'],1,'13,50 + 3,60 = 17,10 €.'),
-        step('Estimación','Antes de pagar, comparas el resultado con una estimación.','¿Qué cifra aproximada tiene sentido?',['1 €','170 €','17 €'],2,'El total calculado es 17,10 €, cercano a 17 €.'),
+        step('Estimación','Compras 3 artículos de 4,50 € y 2 de 1,80 €. Estima el total.','¿Qué cifra aproximada tiene sentido?',['1 €','170 €','17 €'],2,'El total calculado es 17,10 €, cercano a 17 €.'),
         step('Cambio','Pagas 20 € por un total de 17,10 €.','¿Qué cambio deben darte?',['2,90 €','3,10 €','1,90 €'],0,'20,00 − 17,10 = 2,90 €.')
       ]
     },
