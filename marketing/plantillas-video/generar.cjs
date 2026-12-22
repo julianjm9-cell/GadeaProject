@@ -52,6 +52,7 @@ function validar(guion, base) {
   if (!formato.relaciones.includes(guion.relacion)) fallo(`${formato.nombre} admite ${formato.relaciones.join(', ')}.`);
   if (!/^[a-z0-9]+-\d{4}-\d{2}$/.test(guion.campana || '')) fallo('La campaña sigue el patrón <app>-<aaaa-mm>, por ejemplo profesor-2027-01.');
   if (!/^[a-z0-9-]+$/.test(guion.id || '')) fallo('Añade un "id" corto en minúsculas para la pieza, por ejemplo crear-juego.');
+  if (/"RELLENAR/.test(JSON.stringify(guion))) fallo('El guion tiene campos «RELLENAR» sin completar.');
   const escenas = guion.escenas || [];
   if (!cumplePapeles(formato.papeles, escenas.map(e => e.papel))) {
     fallo(`Orden de escenas no válido para ${formato.nombre}: ${escenas.map(e => e.papel).join(' → ')}. Esperado: ${formato.papeles.join(' → ')}.`);
@@ -82,10 +83,16 @@ const imagen = file => {
   return `data:image/${tipo};base64,${fs.readFileSync(file).toString('base64')}`;
 };
 
+// Letra propia de la marca. Solo la usan los guiones con "kit": true; los anteriores conservan su aspecto.
+const letraMarca = () => [400, 700, 800].map(peso => `@font-face{font-family:"DM Sans";font-weight:${peso};src:url(data:font/woff2;base64,` +
+  `${fs.readFileSync(path.join(root, 'marketing', 'marca', 'letras', `dm-sans-latin-${peso}.woff2`)).toString('base64')})}`).join('');
+
 function tarjeta(escena, n, guion, marca, ancho, alto) {
   const [arriba, abajo] = seguro[guion.relacion];
   const horizontal = guion.relacion === '16:9';
   const pasos = guion.escenas.length;
+  const logoKit = guion.kit && ['simbolo', 'completo'].map(n => `marketing/marca/${guion.app}/logos/${n}.png`).find(f => fs.existsSync(path.join(root, f)));
+  if (logoKit) marca = { ...marca, logo: logoKit };
   const logo = marca.logo ? `<img class="logo" src="${imagen(path.join(root, marca.logo))}" alt="">` : '';
   const cabecera = `<header>${logo}<span>${esc(marca.nombre)}</span><b>${esc(escena.etiqueta || '')}</b></header>`;
   const barra = `<nav>${guion.escenas.map((_, j) => `<i class="${j <= n ? 'on' : ''}"></i>`).join('')}</nav>`;
@@ -147,6 +154,7 @@ nav{display:flex;gap:10px;flex:none}nav i{flex:1;height:10px;border-radius:8px;b
 footer{display:flex;justify-content:space-between;color:#c8dcec;font-size:${28 * escala}px;flex:none}
 ${horizontal ? `body{display:grid;grid-template-columns:1fr 1.15fr;grid-template-rows:auto 1fr auto auto;column-gap:60px}header,nav,footer{grid-column:1/-1}.texto{grid-column:1;grid-row:2;align-self:center;max-height:none}.grande,.cierre,blockquote,.opciones,.duo{grid-column:1/-1;grid-row:2}figure.ancha{grid-column:2;grid-row:2}figure.ancha.movil{justify-self:center;height:100%;width:auto;aspect-ratio:9/16}` : ''}
 ${pasos > 14 ? 'nav{display:none}' : ''}
+${guion.kit ? `${letraMarca()}body{font-family:"DM Sans","Segoe UI",sans-serif}h1,.marca{font-weight:800}` : ''}
 </style>${cabecera}${cuerpo}${escena.tipo === 'cierre' ? '' : barra}${pie}`;
 }
 
@@ -202,6 +210,7 @@ async function main() {
           img.style.marginTop = (-Number(img.dataset.offset) * img.clientWidth / img.naturalWidth) + 'px';
         }
       });
+      await page.evaluate(() => document.fonts.ready);
       const largo = await page.evaluate(() => [...document.querySelectorAll('.fit')].some(el => el.scrollHeight > el.clientHeight + 2));
       if (largo) fallo(`Texto demasiado largo en la escena ${i + 1} («${escena.titulo || escena.texto}»). Acórtalo.`);
       const png = path.join(salida, `escena-${String(i + 1).padStart(2, '0')}.png`);
@@ -242,5 +251,5 @@ async function main() {
   console.log(`Listo: ${salida}\nEnlace medible: ${enlace}\nEstado: borrador (publicar requiere el sí del propietario).`);
 }
 
-module.exports = { cumplePapeles, conUtm, validar, srt, formatos, marcas };
+module.exports = { cumplePapeles, conUtm, validar, srt, formatos, marcas, tarjeta, tamanos, letraMarca, esc };
 if (require.main === module) main().catch(error => { console.error(error.message); process.exit(1); });

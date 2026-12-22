@@ -114,7 +114,7 @@ Mientras tanto, cada informe indica la fuente, el periodo, el recuento y el deno
 
 1. **Elegir.** El agente toma la ficha de la app (`apps/<id>.md`) y escoge piezas del *banco de piezas* según el calendario.
 2. **Comprobar.** Verifica la función en la versión publicada (`/api/despliegue/estado`) y saca o actualiza las capturas con datos ficticios en `marketing/piezas/<app>/capturas/`.
-3. **Rellenar.** Copia el ejemplo del formato de `marketing/plantillas-video/ejemplos/` a `marketing/piezas/<app>/guiones/<campaña>/<id>.json` y rellena el texto, las capturas, la red y el texto para publicar.
+3. **Rellenar.** Crea el borrador con `node marketing/marca/marca.cjs guion <app> <formato> <relación> <id> <campaña>`, que ya trae el gancho, el cierre y el destino de [la carpeta de marca](../../marketing/marca/README.md), y rellena el texto, las capturas, la red y el texto para publicar.
 4. **Generar.** Ejecuta `node marketing/plantillas-video/generar.cjs <guion>`, revisa el primer fotograma, el de la mitad y el último, y escucha el audio si lo hay.
 5. **Proponer.** Escribe `docs/marketing/<app>-<aaaa-mm>.md` con la tabla de la campaña (abajo) y te la enseña. **Sin tu sí no se programa.**
 6. **Programar.** Con tu sí, sube el archivo a Postiz y programa desde LA TERRAZA → Publicar. Anota el recibo.

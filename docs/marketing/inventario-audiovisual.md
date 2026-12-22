@@ -89,6 +89,7 @@ marketing/
       post-1x1/  post-4x5/  story-9x16/  ← imágenes aprobadas para publicar
       ilustraciones/      ← arte propio de redes (no de la app)
       archivo/            ← piezas retiradas, con su fecha
+  marca/                  ← NUEVO · logos recortados, letra, títulos, cierres y frases por app (marca.cjs los regenera)
   plantillas-video/       ← NUEVO · generar.cjs, formatos.json, marcas.json, ejemplos/
   renders/                ← NUEVO · salida del generador, ignorada por Git (MP4 y PNG pesados)
 docs/marketing/           ← plan, catálogo de plantillas, fichas por app y campañas <app>-<aaaa-mm>.md

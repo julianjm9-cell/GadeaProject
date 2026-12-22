@@ -1,0 +1,76 @@
+{
+  "_nota": "Frases reutilizables. Antes de escribir una nueva, lee «No decir» en docs/marketing/apps/ingles.md. «aprobado»: sale en una pieza que aprobó Julian; «propuesto»: necesita su sí.",
+  "promesa": "Tu próxima misión siempre visible, con práctica de Speaking, Writing y Listening y explicaciones en español.",
+  "ganchos": [
+    {
+      "id": "explora",
+      "titulo": "Mira la app por dentro",
+      "texto": "B2 First, C1 y C2.",
+      "estado": "aprobado"
+    },
+    {
+      "id": "listening-estacion",
+      "titulo": "Escucha y elige",
+      "texto": "Listening B2. Sube el volumen.",
+      "estado": "aprobado"
+    },
+    {
+      "id": "reto-b2-collocation",
+      "titulo": "¿Nivel B2?",
+      "texto": "Reto de collocations.",
+      "estado": "aprobado"
+    },
+    {
+      "id": "ruta-de-hoy",
+      "titulo": "¿Qué estudio hoy?",
+      "texto": "Tu ruta ya lo sabe.",
+      "estado": "aprobado"
+    },
+    {
+      "id": "writing-corregido",
+      "titulo": "Tu Writing, revisado",
+      "texto": "",
+      "estado": "propuesto",
+      "falta": "Falta la captura de una corrección."
+    },
+    {
+      "id": "sabes-que-toca",
+      "titulo": "Estudiar a trozos funciona si sabes qué toca",
+      "texto": "",
+      "estado": "propuesto",
+      "falta": "Usa la captura de la ruta."
+    }
+  ],
+  "cierres": [
+    {
+      "id": "explora-la-app",
+      "titulo": "Explora la app",
+      "texto": "B2 First, C1 y C2.",
+      "estado": "aprobado"
+    },
+    {
+      "id": "explora-la-app-empieza-por-tu-nivel",
+      "titulo": "Explora la app",
+      "texto": "Empieza por tu nivel.",
+      "estado": "aprobado"
+    },
+    {
+      "id": "practica-listening-b2",
+      "titulo": "Practica Listening B2",
+      "texto": "Con audios y explicación.",
+      "estado": "aprobado"
+    }
+  ],
+  "avisos": [
+    "Cuenta de ensayo",
+    "Voz sintética"
+  ],
+  "etiquetas": [
+    "#InglesB2",
+    "#B2First",
+    "#Listening"
+  ],
+  "moldesYoutube": [
+    "¿<Pregunta>? Tu ruta de inglés B2 · Educame"
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "_nota": "Frases reutilizables. Antes de escribir una nueva, lee «No decir» en docs/marketing/apps/eso.md. «aprobado»: sale en una pieza que aprobó Julian; «propuesto»: necesita su sí.",
+  "promesa": "Un tema cada día, con práctica que se corrige al momento y tu avance siempre visible.",
+  "ganchos": [
+    {
+      "id": "escritorio",
+      "titulo": "Cada tema suma",
+      "texto": "Mira tu progreso de un vistazo.",
+      "estado": "aprobado"
+    },
+    {
+      "id": "porcentaje-rebajas",
+      "titulo": "Reto de 10 segundos",
+      "texto": "Matemáticas de la ESO, sin trucos.",
+      "estado": "aprobado"
+    },
+    {
+      "id": "reto-cuota",
+      "titulo": "¿Te pasa con tus recibos?",
+      "texto": "Reto de 10 segundos.",
+      "estado": "aprobado"
+    },
+    {
+      "id": "un-tema-al-dia",
+      "titulo": "¿Llevas años sin estudiar?",
+      "texto": "Un tema al día, a tu ritmo.",
+      "estado": "aprobado"
+    },
+    {
+      "id": "corrige-tu-examen",
+      "titulo": "Haz una foto a tu examen",
+      "texto": "Revisa el texto y mira el resultado.",
+      "estado": "propuesto",
+      "falta": "Falta una corrección real."
+    },
+    {
+      "id": "retoma",
+      "titulo": "¿Se te ha olvidado dónde ibas?",
+      "texto": "Retoma donde lo dejaste.",
+      "estado": "propuesto",
+      "falta": "Falta la captura en otro dispositivo."
+    }
+  ],
+  "cierres": [
+    {
+      "id": "empieza-gratis",
+      "titulo": "Empieza gratis",
+      "texto": "Un tema cada día.",
+      "estado": "aprobado"
+    },
+    {
+      "id": "practica-un-tema-cada-dia",
+      "titulo": "Practica un tema cada día",
+      "texto": "Retos con corrección al momento.",
+      "estado": "aprobado"
+    },
+    {
+      "id": "practica-un-tema-cada-dia-empieza-gratis",
+      "titulo": "Practica un tema cada día",
+      "texto": "Empieza gratis.",
+      "estado": "aprobado"
+    }
+  ],
+  "avisos": [
+    "Cuenta de ensayo"
+  ],
+  "etiquetas": [
+    "#ESOAdultos",
+    "#VolverAEstudiar"
+  ],
+  "moldesYoutube": []
+}

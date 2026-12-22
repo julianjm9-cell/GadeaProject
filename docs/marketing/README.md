@@ -10,6 +10,8 @@ Aquí están el plan, las plantillas y el inventario para producir piezas de red
 | Fichas por app | [Profesor](apps/profesor.md) · [ESO Adultos](apps/eso.md) · [Inglés](apps/ingles.md) · [Diplomator](apps/diplomator.md) · [Universidad +25](apps/universidad.md) · [Facturas OCR](apps/facturas.md) · [HazloTú](apps/hazlotu.md) · [GADEOS](apps/gadeos.md) |
 | Campañas (aprobadas el 21-12-2026, sin programar) | [Profesor 2027-01](profesor-2027-01.md) (8 piezas, **aprobada** el 21-12-2026) · [ESO 2027-02](eso-2027-02.md) (4, **aprobada** el 21-12-2026) · [Inglés 2027-02](ingles-2027-02.md) (4, **aprobada** el 21-12-2026) · [Diplomator 2027-02](diplomator-2027-02.md) (2, **aprobada** el 21-12-2026) · [Programación del primer lote](programacion-lote-1.md) (32 envíos preparados, sin programar) |
 
+**Material de marca por app:** [`marketing/marca/`](../../marketing/marca/README.md) reúne logos, letra, títulos, cierres y frases, y crea el borrador de cada pieza nueva.
+
 **Código y fuentes:** `marketing/plantillas-video/` (generador, `capturar.cjs` con sus recetas, formatos, marcas y ejemplos) y `marketing/piezas/<app>/` (capturas, guiones y piezas aprobadas). Los vídeos generados van a `marketing/renders/`, que Git ignora.
 
 **Skills relacionadas:** `campana-app` (campaña y Postiz), `editor-video` (grabaciones), `remotion-educame` (animación), `analytics` (medición) y `contexto-app` (reglas de cada app).

@@ -113,3 +113,46 @@ test('los paquetes de programación guardados llevan el utm_source de su red', (
     }
   }
 });
+
+test('la carpeta de marca está completa y solo llama aprobado a lo que sale en un guion de campaña', () => {
+  const { logos, textosDe, slug } = require('../marketing/marca/marca.cjs');
+  const marca = path.join(root, 'marketing', 'marca'), existe = (...p) => assert.ok(fs.existsSync(path.join(marca, ...p)), p.join('/'));
+  assert.equal(logos.gadeos, undefined);
+  assert.ok(!fs.existsSync(path.join(marca, 'gadeos')));
+  for (const peso of [400, 700, 800]) existe('letras', `dm-sans-latin-${peso}.woff2`);
+  for (const [app, fuente] of Object.entries(logos)) {
+    assert.ok(marcas[app], app);
+    for (const tipo of ['simbolo', 'completo']) if (fuente[tipo]) existe(app, 'logos', `${tipo}.png`);
+    const textos = textosDe(app);
+    assert.equal(Boolean(textos), !marcas[app].pausada && !marcas[app].privada, app);
+    if (!textos) continue;
+    for (const relacion of ['9x16', '4x5', '1x1', '16x9']) existe(app, 'cierres', `cierre-${relacion}.png`);
+    const guiones = path.join(root, 'marketing', 'piezas', app, 'guiones');
+    const escenas = fs.readdirSync(guiones, { recursive: true }).filter(n => n.endsWith('.json'))
+      .map(n => JSON.parse(fs.readFileSync(path.join(guiones, n), 'utf8'))).flatMap(g => g.escenas);
+    for (const [papel, frases] of [['gancho', textos.ganchos], ['cta', textos.cierres]]) {
+      assert.equal(new Set(frases.map(f => f.id)).size, frases.length, app);
+      for (const f of frases) {
+        assert.match(f.estado, /^(aprobado|propuesto)$/, f.id);
+        if (f.estado !== 'aprobado') continue;
+        assert.ok(escenas.some(e => e.papel === papel && e.titulo === f.titulo && (e.texto || '') === f.texto), `${app}: ${f.titulo}`);
+        if (papel === 'gancho') existe(app, 'titulos', `${slug(f.titulo)}.png`);
+      }
+    }
+  }
+});
+
+test('el borrador de marca trae lo repetido y no se genera hasta completarlo', () => {
+  const { crearGuion } = require('../marketing/marca/marca.cjs');
+  for (const [id, formato] of Object.entries(formatos).filter(([k]) => !k.startsWith('_'))) {
+    const guion = crearGuion('eso', id, formato.relaciones[0], 'prueba', 'eso-2027-03');
+    assert.ok(cumplePapeles(formato.papeles, guion.escenas.map(e => e.papel)), id);
+    assert.throws(() => validar(guion, root), /RELLENAR/, id);
+  }
+  const reto = crearGuion('profesor', 'reto', '1:1', 'prueba', 'profesor-2027-03', { gancho: 'reto-to-be', cierre: 'crea-retos-asi' });
+  assert.equal(reto.escenas[0].titulo, '¿Lo detectaría tu alumno?');
+  assert.equal(reto.escenas.at(-1).titulo, 'Crea retos así');
+  assert.throws(() => crearGuion('profesor', 'reto', '1:1', 'x', 'profesor-2027-03', { gancho: 'no-existe' }), /No existe el gancho/);
+  assert.throws(() => crearGuion('universidad', 'reto', '1:1', 'x', 'universidad-2027-03'), /no tiene banco de textos/);
+  assert.throws(() => crearGuion('gadeos', 'reto', '1:1', 'x', 'gadeos-2027-03'), /no tiene banco de textos/);
+});

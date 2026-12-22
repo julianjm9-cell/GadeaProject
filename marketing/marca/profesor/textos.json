@@ -1,0 +1,82 @@
+{
+  "_nota": "Frases reutilizables. Antes de escribir una nueva, lee «No decir» en docs/marketing/apps/profesor.md. «aprobado»: sale en una pieza que aprobó Julian; «propuesto»: necesita su sí.",
+  "promesa": "Del tema al juego en minutos. El alumno practica con un código y tú ves cada respuesta.",
+  "ganchos": [
+    {
+      "id": "del-tema-al-juego",
+      "titulo": "¿Tu alumno practica entre clase y clase?",
+      "texto": "Prepara un juego en minutos.",
+      "estado": "aprobado"
+    },
+    {
+      "id": "fichas-vs-juego",
+      "titulo": "La misma práctica, dos maneras",
+      "texto": "¿Con cuál te quedas?",
+      "estado": "aprobado"
+    },
+    {
+      "id": "reto-articulo",
+      "titulo": "¿A, an o the?",
+      "texto": "Reto rápido de inglés.",
+      "estado": "aprobado"
+    },
+    {
+      "id": "reto-to-be",
+      "titulo": "¿Lo detectaría tu alumno?",
+      "texto": "Reto de inglés en 5 segundos.",
+      "estado": "aprobado"
+    },
+    {
+      "id": "tres-frases",
+      "titulo": "3 frases, 1 código, 0 fotocopias",
+      "texto": "Así se prepara una práctica.",
+      "estado": "aprobado"
+    },
+    {
+      "id": "juego-por-curso",
+      "titulo": "¿Qué juego pongo en 4.º de Primaria?",
+      "texto": "Filtra por curso y asignatura.",
+      "estado": "propuesto",
+      "falta": "Falta la captura del catálogo."
+    },
+    {
+      "id": "temario-listo",
+      "titulo": "El tema ya está explicado",
+      "texto": "Abre el temario y crea la práctica.",
+      "estado": "propuesto",
+      "falta": "Falta la captura del temario."
+    }
+  ],
+  "cierres": [
+    {
+      "id": "pruebalo-en-la-demo",
+      "titulo": "Pruébalo en la demo",
+      "texto": "Sin crear cuenta.",
+      "estado": "aprobado"
+    },
+    {
+      "id": "crea-retos-asi",
+      "titulo": "Crea retos así",
+      "texto": "Pruébalo en la demo, sin cuenta.",
+      "estado": "aprobado"
+    },
+    {
+      "id": "el-profesor-ve-el-resultado",
+      "titulo": "El profesor ve el resultado",
+      "texto": "Pruébalo en la demo, sin cuenta.",
+      "estado": "aprobado"
+    }
+  ],
+  "avisos": [
+    "Ensayo con datos ficticios"
+  ],
+  "etiquetas": [
+    "#ProfesorParticular",
+    "#ClasesDeIngles",
+    "#ClasesParticulares"
+  ],
+  "moldesYoutube": [
+    "<Función> en un minuto · Profesor Particular",
+    "Una clase de <asignatura> en 40 segundos · Profesor Particular"
+  ]
+}

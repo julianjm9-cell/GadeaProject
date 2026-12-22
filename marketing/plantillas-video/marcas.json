@@ -1,5 +1,5 @@
 {
-  "_nota": "Colores tomados de las landings (marketing/app_landings_demo). Los logos se leen de assets/brand; no se copian. GADEOS no tiene marca de campaña: es privada.",
+  "_nota": "Colores tomados de las landings (marketing/app_landings_demo). Los logos originales se leen de assets/brand; marketing/marca guarda versiones recortadas, títulos, cierres y frases, y se regenera con marca.cjs. GADEOS no tiene marca de campaña: es privada.",
   "educame": { "nombre": "Educame", "logo": null, "fondo": "#10234a", "principal": "#086bf3", "acento": "#77f0d7", "url": "educame.tech", "destino": "https://educame.tech/" },
   "profesor": { "nombre": "Profesor Particular", "logo": "marketing/app_landings_demo/assets/brand/profesor-simple-v2.png", "fondo": "#0d264a", "principal": "#0874ee", "acento": "#77f0d7", "url": "educame.tech/profesor", "destino": "https://educame.tech/profesor/demo" },
   "eso": { "nombre": "ESO Adultos", "logo": "marketing/app_landings_demo/assets/brand/eso-simple-v2.png", "fondo": "#090e43", "principal": "#0065ff", "acento": "#ff8a7a", "url": "educame.tech/e25", "destino": "https://educame.tech/e25" },

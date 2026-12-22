@@ -1,0 +1,43 @@
+{
+  "_nota": "Frases reutilizables. Antes de escribir una nueva, lee «No decir» en docs/marketing/apps/diplomator.md. «aprobado»: sale en una pieza que aprobó Julian; «propuesto»: necesita su sí.",
+  "promesa": "De las notas a la exposición: tema, guion, práctica oral e historial en un mismo lugar.",
+  "ganchos": [
+    {
+      "id": "tema-del-dia",
+      "titulo": "Un tema, en voz alta",
+      "texto": "Así se prepara el oral con Diplomator.",
+      "estado": "aprobado"
+    },
+    {
+      "id": "vocabulario-tema",
+      "titulo": "¿Cómo lo dirías en francés?",
+      "texto": "Tema 001 del catálogo.",
+      "estado": "aprobado"
+    },
+    {
+      "id": "notas-a-exposicion",
+      "titulo": "De las notas al discurso",
+      "texto": "",
+      "estado": "propuesto",
+      "falta": "Falta la captura del guion."
+    }
+  ],
+  "cierres": [
+    {
+      "id": "prepara-tu-oral",
+      "titulo": "Prepara tu oral",
+      "texto": "En inglés y en francés.",
+      "estado": "aprobado"
+    }
+  ],
+  "avisos": [
+    "Cuenta de ensayo"
+  ],
+  "etiquetas": [
+    "#Diplomator",
+    "#OposicionesDiplomaticas"
+  ],
+  "moldesYoutube": [
+    "Cómo <acción> en voz alta · Diplomator"
+  ]
+}
