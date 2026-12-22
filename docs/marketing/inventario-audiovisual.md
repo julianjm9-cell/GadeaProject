@@ -126,7 +126,7 @@ Los archivos borrados se enviaron a la **Papelera de reciclaje**, así que se pu
 | --- | --- |
 | Unificar los logotipos en una sola carpeta servida | Afecta a `app_routes.py`, `apps/*/index.html`, `admin/`, `login.html` y pruebas de acceso. Encargo de código aparte que no compensa ahora |
 
-Retirada: la antigua propuesta de quitar `profesor-hero-app-v4-optimized.webp`. El backend la usa automáticamente en lugar del PNG.
+Retirada: la antigua propuesta de quitar `profesor-hero-app-v4-optimized.webp`. El backend la usa automáticamente en lugar del PNG. Desde el 22-12-2026 lo mismo vale para logos, escritorio de ESO y escenas de juegos: tras cambiar un PNG, ejecuta `python infra/optimize_images.py`.
 
 ## Vídeos de la abuela
 

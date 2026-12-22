@@ -86,11 +86,11 @@
 .eso-game-subject-head{display:flex;align-items:center;gap:15px;margin-bottom:17px}
 .eso-game-subject-head .subject-symbol{display:grid;place-items:center;width:48px;height:48px;flex:none;border-radius:13px;background:color-mix(in srgb,var(--subject-color) 14%,white);color:var(--subject-color);font-size:24px;font-weight:800}
 .eso-game-subject-head h3{margin:0;color:#112d55;font-size:23px}
-.eso-game-subject-head small{display:block;margin-top:3px;color:#697f9c}
+.eso-game-subject-head small{display:block;margin-top:3px;color:#566b87}
 .eso-game-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .eso-game-card{display:flex;flex-direction:column;min-width:0;min-height:204px;padding:18px;border:1px solid #dce9f9;border-radius:17px;background:linear-gradient(155deg,#fff,#f8fbff);box-shadow:0 5px 16px #1c4c7c0a}
 .eso-game-card .game-card-top{display:flex;align-items:center;justify-content:space-between;gap:9px}
-.eso-game-card .game-card-index{display:grid;place-items:center;width:31px;height:31px;border-radius:9px;background:color-mix(in srgb,var(--subject-color) 14%,white);color:var(--subject-color);font-size:12px;font-weight:850}
+.eso-game-card .game-card-index{display:grid;place-items:center;width:31px;height:31px;border-radius:9px;background:color-mix(in srgb,var(--subject-color) 14%,white);color:color-mix(in srgb,var(--subject-color) 78%,black);font-size:12px;font-weight:850}
 .eso-game-card .game-card-best{font-size:12px;color:#237d59;font-weight:750}
 .eso-game-card h4{margin:13px 0 5px;font-size:17px;color:#102b54;line-height:1.25}
 .eso-game-card p{margin:0 0 16px;color:#617a9a;font-size:13px;line-height:1.42}
@@ -139,7 +139,7 @@
 .next-desk-inventory-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:15px}
 .next-desk-inventory-head h3{margin:0;color:#12315f;font-size:21px}
 .next-desk-inventory-head p{margin:4px 0 0;color:#5e6d81;font-size:13px;line-height:1.35}
-.next-desk-inventory-head>span{flex:none;padding:6px 10px;border-radius:999px;background:#eaf3ff;color:#176ed8;font-size:12px;font-weight:850}
+.next-desk-inventory-head>span{flex:none;padding:6px 10px;border-radius:999px;background:#eaf3ff;color:#125cb8;font-size:12px;font-weight:850}
 .next-desk-inventory-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .next-desk-item{display:flex;align-items:center;gap:9px;min-width:0;min-height:112px;padding:9px;border:1px solid #dce6f1;border-radius:14px;background:#f8fbff}
 .next-desk-item.is-owned{border-color:#a8d9c2;background:#f4fbf7}
@@ -152,7 +152,7 @@
 .next-ui .next-desk-item-copy button{width:auto;min-height:38px;margin-top:2px;padding:4px 9px;border:1px solid #b6d3f5;border-radius:8px;background:#fff;color:#1764bf;box-shadow:none;font-size:11px;font-weight:800;white-space:normal;text-align:left}
 .next-ui .next-desk-item-copy button:hover{border-color:#176ed8;background:#eaf3ff}
 .next-desk-item-status{color:#426b60;font-size:11px;font-weight:800;line-height:1.25}
-.next-desk-item.is-locked .next-desk-item-status{color:#687c92}
+.next-desk-item.is-locked .next-desk-item-status{color:#566a80}
 .next-ui .next-desk-layout .next-progress-main{position:sticky;top:18px;min-width:0}
 .next-ui .next-desk-layout .next-desk-scene{min-height:clamp(300px,34vw,510px);margin:16px 0 0}
 .next-desk-help{margin:12px 0 0;color:#5e6d81;font-size:13px;line-height:1.45}

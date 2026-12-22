@@ -93,13 +93,22 @@ def test_packaged_notification_and_session_scripts_do_not_depend_on_checkout(cli
         assert web.get(path).status_code==200
 
 
-def test_optimized_raster_keeps_original_url_and_pixels(client):
+@pytest.mark.parametrize('path',[
+    '/assets/cambridge-games/open-cloze-editor-v1.png','/assets/brand/eso-simple-v2.png','/assets/brand/hazlotu-logo.png',
+    '/assets/desk/poster-steps.png','/assets/games/hangman-stage.png','/assets/profesor-study-room.png',
+    '/assets/landing/profesor-hero-app-v4.png','/assets/landing/eso-study-desk.png'])
+def test_optimized_raster_keeps_original_url_and_looks_the_same(client,path):
     import io
-    from PIL import Image, ImageChops
-    web,_=client;path='/assets/cambridge-games/open-cloze-editor-v1.png'
+    from PIL import Image, ImageChops, ImageStat
+    web,_=client
     original=web.get(path,headers={'Accept':'image/png'})
     optimized=web.get(path,headers={'Accept':'image/webp'})
+    assert original.status_code==200 and original.headers['content-type']=='image/png'
     assert optimized.status_code==200 and optimized.headers['content-type']=='image/webp'
     assert 'Accept' in {value.strip() for value in optimized.headers['vary'].split(',')}
-    assert len(optimized.content)<len(original.content)
-    assert ImageChops.difference(Image.open(io.BytesIO(original.content)).convert('RGBA'),Image.open(io.BytesIO(optimized.content)).convert('RGBA')).getbbox() is None
+    assert len(optimized.content)<len(original.content)/3
+    before,after=(Image.open(io.BytesIO(answer.content)).convert('RGBA') for answer in (original,optimized))
+    white=Image.new('RGBA',before.size,'white')
+    assert before.size==after.size
+    seen=ImageChops.difference(Image.alpha_composite(white,before).convert('L'),Image.alpha_composite(white,after).convert('L'))
+    assert ImageStat.Stat(seen).mean[0]<=1.5

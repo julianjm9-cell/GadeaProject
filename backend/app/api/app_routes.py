@@ -990,8 +990,7 @@ def profesor_study_room(request: Request):
     path = local_path if local_path.exists() else static_path
     if not path.exists():
         raise HTTPException(status_code=404, detail="Fondo de Profesor Particular no encontrado.")
-    media_type = "image/webp" if filename.endswith(".webp") else "image/png"
-    return FileResponse(path, media_type=media_type, headers={"Cache-Control": "public, max-age=86400"})
+    return raster_response(path, request)
 
 
 @router.get("/assets/games/{filename}")
@@ -1179,7 +1178,7 @@ def profesor_math_asset(filename: str):
 
 
 @router.get("/assets/brand/{filename}")
-def brand_asset(filename: str):
+def brand_asset(filename: str, request: Request):
     if filename == "facturas.svg":
         return marketing_file("assets/brand/facturas.svg", "image/svg+xml")
     allowed = {
@@ -1211,11 +1210,11 @@ def brand_asset(filename: str):
     path = next((candidate for candidate in candidates if candidate.exists()), candidates[-1])
     if not path.exists():
         raise HTTPException(status_code=404, detail="Asset no encontrado.")
-    return FileResponse(path, media_type="image/png", headers={"Cache-Control": "public, max-age=3600"})
+    return raster_response(path, request, max_age=3600)
 
 
 @router.get("/assets/desk/{filename}")
-def eso_desk_asset(filename: str):
+def eso_desk_asset(filename: str, request: Request):
     allowed = {
         "room.svg", "items.svg", "room-warm.png",
         "desk-light.png", "chair-blue.png", "lamp-blue.png", "plant-small.png",
@@ -1232,8 +1231,7 @@ def eso_desk_asset(filename: str):
     path = static_path if static_path.exists() else fallback
     if not path.exists():
         raise HTTPException(status_code=404, detail="Asset no encontrado.")
-    media_type = "image/png" if filename.endswith(".png") else "image/webp" if filename.endswith(".webp") else "image/svg+xml"
-    return FileResponse(path, media_type=media_type, headers={"Cache-Control": "public, max-age=86400"})
+    return raster_response(path, request)
 
 
 @router.get("/diplomator")
