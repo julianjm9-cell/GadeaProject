@@ -85,6 +85,7 @@ Rehecha el 8 de diciembre de 2026 (Claude): biblioteca de herramientas con lista
 ## Publicar (`#publicar`)
 - [x] Publicación por app con texto, formato (texto, imagen, vídeo) y elección de perfiles.
 - [x] **Carrusel (2 a 10 imágenes)**, una URL por línea, para Instagram y Facebook, y **Dónde en Instagram** (Publicación o Story). Los dos van por Postiz; Buffer y las conexiones directas los rechazan. Comprobado en Chromium escritorio y WebKit móvil el 22-12-2026 (`04b4158`).
+- [x] **Envío preparado**: rellena el formulario con un envío de `marketing/piezas/programacion/` y sube sus archivos desde este equipo mediante Postiz. Al cambiar la app, el formato o el lugar vuelve al formulario manual. Comprobado en Chromium escritorio y WebKit móvil el 22-12-2026.
 - [x] Cuándo: Ahora, **Programar con Postiz** o Cola de Buffer; **Revisar envío**, vista previa e **Historial de envíos**.
 - [ ] Publicación real en cada red: pendiente de autorizar perfiles (F1-06).
 

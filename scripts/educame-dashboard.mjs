@@ -268,6 +268,7 @@ export async function createDashboard({
   fetchImpl = fetch,
   codex,
   repositoryRoot = fileURLToPath(new URL('../', import.meta.url)),
+  preparedRoot = repositoryRoot,
   implementationOptions,
   ssh,
   restartProcess,
@@ -278,7 +279,7 @@ export async function createDashboard({
   abuela = createAbuela(),
 } = {}) {
   await mkdir(directory, { recursive: true });
-  const connections = await createConnections(directory, fetchImpl);
+  const connections = await createConnections(directory, fetchImpl, { root: preparedRoot });
   const changes = createChanges(repositoryRoot);
   const deploymentStatus = createDeploymentStatus({ changes, fetchImpl });
   const previews = createPreviews(repositoryRoot);

@@ -479,6 +479,8 @@
       <div class="publish-layout">
         <form class="card compose-card" id="publish-form">
           <h2>Tu publicación</h2>
+          <label id="prepared-field" hidden>Envío preparado<select name="prepared"><option value="">Escribir uno nuevo</option></select><small>Rellena el formulario con lo aprobado y sube los archivos desde este equipo mediante Postiz.</small></label>
+          <p id="prepared-note" class="inline-hint" role="status" hidden></p>
           <label>App o proyecto<select name="app" id="publish-app"></select></label>
           <label>Texto<textarea name="text" rows="5" maxlength="5000" placeholder="Escribe el texto que acompañará a tu publicación."></textarea></label>
           <label>Formato<select name="mediaType"><option value="none">Solo texto</option><option value="image">Imagen</option><option value="video">Vídeo</option><option value="carousel">Carrusel (2 a 10 imágenes)</option></select></label>

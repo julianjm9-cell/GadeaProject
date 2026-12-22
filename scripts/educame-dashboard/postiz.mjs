@@ -38,8 +38,8 @@ export function createPostiz({ vault, fetchImpl = fetch, remote = postizRemote }
     let response;
     try { response = await fetchImpl(connection.url + '/api/public/v1/' + path, {
       method: body === undefined ? 'GET' : 'POST', redirect: 'error', signal: AbortSignal.timeout(60000),
-      headers: { Authorization: connection.key, 'Content-Type': 'application/json' },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      headers: { Authorization: connection.key, ...(body instanceof FormData ? {} : { 'Content-Type': 'application/json' }) },
+      ...(body === undefined ? {} : { body: body instanceof FormData ? body : JSON.stringify(body) }),
     }); } catch { throw failure(502, 'Postiz no confirmó la respuesta. Consulta el historial antes de repetir un envío.'); }
     if (!response.ok) throw failure(response.status === 401 ? 401 : 502,
       response.status === 401 ? 'Postiz rechazó la clave de acceso.' : `Postiz devolvió un error (${response.status}). Revisa sus permisos y configuración.`);
@@ -140,11 +140,23 @@ export function createPostiz({ vault, fetchImpl = fetch, remote = postizRemote }
   async function publish(channel, body) {
     validate(channel, body);
     const image = [];
-    const urls = body.mediaType === 'none' ? [] : body.mediaType === 'carousel' ? body.mediaUrls : [body.mediaUrl];
+    const sources = body.files || (body.mediaType === 'none' ? [] : body.mediaType === 'carousel' ? body.mediaUrls : [body.mediaUrl]);
     // Postiz recibe las imágenes en el orden del carrusel; se suben una a una para conservarlo.
-    for (const url of urls) {
-      const media = await request('upload-from-url', { url });
-      if (!media.id || !media.path) throw failure(502, 'Postiz no confirmó la subida del archivo.');
+    for (const source of sources) {
+      let media;
+      try {
+        if (typeof source === 'string') media = await request('upload-from-url', { url: source });
+        else {
+          const form = new FormData();
+          form.append('file', new Blob([source.data], { type: source.type }), source.name);
+          media = await request('upload', form);
+        }
+        if (!media?.id || !media.path) throw failure(502, 'Postiz no confirmó la subida del archivo.');
+      } catch (error) {
+        // La publicación se crea después de subir los archivos: si falla aquí, no existe y se puede repetir.
+        throw Object.assign(failure(error.status || 502, 'No se ha publicado nada: el archivo no llegó a Postiz. ' +
+          (error.status === 401 ? 'Postiz rechazó la clave de acceso.' : 'Comprueba la conexión y vuelve a intentarlo.')), { notSent: true });
+      }
       image.push({ id: media.id, path: media.path });
     }
     const settings = { __type: channel.identifier };

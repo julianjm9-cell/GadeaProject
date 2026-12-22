@@ -15,7 +15,6 @@ Avisa si una pieza no está aprobada, si su texto no coincide con la ficha, si l
 | Qué falta | Envíos afectados | Opción barata |
 | --- | --- | --- |
 | Postiz actualizado y con Instagram, Facebook, YouTube y TikTok autorizados | 30 | Tú, desde LA TERRAZA → Conexiones |
-| Una **dirección pública** para cada archivo: el panel sube a Postiz con `upload-from-url` | 30 | Decidir dónde alojar los vídeos. Subirlos a educame.tech sería un despliegue y necesita tu sí. |
 | LinkedIn no está en Postiz | 2: `tema-del-dia`, `vocabulario-tema` | Publicarlos a mano |
 
 **Títulos de YouTube.** Julian los aprobó el 22-12-2026. Se guardan en el campo `titulos` del paquete:
@@ -29,6 +28,8 @@ Avisa si una pieza no está aprobada, si su texto no coincide con la ficha, si l
 | `tema-del-dia` 16:9 | Cómo preparar un tema del oral en voz alta · Diplomator |
 
 **Carruseles y stories.** Desde el 22-12-2026, LA TERRAZA → Publicar tiene el formato **Carrusel (2 a 10 imágenes)**, que admiten Instagram y Facebook, y en Instagram deja elegir **Publicación o Story**. Los dos van solo por Postiz; Buffer y las conexiones directas los rechazan. Cada envío del paquete indica su `formatoPanel`. La story `tres-frases-story` sale como 5 stories seguidas, con un minuto entre cada una.
+
+**Cómo programar un envío.** En LA TERRAZA → Publicar, elige **Envío preparado**. Se rellenan la app, el texto, el formato, el título, el perfil y la fecha aprobada, y los archivos se suben a Postiz desde este equipo. No hace falta alojarlos en una dirección pública. Revisa el resumen y confirma. En Facebook y YouTube el enlace va en el texto; en Instagram y TikTok no se puede pulsar, así que va en la bio. El panel no deja elegir un envío si falta su archivo o si la pieza se ha regenerado después de aprobarla, y avisa antes de repetir uno que ya consta en el historial.
 
 **TikTok.** El panel envía los vídeos a la bandeja de TikTok como privados (`SELF_ONLY`) y la publicación se termina en la app. `listening-estacion` va marcado como contenido sintético por su voz sintética.
 

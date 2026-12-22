@@ -5,6 +5,7 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { createDirectSocial } from './direct-social.mjs';
 import { createPostiz } from './postiz.mjs';
+import { createPreparedPosts } from './prepared-posts.mjs';
 
 export const googleCallback = '/api/conexiones/google/volver';
 const googleApi = 'https://www.googleapis.com/webmasters/v3/sites';
@@ -112,7 +113,7 @@ function mediaList(value) {
   return media;
 }
 
-function publicationInput(body, channels) {
+function publicationInput(body, channels, prepared) {
   const id = requireText(body.id, 36, 'Falta el identificador de publicación.');
   if (!/^[a-f0-9-]{36}$/.test(id)) throw new ConnectionError(400, 'El identificador de publicación no es válido.');
   if (!Array.isArray(body.channels) || !body.channels.length || body.channels.length > 10 ||
@@ -124,7 +125,10 @@ function publicationInput(body, channels) {
   if (placement === 'story' && !['image', 'video'].includes(body.mediaType)) throw new ConnectionError(400, 'Una story lleva una imagen o un vídeo.');
   if (typeof body.text !== 'string' || body.text.length > 5000) throw new ConnectionError(400, 'El texto admite hasta 5.000 caracteres.');
   const text = inputText(body.text, 5000);
-  const mediaUrls = body.mediaType === 'carousel' ? mediaList(body.mediaUrls) : body.mediaType === 'none' ? [] : [publicMedia(body.mediaUrl)];
+  if (prepared && (prepared.mediaType !== body.mediaType || prepared.placement !== placement)) {
+    throw new ConnectionError(400, 'El formato no coincide con el del envío preparado.');
+  }
+  const mediaUrls = prepared ? prepared.files.map(file => file.name) : body.mediaType === 'carousel' ? mediaList(body.mediaUrls) : body.mediaType === 'none' ? [] : [publicMedia(body.mediaUrl)];
   const assets = mediaUrls.map(url => ({ [body.mediaType === 'video' ? 'video' : 'image']: { url } }));
   if (!text && !assets.length) throw new ConnectionError(400, 'Escribe el texto o añade un archivo.');
   const targets = body.channels.map(channelId => {
@@ -132,6 +136,9 @@ function publicationInput(body, channels) {
     if (!channel) throw new ConnectionError(400, 'Alguno de los perfiles ya no está disponible para publicar.');
     if (body.mode === 'addToQueue' && channel.isQueuePaused) {
       throw new ConnectionError(400, `La cola de ${channel.name} está pausada en Buffer.`);
+    }
+    if (prepared && (channel.provider !== 'postiz' || channel.service !== prepared.service)) {
+      throw new ConnectionError(400, `Este envío preparado es para otra red o necesita Postiz: quita ${channel.name}.`);
     }
     if ((body.mediaType === 'carousel' || placement === 'story') && channel.provider !== 'postiz') {
       throw new ConnectionError(400, `Los carruseles y las stories se envían mediante Postiz: quita ${channel.name}.`);
@@ -165,10 +172,11 @@ function publicationInput(body, channels) {
   return { id, targets, text, mode: body.mode, app: inputText(body.app, 100), mediaUrls, placement };
 }
 
-export async function createConnections(directory, fetchImpl = fetch) {
+export async function createConnections(directory, fetchImpl = fetch, { root } = {}) {
   const vault = await openVault(directory);
   const direct = createDirectSocial({ vault, fetchImpl });
   const postiz = createPostiz({ vault, fetchImpl });
+  const preparedPosts = root ? createPreparedPosts(root) : { list: async () => [], load: async () => { throw new ConnectionError(404, 'No hay envíos preparados.'); } };
   const historyPath = join(directory, boardFile);
   let history = JSON.parse(await readLocal(historyPath) || '[]');
   const videosPath = join(directory, 'video-history.json');
@@ -393,6 +401,10 @@ export async function createConnections(directory, fetchImpl = fetch) {
     return { ...aggregatedPostMetrics, startDate, endDate };
   }
 
+  // Un envío preparado cuenta como enviado salvo que todos sus destinos lo rechazaran.
+  const sentPrepared = id => history.some(entry => entry.prepared === id &&
+    entry.results.some(result => result.status !== 'rechazada' && result.providerStatus !== 'error'));
+
   async function publish(body) {
     if (publication) throw new ConnectionError(409, 'Hay un envío en marcha.');
     const existing = history.find(entry => entry.id === body.id);
@@ -402,17 +414,22 @@ export async function createConnections(directory, fetchImpl = fetch) {
       const needsPostiz = Array.isArray(body.channels) && body.channels.some(id => typeof id === 'string' && id.startsWith('postiz:'));
       const needsBuffer = Array.isArray(body.channels) && body.channels.some(id => typeof id === 'string' && !id.startsWith('direct:') && !id.startsWith('postiz:'));
       if (body.mode === 'scheduled' && (!needsPostiz || body.channels.some(id => !id.startsWith('postiz:')))) throw new ConnectionError(400, 'Programa únicamente perfiles conectados a Postiz.');
+      const preparedId = inputText(body.prepared, 300);
+      if (preparedId && sentPrepared(preparedId) && body.repeat !== true) {
+        throw new ConnectionError(409, 'Este envío preparado ya consta en el historial. Comprueba el calendario de Postiz antes de repetirlo.');
+      }
+      const prepared = preparedId ? await preparedPosts.load(preparedId) : null;
       const key = needsBuffer ? bufferKey() : null;
       const { id, targets, text, mode, app, mediaUrls, placement } = publicationInput(body, [
         ...direct.channels(), ...(needsPostiz ? await postiz.channels() : []), ...(needsBuffer ? await getChannels(key) : []),
-      ]);
+      ], prepared);
       for (const { channel } of targets) if (channel.provider === 'direct') direct.validate(channel, body);
       for (const { channel } of targets) if (channel.provider === 'postiz') postiz.validate(channel, body);
       if (body.appId && targets.some(({ channel }) => channel.assignmentRequired &&
           body.appId !== 'ecosistema' && !channel.apps.includes(body.appId))) {
         throw new ConnectionError(409, 'Elige los perfiles asignados a esta app antes de publicar.');
       }
-      const entry = { id, text, mode, app, date: new Date().toISOString(), results: targets.map(({ channel }) => ({
+      const entry = { id, text, mode, app, ...(prepared ? { prepared: prepared.id } : {}), date: new Date().toISOString(), results: targets.map(({ channel }) => ({
         name: channel.name, service: channel.service, status: 'sin confirmar',
         ...(channel.provider === 'direct' ? { provider: 'direct', channelId: channel.id } : {}),
         ...(channel.provider === 'postiz' ? { provider: 'postiz', channelId: channel.id, scheduledAt: body.scheduledAt } : {}),
@@ -427,7 +444,7 @@ export async function createConnections(directory, fetchImpl = fetch) {
         const result = entry.results[index];
         try {
           if (channel.provider === 'postiz') {
-            Object.assign(result, await postiz.publish(channel, { ...body, mediaUrls, placement }));
+            Object.assign(result, await postiz.publish(channel, { ...body, mediaUrls, placement, files: prepared?.files }));
             await persist();
             return;
           }
@@ -443,6 +460,7 @@ export async function createConnections(directory, fetchImpl = fetch) {
           else if (createPost?.message) Object.assign(result, { status: 'rechazada', message: String(createPost.message).slice(0, 450) });
         } catch (error) {
           result.message = error.message;
+          if (error.notSent) result.status = 'rechazada';
         }
       }));
       await writeLocal(historyPath, history);
@@ -591,6 +609,9 @@ export async function createConnections(directory, fetchImpl = fetch) {
       }
       if (path === '/api/publicaciones' && method === 'GET') return history.slice(0, 50);
       if (path === '/api/publicaciones' && method === 'POST') return publish(body);
+      if (path === '/api/publicaciones/preparadas' && method === 'GET') {
+        return (await preparedPosts.list()).map(post => ({ ...post, sent: sentPrepared(post.id) }));
+      }
       if (path === '/api/publicaciones/actualizar' && method === 'POST') return refreshPublication(body.id);
       if (path === '/api/videos' && method === 'GET') return videos.slice(0, 30);
       if (path === '/api/videos' && method === 'POST') return createVideo(body);

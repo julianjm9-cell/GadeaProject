@@ -63,6 +63,8 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
   let codex;
   let channels = [];
   let publicationHistory = [];
+  let preparedPosts = [];
+  let restoredPrepared = '';
   let pendingPost;
   let publicationId = crypto.randomUUID();
   let sending = false;
@@ -151,6 +153,7 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
         if (saved.fields[field] !== undefined) postForm.elements[field].value = saved.fields[field];
       }
       postForm.elements.ai.checked = saved.fields.ai === 'on';
+      restoredPrepared = saved.fields.prepared || '';
     }
   } catch {
     // Draft storage is optional in browsers that restrict session storage.
@@ -886,6 +889,44 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
     renderPreview();
   }
 
+  const preparedPost = () => preparedPosts.find(post => post.id === postForm.elements.prepared.value);
+
+  function renderPrepared() {
+    const field = postForm.elements.prepared, current = field.value || restoredPrepared;
+    const when = new Intl.DateTimeFormat('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const groups = new Map();
+    for (const post of preparedPosts) {
+      const option = element('option', '', [when.format(new Date(post.date)), networks[post.service] || post.service,
+        `${post.piece} ${post.ratio}${post.order ? ` (${post.order})` : ''}`, post.sent ? 'ya enviado' : post.problem ? 'no disponible' : ''].filter(Boolean).join(' · '));
+      option.value = post.id;
+      option.disabled = Boolean(post.problem);
+      if (!groups.has(post.app)) {
+        const group = element('optgroup'); group.label = (apps[post.app] || [post.app])[0]; groups.set(post.app, group);
+      }
+      groups.get(post.app).append(option);
+    }
+    field.replaceChildren(field.options[0], ...groups.values());
+    field.value = preparedPosts.some(post => post.id === current && !post.problem) ? current : '';
+    restoredPrepared = '';
+    $('#prepared-field').hidden = !preparedPosts.length;
+    renderPreview();
+  }
+
+  function applyPrepared() {
+    const post = preparedPost();
+    if (!post) return;
+    const date = new Date(post.date), fields = postForm.elements;
+    for (const field of ['app', 'text', 'mediaType', 'placement', 'title', 'privacy', 'kids']) fields[field].value = post[field];
+    fields.ai.checked = post.ai;
+    fields.mediaUrl.value = fields.mediaUrls.value = '';
+    fields.mode.querySelector('[value="scheduled"]').disabled = false;
+    fields.mode.value = 'scheduled';
+    fields.scheduledAt.value = new Date(date - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    selectedChannels = channels.filter(channel => channel.provider === 'postiz' && channel.canPublish &&
+      channel.service === post.service && channel.apps?.includes(post.app)).map(channel => channel.id);
+    renderChannelPicker();
+  }
+
   function mediaLines(value) {
     return String(value || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
   }
@@ -896,8 +937,10 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
     const selected = new Set(data.getAll('channel'));
     const chosen = channels.filter(item => selected.has(item.id));
     const services = chosen.map(item => item.service);
+    const prepared = preparedPost();
     const direct = chosen.some(item => item.provider === 'direct');
-    const allPostiz = chosen.length > 0 && chosen.every(item => item.provider === 'postiz');
+    // Un envío preparado conserva su fecha aunque todavía no haya perfil: si no, al marcarlo saldría «Ahora».
+    const allPostiz = (chosen.length > 0 || prepared) && chosen.every(item => item.provider === 'postiz');
     const bufferQueue = postForm.elements.mode.querySelector('[value="addToQueue"]');
     bufferQueue.disabled = direct || chosen.some(item => item.provider === 'postiz');
     postForm.elements.mode.querySelector('[value="scheduled"]').disabled = !allPostiz;
@@ -908,16 +951,23 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
     const tiktokPhoto = mediaType === 'image' && services.includes('tiktok');
     const ai = (mediaType === 'video' && ['youtube', 'tiktok', 'instagram'].some(id => services.includes(id))) ||
       (['image', 'carousel'].includes(mediaType) && services.includes('instagram'));
-    const single = ['image', 'video'].includes(mediaType);
+    const single = ['image', 'video'].includes(mediaType) && !prepared;
+    const listField = mediaType === 'carousel' && !prepared;
     $('#media-field').hidden = !single;
     postForm.elements.mediaUrl.disabled = !single;
     postForm.elements.mediaUrl.required = single;
-    $('#media-list-field').hidden = mediaType !== 'carousel';
-    postForm.elements.mediaUrls.disabled = mediaType !== 'carousel';
-    postForm.elements.mediaUrls.required = mediaType === 'carousel';
-    const placementField = !single || !services.includes('instagram');
+    $('#media-list-field').hidden = !listField;
+    postForm.elements.mediaUrls.disabled = !listField;
+    postForm.elements.mediaUrls.required = listField;
+    const placementField = prepared ? prepared.service !== 'instagram' || mediaType === 'carousel' : !single || !services.includes('instagram');
     $('#instagram-placement-field').hidden = placementField;
     if (placementField) postForm.elements.placement.value = 'feed';
+    const note = $('#prepared-note');
+    note.hidden = !prepared;
+    if (prepared) note.textContent = [`Archivos de este equipo: ${prepared.files.join(', ')}.`,
+      prepared.sent && 'Este envío ya consta en el historial.',
+      ['instagram', 'tiktok'].includes(prepared.service) && prepared.link && `El enlace no se puede pulsar en ${networks[prepared.service]}: ponlo en la bio (${prepared.link}).`,
+      !chosen.length && `Conecta y asigna el perfil de ${networks[prepared.service] || prepared.service} de esta app en Conexiones, con Postiz.`].filter(Boolean).join(' ');
     const inbox = chosen.some(item => ['direct', 'postiz'].includes(item.provider) && item.service === 'tiktok');
     const directYoutube = chosen.some(item => ['direct', 'postiz'].includes(item.provider) && item.service === 'youtube');
     $('#network-options').hidden = !youtube && !tiktokPhoto && !ai && !inbox;
@@ -939,14 +989,17 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
     }));
     $('#preview-copy').textContent = data.get('text').trim() || 'Tu texto aparecerá aquí.';
     $('#preview-media').hidden = mediaType === 'none';
-    const listed = mediaLines(postForm.elements.mediaUrls.value);
+    const listed = prepared ? prepared.files : mediaLines(postForm.elements.mediaUrls.value);
     const story = postForm.elements.placement.value === 'story' ? 'Story · ' : '';
     $('#preview-media').textContent = mediaType === 'carousel'
       ? `Carrusel · ${listed.length === 1 ? '1 imagen' : listed.length + ' imágenes'}${listed.length ? '' : ' pendientes de adjuntar'}`
-      : `${story}${mediaType === 'video' ? 'Vídeo' : 'Imagen'} · ${postForm.elements.mediaUrl.value.trim() || 'Pendiente de adjuntar'}`;
+      : `${story}${mediaType === 'video' ? 'Vídeo' : 'Imagen'} · ${prepared ? prepared.files.join(', ') : postForm.elements.mediaUrl.value.trim() || 'Pendiente de adjuntar'}`;
     postForm.querySelector('[type="submit"]').disabled = !services.length || posting;
   }
   postForm.addEventListener('input', event => {
+    // Cambiar la app, el formato o el lugar deja de ser el envío aprobado: se vuelve al formulario manual.
+    if (event.target.name === 'prepared') applyPrepared();
+    else if (['app', 'mediaType', 'placement'].includes(event.target.name)) postForm.elements.prepared.value = '';
     if (event.target.name === 'app') { selectedChannels = []; renderChannelPicker(); }
     publicationId = crypto.randomUUID();
     const values = new FormData(postForm);
@@ -968,9 +1021,12 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
     const data = Object.fromEntries(values);
     if (data.mode === 'scheduled' && data.scheduledAt) data.scheduledAt = new Date(data.scheduledAt).toISOString();
     const { mediaType, text, mode } = data;
-    const images = mediaType === 'carousel' ? mediaLines(data.mediaUrls) : [];
+    const prepared = preparedPost();
+    const images = mediaType !== 'carousel' ? [] : prepared ? prepared.files : mediaLines(data.mediaUrls);
     const story = data.placement === 'story';
     const problem = !chosen.length ? 'Elige al menos un perfil.'
+      : prepared && chosen.some(item => item.provider !== 'postiz' || item.service !== prepared.service)
+        ? `Este envío preparado es para ${networks[prepared.service] || prepared.service} mediante Postiz.`
       : mediaType === 'carousel' && chosen.some(item => item.provider !== 'postiz' || !['instagram', 'facebook'].includes(item.service))
         ? 'Los carruseles se envían a Instagram y Facebook mediante Postiz.'
       : mediaType === 'carousel' && (images.length < 2 || images.length > 10) ? 'Un carrusel lleva de 2 a 10 imágenes, una URL por línea.'
@@ -981,10 +1037,11 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
       : mode === 'addToQueue' && chosen.some(item => item.isQueuePaused) ? 'Alguno de los perfiles seleccionados tiene la cola pausada en Buffer.' : '';
     if (problem) return formMessage(postForm, problem);
     pendingPost = { id: publicationId, ...data, appId: data.app, app: (apps[data.app] || apps.ecosistema)[0], channels: chosen.map(item => item.id), ai: values.has('ai'),
-      ...(mediaType === 'carousel' ? { mediaUrls: images } : {}) };
+      ...(mediaType === 'carousel' && !prepared ? { mediaUrls: images } : {}), ...(prepared?.sent ? { repeat: true } : {}) };
     $('#publish-confirm-copy').textContent = `${mode === 'shareNow' ? 'Solicitar envío ahora' : mode === 'scheduled' ? 'Programar para ' + new Date(data.scheduledAt).toLocaleString('es-ES') : 'Añadir a la cola de Buffer'} en ${chosen.map(item => `${item.name} (${networks[item.service] || item.service})`).join(', ')}.` +
       (chosen.some(item => ['direct', 'postiz'].includes(item.provider) && item.service === 'tiktok') ? ' TikTok recibirá un borrador para terminar allí.' : '') +
-      (mediaType === 'carousel' ? ` Carrusel de ${images.length} imágenes en este orden.` : '') + (story ? ' Se publicará como story de Instagram.' : '');
+      (mediaType === 'carousel' ? ` Carrusel de ${images.length} imágenes en este orden.` : '') + (story ? ' Se publicará como story de Instagram.' : '') +
+      (prepared ? ` Se subirá desde este equipo: ${prepared.files.join(', ')}.` : '') + (prepared?.sent ? ' Atención: este envío ya consta en el historial y se repetirá.' : '');
     formMessage(confirmForm);
     $('#publish-dialog').showModal();
   });
@@ -1024,6 +1081,8 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
 
   async function loadPublications() {
     publicationHistory = await api('/api/publicaciones');
+    preparedPosts = await api('/api/publicaciones/preparadas').catch(() => []);
+    renderPrepared();
     renderPublications();
     renderLocal();
   }
