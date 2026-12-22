@@ -110,7 +110,7 @@ Las mismas tarjetas, sin vídeo. Sirve para un carrusel 4:5 o 1:1, o para 3–5 
 | Recortar una grabación de pantalla o de cámara (silencios, vertical, duración, subtítulos) | Skill `editor-video`: LA TERRAZA → Vídeo → Editor de vídeo, o `/api/editor-video` | **Funciona** sin subtítulos: falta la clave de OpenAI en Conexiones |
 | Clips generados por IA (fondos, escenas sin captura) | LA TERRAZA → Vídeo → Crear vídeo (Runway) | Sin configurar. Cada clip gasta créditos. Decláralo como IA |
 | Animación más rica: transiciones, zoom sobre la captura, texto animado | Skill `remotion-educame` | **Remotion no está instalado.** El guion JSON ya tiene la forma de las *props* de una composición, así que se puede pasar a Remotion sin reescribir guiones. Antes, revisa su licencia para empresas |
-| Programar y publicar | Skill `campana-app`: LA TERRAZA → Publicar → Postiz | Postiz instalado **sin redes autorizadas** y pendiente de su actualización de seguridad |
+| Programar y publicar | Skill `campana-app`: LA TERRAZA → Publicar → Postiz | Postiz instalado **sin redes autorizadas** (v2.26.1 desde el 22-12-2026; hay versiones de seguridad posteriores (v2.30.1)) |
 
 ### Unir con una grabación
 

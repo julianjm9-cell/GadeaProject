@@ -36,7 +36,7 @@ Tienes tres productos educativos principales y una fábrica local para desarroll
 - **LA TERRAZA:** programa de tu ordenador para pedir encargos, editar contenido, gestionar productos, consultar cambios y desplegar. Ya llama a Codex y Claude Code con tus sesiones.
 - **GitHub:** código común, reglas, pruebas y relevos. No guarda las conversaciones privadas ni sustituye las bases de datos.
 - **Hostinger:** ejecuta las apps, su API, los datos y Postiz aunque tu PC esté apagado.
-- **Postiz:** instalado y accesible, pero sin las cuatro redes autorizadas. **Necesita una actualización de seguridad antes de avanzar con esas autorizaciones.**
+- **Postiz:** instalado y accesible, pero sin las cuatro redes autorizadas. Actualizado a `v2.26.1` el 22-12-2026. El fabricante tiene versiones de seguridad posteriores (`v2.30.1`), pendientes de decisión del propietario.
 
 La fase 2 debería cerrar un ciclo repetible: **detectar una necesidad → encargo → implementación → comprobación → publicación → medir si mejora**. Multiplicar agentes o apps antes de cerrar ese ciclo añadiría más cosas que controlar.
 
@@ -129,7 +129,7 @@ Estados contrastados con el registro del servidor y su disponibilidad pública. 
 | F1-02 | Cerrado | SSH, despliegue real y sincronización de `8940f6b`. | No volver a pedir autorizar la misma clave ni marcar pendiente aquel despliegue. |
 | F1-03 | Cerrado | Relevo real con Claude, firmas y bitácora. | Claude `5cd0fcf` está integrado y las correcciones posteriores lo conservan. |
 | F1-04 | Configuración | **SMTP pendiente, confirmado ahora por el VPS.** Alta por correo y recuperación por enlace desactivadas. | Configurar remitente y transporte; probar entrega, enlace caducado y recuperación con buzón de ensayo. Google y cuentas existentes siguen disponibles. |
-| F1-05 | Acción prioritaria | **Postiz corre `v2.26.0`; el fabricante recomienda `v2.26.1` por seguridad.** | Copia, actualización acotada y comprobación de login, API, canales y restauración. No se actualizó durante esta auditoría. [Aviso oficial](https://github.com/gitroomhq/postiz-app/releases/tag/v2.26.1). |
+| F1-05 | Acción prioritaria | **Hecho el 22-12-2026: Postiz corre `v2.26.1`.** Quedan versiones de seguridad posteriores, hasta `v2.30.1`. | Copia, actualización acotada y comprobación de login, API, canales y restauración. Copia restaurada en una base de prueba; login, API y datos comprobados. Sin canales todavía. [Aviso oficial](https://github.com/gitroomhq/postiz-app/releases/tag/v2.26.1). |
 | F1-06 | Configuración | Postiz accesible, pero clientes OAuth Instagram/Facebook/TikTok/YouTube sin configurar y cero canales autorizados. | Autorizar cuentas y asignarlas a cada app; publicar una pieza expresamente aprobada y guardar recibo. Buffer conserva una conexión anterior; no prueba el alta de estas redes en Postiz. |
 | F1-07 | Cerrado posteriormente | Claude registra el cierre de paridad en el [relevo del reparto](relevos/fase2-reparto-claude.md), con pruebas. | Conservar [rediseno-paridad.md](rediseno-paridad.md) y comprobar regresiones en cambios nuevos; no relanzar el pendiente histórico de trece pantallas. |
 | F1-08 | Validación | Copias del VPS y ensayo de restauración aislada existentes. No consta restauración completa ensayada del entorno privado de LA TERRAZA. | Restaurar cola, adjuntos, memoria y conexiones en entorno de ensayo; comprobar claves de descifrado y ausencia de duplicados. Añadir copia fuera del equipo/VPS si no existe. |

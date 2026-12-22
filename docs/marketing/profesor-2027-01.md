@@ -1,6 +1,6 @@
 # Profesor Particular · campaña 2027-01
 
-**Estado: aprobada por Julian el 21-12-2026** (las 8 piezas, con sus textos y fechas). Nada está programado ni publicado. Para programar faltan Postiz actualizado y con Instagram, Facebook y YouTube autorizados, la señal del piloto docente y tu sí al programar cada pieza.
+**Estado: aprobada por Julian el 21-12-2026** (las 8 piezas, con sus textos y fechas). Nada está programado ni publicado. Para programar faltan Instagram, Facebook y YouTube autorizados en Postiz, la señal del piloto docente y tu sí al programar cada pieza.
 
 Objetivo: Que profesores particulares prueben la demo y guarden un material. Fase 1 del plan: empieza cuando el piloto docente dé su señal y Postiz esté actualizado y con redes autorizadas.
 

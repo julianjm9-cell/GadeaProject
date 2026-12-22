@@ -1,6 +1,6 @@
 # Diplomator · campaña 2027-02
 
-**Estado: aprobada por Julian el 21-12-2026** (las 2 piezas, con sus textos y fechas). Nada está programado ni publicado. Para programar YouTube faltan Postiz actualizado con YouTube autorizado, que empiece la Fase 2 y tu sí al programar cada pieza. LinkedIn se publica a mano, también con tu sí.
+**Estado: aprobada por Julian el 21-12-2026** (las 2 piezas, con sus textos y fechas). Nada está programado ni publicado. Para programar YouTube faltan YouTube autorizado en Postiz, que empiece la Fase 2 y tu sí al programar cada pieza. LinkedIn se publica a mano, también con tu sí.
 
 Objetivo: Que candidatos al oral prueben la práctica de un tema. LinkedIn se publica a mano: no está en Postiz.
 
