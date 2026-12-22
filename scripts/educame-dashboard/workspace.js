@@ -682,9 +682,9 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
       portal.href = provider.portal; portal.target = '_blank'; portal.rel = 'noopener noreferrer'; setup.append(portal);
       const instructions = {
         instagram: 'En Meta añade Instagram API con Instagram Login. Usa una cuenta profesional. Postiz solicita instagram_business_basic, instagram_business_content_publish, instagram_business_manage_comments e instagram_business_manage_insights. Copia el ID y el secreto de Instagram.',
-        facebook: 'En Meta configura Facebook Login para tus páginas. Postiz solicita pages_show_list, business_management, pages_manage_posts, pages_manage_engagement, pages_read_engagement y read_insights. Autoriza tu cuenta administradora.',
+        facebook: 'En Meta configura Facebook Login para tus páginas. Postiz solicita pages_show_list, business_management, pages_manage_posts, pages_manage_engagement, pages_read_engagement y read_insights. Autoriza tu cuenta administradora y pasa la app a modo Activo: en Desarrollo, lo publicado solo lo ves tú.',
         tiktok: 'En TikTok Developers añade Login Kit y Content Posting API. Postiz solicita user.info.basic, user.info.profile, user.info.stats, video.list, video.upload y video.publish. Registra el retorno. Los vídeos llegarán a tu bandeja para terminar la publicación en TikTok.',
-        youtube: 'En Google Cloud activa YouTube Data API v3 y YouTube Analytics API. Crea un cliente OAuth de tipo aplicación web. Registra el retorno y añade tus cuentas como usuarios de prueba mientras esté en pruebas.',
+        youtube: 'En Google Cloud activa YouTube Data API v3 y YouTube Analytics API. Crea un cliente OAuth de tipo aplicación web. Registra el retorno. Usa el modo Personal o publica la app: en modo de prueba, el permiso caduca a los 7 días.',
       };
       setup.append(element('p', 'inline-hint', instructions[provider.id]));
       if (!usePostiz) setup.append(element('p', 'inline-hint', 'Permisos solicitados · ' + provider.scopes.join(', ')));
