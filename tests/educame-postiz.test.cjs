@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { mkdtemp, mkdir, rm, readFile, writeFile } = require('node:fs/promises');
+const { mkdtemp, mkdir, rm, readFile, symlink, writeFile } = require('node:fs/promises');
 const { join } = require('node:path');
 const { tmpdir } = require('node:os');
 const { randomUUID } = require('node:crypto');
@@ -140,6 +140,23 @@ test('un envío preparado sube sus archivos locales, no se repite sin querer y n
     send('d/instagram-feed', { archivos: [files[0], '../secreto.png'] }), send('e/instagram-feed', { archivos: [files[0], 'secreto.png'] }),
     send('f/linkedin-feed', { red: 'linkedin', aMano: true }), send('g/instagram-feed', { archivos: [files[0], files[1].replace('escena-02', 'escena-09')] }),
   ] }));
+  // Una carpeta enlazada dentro de renders tampoco puede sacar archivos de fuera.
+  const outside = join(directory, 'fuera');
+  await mkdir(outside); await writeFile(join(outside, 'x.png'), 'no'); await writeFile(join(outside, 'pieza.json'), '{"estado":"aprobada"}');
+  await symlink(outside, join(directory, 'marketing', 'renders', 'enlace'), 'junction');
+  const { createPreparedPosts } = await import('../scripts/educame-dashboard/prepared-posts.mjs');
+  const escapes = ['D:\\fuera\\x.png', 'Z:/fuera/x.png', 'D:x.png', '\\\\servidor\\compartido\\x.png', '//servidor/compartido/x.png', '/etc/x.png',
+    join(piece, 'escena-01.png'), 'marketing/renders/../../secreto.png', 'marketing/renders/enlace/x.png'];
+  const hostile = join(directory, 'hostil');
+  await mkdir(join(hostile, 'marketing', 'piezas', 'programacion'), { recursive: true });
+  await symlink(join(directory, 'marketing', 'renders'), join(hostile, 'marketing', 'renders'), 'junction');
+  await writeFile(join(hostile, 'marketing', 'piezas', 'programacion', 'lote.json'), JSON.stringify({ envios: escapes.map((path, index) => send(`h${index}/instagram-feed`, { formatoPanel: 'image', archivos: [path] })) }));
+  const hostilePosts = createPreparedPosts(hostile);
+  for (const [index, post] of (await hostilePosts.list()).entries()) {
+    assert.match(post.problem, /no es una pieza/, escapes[index]);
+    await assert.rejects(hostilePosts.load(post.id), /no es una pieza/, escapes[index]);
+  }
+
   const mock = fixture(), origin = 'http://127.0.0.1:4317';
   const connections = await createConnections(directory, mock.fetchImpl, { root: directory });
   const publish = body => connections.handle('/api/publicaciones', 'POST', { id: randomUUID(), appId: 'profesor', app: 'Profesor', text: 'Texto aprobado',

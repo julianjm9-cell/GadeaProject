@@ -1,5 +1,5 @@
-import { readdir, readFile, stat } from 'node:fs/promises';
-import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path';
+import { readdir, readFile, realpath, stat } from 'node:fs/promises';
+import { basename, dirname, extname, isAbsolute, join, posix, relative, resolve, sep, win32 } from 'node:path';
 
 const types = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.mp4': 'video/mp4' };
 // Límites de Postiz por archivo. El de vídeo es menor que el suyo porque se lee entero en memoria.
@@ -29,11 +29,23 @@ export function createPreparedPosts(root) {
     return found;
   }
 
-  function locate(path) {
-    const full = resolve(root, String(path)), inside = relative(renders, full);
-    if (!inside || inside.startsWith('..' + sep) || inside === '..' || resolve(renders, inside) !== full || !types[extname(full).toLowerCase()]) {
-      throw failure(400, 'El envío preparado apunta a un archivo que no es una pieza.');
+  // En Windows, relative() entre dos unidades devuelve una ruta absoluta: por eso se comprueba aparte.
+  const within = (parent, child) => {
+    const inside = relative(parent, child);
+    return Boolean(inside) && inside !== '..' && !inside.startsWith('..' + sep) && !isAbsolute(inside);
+  };
+
+  // Primero se valida el texto de la ruta, sin tocar el disco ni la red; después, su destino real, por si hay enlaces.
+  async function locate(path) {
+    const text = String(path), full = resolve(root, text);
+    const refused = () => failure(400, 'El envío preparado apunta a un archivo que no es una pieza.');
+    if (win32.isAbsolute(text) || posix.isAbsolute(text) || /^[a-z]:/i.test(text) || !within(renders, full) || !types[extname(full).toLowerCase()]) throw refused();
+    let real;
+    try { real = await realpath(full); } catch (error) {
+      if (error.code === 'ENOENT') return full;
+      throw refused();
     }
+    if (!within(await realpath(renders), real)) throw refused();
     return full;
   }
 
@@ -43,7 +55,7 @@ export function createPreparedPosts(root) {
     try {
       if (!item.archivos.length) return 'El envío no tiene archivos.';
       for (const path of item.archivos) {
-        const full = locate(path), type = types[extname(full).toLowerCase()];
+        const full = await locate(path), type = types[extname(full).toLowerCase()];
         const info = await stat(full).catch(() => null);
         if (!info?.isFile()) return `Falta ${basename(full)} en este equipo: genera la pieza de nuevo.`;
         if (info.size > limits[type.split('/')[0]]) return `${basename(full)} supera el tamaño que admite el panel.`;
@@ -76,7 +88,7 @@ export function createPreparedPosts(root) {
       const post = await view(row);
       if (post.problem) throw failure(409, post.problem);
       return { ...post, files: await Promise.all(row.item.archivos.map(async path => {
-        const full = locate(path);
+        const full = await locate(path);
         return { name: basename(full), type: types[extname(full).toLowerCase()], data: await readFile(full) };
       })) };
     },
