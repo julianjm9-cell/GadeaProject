@@ -453,7 +453,11 @@ for (const [name, engine, viewport] of [
 
   test(`Memoria exporta, revisa e importa criterios sin sustituirlos en ${name}`, { timeout: 30000 }, async t => {
     const directory = await mkdtemp(join(tmpdir(), 'educame-browser-'));
-    const server = await listen(t, directory, { codex: { status: async () => ({ ready: true }) } });
+    const server = await listen(t, directory, {
+      codex: { status: async () => ({ ready: true }), models: async () => [] },
+      claudeLocal: { status: async () => ({ ready: false }) }, claudeLogs: async () => null,
+      fetchImpl: async () => Response.json({ paused: [] }),
+    });
     const browser = await engine.launch(name.startsWith('Chromium') ? { channel: 'msedge' } : {});
     server.browserForTest = browser;
     const page = await browser.newPage({ viewport });
@@ -474,9 +478,29 @@ for (const [name, engine, viewport] of [
     const bundle = JSON.parse(await readFile(await (await downloaded).path(), 'utf8'));
     assert.equal(bundle.rules.length, 1);
     assert.equal(bundle.tasks, undefined); assert.equal(bundle.connections, undefined);
+    // Si la respuesta del primer archivo tarda más, solo se puede importar el segundo.
+    const first = Promise.withResolvers(), release = Promise.withResolvers();
+    t.after(() => release.resolve());
+    const prepare = '**/api/memoria/importar/preparar';
+    await page.route(prepare, async route => {
+      const response = await route.fetch();
+      first.resolve();
+      await release.promise;
+      await route.fulfill({ response });
+    }, { times: 1 });
+    await page.locator('#memory-import').setInputFiles({ name: 'anterior.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(bundle)) });
+    await first.promise;
     bundle.rules.push({ id: 'importado-ensayo', app: 'profesor', tema: 'pedagogia', criterio: 'Explica cada error con un ejemplo.', comprobacion: 'Equivocarse y leer la ayuda.', archived: false });
-    await page.locator('#memory-import').setInputFiles({ name: 'memoria.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(bundle)) });
-    await page.locator('#memory-import-preview').getByText('1 criterios y 0 perfiles nuevos.', { exact: false }).waitFor();
+    let late;
+    try {
+      await page.locator('#memory-import').setInputFiles({ name: 'memoria.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(bundle)) });
+      await page.locator('#memory-import-preview').getByText('1 criterios y 0 perfiles nuevos.', { exact: false }).waitFor();
+      late = page.waitForResponse(prepare);
+    } finally { release.resolve(); }
+    await (await late).finished();
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    assert.equal(await page.locator('#memory-import-preview summary').count(), 1);
+    assert.ok(await page.locator('#memory-import-apply').isVisible());
     const before = await page.evaluate(async () => (await (await fetch('/api/panel')).json()).board.memory.length);
     assert.equal(before, 1);
     await page.getByRole('button', { name: 'Importar sin sustituir lo actual' }).click();

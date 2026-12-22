@@ -18,6 +18,7 @@ export function setupMemory({ api, getState, setBoard, element, button, selectOp
   let editing;
   let lastView;
   let contextRequest = 0;
+  let importRequest = 0;
   let importPreview;
   const visible = () => !$('memory-title').closest('[data-page]').hidden;
 
@@ -170,21 +171,25 @@ export function setupMemory({ api, getState, setBoard, element, button, selectOp
   for (const [id, markdown, scoped] of [['memory-export', false, false], ['memory-export-app', false, true], ['memory-markdown', true, true]]) {
     $(id).addEventListener('click', async () => {
       $(id).disabled = true; transferError();
+      const app = selection.value;
       try {
-        const data = await api('/api/memoria/exportar' + (scoped ? '?' + (markdown ? 'format=md&' : '') + 'app=' + encodeURIComponent(selection.value) : ''));
-        download(markdown ? data.filename : scoped ? 'educame-memoria-' + selection.value + '.json' : 'educame-memoria.json', markdown ? data.text : JSON.stringify(data, null, 2), markdown ? 'text/markdown' : 'application/json');
+        const data = await api('/api/memoria/exportar' + (scoped ? '?' + (markdown ? 'format=md&' : '') + 'app=' + encodeURIComponent(app) : ''));
+        download(markdown ? data.filename : scoped ? 'educame-memoria-' + app + '.json' : 'educame-memoria.json', markdown ? data.text : JSON.stringify(data, null, 2), markdown ? 'text/markdown' : 'application/json');
       } catch (error) { transferError(error.message); }
       finally { $(id).disabled = false; }
     });
   }
   $('memory-import').addEventListener('change', async () => {
+    const request = ++importRequest;
     importPreview = null; $('memory-import-apply').hidden = true; $('memory-import-preview').replaceChildren(); transferError();
     const file = $('memory-import').files[0];
     if (!file) return;
     try {
       if (file.size > 280000) throw new Error('El archivo es demasiado grande. Exporta una app cada vez.');
       const bundle = JSON.parse(await file.text());
+      if (request !== importRequest) return;
       const result = await api('/api/memoria/importar/preparar', 'POST', { bundle });
+      if (request !== importRequest) return;
       importPreview = result;
       const preview = $('memory-import-preview');
       preview.append(element('p', '', result.rulesAdded + ' criterios y ' + result.agentsAdded + ' perfiles nuevos. Se conserva todo lo actual.'));
@@ -198,10 +203,13 @@ export function setupMemory({ api, getState, setBoard, element, button, selectOp
       for (const rule of result.rules) details.append(element('p', '', getState().projectProfiles[rule.app].name + ' · ' + rule.criterio));
       preview.append(details);
       $('memory-import-apply').hidden = !(result.rulesAdded || result.agentsAdded);
-    } catch (error) { transferError(error instanceof SyntaxError ? 'El archivo no contiene un JSON válido.' : error.message); }
+    } catch (error) {
+      if (request === importRequest) transferError(error instanceof SyntaxError ? 'El archivo no contiene un JSON válido.' : error.message);
+    }
   });
   $('memory-import-apply').addEventListener('click', async () => {
-    if (!importPreview) return;
+    if (!importPreview || $('memory-import-apply').disabled) return;
+    $('memory-import').disabled = true;
     $('memory-import-apply').disabled = true; transferError();
     try {
       setBoard(await api('/api/memoria/importar/aplicar', 'POST', { id: importPreview.id, revision: importPreview.revision }));
@@ -209,7 +217,7 @@ export function setupMemory({ api, getState, setBoard, element, button, selectOp
       $('memory-import-preview').replaceChildren(element('p', '', 'Memoria importada. Los próximos encargos usarán estos criterios y perfiles.'));
       $('memory-import').value = ''; await loadContext();
     } catch (error) { transferError(error.message); $('memory-import').value = ''; importPreview = null; $('memory-import-apply').hidden = true; }
-    finally { $('memory-import-apply').disabled = false; }
+    finally { $('memory-import-apply').disabled = false; $('memory-import').disabled = false; }
   });
 
   async function save(rule) {
