@@ -14,7 +14,7 @@ Avisa si una pieza no está aprobada, si su texto no coincide con la ficha, si l
 
 | Qué falta | Envíos afectados | Opción barata |
 | --- | --- | --- |
-| Instagram, Facebook, YouTube y TikTok autorizados en Postiz (v2.30.1 desde el 22-12-2026) | 30 | Tú, con la [guía para conectar las redes](guia-conectar-redes.md). Los 2 de TikTok, mejor a mano |
+| Instagram, Facebook, YouTube y TikTok autorizados en Postiz (v2.30.1 desde el 22-12-2026) | 30 | Tú, con la [guía para conectar las redes](guia-conectar-redes.md). TikTok, en modo Sandbox |
 | LinkedIn no está en Postiz | 2: `tema-del-dia`, `vocabulario-tema` | Publicarlos a mano |
 
 **Títulos de YouTube.** Julian los aprobó el 22-12-2026. Se guardan en el campo `titulos` del paquete:
@@ -31,7 +31,7 @@ Avisa si una pieza no está aprobada, si su texto no coincide con la ficha, si l
 
 **Cómo programar un envío.** En LA TERRAZA → Publicar, elige **Envío preparado**. Se rellenan la app, el texto, el formato, el título, el perfil y la fecha aprobada, y los archivos se suben a Postiz desde este equipo. No hace falta alojarlos en una dirección pública. Revisa el resumen y confirma. En Facebook y YouTube el enlace va en el texto; en Instagram y TikTok no se puede pulsar, así que va en la bio. El panel no deja elegir un envío si falta su archivo o si la pieza se ha regenerado después de aprobarla, y avisa antes de repetir uno que ya consta en el historial.
 
-**TikTok.** El panel envía los vídeos a la bandeja de TikTok como privados (`SELF_ONLY`) y la publicación se termina en la app. `listening-estacion` va marcado como contenido sintético por su voz sintética.
+**TikTok.** Postiz envía el vídeo a la bandeja de TikTok y la publicación se termina en la app. Llega sin el texto y sin la marca de IA: hay que pegar el texto a mano y, en `listening-estacion`, activar la etiqueta de contenido generado con IA por su voz sintética. Se usa el modo Sandbox, porque TikTok no aprueba apps de uso privado; falta comprobar que admite el envío a la bandeja.
 
 ## Comprobación contra la versión publicada
 

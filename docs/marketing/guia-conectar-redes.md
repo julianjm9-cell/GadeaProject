@@ -1,6 +1,6 @@
 # Guía para conectar tus redes
 
-Para que LA TERRAZA publique por ti, Instagram, Facebook y YouTube te piden crear una vez una «app de desarrollador». Es solo un permiso: te da dos claves, un identificador y un secreto, que pegas en LA TERRAZA. No hay que programar nada y es gratis.
+Para que LA TERRAZA publique por ti, Instagram, Facebook, YouTube y TikTok te piden crear una vez una «app de desarrollador». Es solo un permiso: te da dos claves, un identificador y un secreto, que pegas en LA TERRAZA. No hay que programar nada y es gratis.
 
 **Pega las claves solo en LA TERRAZA.** No las envíes por el chat ni las guardes en un documento del proyecto.
 
@@ -8,7 +8,7 @@ Para que LA TERRAZA publique por ti, Instagram, Facebook y YouTube te piden crea
 | --- | --- | --- | --- |
 | 1 | Instagram y Facebook (Meta) | 11 de enero | Meta puede pedirte verificar tu negocio con documentos |
 | 2 | YouTube (Google) | 14 de enero | Nada conocido: no pide revisión para uso personal |
-| 3 | TikTok | 17 de febrero | Recomiendo publicar a mano (ver el final) |
+| 3 | TikTok | 17 de febrero | Hay que comprobar que su modo de pruebas permite el envío |
 
 Pasos consultados en las páginas oficiales el 22-12-2026. Los he leído, pero no he podido recorrerlos con tu cuenta: si un botón se llama distinto, haz una captura **sin las claves** y pregúntame.
 
@@ -21,7 +21,7 @@ Pasos consultados en las páginas oficiales el 22-12-2026. Los he leído, pero n
    - Un **Instagram** de Profesor Particular, público y de tipo **profesional** (empresa o creador). Se cambia gratis en los ajustes de Instagram.
    - Un **canal de YouTube** para Educame.
 
-Más adelante harán falta la página de Facebook y el Instagram de ESO, y el Instagram de Inglés. La app de Meta y la de Google sirven para todas tus apps: no hay que repetirlas.
+Más adelante harán falta la página de Facebook y el Instagram de ESO, el Instagram de Inglés y un TikTok. Las apps de Meta, Google y TikTok sirven para todas tus apps: no hay que repetirlas.
 
 ## 1. Meta: crear la app
 
@@ -36,6 +36,7 @@ Más adelante harán falta la página de Facebook y el Instagram de ESO, y el In
 | Política de privacidad | `https://educame.tech/privacidad` |
 | Condiciones del servicio | `https://educame.tech/aviso-legal` |
 | Eliminación de datos | `https://educame.tech/privacidad` |
+| Icono, si lo pide | [icono-1024.png](../../marketing/marca/educame/icono-1024.png) |
 
 ### Facebook
 
@@ -89,7 +90,35 @@ https://srv1966580.hstgr.cloud/integrations/social/youtube
 
 **Si da el error `client_user_mismatch`:** has entrado con otra cuenta, o el canal es una «cuenta de marca». Google no aclara si el modo Personal admite cuentas de marca. En ese caso crea otro proyecto de tipo **External** y pulsa **Publish app** en **Audience**. Verás un aviso de «app no verificada» al conectar; es tu propia app y puedes continuar.
 
-## 3. Autorizar cada perfil
+## 3. TikTok
+
+Julian decidió el 22-12-2026 usar Postiz también para TikTok. Se hace en **Sandbox**, el modo de TikTok para probar con tus propias cuentas (hasta 10) sin pasar revisión.
+
+**No pulses «Submit for review».** TikTok no aprueba apps de uso privado, y la nuestra lo es.
+
+1. Entra en [TikTok for Developers](https://developers.tiktok.com/apps/), crea tu cuenta de desarrollador y pulsa **Connect an app**. Puedes ponerla a tu nombre.
+2. Cambia el selector de arriba de **Production** a **Sandbox**, pulsa **Create Sandbox** y ponle nombre, por ejemplo `Educame`.
+3. Rellena los datos básicos: el icono ([icono-1024.png](../../marketing/marca/educame/icono-1024.png)), la categoría, la descripción y la plataforma **Web** con `https://educame.tech`. Condiciones: `https://educame.tech/aviso-legal`. Privacidad: `https://educame.tech/privacidad`.
+4. En **Add products** añade **Login Kit** y **Content Posting API**, y activa **Direct Post**. En la dirección de retorno (**Redirect URI**) de Login Kit pega:
+
+```text
+https://srv1966580.hstgr.cloud/integrations/social/tiktok
+```
+
+5. Añade estos permisos (**Scopes**). Postiz los pide todos juntos y, si falta uno, la conexión puede fallar: `user.info.basic`, `user.info.profile`, `user.info.stats`, `video.list`, `video.upload` y `video.publish`.
+6. Pulsa **Apply changes**.
+7. En **Sandbox settings → Target users** pulsa **Add account** y entra con tu TikTok. Puede tardar hasta una hora en activarse.
+8. Con el selector en **Sandbox**, copia **Client key** y **Client secret**. En LA TERRAZA abre **TikTok → Configuración inicial**, pégalos y pulsa **Guardar acceso**.
+
+**Qué pasa al llegar la hora:** Postiz manda el vídeo a tu bandeja de TikTok y tú lo publicas desde el aviso del móvil.
+
+- El vídeo llega **sin el texto**: cópialo de la ficha de la campaña y pégalo.
+- En `listening-estacion`, activa tú la etiqueta de **contenido generado con IA**, porque la voz es sintética y ese ajuste tampoco llega.
+- Termínalo el mismo día: según Postiz, a las 24 horas se descarta.
+
+**Lo que no está confirmado:** TikTok dice que en Sandbox no se pueden publicar vídeos públicos con su API, pero no aclara si el envío a la bandeja funciona. Lo comprobaremos con una prueba. Si no funciona, esos dos vídeos se suben a mano desde el móvil.
+
+## 4. Autorizar cada perfil
 
 1. En **Conexiones → Redes sociales**, elige **Profesor Particular** en **App del perfil**.
 2. Pulsa **Conectar Facebook**, acepta los permisos y elige la página de Profesor.
@@ -98,15 +127,11 @@ https://srv1966580.hstgr.cloud/integrations/social/youtube
 
 Autoriza los perfiles de uno en uno. Si una autorización se queda a medias, pulsa **Cancelar autorización abierta**.
 
-El canal de YouTube es común, y el panel solo deja asignarlo a una app. Déjalo en Profesor en enero y cámbialo cuando toque programar Inglés o Diplomator. Lo ya programado no se pierde.
+El canal de YouTube es común, y el panel solo deja asignarlo a una app. Déjalo en Profesor en enero y cámbialo cuando toque programar Inglés o Diplomator. Lo ya programado no se pierde. Con TikTok pasa lo mismo si usas una sola cuenta para Inglés y ESO.
 
-## 4. Probar antes de programar el lote
+## 5. Probar antes de programar el lote
 
 Avísame cuando estén conectados. Antes de programar nada haremos una prueba con **una pieza que tú elijas y con tu sí**: se publica, la miras desde otro móvil sin tu sesión para confirmar que es pública y, si quieres, la borras.
-
-## TikTok: mejor a mano
-
-No te recomiendo crear la app de TikTok. Sus normas rechazan expresamente las herramientas para subir contenido a las cuentas que gestionas tú o tu equipo, y la revisión tarda entre varios días y dos semanas sin garantía. Solo hay dos piezas de TikTok en el lote, ambas en febrero, y con Postiz también tendrías que terminarlas en el móvil. Súbelas desde TikTok con el vídeo y el texto ya preparados.
 
 ## Si Meta no está lista el 11 de enero
 
@@ -116,5 +141,5 @@ Las piezas están hechas. Se pueden subir a mano desde Meta Business Suite y You
 
 - Meta: [crear una app](https://developers.facebook.com/docs/development/create-an-app/) · [app para Instagram](https://developers.facebook.com/documentation/instagram-platform/create-an-instagram-app) · [Instagram](https://developers.facebook.com/documentation/development/create-an-app/instagram-use-case) · [Páginas](https://developers.facebook.com/documentation/development/create-an-app/pages-use-case) · [modos de la app](https://developers.facebook.com/docs/development/build-and-test/app-modes) · [cuentas propias sin revisión](https://developers.facebook.com/docs/instagram-platform/overview)
 - Google: [modo Personal](https://support.google.com/cloud/answer/15544987) · [cuándo no hace falta verificar](https://support.google.com/cloud/answer/13464323) · [caducidad a los 7 días](https://developers.google.com/identity/protocols/oauth2#expiration) · [vídeos públicos sin auditoría](https://developers.google.com/youtube/v3/guides/quota_and_compliance_audits)
-- TikTok: [usos no aceptados](https://developers.tiktok.com/doc/content-sharing-guidelines) · [plazos de revisión](https://developers.tiktok.com/doc/getting-started-faq)
+- TikTok: [crear la app](https://developers.tiktok.com/doc/getting-started-create-an-app) · [Sandbox](https://developers.tiktok.com/doc/add-a-sandbox) · [normas de revisión](https://developers.tiktok.com/doc/app-review-guidelines) · [envío a la bandeja](https://developers.tiktok.com/doc/content-posting-api-get-started-upload-content)
 - Postiz: [Facebook](https://docs.postiz.com/self-host/providers/facebook) · [Instagram](https://docs.postiz.com/self-host/providers/instagram) · [YouTube](https://docs.postiz.com/self-host/providers/youtube) · [TikTok](https://docs.postiz.com/self-host/providers/tiktok)

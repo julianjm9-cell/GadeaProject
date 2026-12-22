@@ -43,6 +43,6 @@ Regenera los logos, títulos, cierres y la muestra. Úsala después de cambiar u
 
 ## Qué falta
 
-- **Educame** no tiene logotipo propio: solo el nombre escrito.
+- **Educame** no tiene logotipo propio. `educame/icono-1024.png` reproduce la insignia «ET» de la web y sirve para las altas en Meta y TikTok.
 - **Inglés y Universidad +25** solo tienen el símbolo a 264 px. Sirve para cabeceras y cierres; ampliado para una foto de perfil se vería borroso.
 - El logo completo de **Inglés** dice «Título de inglés» y no el nombre público, «Inglés B2 · C1 · C2». Usa el símbolo hasta que se decida.
