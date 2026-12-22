@@ -39,6 +39,7 @@ export function setupChat({ api, element, button, feedback, formMessage, getStat
   let pending;
   let catalog = [];
   let modelStatus = 'Consultando modelos…';
+  let automaticHint = '';
   let sending = false;
   let uploading = false;
   let attachments;
@@ -158,10 +159,10 @@ export function setupChat({ api, element, button, feedback, formMessage, getStat
     const change = mode.value === 'change';
     $('chat-mode-hint').textContent = mode.value === 'auto' ?
       'Pregunta o pide cambios en tus apps y en LA TERRAZA. Si falta algo, te preguntará aquí. El encargo se hace y se sube a GitHub automáticamente.' : change ?
-      'Codex prepara el cambio. Si hay otro trabajo en marcha, lo guarda y continúa después.' :
+      'El motor elegido prepara el cambio. Si hay otro trabajo en marcha, lo guarda y continúa después.' :
       'Pregunta sobre LA TERRAZA o cualquier otro tema. El agente usa los mensajes recientes para seguir el hilo.';
     if (['openai', 'claude'].includes(provider.value)) $('chat-mode-hint').textContent += ' API de pago. Hasta 24 pasos o 120.000 tokens por pasada, incluida una segunda pasada para revisar las implementaciones.';
-    if (provider.value === 'automatic') $('chat-mode-hint').textContent += ' Codex se ocupa del código y las comprobaciones. Claude Code recibe análisis, diseño y contenido. Cada tarea conserva el motor asignado.';
+    if (orderEngine() === 'automatic' && automaticHint) $('chat-mode-hint').textContent += ' ' + automaticHint;
     input.placeholder = mode.value === 'auto' ? 'Ejemplo: mejora el juego de fracciones de Profesor Particular y simplifica las tarjetas de LA TERRAZA.' : change ? 'Ejemplo: haz más fácil encontrar las entregas pendientes.' :
       'Ejemplo: ¿cómo se diferencia un commit de una propuesta en GitHub?';
     const context = $('chat-reply-context');
@@ -242,6 +243,7 @@ export function setupChat({ api, element, button, feedback, formMessage, getStat
     try {
       const result = await modelCatalog(chosenProvider, fresh);
       if (chosenProvider !== provider.value) return;
+      if (chosenProvider === 'automatic') automaticHint = result.message || '';
       catalog = result.ready ? result.models : [];
       const stored = pending && !pending.order && (pending.provider || 'codex') === chosenProvider ? pending.model : '';
       model.replaceChildren(...catalog.map(modelOption));
@@ -301,6 +303,10 @@ export function setupChat({ api, element, button, feedback, formMessage, getStat
   orderModel.addEventListener('change', controls);
   mode.addEventListener('change', controls);
   refresh.addEventListener('click', () => { loadModels(true); loadOrderModels(orderModel.value, true); });
+  window.addEventListener('terrace-claude-session', () => {
+    if (['claude-local', 'automatic'].includes(provider.value)) loadModels();
+    if (orderEngine() === 'claude-local') loadOrderModels(orderModel.value);
+  });
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (submit.disabled) return;

@@ -302,11 +302,63 @@ for (const [name, engine, viewport] of [
     assert.equal(await tooltip.textContent(), 'Límite de 5 h · Sin datos disponibles\nLímite semanal · Sin datos disponibles');
   });
 
+  test(`Reconecta Claude sin perder el borrador ni el reparto en ${name}`, { timeout: 35000 }, async t => {
+    const directory = await mkdtemp(join(tmpdir(), 'educame-browser-'));
+    let signedIn = false, refreshed = false, launches = 0;
+    const server = await listen(t, directory, {
+      claudeLogs: async () => null,
+      codex: { status: async () => ({ ready: true }), models: async () => [{ id: 'gpt', label: 'Codex' }] },
+      claudeLocal: {
+        status: async fresh => {
+          if (fresh) refreshed = signedIn;
+          return { ready: refreshed, message: refreshed ? 'Sesión activa' : 'Pendiente de acceso' };
+        },
+        models: async () => refreshed ? [{ id: 'sonnet', label: 'Sonnet' }] : [],
+      },
+      openClaude: async (_, options) => { assert.equal(options.login, true); launches++; },
+      fetchImpl: async () => Response.json({ paused: [] }),
+    });
+    const browser = await engine.launch(name.startsWith('Chromium') ? { channel: 'msedge' } : {});
+    server.browserForTest = browser;
+    const page = await browser.newPage({ viewport });
+    page.setDefaultTimeout(7500);
+    const base = 'http://127.0.0.1:' + server.address().port;
+    for (const data of [{ login: 'true' }, { login: true, handoff: 'alta-claude' }, { login: true, command: 'otra' }]) {
+      assert.equal((await page.request.post(base + '/api/claude-code/abrir', { headers: { Origin: base }, data })).status(), 400);
+    }
+    await page.goto(base + '/#chat');
+    await page.locator('.order-settings').evaluate(node => { node.open = true; });
+    await page.locator('#chat-provider').selectOption('automatic');
+    await page.locator('#chat-mode-hint').filter({ hasText: 'Solo Codex' }).waitFor();
+    const input = page.locator('#chat-form textarea');
+    await input.fill('Borrador de ensayo');
+    await page.locator('#order-provider').selectOption('claude-local');
+    await page.locator('#order-model-status').filter({ hasText: 'Pendiente de acceso' }).waitFor();
+    assert.ok(await page.locator('#chat-form [type=submit]').isDisabled());
+    await page.goto(base + '/#conexiones');
+    await page.getByRole('button', { name: 'Agentes e IA', exact: true }).click();
+    await page.locator('#login-claude-code').click();
+    await page.getByText('Autoriza Claude en tu navegador', { exact: false }).waitFor();
+    assert.equal(launches, 1);
+    signedIn = true;
+    await page.locator('#check-claude-code').click();
+    await page.locator('#claude-code-status.ready').waitFor();
+    assert.ok(await page.locator('#login-claude-code').isHidden());
+    await page.goto(base + '/#chat');
+    await page.locator('#order-model option[value=sonnet]').waitFor({ state: 'attached' });
+    assert.equal(await input.inputValue(), 'Borrador de ensayo');
+    assert.ok(await page.locator('#chat-form [type=submit]').isEnabled());
+    await page.locator('#order-provider').selectOption('');
+    await page.locator('#chat-mode-hint').filter({ hasText: 'Claude Code recibe' }).waitFor();
+  });
+
   test(`Motores API se conectan, cambian de modelo y conservan el encargo en ${name}`, { timeout: 35000 }, async t => {
     const directory = await mkdtemp(join(tmpdir(), 'educame-browser-'));
     let modelCalls = 0, messages = 0;
     const nativeLaunches = [];
-    const server = await listen(t, directory, { openClaude: async (root, options) => {
+    const server = await listen(t, directory, { claudeLogs: async () => null,
+      claudeLocal: { status: async () => ({ ready: false, message: 'Cliente de ensayo' }) },
+      openClaude: async (root, options) => {
       assert.equal(resolve(root), resolve(__dirname, '..')); nativeLaunches.push(options.handoff);
     }, codex: { status: async () => ({ ready: true }),
       models: async () => [{ id: 'codex-ensayo', label: 'Codex ensayo' }],

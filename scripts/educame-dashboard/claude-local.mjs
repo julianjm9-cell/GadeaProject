@@ -38,14 +38,18 @@ export function createClaudeLocal({ root, store, executable = () => localExecuta
     pending = run(program(), ['auth', 'status', '--json'], '', root, 10000).then(result => {
       let auth;
       try { auth = JSON.parse(result.stdout); } catch { /* The public state never contains auth details. */ }
-      cached = { installed: Boolean(auth), ready: result.code === 0 && auth?.loggedIn === true,
-        message: auth?.loggedIn ? 'Sesión de Claude activa' : 'Inicia sesión en Claude Code desde Conexiones.' };
-      expires = Date.now() + 30000;
+      const ready = result.code === 0 && auth?.loggedIn === true;
+      const signedOut = auth?.loggedIn === false;
+      cached = { installed: typeof auth?.loggedIn === 'boolean', ready,
+        message: ready ? 'Sesión de Claude activa' : signedOut ? 'Inicia sesión en Claude Code desde Conexiones.' :
+          result.code === 'ENOENT' ? 'No se encontró Claude Code en este equipo.' :
+          'No se pudo comprobar Claude Code. Vuelve a comprobar la sesión.' };
+      expires = Date.now() + (ready ? 30000 : 5000);
       return cached;
     }).finally(() => { pending = null; });
     return pending;
   }
-  const models = async () => (await status()).ready ? [
+  const models = async (fresh = false) => (await status(fresh)).ready ? [
     { id: 'sonnet', label: 'Claude Sonnet · trabajo habitual', recommended: true },
     { id: 'opus', label: 'Claude Opus · análisis complejo' },
     { id: 'haiku', label: 'Claude Haiku · consultas rápidas' },

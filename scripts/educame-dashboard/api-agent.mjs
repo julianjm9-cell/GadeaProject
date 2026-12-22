@@ -154,22 +154,58 @@ export function createProviders({ codex, connections, apiKey, root, fetchImpl, r
     if (!Object.hasOwn(adapters, id)) throw new OperationError(400, 'Elige Codex, OpenAI API o Claude API.');
     return adapters[id];
   }
+  const activeLimit = window => !window.resetsAt || window.resetsAt * 1000 > Date.now();
+  function claudeExhausted() {
+    return store.operation('claude-local-limits')?.windows?.some(window =>
+      window.usedPercent >= 100 && window.resetsAt * 1000 > Date.now());
+  }
+  async function availability(fresh = false) {
+    const [local, claude] = await Promise.all(['codex', 'claude-local'].map(async id => {
+      try { return await get(id).status(fresh); } catch { return { ready: false }; }
+    }));
+    let quota;
+    if (local.ready) {
+      try { quota = await codex.usage?.(fresh); } catch { /* La cuota es informativa. */ }
+    }
+    const windows = quota?.limitsFresh ? quota.windows?.filter(activeLimit) || [] : [];
+    const useCodex = local.ready && !windows.some(w => w.usedPercent >= 100);
+    const useClaude = claude.ready && !claudeExhausted();
+    const message = useCodex && useClaude ? 'Codex se ocupa del código y las comprobaciones. Claude Code recibe análisis, diseño y contenido.' :
+      useCodex ? 'Solo Codex está disponible. ' + (claude.ready ? 'Claude ha agotado su cuota.' : 'Comprueba la sesión de Claude en Conexiones.') :
+      useClaude ? 'Solo Claude Code está disponible. Para adjuntar imágenes hace falta Codex en el reparto automático.' :
+      local.ready || claude.ready ? 'Los motores conectados han agotado su cuota. Espera a que se renueve o conecta el otro motor.' :
+      'Conecta Codex o Claude Code para repartir encargos.';
+    return { useCodex, useClaude, lowCodex: windows.some(w => w.usedPercent >= 85), message };
+  }
+  async function automaticStatus(fresh = false) {
+    const { useCodex, useClaude, message } = await availability(fresh);
+    const ready = Boolean(useCodex || useClaude);
+    const label = useCodex && useClaude ? 'Repartir entre Codex y Claude Code' : useCodex ? 'Solo Codex' : 'Solo Claude Code';
+    return { ready, message, models: ready ? [{ id: 'automatic', label }] : [] };
+  }
   async function choose(text, attachments = []) {
-    const [codexState, claudeState] = await Promise.all([codex.status(), adapters['claude-local'].status()]);
-    const creative = /diseño|visual|ux|ui|redact|texto|marketing|contenido|landing|analiza|auditor/i.test(text);
-    const quota = codexState.ready ? await codex.usage?.() : null;
-    const lowCodex = quota?.limitsFresh && quota.windows?.some(window => window.usedPercent >= 85);
-    const claudeLimits = store.operation('claude-local-limits');
-    const claudeExhausted = claudeLimits?.windows?.some(window => window.usedPercent >= 100 &&
-      window.resetsAt * 1000 > Date.now());
-    const provider = claudeState.ready && !claudeExhausted && !attachments.length && (creative || lowCodex || !codexState.ready) ? 'claude-local' : 'codex';
-    if (!(provider === 'codex' ? codexState : claudeState).ready) throw new OperationError(503, 'Conecta Codex o Claude Code para repartir encargos.');
-    const catalog = await get(provider).models();
-    const model = catalog.find(item => item.recommended)?.id || catalog[0]?.id;
-    if (!model) throw new OperationError(503, 'El motor elegido aún no devolvió su catálogo.');
-    return { provider, model, reason: provider === 'claude-local' ?
-      lowCodex ? 'Claude Code · reserva disponible de Codex reducida' : 'Claude Code · análisis y contenido' :
-      'Codex · implementación y comprobaciones' };
+    const { useCodex, useClaude, lowCodex, message } = await availability();
+    if (!useCodex && !useClaude) throw new OperationError(503, message);
+    if (attachments.length && !useCodex) throw new OperationError(503, 'Para repartir un encargo con imágenes necesitas Codex disponible. Conserva los adjuntos y vuelve a intentarlo.');
+    const creative = /diseño|visual|\b(?:ux|ui)\b|redact|\btextos?\b|marketing|contenido|landing|analiza|auditor/i.test(text);
+    const order = creative || lowCodex ? ['claude-local', 'codex'] : ['codex', 'claude-local'];
+    let failed;
+    for (const provider of order) {
+      if (provider === 'codex' ? !useCodex : !useClaude || attachments.length) continue;
+      let model;
+      try {
+        const catalog = await get(provider).models();
+        model = catalog.find(item => item.recommended)?.id || catalog[0]?.id;
+      } catch { /* Solo se cambia de motor antes de enviar el encargo. */ }
+      if (!model) { failed = provider; continue; }
+      const reason = failed ? providerLabels[provider] + ' · sin catálogo de ' + providerLabels[failed] :
+        attachments.length ? 'Codex · referencias visuales' :
+        !useCodex || !useClaude ? providerLabels[provider] + ' · único motor disponible' :
+        provider === 'codex' ? 'Codex · implementación y comprobaciones' :
+        lowCodex ? 'Claude Code · reserva disponible de Codex reducida' : 'Claude Code · análisis y contenido';
+      return { provider, model, reason };
+    }
+    throw new OperationError(503, 'No se pudo consultar el catálogo de modelos disponibles. Actualiza la lista.');
   }
   // Con Codex elegido a mano pero sin crédito (algún límite al 100 % y sin renovar), el mensaje pasa a Claude Code.
   async function fallback(provider) {
@@ -177,8 +213,7 @@ export function createProviders({ codex, connections, apiKey, root, fetchImpl, r
     const quota = await codex.usage?.().catch(() => null);
     const empty = quota?.limitsFresh && quota.windows?.find(window => window.usedPercent >= 100 && (!window.resetsAt || window.resetsAt * 1000 > Date.now()));
     if (!empty) return null;
-    const claudeLimits = store.operation('claude-local-limits');
-    if (claudeLimits?.windows?.some(window => window.usedPercent >= 100 && window.resetsAt * 1000 > Date.now())) return null;
+    if (claudeExhausted()) return null;
     const claude = adapters['claude-local'];
     if (!(await claude.status()).ready) return null;
     const catalog = await claude.models();
@@ -187,7 +222,7 @@ export function createProviders({ codex, connections, apiKey, root, fetchImpl, r
     const until = empty.resetsAt ? ' hasta ' + new Date(empty.resetsAt * 1000).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }) : '';
     return { provider: 'claude-local', model, fallbackFrom: 'codex', reason: 'Codex sin crédito' + until + ' · lo hace Claude Code' };
   }
-  return { get, choose, fallback, async list() { return Promise.all(Object.keys(adapters).map(async id => ({ id, label: providerLabels[id], ...await get(id).status() }))); },
+  return { get, choose, fallback, automaticStatus, async list() { return Promise.all(Object.keys(adapters).map(async id => ({ id, label: providerLabels[id], ...await get(id).status() }))); },
     usage: () => store.operation(usageKey) || {},
     implement: (task, cwd, allowed) => get(task.provider).implement(task, cwd, allowed) };
 }

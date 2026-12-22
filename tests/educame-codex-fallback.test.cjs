@@ -10,6 +10,37 @@ function setup({ codexUsed = 100, claudeReady = true, resetsAt = Math.floor(Date
   return { store, codex, claudeLocal, operations };
 }
 
+test('el reparto respeta adjuntos, sesiones, cuotas, renovaciones y fallos de catálogo antes de enviar', async () => {
+  const { createProviders } = await import('../scripts/educame-dashboard/api-agent.mjs');
+  const local = setup({ codexUsed: 20 });
+  const providers = createProviders({ ...local, root: '.', connections: {} });
+  for (const text of ['seguir con el código', 'quitar duplicados', 'arregla el contexto']) {
+    assert.equal((await providers.choose(text)).provider, 'codex');
+  }
+  assert.equal((await providers.choose('Mejora la UI')).provider, 'claude-local');
+  assert.equal((await providers.choose('Diseño de pantalla', ['imagen'])).provider, 'codex');
+  local.codex.usage = async () => { throw Error('sin datos'); };
+  assert.equal((await providers.choose('arregla el código')).provider, 'codex');
+  local.codex.models = async () => { throw Error('sin catálogo'); };
+  assert.match((await providers.choose('corrige un error')).reason, /sin catálogo de Codex/);
+  await assert.rejects(providers.choose('con imagen', ['id']), /catálogo/);
+  local.codex.status = async () => { throw Error('cliente inaccesible'); };
+  assert.match((await providers.automaticStatus()).message, /Solo Claude Code/);
+  await assert.rejects(providers.choose('con imagen', ['id']), /imágenes/);
+  local.claudeLocal.status = async () => ({ ready: false });
+  assert.deepEqual((await providers.automaticStatus()).models, []);
+  await assert.rejects(providers.choose('marketing'), /Conecta Codex/);
+  const empty = setup();
+  const limited = createProviders({ ...empty, root: '.', connections: {} });
+  empty.operations['claude-local-limits'] = { windows: [{ usedPercent: 100, resetsAt: Date.now() / 1000 + 500 }] };
+  assert.equal((await limited.automaticStatus()).ready, false);
+  await assert.rejects(limited.choose('seguir'), /cuota/);
+  empty.operations['claude-local-limits'].windows[0].resetsAt = 1;
+  assert.equal((await limited.choose('seguir')).provider, 'claude-local');
+  const renewed = createProviders({ ...setup({ resetsAt: 1 }), root: '.', connections: {} });
+  assert.equal((await renewed.choose('seguir')).provider, 'codex');
+});
+
 test('Codex sin crédito pasa el mensaje a Claude Code y Codex con crédito se mantiene', async () => {
   const { createProviders } = await import('../scripts/educame-dashboard/api-agent.mjs');
   const empty = setup();

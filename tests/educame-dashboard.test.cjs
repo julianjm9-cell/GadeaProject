@@ -102,6 +102,33 @@ function saveAgent(base, data) {
   return request(base, '/api/agentes', data, { method: 'PUT', headers: { Origin: base, 'Content-Type': 'application/json' } });
 }
 
+test('Claude Code recibe encargos directos y lotes una sola vez con su modelo de suscripción', async t => {
+  const directory = await local(t);
+  let ready = false;
+  const calls = [];
+  const base = await start(t, directory, { claudeLocal: {
+    status: async () => ({ ready, message: 'Inicia sesión en Claude' }),
+    models: async () => ready ? [{ id: 'sonnet' }, { id: 'opus' }] : [],
+    generate: async task => { calls.push([task.provider, task.providerModel]); return fakeDraft(); }
+  } });
+  const task = { id: 'claude-uno', agente: 'mantenimiento', app: 'profesor', encargo: 'Comprueba el foco' };
+  const direct = { engine: 'claude-local', mode: 'real', providerModel: 'opus', tasks: [task] };
+  assert.equal((await request(base, '/api/encargos', direct)).status, 503);
+  ready = true;
+  assert.equal((await request(base, '/api/encargos', { ...direct, providerModel: 'inexistente' })).status, 400);
+  const accepted = await request(base, '/api/encargos', direct);
+  assert.equal(accepted.status, 202);
+  const id = (await accepted.json()).id;
+  const panel = await waitPanel(base, p => p.batch?.state === 'finished');
+  assert.equal((await (await request(base, '/api/encargos', direct)).json()).id, id);
+  const queued = await request(base, '/api/panel', { ...panel.board, tasks: [{ ...task, id: 'claude-dos' }] }, { method: 'PUT' });
+  const revision = (await queued.json()).revision;
+  assert.equal((await request(base, '/api/ejecutar', { revision, mode: 'real', engine: 'claude-local', consumeQueue: true })).status, 202);
+  const final = await waitPanel(base, p => p.batch?.id !== id && p.batch?.state === 'finished');
+  assert.equal(final.board.tasks.length, 0);
+  assert.deepEqual(calls, [['claude-local', 'opus'], ['claude-local', 'sonnet']]);
+});
+
 test('los agentes nuevos y editados se guardan y se usan desde la cola y el encargo directo', async t => {
   const directory = await local(t);
   const { draftRequest } = await import('../scripts/educame-agents.mjs');

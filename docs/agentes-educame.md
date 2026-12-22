@@ -1,10 +1,10 @@
 # Agentes de Educame
 
-Puedes dar un encargo distinto a cada agente y reunir varios en un lote. Dos agentes pueden trabajar en paralelo. Revisión empieza después de la entrega que tiene asignada. Los agentes de implementación admiten Codex local, OpenAI API o Claude API. Copiador investiga fuentes públicas con Codex o con la búsqueda de OpenAI y prepara ideas para ellos.
+Puedes dar un encargo distinto a cada agente y reunir varios en un lote. Dos agentes pueden trabajar en paralelo. Revisión empieza después de la entrega que tiene asignada. Los agentes de implementación admiten Codex local, Claude Code con suscripción, OpenAI API o Claude API. Copiador investiga fuentes públicas con Codex o con la búsqueda de OpenAI y prepara ideas para ellos.
 
 ## LA TERRAZA
 
-Para trabajar en paralelo con una suscripción personal de Claude, usa **Conexiones → Agentes e IA → Abrir Claude Code**. La [guía de colaboración](trabajo-codex-claude.md) explica las copias aisladas, la memoria compartida y cómo integrar una rama externa. El motor Claude API de la cola usa credenciales de Claude Console.
+Para recuperar la suscripción de Claude, usa **Conexiones → Agentes e IA → Iniciar sesión en Claude**. Autoriza tu cuenta en el navegador y pulsa **Comprobar sesión de Claude** al volver. El panel actualiza los modelos y conserva el borrador. Puedes seleccionar Claude Code en Encargos sin pegar una clave. **Abrir Claude Code** inicia una sesión de trabajo independiente. La [guía de colaboración](trabajo-codex-claude.md) explica las copias aisladas y la integración de cambios.
 
 Ejecuta el siguiente comando desde la raíz del proyecto y abre [LA TERRAZA en tu navegador](http://127.0.0.1:4317/).
 
@@ -28,7 +28,7 @@ La implementación, la revisión y las pruebas se hacen en copias aisladas. Una 
 
 **Deshacer última subida** publica un commit nuevo con el contenido anterior. Conserva el historial y comprueba que no haya cambios posteriores. La cola nunca vuelve a subir una entrega deshecha. Los enlaces antiguos a chat, agentes, cola o entregas abren ahora la misma pantalla Encargos.
 
-En **Motor y modelo** puedes elegir Codex local, OpenAI API o Claude API. La API tiene su propia facturación. Las claves permanecen en Conexiones y el proveedor no cambia sin indicarlo. **Gestionar agentes** conserva el editor de perfiles. El contexto, criterios, modelo y revisión se fijan al empezar el encargo y se conservan al retomarlo.
+En **Motor y modelo** puedes elegir un motor o activar el reparto automático entre las dos suscripciones locales. El selector indica si solo hay un motor disponible. Los adjuntos en modo automático necesitan Codex. Si un motor agota su cuota o no devuelve modelos, se comprueba la otra opción compatible antes de enviar el encargo. Para fijar el motor de una petición, usa **Motor del encargo**. OpenAI API y Claude API tienen facturación propia y quedan fuera del reparto automático. **Gestionar agentes** conserva el editor de perfiles. El contexto, criterios, modelo y revisión se fijan al empezar el encargo y se conservan al retomarlo.
 
 El programa local sigue funcionando con la ventana cerrada mientras permanezca encendido el proceso de LA TERRAZA. Al publicar cambios del propio panel, se carga la versión nueva al quedar libre la cola. Subir a GitHub y desplegar en Hostinger siguen siendo operaciones distintas: el despliegue está en Operación.
 

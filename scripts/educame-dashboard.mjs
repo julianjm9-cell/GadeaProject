@@ -241,7 +241,7 @@ async function exampleDraft(task) {
   };
 }
 
-async function openLocalClaude(root, { handoff } = {}) {
+async function openLocalClaude(root, { handoff, login } = {}) {
   if (process.platform !== 'win32') throw new PanelError(400, 'Desde la carpeta del proyecto, ejecuta claude --worktree en tu terminal.');
   const script = fileURLToPath(new URL('./educame-dashboard/open-claude.ps1', import.meta.url));
   // Keep provider and deployment credentials from the panel process out of the interactive client.
@@ -250,6 +250,7 @@ async function openLocalClaude(root, { handoff } = {}) {
   try {
     const args = ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'RemoteSigned', '-File', script];
     if (handoff) args.push('-InitialHandoff');
+    if (login) args.push('-LoginOnly');
     await promisify(execFile)('powershell.exe', args,
       { cwd: root, env, windowsHide: true, timeout: 15000 });
   } catch (error) {
@@ -271,6 +272,7 @@ export async function createDashboard({
   ssh,
   restartProcess,
   openClaude = openLocalClaude,
+  claudeLocal,
   claudeLogs = createClaudeLogs(),
   automaticPublication = false,
   abuela = createAbuela(),
@@ -291,7 +293,7 @@ export async function createDashboard({
   const hostinger = hostingerOperations(store, changes, github, ssh);
   const admin = adminOperations(fetchImpl, connections);
   const privateMaterials = createPrivateMaterials({ directory, store, admin });
-  const providers = createProviders({ codex, connections, apiKey, root: repositoryRoot, fetchImpl, store, images,
+  const providers = createProviders({ codex, claudeLocal, connections, apiKey, root: repositoryRoot, fetchImpl, store, images,
     runChecks: (cwd, commands) => implementation.runChecks(cwd, commands) });
   const activeExecutions = new Set();
   async function trackExecution(task, run, mode = 'implementacion') {
@@ -573,11 +575,13 @@ export async function createDashboard({
         if (request.headers.origin !== origin || request.headers['content-type']?.split(';')[0] !== 'application/json')
           throw new PanelError(403, 'Abre Claude Code desde Conexiones en este equipo.');
         const payload = await bodyJson(request);
-        if (Object.keys(payload).some(key => key !== 'handoff') ||
+        if (!payload || Array.isArray(payload) || typeof payload !== 'object' ||
+            Object.keys(payload).some(key => !['handoff', 'login'].includes(key)) ||
+            (Object.hasOwn(payload, 'login') && (payload.login !== true || Object.hasOwn(payload, 'handoff'))) ||
             (Object.hasOwn(payload, 'handoff') && payload.handoff !== 'alta-claude')) {
           throw new PanelError(400, 'Elige el relevo disponible en LA TERRAZA.');
         }
-        await openClaude(repositoryRoot, { handoff: payload.handoff });
+        await openClaude(repositoryRoot, { handoff: payload.handoff, login: payload.login === true });
         return json(200, { opened: true });
       }
       if (path === '/api/claude-code/estado' && request.method === 'GET') {
@@ -640,10 +644,7 @@ export async function createDashboard({
       if (request.method === 'GET' && path === '/api/chat/modelos') {
         const fresh = url.searchParams.has('actualizar');
         if (url.searchParams.get('provider') === 'automatic') {
-          const accounts = await providers.list();
-          return json(200, { ready: accounts.some(item => ['codex', 'claude-local'].includes(item.id) && item.ready),
-            models: [{ id: 'automatic', label: 'Repartir entre Codex y Claude Code' }],
-            message: 'Conecta Codex o Claude Code para repartir encargos.' });
+          return json(200, await providers.automaticStatus(fresh));
         }
         const adapter = providers.get(url.searchParams.get('provider') || 'codex');
         const [models, account] = await Promise.all([adapter.models?.(fresh), adapter.status(fresh)]);
@@ -927,7 +928,7 @@ export async function createDashboard({
       }
       if (request.method === 'POST' && ['/api/ejecutar', '/api/encargos'].includes(path)) {
         const { mode, revision, tasks, engine = 'openai', researchOnly, agentRevision, consumeQueue, providerModel, qualityRequired } = await bodyJson(request);
-        if (!['openai', 'codex', 'claude'].includes(engine)) throw new PanelError(400, 'Elige Codex, OpenAI API o Claude API.');
+        if (!['openai', 'codex', 'claude', 'claude-local'].includes(engine)) throw new PanelError(400, 'Elige Codex, Claude Code, OpenAI API o Claude API.');
         if (providerModel !== undefined && (typeof providerModel !== 'string' || providerModel.length > 100 || !providerModel)) throw new PanelError(400, 'Elige un modelo válido.');
         if (qualityRequired !== undefined && typeof qualityRequired !== 'boolean') throw new PanelError(400, 'La opción de revisión no es válida.');
         if (!['real', 'prueba', 'implementacion'].includes(mode)) throw new PanelError(400, 'Elige cómo ejecutar el lote.');
@@ -940,9 +941,19 @@ export async function createDashboard({
         if (mode === 'implementacion' && selected.some(task => task.agente === researchRole)) {
           throw new PanelError(400, 'Ejecuta Copiador en modo de análisis. Sus ideas se pueden convertir en encargos de implementación.');
         }
-        const chosenModel = mode !== 'prueba' && engine !== 'codex' && (mode === 'implementacion' || engine === 'claude') ?
+        if (mode === 'real' && ['claude', 'claude-local'].includes(engine) && selected.some(task => task.agente === researchRole)) {
+          throw new PanelError(400, 'Para investigar fuentes públicas con Copiador, elige Codex u OpenAI API.');
+        }
+        if (engine === 'claude-local' && mode !== 'prueba') {
+          const adapter = providers.get(engine);
+          const status = await adapter.status();
+          if (!status.ready) throw new PanelError(503, status.message);
+          const models = await adapter.models();
+          if (providerModel && !models.some(item => item.id === providerModel)) throw new PanelError(400, 'Actualiza los modelos de Claude Code.');
+        }
+        const chosenModel = mode !== 'prueba' && engine !== 'codex' && (mode === 'implementacion' || engine === 'claude' || engine === 'claude-local') ?
           providerModel || (await providers.get(engine).models())[0]?.id : providerModel;
-        if (mode !== 'prueba' && engine !== 'codex' && (mode === 'implementacion' || engine === 'claude') && !chosenModel) throw new PanelError(503, 'Configura el proveedor y selecciona su modelo desde Conexiones.');
+        if (mode !== 'prueba' && engine !== 'codex' && (mode === 'implementacion' || engine === 'claude' || engine === 'claude-local') && !chosenModel) throw new PanelError(503, 'Configura el proveedor y selecciona su modelo desde Conexiones.');
         return json(202, await runner.start({ mode, engine, providerModel: chosenModel, codexModel: engine === 'codex' ? providerModel : undefined,
           qualityRequired: qualityRequired === true || (automaticPublication && mode === 'implementacion'), tasks: selected, revision: queued ? revision : agentRevision,
           consumeQueue: queued && consumeQueue === true, enqueue: true }));

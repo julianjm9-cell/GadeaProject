@@ -5,6 +5,23 @@ const { mkdtemp, rm } = require('node:fs/promises');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 
+test('Claude distingue sesión cerrada, comprobación fallida y reconexión sin reiniciar', async () => {
+  const { createClaudeLocal } = await import('../scripts/educame-dashboard/claude-local.mjs');
+  let response = { code: 1, stdout: '{"loggedIn":false}' }, calls = 0;
+  const agent = createClaudeLocal({ executable: 'ensayo', run: async () => { calls++; return response; } });
+  assert.match((await agent.status()).message, /Inicia sesión/);
+  response = { code: 0, stdout: '{"loggedIn":true}' };
+  const [catalog, status] = await Promise.all([agent.models(true), agent.status(true)]);
+  assert.equal(calls, 2);
+  assert.equal(status.ready, true);
+  assert.equal(catalog[0].id, 'sonnet');
+  response = { code: 1, stdout: 'respuesta incompleta' };
+  assert.match((await agent.status(true)).message, /No se pudo comprobar/);
+  assert.deepEqual(await agent.models(), []);
+  response = { code: 'ENOENT', stdout: '' };
+  assert.match((await agent.status(true)).message, /No se encontró/);
+});
+
 test('Claude local conserva uso real y límites, y rechaza una entrega incompleta', async () => {
   const { createClaudeLocal } = await import('../scripts/educame-dashboard/claude-local.mjs');
   const values = new Map(), calls = [];

@@ -361,10 +361,11 @@ function render() {
     if (mode === 'real') node.hidden = !researchers;
     if (mode === 'implementacion') node.hidden = tasks.length > 0 && tasks.every(task => task.agente === 'copiador');
     const engine = document.querySelector('#agent-compose [name=engine]').value;
-    const ready = engine === 'codex' ? codex?.ready : state.providerAvailability?.[engine] && document.querySelector('#agent-provider-model').value;
+    const ready = engine === 'codex' ? codex?.ready : (engine === 'claude-local' || state.providerAvailability?.[engine]) &&
+      document.querySelector('#agent-provider-model').value;
     node.disabled = !tasks.length ||
       (mode === 'implementacion' && (!ready || tasks.every(task => task.agente === 'copiador'))) ||
-      (mode === 'real' && (!researchers || !ready || engine === 'claude'));
+      (mode === 'real' && (!researchers || !ready || ['claude', 'claude-local'].includes(engine)));
   });
   renderHistory();
   renderLinks();

@@ -1,4 +1,4 @@
-param([switch]$CheckOnly, [switch]$InitialHandoff, [switch]$RunHere)
+param([switch]$CheckOnly, [switch]$InitialHandoff, [switch]$RunHere, [switch]$LoginOnly)
 
 $ErrorActionPreference = 'Stop'
 $command = Get-Command claude.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -25,6 +25,7 @@ if ($CheckOnly) { & $binary --version; exit $LASTEXITCODE }
 
 $terminalArguments = @('-NoProfile', '-NoExit', '-ExecutionPolicy', 'RemoteSigned', '-File', ('"' + $PSCommandPath + '"'), '-RunHere')
 if ($InitialHandoff) { $terminalArguments += '-InitialHandoff' }
+if ($LoginOnly) { $terminalArguments += '-LoginOnly' }
 if (-not $RunHere) {
     Start-Process -FilePath (Join-Path $PSHOME 'powershell.exe') -ArgumentList $terminalArguments -WorkingDirectory (Get-Location).Path -WindowStyle Normal
     return
@@ -33,11 +34,16 @@ if (-not $RunHere) {
 # Authentication runs inside Anthropic's client in the visible terminal.
 $status = & $binary auth status --json | ConvertFrom-Json
 if (-not $status.loggedIn) {
-    & $binary auth login
+    & $binary auth login --claudeai
     if ($LASTEXITCODE -ne 0) {
         Write-Host 'Vuelve a abrir Claude Code desde LA TERRAZA para continuar cuando tengas la sesion lista.'
         return
     }
+}
+
+if ($LoginOnly) {
+    Write-Host 'Vuelve a LA TERRAZA y pulsa Comprobar sesion. Puedes cerrar esta ventana.'
+    return
 }
 
 $arguments = @('--worktree')

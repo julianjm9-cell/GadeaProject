@@ -214,10 +214,13 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
       `${[...selectedAgents].map(id => agents[id]?.name || id).join(', ')} · ${selectedAgents.size} de ${state?.maxTasks || 6} agentes` :
       'Escribe el encargo para usar Codex o elige un agente.';
     const availability = state?.providerAvailability || { openai: state?.apiReady };
-    const ready = engine.value === 'codex' ? codex?.ready : availability[engine.value];
+    const ready = engine.value === 'codex' ? codex?.ready : engine.value === 'claude-local' ?
+      Boolean(agentForm.elements.providerModel.value) : availability[engine.value];
+    const researchUnavailable = research && ['claude', 'claude-local'].includes(engine.value);
     agentForm.querySelector('[value="implementacion"]').textContent = engine.value === 'codex' ? 'Implementar con Codex' : ['claude', 'claude-local'].includes(engine.value) ? 'Implementar con Claude' : 'Implementar con OpenAI';
     $('#agent-model-field').hidden = engine.value === 'codex';
-    $('#agent-provider-hint').textContent = engine.value === 'codex' ? 'Codex usa la sesión de este equipo. Se revisan los cambios antes de darlos por completados.' :
+    $('#agent-provider-hint').textContent = researchUnavailable ? 'Para investigar fuentes públicas con Copiador, elige Codex u OpenAI API.' :
+      engine.value === 'codex' ? 'Codex usa la sesión de este equipo. Se revisan los cambios antes de darlos por completados.' :
       agentModelError || (!ready ? 'Configura este motor en Conexiones → Agentes e IA.' : engine.value === 'claude-local' ?
         'Claude Code usa tu sesión de este equipo. La cola comprueba e integra la entrega.' : 'API de pago. Hasta 24 pasos o 120.000 tokens por pasada. Las implementaciones incluyen una segunda pasada de revisión.');
     $('#agent-sources').hidden = !research;
@@ -234,7 +237,7 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
     $('#team-setup').hidden = !state || Boolean(ready);
     for (const node of agentForm.querySelectorAll('[type="submit"]')) {
       node.disabled = node.hidden || !state || !selectedAgents.size || sending ||
-        (node.value === 'real' && (!ready || (engine.value !== 'codex' && !agentForm.elements.providerModel.value) || (research && engine.value === 'claude'))) ||
+        (node.value === 'real' && (!ready || (engine.value !== 'codex' && !agentForm.elements.providerModel.value) || researchUnavailable)) ||
         (node.value === 'implementacion' && (!ready || (engine.value !== 'codex' && !agentForm.elements.providerModel.value))) ||
         (node.value === 'queue' && state.board.tasks.length + selectedAgents.size > state.maxTasks);
     }
@@ -249,7 +252,7 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
     try {
       const result = await api('/api/chat/modelos?provider=' + engine);
       if (version !== modelLoad) return;
-      select.replaceChildren(...(result.models || []).map(item => new Option(item.label, item.id)));
+      select.replaceChildren(...(result.ready ? result.models || [] : []).map(item => new Option(item.label, item.id)));
       let stored;
       try { stored = JSON.parse(localStorage.getItem(composerKey))?.fields?.providerModel; } catch {}
       if ([...select.options].some(item => item.value === stored)) select.value = stored;
@@ -258,6 +261,9 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
     finally { if (version === modelLoad) renderTeam(); }
   }
   agentForm.elements.engine.addEventListener('change', loadAgentModels);
+  window.addEventListener('terrace-claude-session', () => {
+    if (agentForm.elements.engine.value === 'claude-local') loadAgentModels();
+  });
   agentForm.elements.providerModel.addEventListener('change', persistComposer);
 
   $('#select-team').addEventListener('click', () => {
@@ -384,7 +390,8 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
     button.disabled = true;
     try {
       await api('/api/claude-code/abrir', 'POST', payload);
-      feedback(payload.handoff ? 'El encargo está abierto en Claude Code. Su respuesta aparecerá aquí cuando llegue a GitHub.' :
+      feedback(payload.login ? 'Autoriza Claude en tu navegador y vuelve para comprobar la sesión.' :
+        payload.handoff ? 'El encargo está abierto en Claude Code. Su respuesta aparecerá aquí cuando llegue a GitHub.' :
         'Continúa en la ventana de Claude Code.');
     } catch (error) {
       feedback(error.message, true);
@@ -394,7 +401,34 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
   }
   $('#open-claude-code').addEventListener('click', event => openClaude(event.currentTarget, {}));
   const claudeStatus = $('#claude-code-status');
-  function checkClaude() { return api('/api/claude-code/estado').then(status => {
+  const loginClaude = $('#login-claude-code');
+  const refreshClaude = $('#check-claude-code');
+  let lastClaudeReady, checkingClaude = 0;
+  loginClaude.addEventListener('click', event => openClaude(event.currentTarget, { login: true }));
+  refreshClaude.addEventListener('click', () => checkClaude(true));
+  async function checkClaude(fresh = false) {
+    if (!fresh && refreshClaude.disabled) return;
+    const request = ++checkingClaude;
+    if (fresh) refreshClaude.disabled = true;
+    try {
+      const status = await api('/api/claude-code/estado' + (fresh ? '?actualizar=1' : ''));
+      if (request !== checkingClaude) return;
+      loginClaude.hidden = Boolean(status.ready);
+      if (fresh || (lastClaudeReady !== undefined && lastClaudeReady !== status.ready)) {
+        window.dispatchEvent(new CustomEvent('terrace-claude-session'));
+      }
+      lastClaudeReady = status.ready;
+      showClaude(status);
+    } catch {
+      if (request !== checkingClaude) return;
+      loginClaude.hidden = false;
+      showClaude({ ready: false, message: 'Sin comprobar. Vuelve a comprobar la sesión.' });
+      $('#claude-quota-label').textContent = 'Claude sin verificar';
+    } finally {
+      if (request === checkingClaude) refreshClaude.disabled = false;
+    }
+  }
+  function showClaude(status) {
     claudeStatus.textContent = status.ready ? 'Sesión activa' : status.message || 'Inicia sesión en Claude Code';
     claudeStatus.classList.toggle('ready', Boolean(status.ready));
     const headerClaude = document.querySelector('#claude-code-header-status');
@@ -426,7 +460,7 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
       headerClaude.classList.toggle('ready', Boolean(status.ready));
       $('#claude-local-usage').textContent = usageSummary;
     }
-  }).catch(() => { claudeStatus.textContent = 'Sin comprobar'; }); }
+  }
   checkClaude();
   setInterval(() => { if (!document.hidden) checkClaude(); }, 60000);
   const handoff = $('#claude-handoff');
