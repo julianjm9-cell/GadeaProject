@@ -22,6 +22,6 @@ Aquí están el plan, las plantillas y el inventario para producir piezas de red
 | Editor de vídeo de LA TERRAZA | Funciona. Sin subtítulos hasta añadir la clave de OpenAI |
 | Runway (Crear vídeo) | Sin configurar |
 | Remotion | Sin instalar |
-| Postiz | Instalado, sin redes autorizadas (v2.26.1 desde el 22-12-2026; hay versiones de seguridad posteriores (v2.30.1)) |
+| Postiz | Instalado, sin redes autorizadas (v2.30.1 desde el 22-12-2026) |
 | Search Console | Adaptador listo y sin conectar |
 | Medición de UTM en las landings | No existe. Hay una propuesta en el plan general |

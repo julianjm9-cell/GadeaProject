@@ -46,7 +46,7 @@ def main():
         provider_env.write_text('')
     override = f'''services:
   postiz:
-    image: ghcr.io/gitroomhq/postiz-app:v2.26.1
+    image: ghcr.io/gitroomhq/postiz-app:v2.30.1
     mem_limit: 2g
     env_file: [providers.env]
     ports: !override ["127.0.0.1:4007:5000"]

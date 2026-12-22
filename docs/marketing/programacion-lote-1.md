@@ -14,7 +14,7 @@ Avisa si una pieza no está aprobada, si su texto no coincide con la ficha, si l
 
 | Qué falta | Envíos afectados | Opción barata |
 | --- | --- | --- |
-| Instagram, Facebook, YouTube y TikTok autorizados en Postiz (v2.26.1 desde el 22-12-2026; hay versiones de seguridad posteriores (v2.30.1)) | 30 | Tú, desde LA TERRAZA → Conexiones |
+| Instagram, Facebook, YouTube y TikTok autorizados en Postiz (v2.30.1 desde el 22-12-2026) | 30 | Tú, desde LA TERRAZA → Conexiones |
 | LinkedIn no está en Postiz | 2: `tema-del-dia`, `vocabulario-tema` | Publicarlos a mano |
 
 **Títulos de YouTube.** Julian los aprobó el 22-12-2026. Se guardan en el campo `titulos` del paquete:

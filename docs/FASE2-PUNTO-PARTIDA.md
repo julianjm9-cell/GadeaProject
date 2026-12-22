@@ -46,7 +46,7 @@ La detección de los clientes vuelve a localizar sus ejecutables al invocarlos. 
 
 Postiz propio está instalado en `https://srv1966580.hstgr.cloud`, separado de las apps, con HTTPS, registro público cerrado, tokens cifrados y copias diarias. **Conexiones → Redes sociales** reúne los accesos por app y **Publicar** permite enviar ahora o programar en el VPS, incluso con el ordenador apagado. Se conserva Buffer para los perfiles antiguos; no es necesario para Postiz.
 
-Postiz se actualizó a `v2.26.1` el 22-12-2026. Su fabricante ha publicado después más versiones de seguridad, hasta `v2.30.1`; conviene decidir sobre ellas antes de autorizar los perfiles. En este corte hay cero canales Postiz autorizados; Runway y Search Console tampoco están configurados en LA TERRAZA.
+Postiz se actualizó a `v2.30.1` el 22-12-2026. En este corte hay cero canales Postiz autorizados; Runway y Search Console tampoco están configurados en LA TERRAZA.
 
 Falta la actuación del propietario en las plataformas: registrar sus clientes de desarrollador, guardar identificador/secreto en Configuración inicial y aceptar los permisos de cada cuenta. Instagram requiere cuenta profesional y Facebook una página administrada. TikTok recibe el vídeo en su bandeja para que el propietario termine la publicación allí. La instalación no concede revisiones ni permisos de las redes.
 
@@ -63,7 +63,7 @@ Las asignaciones por app, recuperación y recibos se han probado con proveedores
 
 ## Primeros bloques de la fase 2
 
-1. Resolver B0 del checkpoint: versiones de seguridad de Postiz posteriores a `v2.26.1`, correo saliente, restauración local y paridad. Después autorizar perfiles y comprobar una publicación aprobada por red.
+1. Resolver B0 del checkpoint: correo saliente, restauración local y paridad. Después autorizar perfiles y comprobar una publicación aprobada por red.
 2. Mantener la puerta de calidad de Linux en verde para cada cambio: unitarias, estudio, gestión, WebKit y backend/seguridad. No integrar ni desplegar una revisión con fallos.
 3. Preparar una campaña de una app desde LA TERRAZA: borradores, piezas, destinos y calendario. Publicar solo contenido y fechas aprobados.
 4. Escalar juegos y apps mediante encargos separados, con un resultado verificable por pack y sin perder contenido ni progreso.

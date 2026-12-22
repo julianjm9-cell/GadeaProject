@@ -8,7 +8,7 @@
 | --- | --- |
 | Profesor, ESO Adultos e Inglés están publicados. Diplomator es pública con licencia. | Son las cuatro apps que se pueden promocionar. |
 | Universidad +25 y Facturas OCR están pausadas y ocultas (404). HazloTú es privada. GADEOS es personal. | Sus fichas quedan **en reserva**. El generador rechaza las pausadas y las privadas salvo permiso explícito, y no tiene marca de GADEOS. |
-| Postiz está instalado y sin redes autorizadas (v2.26.1 desde el 22-12-2026; hay versiones de seguridad posteriores (v2.30.1)). | No se puede programar nada hasta resolverlo. |
+| Postiz está instalado y sin redes autorizadas (v2.30.1 desde el 22-12-2026). | No se puede programar nada hasta resolverlo. |
 | No hay medición propia de visitas ni de UTM. Search Console está sin conectar. | Hoy solo se pueden medir el alcance y los clics que dé cada red. Las conversiones necesitan un encargo aparte (ver Medición). |
 | Solo existen 1 vídeo vigente y 10 capturas reales (Profesor). | La primera tarea de cada campaña es hacer capturas con datos ficticios. |
 | Presupuesto: barato. | Plan orgánico, 0 € en medios. Herramientas propias: generador, ffmpeg y Postiz en el VPS. |
