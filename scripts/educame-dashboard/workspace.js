@@ -534,6 +534,37 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
     }
   });
 
+  const openProfiles = new Set();
+
+  function profileApps(channel) {
+    const current = channel.apps || [];
+    const details = element('details', 'profile-apps');
+    details.setAttribute('aria-label', 'Apps de ' + channel.name);
+    details.open = openProfiles.has(channel.id);
+    details.addEventListener('toggle', () => { if (details.isConnected) openProfiles[details.open ? 'add' : 'delete'](channel.id); });
+    const choices = element('fieldset');
+    choices.append(element('legend', '', 'Marca todas las apps que publican en este perfil'));
+    for (const [id, [name]] of Object.entries(apps)) {
+      if (['ecosistema', 'control'].includes(id)) continue;
+      const label = element('label', 'check-label'), input = element('input');
+      input.type = 'checkbox'; input.value = id; input.checked = current.includes(id);
+      input.addEventListener('change', async () => {
+        choices.disabled = true;
+        try {
+          await api('/api/conexiones/asignaciones', 'POST', { channel: channel.id, expectedApps: current,
+            apps: input.checked ? [...current, id] : current.filter(app => app !== id) });
+          await loadConnections();
+          [...document.querySelectorAll('.profile-apps')].find(node => node.getAttribute('aria-label') === 'Apps de ' + channel.name)
+            ?.querySelector(`input[value="${id}"]`)?.focus();
+        } catch (error) { input.checked = current.includes(id); feedback(error.message, true); }
+        finally { choices.disabled = false; }
+      });
+      label.append(input, name); choices.append(label);
+    }
+    details.append(element('summary', '', 'Apps: ' + (current.map(id => apps[id]?.[0] || id).join(', ') || 'sin asignar')), choices);
+    return details;
+  }
+
   function renderConnections() {
     if (!connections) return;
     connectionBadge('buffer', connections.buffer ? 'Clave guardada' : 'Por conectar', connections.buffer);
@@ -569,22 +600,7 @@ export function setupWorkspace({ agents, element, button, api, feedback, formMes
       item.append(channelIdentity(channel, channel.provider === 'postiz' ? 'Postiz · ' + (channel.canPublish ? 'Conectado' : 'Revisar autorización') : channel.provider === 'direct' ?
         channel.canPublish ? 'Conexión directa' : 'Reconectar o revisar permisos' :
         channel.canPublish ? 'Disponible en Buffer' : channel.isDisconnected ? 'Reconectar en Buffer' : 'Revisar permisos en Buffer'));
-      const label = element('label', '', 'App del perfil');
-      const select = element('select');
-      select.setAttribute('aria-label', 'App de ' + channel.name);
-      select.append(selectOption('', 'Sin asignar'), ...Object.entries(apps).filter(([id]) => !['ecosistema', 'control'].includes(id))
-        .map(([id, [name]]) => selectOption(id, name)));
-      select.value = channel.apps?.[0] || '';
-      select.addEventListener('change', async () => {
-        select.disabled = true;
-        try {
-          await api('/api/conexiones/asignaciones', 'POST', { channel: channel.id, apps: select.value ? [select.value] : [],
-            expectedApps: channel.apps || [] });
-          await loadConnections();
-        } catch (error) { select.value = channel.apps?.[0] || ''; feedback(error.message, true); }
-        finally { select.disabled = false; }
-      });
-      label.append(select); item.append(label);
+      item.append(profileApps(channel));
       if (channel.provider === 'direct') item.append(button('Desconectar ' + channel.name, async () => {
         try {
           await api('/api/conexiones/directas/desconectar', 'POST', { channel: channel.id });

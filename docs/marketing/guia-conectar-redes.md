@@ -127,7 +127,7 @@ https://srv1966580.hstgr.cloud/integrations/social/tiktok
 
 Autoriza los perfiles de uno en uno. Si una autorización se queda a medias, pulsa **Cancelar autorización abierta**.
 
-El canal de YouTube es común, y el panel solo deja asignarlo a una app. Déjalo en Profesor en enero y cámbialo cuando toque programar Inglés o Diplomator. Lo ya programado no se pierde. Con TikTok pasa lo mismo si usas una sola cuenta para Inglés y ESO.
+El canal de YouTube es común: en **Perfiles conectados**, abre **Apps** y marca Profesor Particular, Inglés y Diplomator. Haz lo mismo con TikTok si usas una sola cuenta para Inglés y ESO.
 
 ## 5. Probar antes de programar el lote
 

@@ -130,6 +130,14 @@ h2 { font-size: 1.14rem; letter-spacing: -.022em; }
 .channel-option.check-label { cursor: pointer; }
 .channel-option.check-label:hover { border-color: #83ad9f; }
 .channel-option:has(input:checked) { background: #e8f4ee; border-color: #38816c; }
+.connected-channel:has(input:checked) { background: #fafcfc; border-color: var(--line); }
+.profile-apps { margin-top: 6px; }
+.profile-apps > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-size: .85rem; font-weight: 700; }
+.profile-apps > summary::after { content: '▾'; margin-left: auto; padding-left: 8px; }
+.profile-apps[open] > summary::after { content: '▴'; }
+.profile-apps fieldset { display: grid; min-width: 0; margin: 0; padding: 0; border: 0; }
+.profile-apps legend { padding: 0 0 4px; color: var(--muted); font-size: .78rem; }
+.profile-apps .check-label { min-height: 44px; }
 .channel-identity { display: flex; min-width: 0; align-items: center; gap: 7px; }
 .channel-name { min-width: 0; }
 .network-icon { display: inline-grid; flex: 0 0 auto; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: #eaf0f4; color: #3b5668; }

@@ -45,7 +45,7 @@ La prueba técnica usa respuestas simuladas de los cuatro proveedores y Chromium
 
 En Conexiones → Redes sociales, Actualizar perfiles consulta las organizaciones y canales de la cuenta autorizada de Buffer. TikTok se obtiene por la misma consulta que Instagram. Un perfil desconectado o sin permisos muestra ese estado.
 
-Cada perfil tiene un selector de app. La asignación se guarda cifrada en el equipo junto con las conexiones y sobrevive al reinicio. El filtro de app permite revisar sus perfiles. Publicar filtra los destinos según la app del contenido y borra la selección de destinos al cambiar de app. El servidor comprueba también las asignaciones al enviar.
+Cada perfil muestra sus apps y se le pueden marcar varias, por ejemplo cuando un canal de YouTube es común. La asignación se guarda cifrada en el equipo junto con las conexiones y sobrevive al reinicio. El filtro de app permite revisar sus perfiles. Publicar filtra los destinos según la app del contenido y borra la selección de destinos al cambiar de app. El servidor comprueba también las asignaciones al enviar.
 
 En instalaciones anteriores, los canales siguen disponibles hasta crear las asignaciones. Los perfiles sin asignar permanecen en la vista de todas las apps.
 
