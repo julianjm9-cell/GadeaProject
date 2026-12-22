@@ -28,5 +28,6 @@ Sin `instruction`, envía `options` con: `quitarSilencios`, `formato` (`original
 
 - Reels, TikTok y Shorts: `vertical` si el sujeto está centrado; `vertical-fondo` si hay que ver toda la pantalla (grabaciones de la app).
 - Los subtítulos necesitan la clave de OpenAI API en Conexiones (el audio se envía a OpenAI para transcribir). Sin clave, el editor entrega el vídeo sin subtítulos y lo avisa.
+- Título y cierre de la marca: usa los PNG de `marketing/marca/<app>/titulos/` y `cierres/`, o crea un título con `node marketing/marca/marca.cjs titulo <app> "<texto>" <png>`. Para mostrarlo los tres primeros segundos: `ffmpeg -i video.mp4 -i titulo.png -filter_complex "overlay=60:260:enable='lt(t,3)'" -c:a copy salida.mp4`.
 - Revisa el resultado antes de proponerlo para redes; publicar sigue la skill `campana-app` y requiere el sí del propietario.
 - No subas vídeos con datos de alumnos o menores sin permiso.
