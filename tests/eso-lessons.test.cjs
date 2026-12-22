@@ -44,6 +44,10 @@ test('las 45 unidades ofrecen dos preguntas por lección y respetan los intentos
           state.learningEvidence[key] = record;
           verify(lessonEvidenceReady(id,i) && !currentLessonPassed(id,i), 'se pierde un aprobado o se atribuye al reto nuevo');
           verify(!lessonCheckEvidence(id,i).answers, 'respuestas heredadas en preguntas nuevas');
+          const savedPrompts = record.questionPrompts;
+          record.questionPrompts = savedPrompts.map(text => text.normalize('NFD').replace(/[\u0300-\u036f]/g,''));
+          verify(lessonEvidenceReady(id,i), 'corregir las tildes borra un aprobado antiguo');
+          record.questionPrompts = savedPrompts;
           const current = evidenceKey(id,i);
           state.learningEvidence[current] = {kind:'choice-v1', questionPrompts:pair.map(q=>q.prompt), answers:pair.map(q=>q.correct), checked:true};
           verify(!lessonCheckHtml(id,i).includes('Comprobar respuestas'), 'botón activo tras corregir');
@@ -65,4 +69,24 @@ test('las 45 unidades ofrecen dos preguntas por lección y respetan los intentos
   assert.deepEqual(metrics, {counts:{lengua:1, geografia:10, historia:11, matematicas:11, ciencias:12},
     preserved:20, size:360, maths:['49','9 m']});
   assert.deepEqual(errors, []);
+});
+
+test('los temas de ESO se leen con tildes y los fallos guardados sin ellas siguen en el repaso', async t => {
+  const browser = await chromium.launch({channel:'msedge'});
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.goto(pathToFileURL(resolve('apps/e25/index.html')).href + '?demo=1');
+  const result = await page.evaluate(() => {
+    const plain = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    const modules = MODULES.filter(m => !['exam','oficial'].includes(m.id));
+    const words = /\b(\w*[cs]ion|Matematicas|Espana|Geografia|Numeros|Graficas|Poblacion|Musica|energia|Tecnologia|Ingles|despues|tambien)\b/;
+    const unaccented = modules.flatMap(m => m.tasks.flatMap(task => [task.title,task.detail,task.note])).filter(text => words.test(text));
+    state.mistakes = modules.flatMap(m => QUESTIONS[m.id].map(([question,options,index]) =>
+      ({module:m.title,question:plain(question),correct:plain(options[index]),errors:1})));
+    const {due,legacy} = reviewQueue();
+    return {unaccented, saved:state.mistakes.length, due:due.length, legacy:legacy.length};
+  });
+  assert.deepEqual(result.unaccented, []);
+  assert.ok(result.saved > 50);
+  assert.deepEqual({due:result.due,legacy:result.legacy}, {due:result.saved,legacy:0});
 });
