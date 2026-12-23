@@ -6,6 +6,9 @@ import { localExecutable } from './local-executables.mjs';
 import { draftRequest, parseDraft } from '../educame-agents.mjs';
 import { coordinationPrompt, coordinationSchema } from './coordinator.mjs';
 
+// Error explícito de cuota: cadena o error estructurado con type; no texto libre ni avisos de consumo.
+const isRateLimit = error => ['rate_limit', 'rate_limit_error'].includes(typeof error === 'string' ? error : error?.type);
+
 // 30 min: una implementación con pruebas de navegador en Chromium y WebKit no cabe en 12.
 async function execute(binary, args, input, cwd, timeout = 1800000) {
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) =>
@@ -95,7 +98,7 @@ export function createClaudeLocal({ root, store, executable = () => localExecuta
           name, usedPercent: value.utilization * 100, resetsAt: value.resetsAt || null })) });
     });
     // Límite de uso de la suscripción: no es un fallo del encargo; el piloto automático lo retoma al liberarse.
-    if (events.some(event => event.error === 'rate_limit' || event.message?.error === 'rate_limit') ||
+    if (events.some(event => isRateLimit(event.error) || isRateLimit(event.message?.error)) ||
         /rate.?limit|usage limit|hit your limit/i.test(final?.is_error ? String(final.result || '') : '')) {
       throw new Error(limitMessage);
     }

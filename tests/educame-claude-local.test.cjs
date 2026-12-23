@@ -113,3 +113,37 @@ test('Claude local recupera la entrega si se queda sin turnos y avisa del límit
   mode = 'limit';
   assert.equal((await agent.implement(task, process.cwd(), ['apps/profesor/'])).error, limitMessage);
 });
+
+test('Claude local reconoce rate_limit_error explícito sin reintentar ni confundirlo con consumo o texto', async () => {
+  const { createClaudeLocal, limitMessage } = await import('../scripts/educame-dashboard/claude-local.mjs');
+  const value = { resumen: 'Cambio', entrega: 'Cambio de ensayo', comprobaciones: [], pendientes: [], aprendizaje: null };
+  const task = { id: 'ensayo', agente: 'mantenimiento', app: 'profesor', encargo: 'Cambio de ensayo', providerModel: 'sonnet' };
+  const open = async events => {
+    const calls = [];
+    const agent = createClaudeLocal({ root: process.cwd(), run: async (_executable, args) => {
+      if (args[0] === 'auth') return { code: 0, stdout: '{"loggedIn":true}' };
+      calls.push(args);
+      return { code: 0, stdout: events.map(row => JSON.stringify(row)).join('\n') };
+    } });
+    return { calls, delivery: await agent.implement(task, process.cwd(), ['apps/profesor/']) };
+  };
+  const incomplete = { type: 'result', subtype: 'error_max_turns', session_id: 's1' };
+  for (const event of [
+    { type: 'assistant', error: 'rate_limit_error', message: { content: [] } },
+    { type: 'error', error: { type: 'rate_limit_error', message: 'Rate limited' } },
+    { type: 'assistant', message: { error: 'rate_limit_error', content: [] } },
+    { type: 'assistant', message: { error: { type: 'rate_limit_error' }, content: [] } },
+    { type: 'assistant', error: 'rate_limit', message: { content: [] } }
+  ]) {
+    const { calls, delivery } = await open([event, incomplete]);
+    assert.equal(delivery.error, limitMessage, JSON.stringify(event));
+    assert.equal(calls.length, 1, 'no gasta un turno de reanudación');
+  }
+  const { calls, delivery } = await open([
+    { type: 'rate_limit_event', rate_limit_info: { status: 'allowed', unifiedWindows: { five_hour: { utilization: .5 } } } },
+    { type: 'assistant', message: { content: [{ type: 'text', text: 'El tipo rate_limit_error es de la API' }] } },
+    { type: 'result', is_error: false, result: 'Documentado rate_limit_error', session_id: 's1', structured_output: value }]);
+  assert.equal(delivery.error, undefined);
+  assert.equal(delivery.draft.entrega, 'Cambio de ensayo');
+  assert.equal(calls.length, 1);
+});
