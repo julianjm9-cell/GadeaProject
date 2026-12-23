@@ -151,8 +151,24 @@ export function createAutopilot({ store, readDelivery, automatic, runner, adjust
       for (const batch of batches) {
         // Una cola interrumpida (reinicio, corte) se retoma sola una vez por lote.
         if (batch.state === 'paused' && !read().resumed[batch.id] && !all.some(item => item.state === 'running')) {
-          save(d => { d.resumed[batch.id] = new Date(now()).toISOString(); });
-          try { await runner.resume(batch.id); } catch {}
+          if (read().resumeWait?.[batch.id]?.until > now()) continue;
+          try {
+            await runner.resume(batch.id);
+            save(d => {
+              d.resumed[batch.id] = new Date(now()).toISOString();
+              if (d.resumeWait) delete d.resumeWait[batch.id];
+            });
+          } catch (error) {
+            // Una publicación en curso o un proveedor desconectado impiden empezar.
+            // No consumen el único intento de reanudación del lote.
+            if (error.status === 409) continue;
+            save(d => {
+              d.resumeWait ??= {};
+              d.resumeWait[batch.id] = { until: now() + 60000,
+                message: error.status ? error.message : 'No se ha podido retomar el lote.' };
+              if (error.status !== 503) d.resumed[batch.id] = new Date(now()).toISOString();
+            });
+          }
           continue;
         }
         if (batch.state !== 'finished') continue;
@@ -165,6 +181,7 @@ export function createAutopilot({ store, readDelivery, automatic, runner, adjust
   return {
     pump,
     status: () => { const data = read(); return { since: data.since, tasks: data.tasks, questions: data.questions, maxRounds,
+      resumed: data.resumed, resumeWait: data.resumeWait || {},
       goals: Object.fromEntries(Object.entries(data.goals || {}).map(([root, goal]) => [root, { iterations: goal.log.length, stalls: goal.stalls || 0,
         pending: goal.log.at(-1)?.pendientes?.length || 0 }])) }; },
     // La respuesta del propietario cierra la pregunta y empieza un ajuste con sus palabras (ronda nueva).

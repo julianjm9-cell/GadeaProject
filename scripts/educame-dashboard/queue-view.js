@@ -73,8 +73,15 @@ export function queueEntries(state, messages = []) {
     const pilot = state.autopilot, autoTask = pilot?.tasks?.[task.id], question = pilot?.questions?.[task.id];
     const pilotApplies = Boolean(pilot) && batch.mode === 'implementacion' &&
       (!pilot.since || (batch.finishedAt || batch.queuedAt || batch.startedAt || '') >= pilot.since);
+    const manualResume = Boolean(pilotApplies && batch.state === 'paused' && status === 'attention' && pilot.resumed?.[batch.id] && !question);
     if (pilotApplies && !['completed', 'undone', 'cancelled'].includes(status)) {
       if (question) { status = 'question'; detail = question.text; }
+      else if (manualResume) detail = pilot.resumeWait?.[batch.id]?.message || batch.error || 'El lote sigue en pausa. Puedes retomarlo desde la copia guardada.';
+      else if (batch.state === 'paused' && status === 'attention') {
+        status = 'fixing';
+        const wait = pilot.resumeWait?.[batch.id];
+        detail = wait ? wait.message + ' Volveré a comprobar la conexión en un minuto.' : 'Esperando para retomar el lote guardado.';
+      }
       else if (status === 'attention') { status = 'fixing'; detail = 'Lo estoy resolviendo solo: preparo un ajuste automático con lo que falta.'; }
     }
     if (autoTask && ['queued', 'running', 'fixing'].includes(status)) detail = (autoTask.round ? `Objetivo · iteración ${autoTask.round} de ${pilot.maxRounds} · ` : 'Reintento automático · ') + detail;
@@ -86,7 +93,7 @@ export function queueEntries(state, messages = []) {
       hasImages: requestInfo(source).hasImages || ancestors.some(id => hasImages(lineage.tasks.get(id)?.task)),
       clarification: source?.replyTo ? source.text : undefined, progressAt: status === 'running' ? job?.progress?.at : undefined,
       // Un encargo ya completado (en GitHub o cerrado desde el repositorio) no ofrece reintentar su subida fallida.
-      pilot: pilotApplies, pilotQuestion: Boolean(question) && pilotApplies,
+      pilot: pilotApplies, pilotQuestion: Boolean(question) && pilotApplies, manualResume,
       publicationRetry: !pilotApplies && attempt?.state === 'failed' && !['completed', 'undone', 'cancelled'].includes(status) });
   }
   for (const message of messages) {
@@ -158,7 +165,8 @@ export function renderQueue({ state, messages, host, element, button, respond, r
     }
     const actions = element('div', 'actions');
     if (row.pilot) {
-      // Con el piloto automático no hay reintentos manuales: o sigue solo o pregunta.
+      // Solo un lote que sigue en pausa tras la recuperación requiere reanudación manual.
+      if (row.manualResume && resume) actions.append(button('Retomar', () => resume(row.batch.id)));
       if (row.status === 'question') {
         card.querySelector('.order-detail').replaceWith(element('p', 'order-question', detailText));
         const answer = row.pilotQuestion && row.delivery?.key ? () => adjust(row.delivery) : row.source && !row.source.answeredBy ? () => respond(row.source) : null;

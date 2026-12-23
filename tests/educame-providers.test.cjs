@@ -321,6 +321,7 @@ test('el revisor recibe pruebas locales reales y resuelve EPERM sin ocultar pend
   const task = { id: 'bloqueo-sandbox', app: 'profesor', agente: 'mantenimiento', encargo: 'Pista', fingerprint: 'ensayo', qualityRequired: true };
   const result = await implementation.execute(task, await implementation.base());
   assert.equal(result.implementation.verified, true); assert.equal(result.checks[0].passed, true);
+  assert.equal(await git('show', '-s', '--format=%(trailers:key=Agente,valueonly)', result.implementation.commit), 'Codex');
   assert.equal(result.quality.implementationPending.length, 2); assert.deepEqual(result.draft.pendientes, []);
   assert.deepEqual(result.draft.notas, ['La cola hará la subida a GitHub.', 'La revisión visual adicional es opcional.']);
   assert.equal(reviews, 1);
@@ -328,8 +329,9 @@ test('el revisor recibe pruebas locales reales y resuelve EPERM sin ocultar pend
   assert.ok(!blocked.implementation.verified); assert.match(blocked.error, /puntos pendientes/);
   assert.deepEqual(blocked.draft.pendientes, ['Terminar el guardado de respuestas.']);
   // El revisor insiste en un EPERM de su sandbox aunque LA TERRAZA ya pasó las pruebas: queda como nota y se sube.
-  const sandbox = await implementation.execute({ ...task, id: 'solo-sandbox' }, await implementation.base());
+  const sandbox = await implementation.execute({ ...task, id: 'solo-sandbox', provider: 'claude-local' }, await implementation.base());
   assert.equal(sandbox.implementation.verified, true); assert.deepEqual(sandbox.draft.pendientes, []);
+  assert.equal(await git('show', '-s', '--format=%(trailers:key=Agente,valueonly)', sandbox.implementation.commit), 'Claude');
   assert.match(sandbox.draft.notas.at(-1), /spawn EPERM/);
   // Pide permiso para ejecutar una prueba que solo menciona: LA TERRAZA la ejecuta y, si pasa, la pregunta sobra.
   const asked = await implementation.execute({ ...task, id: 'pide-pruebas' }, await implementation.base());

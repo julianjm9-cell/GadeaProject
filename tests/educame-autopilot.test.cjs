@@ -113,6 +113,43 @@ test('El piloto pregunta lo que el agente marca como PREGUNTA, reintenta subidas
   assert.deepEqual(retries, ['u', 'u']);
 });
 
+test('Un lote pausado vuelve a intentarse tras una publicación o desconexión, sin repetir una reanudación aceptada', async () => {
+  const { createAutopilot } = await import('../scripts/educame-dashboard/autopilot.mjs');
+  const { queueEntries } = await import('../scripts/educame-dashboard/queue-view.js');
+  let clock = Date.parse('2026-12-24T00:00:00Z'), calls = 0;
+  const batches = [finished('lote', 'pausado', { state: 'paused', finishedAt: new Date(clock).toISOString() })];
+  const store = fakeStore(batches);
+  const start = () => createAutopilot({ store, now: () => clock, runner: { async resume(id) {
+    assert.equal(id, 'lote');
+    calls++;
+    if (calls === 1) throw Object.assign(new Error('Publicación en curso'), { status: 409 });
+    if (calls === 2) throw Object.assign(new Error('Claude sin conexión'), { status: 503 });
+    return { state: 'running' };
+  } } });
+  let pilot = start();
+  const row = () => queueEntries({ history: [], batches, board: store.board(), autopilot: pilot.status() })[0];
+  await Promise.all([pilot.pump(), pilot.pump()]);
+  assert.equal(calls, 1);
+  clock += 15000;
+  await pilot.pump();
+  assert.equal(calls, 2);
+  assert.match(row().detail, /Claude sin conexión/);
+  pilot = start();
+  clock += 15000;
+  await pilot.pump();
+  assert.equal(calls, 2, 'el reinicio conserva la espera');
+  clock += 60000;
+  await pilot.pump();
+  await pilot.pump();
+  assert.equal(calls, 3);
+  assert.equal(row().status, 'attention', 'si se vuelve a pausar, el usuario puede retomar el lote');
+  assert.equal(row().manualResume, true);
+  batches[0].state = 'running';
+  batches[0].jobs.pausado = { status: 'en curso' };
+  assert.equal(row().status, 'running');
+  assert.equal(row().manualResume, false);
+});
+
 test('Las tarjetas con piloto muestran «Resolviéndolo solo» o una pregunta, sin reintentos manuales', async () => {
   const { queueEntries } = await import('../scripts/educame-dashboard/queue-view.js');
   const state = { history: [], board: { pushes: {}, reviews: {} }, automaticUploads: {},

@@ -6,6 +6,45 @@ const {tmpdir}=require('node:os');
 const {join}=require('node:path');
 const {chromium,webkit}=require('./browser-runtime.cjs');
 for(const [name,engine,viewport] of [['Chromium',chromium,{width:1440,height:1000}],['WebKit',webkit,{width:375,height:844}]]) {
+ test(`Encargos conserva la espera y permite retomar la misma copia tras otra pausa en ${name}`,{timeout:45000},async t=>{
+  const {createDashboard}=await import('../scripts/educame-dashboard.mjs');
+  const directory=await mkdtemp(join(tmpdir(),'educame-resume-'));
+  const server=await createDashboard({directory,apiKey:'',codex:{status:async()=>({ready:true}),models:async()=>[{id:'ensayo',label:'Ensayo'}]}});
+  server.listen(0,'127.0.0.1');await once(server,'listening');
+  let browser;
+  t.after(async()=>{
+   try {await browser?.close();}
+   finally {
+    await new Promise(resolve=>server.close(resolve));
+    await rm(directory,{recursive:true,force:true,maxRetries:10,retryDelay:100});
+   }
+  });
+  browser=await engine.launch(name==='Chromium'?{channel:'msedge'}:{});
+  const page=await browser.newPage({viewport,reducedMotion:'reduce',isMobile:name==='WebKit',hasTouch:name==='WebKit'});
+  const base='http://127.0.0.1:'+server.address().port;
+  const panel=await fetch(base+'/api/panel').then(r=>r.json());
+  const batch={id:'pausa',state:'paused',mode:'implementacion',engine:'codex',tasks:[{id:'uno',encargo:'Revisar el catálogo',app:'control'}],jobs:{uno:{status:'pendiente'}}};
+  const pilot={tasks:{},questions:{},resumed:{},resumeWait:{pausa:{message:'Claude sin conexión.'}}};
+  const requests=[];
+  await page.route('**/api/panel',route=>route.fulfill({json:{...panel,batches:[batch],autopilot:pilot}}));
+  await page.route('**/api/encargos/retomar',route=>{
+   requests.push(route.request().postDataJSON());
+   batch.state='running';batch.jobs.uno.status='en curso';
+   return route.fulfill({json:batch});
+  });
+  await page.goto(base+'/#chat');
+  const row=page.locator('#chat-messages [data-order-id="uno"]');
+  await row.getByText(/Claude sin conexión/).waitFor();
+  const resume=row.getByRole('button',{name:'Retomar',exact:true});
+  assert.equal(await resume.count(),0);
+  pilot.resumed.pausa='2026-12-24T00:00:00Z';delete pilot.resumeWait.pausa;
+  await page.reload();
+  await resume.click();
+  await row.getByText(/implementando/).waitFor({timeout:8000});
+  assert.deepEqual(requests,[{id:'pausa'}]);
+  assert.equal(await resume.count(),0);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ });
  test(`Responder conserva la petición al fallar el catálogo y la conexión en ${name}`,{timeout:35000},async t=>{
   const {createDashboard}=await import('../scripts/educame-dashboard.mjs');
   const directory=await mkdtemp(join(tmpdir(),'educame-reply-browser-'));

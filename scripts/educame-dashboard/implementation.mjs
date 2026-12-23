@@ -16,7 +16,7 @@ const terracePaths = ['scripts/educame-dashboard/', 'scripts/educame-dashboard.m
   'tests/educame-chat.test.cjs', 'tests/educame-chat-queue.test.cjs', 'tests/educame-coordinator.test.cjs', 'tests/educame-runner-queue.test.cjs',
   'tests/educame-claude-local.test.cjs', 'tests/educame-codex-fallback.test.cjs', 'tests/educame-chat-images.test.cjs',
   'tests/educame-operations.test.cjs', 'tests/educame-changes.test.cjs', 'tests/educame-publication.test.cjs', 'tests/educame-knowledge.test.cjs', 'tests/educame-providers.test.cjs',
-  'tests/educame-run-command.test.cjs', 'tests/educame-queue-browser.test.cjs'];
+  'tests/educame-run-command.test.cjs', 'tests/educame-queue-browser.test.cjs', 'tests/educame-autopilot.test.cjs'];
 const terraceFile = file => terracePaths.some(path => path.endsWith('/') ? file.startsWith(path) : file === path) && !excluded.test(file);
 const excluded = /(^|\/)(\.env(?:\.|$)|\.git(?:\/|$)|\.educame-agents(?:\/|$)|(?:credentials|secrets)(?:\.|\/|$))|\.(pem|key|p12|pfx|sqlite|dump)$/i;
 const credential = /^\+(?!\+\+).*?(?:-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:sk-|ghp_|github_pat_|AIza)[A-Za-z0-9_-]{20,})/m;
@@ -377,7 +377,9 @@ export function createImplementation(root, directory, codex, { localRemote = fal
     }
     if (!output.checks?.length) return reject('Falta una prueba ejecutada con éxito dentro de la copia aislada.');
     if (output.checks.some(check => !check.passed)) return reject('Quedan pruebas con errores. La copia aislada conserva los cambios.');
-    await git(['-c', 'commit.gpgsign=false', 'commit', '-m', 'Educame: ' + task.agente + ' · ' + task.encargo.replace(/\s+/g, ' ').slice(0, 95)], cwd);
+    const author = task.contentEdit ? null : ({ codex: 'Codex', 'claude-local': 'Claude', claude: 'Claude', openai: 'OpenAI API' })[task.provider || 'codex'];
+    await git(['-c', 'commit.gpgsign=false', 'commit', '-m', 'Educame: ' + task.agente + ' · ' + task.encargo.replace(/\s+/g, ' ').slice(0, 95),
+      ...(author ? ['-m', 'Agente: ' + author] : [])], cwd);
     const commit = await ref('HEAD', cwd);
     const result = { ...output, implementation: { ...pending, commit, files, verified: true } };
     const temp = receipt(task.id) + '.' + randomUUID() + '.tmp';
