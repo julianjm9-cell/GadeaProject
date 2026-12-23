@@ -17,14 +17,16 @@ export async function qualityCommands(cwd, app, files) {
     eso: ['tests/eso-games-catalog.test.cjs', 'tests/eso-recovery-browser.test.cjs'],
     ingles: ['tests/cambridge-route-progress-browser.test.cjs', 'tests/cambridge-missions-browser.test.cjs'],
   };
+  if (app === 'control') files = files.map(file => file.replace(/\\/g, '/'));
+  const touched = name => files.some(file => file.split('/').pop() === name);
+  if (app === 'control') {
+    const adapter = touched('claude-local.mjs') || touched('api-agent.mjs');
+    if (adapter) candidates.control.push('tests/educame-claude-local.test.cjs');
+    if (adapter || touched('codex.mjs')) candidates.control.push('tests/educame-codex-fallback.test.cjs');
+    if (touched('chat.mjs') || touched('chat-images.mjs')) candidates.control.push('tests/educame-chat-images.test.cjs');
+  }
   const selected = [];
   for (const file of candidates[app] || []) if (await access(join(cwd, file)).then(() => true, () => false)) selected.push('node --test ' + file);
-  const touched = name => files.some(file => file.replace(/\\/g, '/').split('/').pop() === name);
-  if (app === 'control' && (touched('claude-local.mjs') || touched('api-agent.mjs'))) {
-    for (const file of ['tests/educame-claude-local.test.cjs', 'tests/educame-codex-fallback.test.cjs']) {
-      if (!selected.includes('node --test ' + file) && await access(join(cwd, file)).then(() => true, () => false)) selected.push('node --test ' + file);
-    }
-  }
   const dashboardBrowser = 'tests/educame-dashboard-browser.test.cjs';
   if (app === 'control') {
     for (const file of new Set(files)) {

@@ -420,6 +420,26 @@ test('El panel carga el catálogo en una copia aislada sin instalar dependencias
   assert.equal(check.passed, true, check.diagnostic);
 });
 
+test('El plan de comprobaciones selecciona imágenes y fallback solo si existen y sin duplicados', async () => {
+  const { qualityCommands } = await import('../scripts/educame-dashboard/quality-plan.mjs');
+  const cwd = await mkdtemp(join(tmpdir(), 'plan-calidad-'));
+  try {
+    await mkdir(join(cwd, 'tests'));
+    for (const [suite, modules] of [
+      ['chat-images', ['chat.mjs', 'chat-images.mjs']],
+      ['codex-fallback', ['codex.mjs', 'api-agent.mjs']],
+    ]) {
+      const file = 'tests/educame-' + suite + '.test.cjs';
+      const paths = modules.map(name => 'scripts\\educame-dashboard\\' + name);
+      assert.deepEqual(await qualityCommands(cwd, 'control', paths), []);
+      await writeFile(join(cwd, file), '');
+      for (const changes of [[paths[0]], [paths[1]], [...paths, file], [file.replace('/', '\\')]]) {
+        assert.deepEqual(await qualityCommands(cwd, 'control', changes), ['node --test ' + file]);
+      }
+    }
+  } finally { await rm(cwd, { recursive: true, force: true }); }
+});
+
 test('El plan de comprobaciones cubre el adaptador de Claude y los filtros de conexión sin duplicados', async () => {
   const { qualityCommands } = await import('../scripts/educame-dashboard/quality-plan.mjs');
   const cwd = await mkdtemp(join(tmpdir(), 'plan-calidad-'));
