@@ -17,15 +17,20 @@ export function queueEntries(state, messages = []) {
   const entries = [], seen = new Set();
   const lineage = taskLineage(state.batches || []);
   const continued = new Set((state.batches || []).flatMap(batch => batch.tasks.map(task => task.continuar)).filter(Boolean));
-  function original(message) {
+  function hasImages(item) {
+    return Boolean(item?.attachments?.length || item?.attachmentPreviews?.length);
+  }
+  function requestInfo(message) {
     const seen = new Set();
+    let images = hasImages(message);
     while (message?.replyTo && !seen.has(message.id)) {
       seen.add(message.id);
       const parent = messages.find(item => item.id === message.replyTo);
       if (!parent || (parent.scope || '') !== (message.scope || '')) break;
       message = parent;
+      images ||= hasImages(parent);
     }
-    return message;
+    return { title: message?.text, hasImages: images };
   }
   for (const batch of state.batches || []) for (const task of batch.tasks) {
     if (seen.has(task.id) || continued.has(task.id)) continue;
@@ -78,6 +83,7 @@ export function queueEntries(state, messages = []) {
       engine: batch.mode === 'prueba' ? undefined : execution?.provider || record?.provider || delivery?.provider || batch.engine,
       consumption: batch.mode === 'prueba' ? null : record ? record.consumption : delivery ? executionUsage(delivery) : job?.consumption,
       status, detail, at: batch.queuedAt || batch.startedAt, batch, delivery, source, attachmentPreviews: task.attachmentPreviews,
+      hasImages: requestInfo(source).hasImages || ancestors.some(id => hasImages(lineage.tasks.get(id)?.task)),
       clarification: source?.replyTo ? source.text : undefined, progressAt: status === 'running' ? job?.progress?.at : undefined,
       // Un encargo ya completado (en GitHub o cerrado desde el repositorio) no ofrece reintentar su subida fallida.
       pilot: pilotApplies, pilotQuestion: Boolean(question) && pilotApplies,
@@ -98,7 +104,7 @@ export function queueEntries(state, messages = []) {
     // Older chat adapters could store zero even when the response had no usage.
     const chatConsumption = message.consumption === undefined && message.tokens !== 0
       ? executionUsage(message) : message.consumption;
-    entries.push({ id: message.id, title: original(message).text, source: message, at: message.at, pilot: Boolean(state.autopilot),
+    entries.push({ id: message.id, ...requestInfo(message), source: message, at: message.at, pilot: Boolean(state.autopilot),
       agent: record?.agentName || legacyDelivery?.agentName,
       engine: record?.provider || legacyDelivery?.provider || message.provider || 'codex',
       consumption: message.batchId || ids.length ? record ? record.consumption : executionUsage(legacyDelivery) : chatConsumption,
@@ -181,7 +187,10 @@ export function renderQueue({ state, messages, host, element, button, respond, r
     if (!row.pilot && cancel && row.status === 'queued' && row.batch?.state === 'queued') actions.append(button('Quitar de la cola', () => cancel(row.batch.id)));
     // Un solo reintento: si ya hay un mensaje de Claude con el mismo encargo vivo, no se ofrece otro.
     const retried = (messages || []).some(item => item.provider === 'claude-local' && item.text === row.title && item.state !== 'error');
-    if (!row.pilot && retryWithClaude && !retried && row.status === 'attention' && (row.batch?.engine || row.source?.provider || 'codex') === 'codex') actions.append(button('Repetir con Claude', () => retryWithClaude(row)));
+    if (!row.pilot && retryWithClaude && !retried && row.status === 'attention' && (row.batch?.engine || row.source?.provider || 'codex') === 'codex') {
+      if (row.hasImages) card.append(element('p', 'muted', 'Claude Code no admite imágenes adjuntas en este panel.'));
+      else actions.append(button('Repetir con Claude', () => retryWithClaude(row)));
+    }
     const draft = row.delivery?.draft;
     const result = draft?.entrega || draft?.resumen;
     if (result || row.delivery?.checks?.length || draft?.comprobaciones?.length || draft?.pendientes?.length || draft?.notas?.length) {

@@ -1,6 +1,7 @@
 import { runCommand } from './run-command.mjs';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { localExecutable } from './local-executables.mjs';
 import { draftRequest, parseDraft } from '../educame-agents.mjs';
 import { coordinationPrompt, coordinationSchema } from './coordinator.mjs';
@@ -9,6 +10,7 @@ import { coordinationPrompt, coordinationSchema } from './coordinator.mjs';
 async function execute(binary, args, input, cwd, timeout = 1800000) {
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) =>
       /^(path|pathext|systemroot|windir|comspec|home|userprofile|appdata|localappdata|temp|tmp|programfiles(?:\(x86\))?|programdata)$/i.test(key)));
+    env.NODE_PATH = fileURLToPath(new URL('../../node_modules', import.meta.url));
     const git = join(env.ProgramFiles || 'C:/Program Files', 'Git');
     if (process.platform === 'win32' && existsSync(join(git, 'bin/bash.exe'))) {
       env.PATH = join(git, 'cmd') + ';' + (env.PATH || '');

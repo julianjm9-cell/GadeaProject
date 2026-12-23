@@ -4,11 +4,14 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import { parse as javascript } from 'acorn';
-import { parse as html } from 'parse5';
+import { createRequire } from 'node:module';
 import { products } from './changes.mjs';
 import { OperationError } from './operations.mjs';
 
+// Las copias aisladas reciben las dependencias del panel por NODE_PATH.
+const require = createRequire(import.meta.url);
+const { parse: javascript } = require('acorn');
+const { parse: html } = require('parse5');
 const exec = promisify(execFile);
 const hash = value => createHash('sha256').update(value).digest('hex');
 const sourceHash = value => hash(value.replaceAll('\r\n','\n'));

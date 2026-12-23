@@ -79,6 +79,7 @@ test('la cola conserva referencias al reiniciar, aclarar, implementar y repetir 
   open();
   const image = await images.save({ name: 'Referencia.png', type: 'image/png', data: fixtures.red.toString('base64') });
   const first = { id: randomUUID(), mode: 'ask', model: 'modelo', text: 'Analiza esta referencia', attachments: [image.id] };
+  await assert.rejects(chat.send({ ...first, provider: 'claude-local', model: 'sonnet' }), /Claude Code no admite imágenes/);
   await chat.send(first); assert.equal(calls.length, 0);
   await close(); open(); busy = false; await chat.pump(); await chat.wait();
   const question = (await chat.read()).messages[0]; assert.equal(question.state, 'question'); assert.equal(question.attachmentPreviews[0].id, image.id);

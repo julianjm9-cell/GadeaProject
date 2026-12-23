@@ -403,3 +403,37 @@ test('los finales de línea CRLF de un agente no bloquean la entrega en archivos
   assert.equal(result.implementation.verified, true);
   assert.equal(await git('show', result.implementation.commit + ':apps/profesor/demo.js'), 'uno\ndos\ntres\n');
 });
+
+test('El panel carga el catálogo en una copia aislada sin instalar dependencias allí', async t => {
+  const { createImplementation } = await import('../scripts/educame-dashboard/implementation.mjs');
+  const cwd = await mkdtemp(join(tmpdir(), 'catalogo-aislado-'));
+  t.after(() => rm(cwd, { recursive: true, force: true }));
+  await mkdir(join(cwd, 'tests'));
+  for (const name of ['content-catalog.mjs', 'changes.mjs', 'operations.mjs']) {
+    await writeFile(join(cwd, name), await readFile(join(__dirname, '../scripts/educame-dashboard', name)));
+  }
+  await writeFile(join(cwd, 'tests/catalogo.test.mjs'), "import '../content-catalog.mjs';");
+  const root = dirname(dirname(dirname(require.resolve('acorn/package.json'))));
+  const [check] = await createImplementation(root, cwd, {}).runChecks(cwd, ['node --test tests/catalogo.test.mjs']);
+  assert.equal(check.passed, true, check.diagnostic);
+});
+
+test('El plan de comprobaciones cubre el adaptador de Claude y los filtros de conexión sin duplicados', async () => {
+  const { qualityCommands } = await import('../scripts/educame-dashboard/quality-plan.mjs');
+  const cwd = await mkdtemp(join(tmpdir(), 'plan-calidad-'));
+  try {
+    await mkdir(join(cwd, 'tests'), { recursive: true });
+    for (const name of ['educame-claude-local', 'educame-codex-fallback', 'educame-dashboard-browser']) await writeFile(join(cwd, 'tests', name + '.test.cjs'), '');
+    const adapter = ['node --test tests/educame-claude-local.test.cjs', 'node --test tests/educame-codex-fallback.test.cjs'];
+    for (const file of ['scripts/educame-dashboard/claude-local.mjs', 'scripts/educame-dashboard/api-agent.mjs']) {
+      const commands = await qualityCommands(cwd, 'control', [file, file]);
+      for (const command of adapter) assert.equal(commands.filter(item => item === command).length, 1);
+    }
+    const ui = await qualityCommands(cwd, 'control', ['scripts/educame-dashboard/chat.js', 'scripts/educame-dashboard/workspace.js']);
+    const browser = ui.filter(item => item.includes('educame-dashboard-browser'));
+    assert.equal(browser.length, 1);
+    assert.match(browser[0], /Chat\|Memoria\|Publicación\|Reconecta Claude\|Motores API/);
+    const other = await qualityCommands(cwd, 'control', ['scripts/educame-dashboard/otro.js']);
+    assert.ok(!other.some(item => item.includes('claude-local') || item.includes('Reconecta')));
+  } finally { await rm(cwd, { recursive: true, force: true }); }
+});

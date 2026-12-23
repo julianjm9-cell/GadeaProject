@@ -19,6 +19,12 @@ export async function qualityCommands(cwd, app, files) {
   };
   const selected = [];
   for (const file of candidates[app] || []) if (await access(join(cwd, file)).then(() => true, () => false)) selected.push('node --test ' + file);
+  const touched = name => files.some(file => file.replace(/\\/g, '/').split('/').pop() === name);
+  if (app === 'control' && (touched('claude-local.mjs') || touched('api-agent.mjs'))) {
+    for (const file of ['tests/educame-claude-local.test.cjs', 'tests/educame-codex-fallback.test.cjs']) {
+      if (!selected.includes('node --test ' + file) && await access(join(cwd, file)).then(() => true, () => false)) selected.push('node --test ' + file);
+    }
+  }
   const dashboardBrowser = 'tests/educame-dashboard-browser.test.cjs';
   if (app === 'control') {
     for (const file of new Set(files)) {
@@ -30,7 +36,8 @@ export async function qualityCommands(cwd, app, files) {
   }
   if (app === 'control' && !files.includes(dashboardBrowser) && files.some(file => /\.(?:css|html|js)$/.test(file)) &&
       await access(join(cwd, dashboardBrowser)).then(() => true, () => false)) {
-    selected.push('node --test --test-name-pattern="Chat|Memoria|Publicación" ' + dashboardBrowser);
+    const extra = touched('chat.js') || touched('workspace.js') ? '|Reconecta Claude|Motores API' : '';
+    selected.push('node --test --test-name-pattern="Chat|Memoria|Publicación' + extra + '" ' + dashboardBrowser);
   }
   if (app === 'profesor' && files.some(file => /\.(?:css|html|js)$/.test(file)) &&
       await access(join(cwd, 'tests/safari-compatibility-browser.test.cjs')).then(() => true, () => false)) {

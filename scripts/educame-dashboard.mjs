@@ -404,14 +404,14 @@ export async function createDashboard({
       contexto: ((auto ? instruction + '\n\n' : '') + 'Ajusta esta entrega conservando el trabajo ya hecho.\nEncargo original\n' + source.encargo +
         '\nContexto original\n' + (source.contexto || '') + '\nResultado anterior\n' + (source.draft?.entrega || source.error || '')).slice(0, 7900) };
     let engine = source.provider || 'codex', providerModel = source.providerModel;
-    if (auto && engine === 'codex') {
+    if (auto && !references.length && engine === 'codex') {
       const swap = await providers.fallback?.('codex').catch(() => null);
       if (swap) { engine = swap.provider; providerModel = swap.model; }
     }
     // Claude sin cuota o un motor atascado: la siguiente iteración la hace el otro motor si está conectado.
     if (auto && avoid === 'claude-local' && engine === 'claude-local' && (await providers.get?.('codex')?.status().catch(() => ({})))?.ready) {
       engine = 'codex'; providerModel = undefined;
-    } else if (auto && avoid === 'codex' && engine === 'codex') {
+    } else if (auto && !references.length && avoid === 'codex' && engine === 'codex') {
       const claude = providers.get?.('claude-local');
       const catalog = (await claude?.status().catch(() => ({})))?.ready ? await claude.models().catch(() => []) : [];
       const model = catalog.find(item => item.recommended)?.id || catalog[0]?.id;
@@ -419,13 +419,14 @@ export async function createDashboard({
     }
     // «Hazlo con Claude» (en tu respuesta o en los pendientes del agente) cambia el motor a Claude Code.
     const asksClaude = /\bclaude\b/i.test(auto ? (source.draft?.pendientes || []).join(' ') : note);
-    if (asksClaude && engine !== 'claude-local') {
+    if (asksClaude && !references.length && engine !== 'claude-local') {
       const claude = providers.get?.('claude-local');
       const ready = claude && (await claude.status().catch(() => ({}))).ready;
       const catalog = ready ? await claude.models().catch(() => []) : [];
       const model = catalog.find(item => item.recommended)?.id || catalog[0]?.id;
       if (model) { engine = 'claude-local'; providerModel = model; }
     }
+    if (references.length && engine === 'claude-local') throw new PanelError(400, 'Claude Code no admite imágenes en este panel. Usa Codex para conservar las referencias.');
     const batch = await runner.start({ mode: 'implementacion', engine, providerModel,
       codexModel: engine === 'codex' ? source.codexModel : undefined, qualityRequired: source.qualityRequired === true, tasks: [task], enqueue: true });
     store.transaction(() => {

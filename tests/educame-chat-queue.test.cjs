@@ -269,3 +269,36 @@ test('el historial conserva los fallos antiguos con su tarjeta y consumo sin dup
   assert.equal(rows.find(row => row.id === 'roto').status, 'attention');
   assert.equal(rows.filter(row => row.id === 'recibo').length, 0);
 });
+
+test('Repetir con Claude solo se ofrece sin referencias visuales y conserva Pedir ajuste',async t=>{
+ const {renderQueue}=await import('../scripts/educame-dashboard/queue-view.js');
+ const previous=global.document;
+ global.document={getElementById:()=>({})};
+ t.after(()=>{if(previous===undefined)delete global.document;else global.document=previous;});
+ const id='a'.repeat(64), ids={attachments:[id]}, previews={attachmentPreviews:[{id,url:'/api/chat/imagenes/'+id}]};
+ function render(message={},task,original={}){
+  const messages=[{id:'inicio',text:'Revisa',state:'question',answeredBy:'respuesta',...original},
+   {id:'respuesta',replyTo:'inicio',text:'Aquí',state:'error',provider:'codex',...message}];
+  const batches=[];
+  if(task){
+   messages[1].batchId='lote';
+   batches.push({id:'lote',engine:'codex',tasks:[{id:'t',encargo:'Revisa',...task}],jobs:{t:{status:'fallido'}}});
+  }
+  const element=(tag,style,text='')=>({dataset:{},children:[],setAttribute(){},
+   append(...items){this.children.push(...items);},get childElementCount(){return this.children.length;},
+   toString(){return text+this.children.join(' ');}});
+  let output;
+  const host={querySelectorAll:()=>[],replaceChildren(...cards){output=cards.join(' ');}};
+  renderQueue({state:{batches,board:{},history:[]},messages,host,element,button:label=>label,retryWithClaude(){}});
+  assert.match(output,/Pedir ajuste/);
+  return output;
+ }
+ for(const output of [render(ids),render(previews),render({},ids),render({},previews),render({},undefined,ids),render({}, {},previews)]){
+  assert.doesNotMatch(output,/Repetir con Claude/);
+  assert.match(output,/Claude Code.*imágenes/);
+ }
+ for(const output of [render(),render({attachments:[]},{attachmentPreviews:[]})]){
+  assert.match(output,/Repetir con Claude/);
+  assert.doesNotMatch(output,/Claude Code.*imágenes/);
+ }
+});

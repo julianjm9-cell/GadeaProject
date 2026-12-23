@@ -160,6 +160,7 @@ export function createChat({ store, codex, providers, runner, implementation, re
       }
       return read();
     }
+    if (provider === 'claude-local' && attachments.length) throw new OperationError(400, 'Claude Code no admite imágenes en este panel. Usa Codex para conservar las referencias.');
     const adapter = providers ? providers.get(provider) : codex;
     // A reply already has a validated provider/model. Save it even when the
     // catalogue is temporarily unavailable; execution reports its own failure.

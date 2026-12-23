@@ -28,6 +28,7 @@ function testCommand(value) {
 
 async function run(executable, args, input, timeout, cwd = workspace) {
   const env = cwd === workspace ? process.env : Object.fromEntries(Object.entries(process.env).filter(([key]) => baseEnv.test(key)));
+  if (cwd !== workspace) env.NODE_PATH = join(workspace, 'node_modules');
   try {
     const result = await runCommand(executable, args, { cwd, env, input, timeout, maxBuffer: stdoutLimit });
     return { code: 0, stdout: result.stdout, error: '' };
