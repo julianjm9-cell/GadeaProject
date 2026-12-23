@@ -6,7 +6,7 @@ Preparado el 22/12/2026. Sirve para que las apps mejoren mientras Julian está d
 
 | # | Decisión | Por qué ahora | Recomendación |
 | --- | --- | --- | --- |
-| 1 | ¿Puede trabajar Claude solo cada día? | Las tareas programadas de la app solo corren con el ordenador encendido y la app abierta. Hacen falta las fechas del viaje. | Sí, un bloque de la tabla por sesión, con las reglas de abajo. |
+| 1 | Sesión diaria · **decidido el 24/12: sí** | Tarea `educame-plan-navidad`, cada día sobre las 10:00 hasta el 10/01/2027. Necesita la app abierta y el ordenador encendido y sin suspender: hoy Windows lo suspende tras una hora sin uso. | Quitar la suspensión con el equipo enchufado antes de irse. Se pausa desde «Scheduled», en la barra lateral de la app. |
 | 2 | ¿Se acepta el aviso de Pillow en la revisión de GitHub? | `GHSA-rr9w-vmjp-9cg9`, publicado el 22/12, no tiene versión corregida y deja en rojo el trabajo `checks`. Con él en rojo no se despliega. | Aceptar solo ese aviso, con fecha de revisión. Afecta a `ImageMath`, que no aparece en nuestro código ni en las bibliotecas revisadas. |
 | 3 | ¿Se despliega lo que ya está en `main`? | educame.tech sirve `c7c88f6`. Las imágenes ligeras, el contraste y las tildes de ESO siguen sin publicar. | Sí, con GitHub en verde y él disponible ese día. |
 | 4 | ¿Repositorio público o privado? | `GadeaProject` es público: cualquiera puede leer el código y los documentos internos. | Privado. Revisar antes el acceso de Hostinger, porque el servidor descarga de ahí, y los minutos de GitHub Actions. |
@@ -20,6 +20,7 @@ Aplazado por Julian: correo saliente (SMTP). La medición de visitas necesita su
 - Antes de empezar y de subir: `git fetch origin`, `npm run bitacora` y `git status`. Si Codex está cambiando los mismos archivos, pasar al siguiente bloque.
 - No desplegar, publicar ni programar piezas, borrar, crear cuentas, cambiar permisos ni tocar GADEOS. Solo datos ficticios.
 - Conservar el progreso guardado. ESO reconoce las respuestas por el texto de la pregunta: probarlo si se cambia un enunciado.
+- En la tabla, un bloque está `pendiente`, `a medias` (con lo que falta) o `hecho` (con fecha y commit).
 - No subir con pruebas en rojo. Si algo no sale en una sesión, dejarlo sin subir, anotar la causa aquí y seguir con otro bloque.
 - Lanzar `npm.cmd test` desde PowerShell. Desde Git Bash falla la prueba del despliegue porque no encuentra `sh.exe`.
 
