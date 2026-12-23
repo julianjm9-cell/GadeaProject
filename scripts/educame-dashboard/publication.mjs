@@ -6,6 +6,14 @@ import { runCommand } from './run-command.mjs';
 
 // Con tiempo límite para todo el árbol: un git colgado (fetch, credenciales) no bloquea la subida para siempre.
 const exec = runCommand;
+// Las tres formas invocan tests/run-unit.cjs en el ejecutor local.
+export function publicationChecks(sources, withUnit) {
+  const commands = new Set(withUnit ? ['npm.cmd test'] : []);
+  for (const { checks } of sources) for (const { command } of checks) {
+    commands.add(/^(?:npm(?:\.cmd)? test|node(?:\.exe)? tests\/run-unit\.cjs)$/.test(command) ? 'npm.cmd test' : command);
+  }
+  return [...commands];
+}
 const stateKey = 'simple-publication-v1';
 const lastPublishedKey = stateKey + '-last-published';
 const queuedKey = stateKey + '-queued';
@@ -124,12 +132,11 @@ export function createPublication({ root, directory, store, implementation, read
       }
       try { await git(['diff', '--check', remote, candidate], cwd); }
       catch { throw new OperationError(409, 'Hay errores de formato que deben corregirse antes de publicar.'); }
-      const commands = [...new Set(sources.flatMap(item => item.checks.map(check => check.command)))];
-      if (files.length && await access(join(cwd, 'tests/run-unit.cjs')).then(() => true, () => false)) commands.unshift('npm.cmd test');
+      const withUnit = files.length && await access(join(cwd, 'tests/run-unit.cjs')).then(() => true, () => false);
+      const commands = publicationChecks(sources, withUnit);
       if (files.length && !commands.length) throw new OperationError(409, 'Esta versión necesita una comprobación antes de publicarse.');
-      let checkIndex = 0;
-      const checks = files.length ? await implementation.runChecks(cwd, commands, () =>
-        save({ phase: 'Revisando los cambios (' + (++checkIndex) + '/' + commands.length + ')' })) : [];
+      const checks = files.length ? await implementation.runChecks(cwd, commands, (_, index, total) =>
+        save({ phase: 'Revisando los cambios (' + index + '/' + total + ')' })) : [];
       // Con el equipo cargado algunas pruebas fallan por tiempo: las que fallan se repiten una vez antes de decidir.
       const failed = checks.filter(check => !check.passed);
       if (failed.length) {

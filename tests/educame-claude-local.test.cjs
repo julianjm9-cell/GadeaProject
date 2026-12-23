@@ -98,7 +98,7 @@ test('Claude local recupera la entrega si se queda sin turnos y avisa del límit
     if (args[0] === 'auth') return { code: 0, stdout: '{"loggedIn":true}' };
     calls.push(args);
     const resumed = args.includes('--resume');
-    const rows = mode === 'limit' ? [{ type: 'assistant', error: 'rate_limit', message: { content: [] } },
+    const rows = mode === 'limit' || (mode === 'resume-limit' && resumed) ? [{ type: 'assistant', error: 'rate_limit', message: { content: [] } },
       { type: 'result', is_error: true, result: "You've hit your limit", session_id: 's1' }] :
       [{ type: 'result', is_error: !resumed, subtype: resumed ? 'success' : 'error_max_turns', session_id: 's1', structured_output: resumed ? value : undefined }];
     return { code: resumed || mode === 'limit' ? 0 : 1, stdout: rows.map(row => JSON.stringify(row)).join('\n') };
@@ -112,6 +112,10 @@ test('Claude local recupera la entrega si se queda sin turnos y avisa del límit
   assert.equal(calls[1][calls[1].indexOf('--tools') + 1], '', 'sin herramientas: solo entrega');
   mode = 'limit';
   assert.equal((await agent.implement(task, process.cwd(), ['apps/profesor/'])).error, limitMessage);
+  mode = 'resume-limit';
+  const before = calls.length;
+  assert.equal((await agent.implement(task, process.cwd(), ['apps/profesor/'])).error, limitMessage);
+  assert.equal(calls.length - before, 2, 'conserva el aviso si la cuota se agota al pedir la entrega');
 });
 
 test('Claude local reconoce rate_limit_error explícito sin reintentar ni confundirlo con consumo o texto', async () => {

@@ -49,6 +49,16 @@ test('la siguiente subida espera a registrar el fallo que termina durante el son
   automatic.close();
 });
 
+test('La subida cuenta y ejecuta una sola vez la batería completa aunque la pidan dos agentes', async () => {
+  const { publicationChecks } = await import('../scripts/educame-dashboard/publication.mjs');
+  const source = (...commands) => ({ checks: commands.map(command => ({ command })) });
+  const file = 'node --test tests/educame-claude-local.test.cjs';
+  const filtered = 'node --test --test-name-pattern="Claude" tests/educame-claude-local.test.cjs';
+  assert.deepEqual(publicationChecks([source(file, 'npm test'), source('node tests/run-unit.cjs', 'npm.cmd test', file, filtered)], true),
+    ['npm.cmd test', file, filtered]);
+  assert.deepEqual(publicationChecks([source(file)], false), [file]);
+});
+
 async function fixture(t) {
   const directory = await mkdtemp(join(tmpdir(), 'educame-publication-'));
   const root = join(directory, 'repo'), data = join(directory, 'data'), remote = join(directory, 'remote.git');

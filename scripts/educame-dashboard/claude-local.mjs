@@ -105,7 +105,10 @@ export function createClaudeLocal({ root, store, executable = () => localExecuta
     // Se quedó sin turnos o terminó sin el resultado: se le pide la entrega sobre la misma sesión, sin repetir el trabajo.
     if (!resume && !result.error && final?.session_id && !final.structured_output) {
       const delivered = await invoke({ model, schema, cwd, allowed, resume: final.session_id,
-        prompt: 'Has terminado de trabajar o te has quedado sin turnos. No hagas más cambios: entrega ahora el resultado estructurado con lo que has hecho, las pruebas que ejecutaste y lo que quede pendiente.' }).catch(() => null);
+        prompt: 'Has terminado de trabajar o te has quedado sin turnos. No hagas más cambios: entrega ahora el resultado estructurado con lo que has hecho, las pruebas que ejecutaste y lo que quede pendiente.' }).catch(error => {
+          if (error.message === limitMessage) throw error;
+          return null;
+        });
       if (delivered) return { ...delivered, checks: [...checks, ...delivered.checks] };
     }
     if (result.code !== 0 || result.error || final?.is_error || !final?.structured_output) {
