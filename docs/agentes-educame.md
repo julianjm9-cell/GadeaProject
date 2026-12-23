@@ -119,7 +119,11 @@ El formulario de ajustes conserva el texto y el identificador del envío al reca
 
 En el chat directo de consulta, Codex pregunta cuando falta una decisión necesaria. **Responder** conserva la petición original y sus restricciones, incluso tras recargar. Responder a esa aclaración sigue siendo una consulta; no convierte la conversación en una implementación por cambiar la opción del formulario.
 
-La copia aislada parte del `HEAD` confirmado en Git al iniciar el lote. Los cambios sin commit del escritorio quedan fuera. Revisión puede continuar desde el commit del agente que le precede. El panel marca **Completado** cuando la entrega tiene cambios permitidos, pasa las comprobaciones registradas y tiene un commit local. Si falta una comprobación o hay errores, la copia queda disponible para continuar el trabajo.
+La copia aislada parte del `HEAD` confirmado en Git al iniciar el lote. Los cambios sin commit del escritorio quedan fuera. Revisión puede continuar desde el commit del agente que le precede. Una entrega verificada tiene cambios permitidos, pruebas superadas y un commit local. Si falta una comprobación o hay errores, la copia queda disponible para continuar el trabajo.
+
+En **Encargos**, la tarjeta de una implementación sigue en proceso mientras se comprueba la subida. Para verificar el cierre, busca **Completado** y la revisión que figura junto a **GitHub**. La bitácora indica qué motor hizo el cambio. La publicación en Hostinger se comprueba por separado.
+
+Si un lote se interrumpe, el piloto espera a que termine cualquier publicación en curso. Si el motor no está disponible, vuelve a comprobarlo al cabo de un minuto. Esa espera se conserva al reiniciar el panel. Si el mismo lote se pausa otra vez tras reanudarse, pulsa **Retomar** en su tarjeta para continuar con los mismos identificadores y recibos.
 
 El recorrido habitual termina con la subida automática confirmada por GitHub. La operación avanzada permite además revisar solicitudes de GitHub y desplegar en Hostinger por SSH con confirmación, o generar el comando para su consola.
 
