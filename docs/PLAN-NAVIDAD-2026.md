@@ -6,7 +6,7 @@ Preparado el 22/12/2026. Sirve para que las apps mejoren mientras Julian está d
 
 | # | Decisión | Por qué ahora | Recomendación |
 | --- | --- | --- | --- |
-| 1 | Sesión diaria · **en pausa desde el 24/12** | Julian la autorizó, pero dejará el ordenador apagado y la tarea local `educame-plan-navidad` no puede correr así. | Hacerla en la nube. Antes tiene que conectar GitHub en su cuenta de Claude y confirmarla. Los cambios irían a una rama aparte, para revisarlos a la vuelta. |
+| 1 | Sesión diaria · **en la nube desde el 24/12** | [Tarea en la nube](https://claude.ai/code/routines/trig_0184szHM192ZFpLvL4VwZoSk), cada día sobre las 10:00 hasta el 10/01/2027. No necesita el ordenador encendido. La tarea local `educame-plan-navidad` queda en pausa. | Todo va a la rama `claude/navidad-2026`. Julian decide a la vuelta qué pasa a `main`. |
 | 2 | ¿Se acepta el aviso de Pillow en la revisión de GitHub? | `GHSA-rr9w-vmjp-9cg9`, publicado el 22/12, no tiene versión corregida y deja en rojo el trabajo `checks`. Con él en rojo no se despliega. | Aceptar solo ese aviso, con fecha de revisión. Afecta a `ImageMath`, que no aparece en nuestro código ni en las bibliotecas revisadas. |
 | 3 | ¿Se despliega lo que ya está en `main`? | educame.tech sirve `c7c88f6`. Las imágenes ligeras, el contraste y las tildes de ESO siguen sin publicar. | Sí, con GitHub en verde y él disponible ese día. |
 | 4 | ¿Repositorio público o privado? | `GadeaProject` es público: cualquiera puede leer el código y los documentos internos. | Privado. Revisar antes el acceso de Hostinger, porque el servidor descarga de ahí, y los minutos de GitHub Actions. |
