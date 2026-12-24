@@ -33,7 +33,7 @@ html[data-study-look="route"] .english-studio .workspace-brand span::after {
   content: "Ruta";
   display: block;
   color: #f4da97;
-  font-size: .62rem;
+  font-size: 12px;
   letter-spacing: .14em;
   line-height: 1;
   text-transform: uppercase;
@@ -155,4 +155,34 @@ html[data-study-look="route"] .english-journey-start:hover { background: #763019
 @media (max-width: 690px) {
   html[data-study-look="route"] .english-studio .route-home { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .route-poster { min-height: 285px; background-position: 58% center; }
+}
+
+/* Tacto: ningún control baja de 44 px en el móvil. Los más altos conservan su altura. */
+@media (max-width: 760px) {
+  .english-studio .workspace-header :is(.nav-pill, #headerExamLevel),
+  .english-studio .btn-small,
+  .english-studio .mission-toolbar button,
+  .english-studio .english-game-switch button,
+  .english-studio :is(.english-journey-start, .english-journey-stop button, .english-catalog-actions button),
+  .english-studio :is(.workspace-link, .workspace-links button, .b2-panel button, .study-look-open),
+  .english-studio :is(.english-skill, .english-route-progress-card button, #englishPracticeProgress button),
+  .english-studio :is(.recite-topic-select, .writing-select, .writing-prompt-actions select, .writing-compare-controls select),
+  .english-studio .english-teacher-panel button { min-height: 44px; }
+  .english-studio .workspace-header .header-right :is([data-app-notifications], .profile-mini) { width: 44px !important; min-width: 44px; height: 44px !important; }
+  .english-studio .english-teacher-panel button { min-width: 44px; }
+  .english-studio .writing-compare-controls select { min-width: 44px; }
+  .english-studio :is(.b2-filter-options, #writingOcrTools, .writing-more, .official-english-resources, .b2-game-review, .mission-field-log) > summary { box-sizing: border-box; min-height: 44px; padding-block: 11px; }
+  .english-studio .workspace-header .main-actions { grid-template-columns: repeat(5, minmax(max-content, 1fr)); }
+  .english-studio .workspace-header .nav-pill { min-width: 44px; }
+  .english-studio .profile-name-row > * { min-width: 0; }
+}
+/* La pieza se levanta con el ratón encima: esta zona evita que se le escape por debajo y tiemble. */
+.english-studio .mission-hand .mission-piece:hover:not(:disabled)::after { content: ""; position: absolute; inset: 100% -4px -12px; }
+@media (max-width: 720px) {
+  .mission-bank-label > small, .mission-masthead > small { letter-spacing: 0; }
+}
+/* Con cinco pasos en un móvil estrecho solo cabe el nombre del actual. */
+@media (max-width: 380px) {
+  .mission-route li:first-child:nth-last-child(n+5) ~ li:not([aria-current]) > small,
+  .mission-route li:first-child:nth-last-child(n+5):not([aria-current]) > small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }

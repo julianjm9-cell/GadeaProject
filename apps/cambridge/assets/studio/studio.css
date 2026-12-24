@@ -23,17 +23,17 @@ body.english-studio {
 .english-studio .b2-card{display:flex;flex-direction:column;border-radius:20px;padding:19px;border-color:#d9e4f2;box-shadow:0 5px 18px #1b40640a;overflow:hidden}
 .english-studio .b2-card h3{font-size:19px;margin:7px 0}
 .english-studio .b2-card p{font-size:13px;line-height:1.6;color:#526984;flex:1}
-.english-studio .b2-card>small{font-size:10px;font-weight:800;letter-spacing:.045em;color:#0a7182}
+.english-studio .b2-card>small{font-size:12px;font-weight:800;letter-spacing:.045em;color:#0a7182}
 .english-studio .b2-card>button{min-height:41px;border-radius:10px;background:#096bea;border-color:#096bea;color:white;font-family:inherit;font-weight:750;font-size:12px;box-shadow:none}
-.english-studio .b2-card-status{font-size:11px;margin:12px 0;color:#48715e}
+.english-studio .b2-card-status{font-size:12px;margin:12px 0;color:#48715e}
 .english-studio .b2-card .studio-card-art,.english-studio .b2-game-thumb{height:150px;min-height:150px;margin:-19px -19px 17px;border-radius:0;background-size:cover}
 .english-studio .b2-game-thumb span{width:38px;height:38px;font-size:20px;align-self:end;justify-self:end;margin:10px;background:#fffffff2;border-radius:11px}
 .english-studio .b2-filters{border:1px solid var(--ui-edge);background:var(--ui-card)}
-.english-studio .b2-filters label{font-size:11px;color:#526984;font-weight:750}
+.english-studio .b2-filters label{font-size:12px;color:#526984;font-weight:750}
 .english-studio .b2-filters :is(input,select){border-radius:10px;background:#f8faff;min-height:41px;font-size:13px}
 .english-studio :is(.b2-panel,.writing-panel,.recite-panel,.profile-card,.topic-detail-panel,.listening-panel,.english-progress-card){border-radius:20px;border-color:#dae5f2;box-shadow:0 5px 24px #1b406407}
 .english-studio :is(.writing-textarea,.recite-input,.chat-input textarea,.topic-category-select,.api-input){border-radius:12px;border-color:#d5e1ef;background:#fbfcff;font-family:inherit;font-size:14px;line-height:1.65}
-.english-studio :is(.writing-section-title,.section-label){font-size:11px;letter-spacing:.035em;color:#5c718a}
+.english-studio :is(.writing-section-title,.section-label){font-size:12px;letter-spacing:.035em;color:#5c718a}
 .english-studio .listening-mock-feature{background:linear-gradient(110deg,#edf5ff,#f4faf9);padding:24px}
 .english-studio .listening-mock-feature h3{font-size:24px;margin:5px 0}
 .english-studio .english-route-progress-card{border-radius:16px;border-color:var(--ui-edge)}
@@ -147,7 +147,7 @@ body.english-studio {
   width: max-content;
   margin: 0 0 8px auto !important;
   padding: 4px 8px !important;
-  font-size: 11px;
+  font-size: 12px;
 }
 .quick-session {
   position: relative;
@@ -309,7 +309,7 @@ html[data-study-app="cambridge"][data-study-look] .english-studio :is(.quick-mod
 .lesson-index, .library-topic-arrow, .lesson-arrow { color: var(--ui-accent); font-weight: 800; }
 .lesson-index { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 9px; background: var(--ui-soft); font-size: 13px; }
 .lesson-copy strong { display: block; margin-top: 3px; font-size: 16px; line-height: 1.3; }
-.lesson-copy small { display: block; color: var(--ui-muted); font-size: 11px; }
+.lesson-copy small { display: block; color: var(--ui-muted); font-size: 12px; }
 .lesson-copy .lesson-done { margin-top: 4px; color: #287455; }
 .english-studio .lesson-row > button:hover { background: var(--ui-soft); }
 .library-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .62fr); align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--ui-edge); border-radius: 16px; background: var(--ui-card); box-shadow: var(--ui-shadow); }
@@ -326,7 +326,7 @@ html[data-study-app="cambridge"][data-study-look] .english-studio :is(.quick-mod
 .english-studio #topicsgrid-all .topic-icon { width: 39px; height: 39px; border-radius: 9px; background: var(--ui-soft); color: var(--ui-accent); }
 .english-studio #topicsgrid-all .topic-item.done .topic-icon { background: #e0f3e9; color: #287455; }
 .library-topic-name strong { display: block; font-size: 14px; line-height: 1.32; }
-.library-topic-name small { display: block; margin-top: 4px; color: var(--ui-muted); font-size: 11px; line-height: 1.3; }
+.library-topic-name small { display: block; margin-top: 4px; color: var(--ui-muted); font-size: 12px; line-height: 1.3; }
 .english-studio .official-english-resources { padding: 13px; border-color: var(--ui-edge); border-radius: 13px; background: var(--ui-card); }
 .english-studio .official-english-resources summary { min-height: 30px; align-content: center; color: var(--ui-accent); }
 .writing-panel-title { margin: 0 0 12px; font-size: 20px; }
