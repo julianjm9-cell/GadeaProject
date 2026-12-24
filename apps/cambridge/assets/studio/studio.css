@@ -205,7 +205,8 @@ body.english-studio {
 .quick-resume { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 .english-studio #sessionEmpty .quick-resume p { margin: 0; font-size: 14px; color: #244368; overflow-wrap: anywhere; }
 .quick-draft { margin-top: 10px; padding: 12px 16px; border: 1px solid #d7e5f4; border-radius: 12px; background: #fff; }
-.quick-draft small { display: block; margin-top: 3px; color: #506680; overflow-wrap: anywhere; }
+.listening-next { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin: 16px 0; padding: 12px 16px; border: 1px solid #b7d1f3; border-radius: 12px; background: #fff; }
+.quick-draft small, .listening-next small { display: block; margin-top: 3px; color: #506680; overflow-wrap: anywhere; }
 .quick-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
 .quick-mode {
   position: relative;

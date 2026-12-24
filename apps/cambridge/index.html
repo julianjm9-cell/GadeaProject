@@ -1382,7 +1382,7 @@ header{grid-template-columns:minmax(200px,1fr) minmax(0,850px) minmax(200px,1fr)
 @media(max-width:620px){.b2-grid{grid-template-columns:1fr}.b2-intro,.b2-panel{padding:19px}.b2-board{min-height:240px;padding:12px}.b2-scene-page{padding:15px}.b2-filters input{min-width:0}.b2-filters label{flex:1 1 145px}.writing-report-scores,.writing-compare{grid-template-columns:1fr}}
 </style>
 <link rel="stylesheet" href="/assets/app-notifications.css?v=20261107-1">
-<link rel="stylesheet" href="/assets/cambridge-studio/studio.css?v=20261224-letra">
+<link rel="stylesheet" href="/assets/cambridge-studio/studio.css?v=20261224-seguir">
 <link rel="stylesheet" href="/assets/cambridge-studio/games.css?v=20261224-letra">
 <link rel="stylesheet" href="/assets/cambridge-studio/journey.css?v=20261224-letra">
 <link rel="stylesheet" href="/assets/study-appearance/appearance.css?v=2">
@@ -1467,6 +1467,7 @@ header{grid-template-columns:minmax(200px,1fr) minmax(0,850px) minmax(200px,1fr)
         </div>
         <img class="quick-session-art" src="/assets/cambridge-studio/route-card-v2.webp" width="320" height="180" alt="">
       </section>
+      <div class="quick-resume quick-draft" id="englishListeningResume" hidden><span><strong id="englishListeningResumeTitle"></strong><small id="englishListeningResumeText"></small></span><button class="btn btn-outline" type="button" onclick="openEnglishListeningNext(this.dataset.view, this.dataset.lesson)"></button></div>
       <div class="quick-resume quick-draft" id="englishWritingResume" hidden><span><strong>Borrador de Writing</strong><small id="englishWritingResumeText"></small></span><button class="btn btn-outline" type="button" onclick="showTab('escrita')">Continuar →</button></div>
       <div class="quick-modes" aria-label="Modos de aprendizaje">
         <button type="button" class="quick-mode" onclick="showTab('b2')"><img src="/assets/cambridge-studio/academy-card-v2.webp" width="128" height="90" alt=""><span><strong>Temario</strong><small id="englishHomeRouteProgress">0/10 lecciones completadas</small></span><span aria-hidden="true">›</span></button>
@@ -2825,7 +2826,20 @@ function englishRouteProgressSummary(level) {
   return {level,lessons:lessons.length,games:games.length,doneLessons,doneGames,plays,skills};
 }
 
+function renderEnglishHomeListening() {
+  const next = englishListeningNext();
+  document.getElementById('englishListeningResume').hidden = !next;
+  if (!next) return;
+  document.getElementById('englishListeningResumeTitle').textContent = next.title;
+  document.getElementById('englishListeningResumeText').textContent = next.detail;
+  const button = document.querySelector('#englishListeningResume button');
+  button.textContent = next.action + ' →';
+  button.dataset.view = next.view || '';
+  button.dataset.lesson = next.lesson || '';
+}
+
 function renderEnglishHomeRouteProgress() {
+  renderEnglishHomeListening();
   const route = englishRouteProgressSummary(state.examLevel);
   document.getElementById('englishHomeRouteProgress').textContent = `${route.doneLessons}/${route.lessons} lecciones completadas`;
   document.getElementById('englishHomeGameProgress').textContent = `${route.doneGames}/${route.games} juegos terminados`;
@@ -5299,6 +5313,48 @@ function listeningAsset(name) {
   const base = /^\/cambridge\/?$/.test(location.pathname) ? '/assets/listening/' : 'assets/listening/';
   return new URL(base + name, location.href).href;
 }
+const LISTENING_STEPS = [
+  {view:'part1',name:'Parte 1 · Ocho extractos breves',run:'listeningRun',results:'listeningResults'},
+  {view:'part2',name:'Parte 2 · Completar frases',run:'listeningFillRun',results:'listeningFillResults'},
+  {view:'part3',name:'Parte 3 · Relacionar hablantes',run:'listeningMatchRun',results:'listeningMatchResults'},
+  {view:'part4',name:'Parte 4 · Entrevista',run:'listeningInterviewRun',results:'listeningInterviewResults'},
+  {view:'mock',name:'Recorrido integrado · Las cuatro partes',run:'listeningMockRun',results:'listeningMockResults'}
+];
+// Qué toca después de una práctica de audio. Devuelve null si aún no se ha hecho ninguna en este nivel.
+function englishListeningNext() {
+  const steps = state.examLevel === 'B2 First' ? LISTENING_STEPS : [];
+  const now = Date.now();
+  const left = step => Number(state[step.run].expiresAt) - now;
+  const running = steps.filter(step => state[step.run]);
+  const current = running.filter(step => left(step) > 0).sort((a,b) => left(a) - left(b))[0];
+  if (current) {
+    const minutes = Math.ceil(left(current) / 60000);
+    return {view:current.view,title:'Listening en curso',detail:`${current.name}. ${minutes === 1 ? 'Queda 1 minuto' : `Quedan ${minutes} minutos`}.`,action:'Continuar'};
+  }
+  if (running.length) return {view:running[0].view,title:'Listening sin revisar',detail:`${running[0].name}. Se acabó el tiempo.`,action:'Ver corrección'};
+  const brief = englishExpansion().listening;
+  const briefDone = !brief || Number.isInteger(state.listeningBriefScores[brief.id]);
+  const done = steps.filter(step => state[step.results].length);
+  if (!done.length && !(brief && briefDone)) return null;
+  const title = 'Siguiente paso en Listening';
+  if (!briefDone) return {view:'brief',title,detail:`Audio breve · ${brief.title}`,action:'Empezar'};
+  // El recorrido integrado ya incluye las cuatro partes.
+  const pending = state.listeningMockResults.length && steps.length ? null : steps.find(step => !done.includes(step));
+  if (pending) return {view:pending.view,title,detail:pending.name,action:'Empezar'};
+  const lessons = englishRouteLessons().filter(lesson => !state.b2Progress[lesson.id]?.completed);
+  const lesson = lessons.find(item => item.skill === 'Listening') || lessons[0];
+  return lesson ? {lesson:lesson.id,title:'Siguiente paso tras Listening',detail:`Lección · ${lesson.title}`,action:'Abrir lección'} : null;
+}
+// Abre lo que anuncia el botón: un intento caducado puede corregirse solo mientras se ve Inicio.
+function openEnglishListeningNext(view, lesson) {
+  if (lesson) { showTab('b2'); openB2Lesson(lesson); return; }
+  listeningView = view || 'hub';
+  showTab('examenes');
+}
+function listeningNextStep() {
+  const next = englishListeningNext();
+  return next ? `<div class="listening-next"><span><strong>${escHtml(next.title)}</strong><small>${escHtml(next.detail)}</small></span><button class="btn btn-blue" type="button" onclick="openEnglishListeningNext('${next.view || ''}','${next.lesson || ''}')">${next.action} →</button></div>` : '';
+}
 function openListeningView(view) {
   if (!['hub','brief','part1','part2','part3','part4','mock'].includes(view)) return;
   listeningView = view;
@@ -5367,6 +5423,8 @@ function renderListeningBrief() {
     check.onclick = renderListeningBrief;
     form.querySelectorAll('input').forEach(input => input.disabled = true);
     state.listeningBriefScores[brief.id] = Math.max(score,state.listeningBriefScores[brief.id] || 0);
+    check.classList.replace('btn-blue','btn-outline');
+    form.insertAdjacentHTML('beforeend',listeningNextStep());
     persist();
   });
 }
@@ -5469,7 +5527,7 @@ function renderListeningReview(manifest,result) {
   const container = document.getElementById('listeningContent');
   if (!container) return;
   const past = state.listeningResults.slice(0,5).map(entry => `<li>${new Date(entry.endedAt).toLocaleDateString('es-ES')}: <strong>${entry.score}/8</strong></li>`).join('');
-  container.innerHTML = `<div class="listening-panel"><h3>${result.expired ? 'Tiempo cumplido' : 'Práctica corregida'} · ${result.score}/8</h3><p>Revisa el motivo de cada respuesta. Las transcripciones se muestran ahora para que puedas detectar las pistas que oíste.</p><div class="listening-actions"><button class="btn btn-blue" type="button" onclick="startListening()">Practicar otra vez</button></div><div class="listening-review">${manifest.items.map((item,i) => { const chosen = result.answers[i]; const correct = chosen === item.correct; return `<article class="${correct ? 'correct' : 'incorrect'}"><h4>${i+1}. ${escHtml(item.title)} · ${correct ? 'Correcta' : 'Revisar'}</h4><p><strong>${escHtml(item.question)}</strong></p><p>Tu respuesta: ${Number.isInteger(chosen) ? escHtml(item.options[chosen]) : 'Sin responder'}</p><p>Respuesta correcta: <strong>${escHtml(item.options[item.correct])}</strong></p><p>${escHtml(item.why)}</p><details><summary>Escuchar de nuevo y ver transcripción</summary><audio class="listening-audio" controls preload="none" src="${listeningAsset(item.audio)}"></audio><blockquote lang="en">${escHtml(item.transcript)}</blockquote></details></article>`; }).join('')}</div><div class="listening-history"><strong>Intentos recientes</strong><ul>${past}</ul></div></div>`;
+  container.innerHTML = `<div class="listening-panel"><h3>${result.expired ? 'Tiempo cumplido' : 'Práctica corregida'} · ${result.score}/8</h3><p>Revisa el motivo de cada respuesta. Las transcripciones se muestran ahora para que puedas detectar las pistas que oíste.</p>${listeningNextStep()}<div class="listening-actions"><button class="btn btn-outline" type="button" onclick="startListening()">Practicar otra vez</button></div><div class="listening-review">${manifest.items.map((item,i) => { const chosen = result.answers[i]; const correct = chosen === item.correct; return `<article class="${correct ? 'correct' : 'incorrect'}"><h4>${i+1}. ${escHtml(item.title)} · ${correct ? 'Correcta' : 'Revisar'}</h4><p><strong>${escHtml(item.question)}</strong></p><p>Tu respuesta: ${Number.isInteger(chosen) ? escHtml(item.options[chosen]) : 'Sin responder'}</p><p>Respuesta correcta: <strong>${escHtml(item.options[item.correct])}</strong></p><p>${escHtml(item.why)}</p><details><summary>Escuchar de nuevo y ver transcripción</summary><audio class="listening-audio" controls preload="none" src="${listeningAsset(item.audio)}"></audio><blockquote lang="en">${escHtml(item.transcript)}</blockquote></details></article>`; }).join('')}</div><div class="listening-history"><strong>Intentos recientes</strong><ul>${past}</ul></div></div>`;
 }
 function loadListeningFillManifest() {
   if (!listeningFillManifestPromise) listeningFillManifestPromise = fetch(listeningAsset('b2-sentence-completion.json')).then(response => {
@@ -5563,7 +5621,7 @@ function renderListeningFillReview(manifest,result) {
   const container = document.getElementById('listeningContent');
   if (!container) return;
   const history = state.listeningFillResults.slice(0,5).map(entry => `<li>${new Date(entry.endedAt).toLocaleDateString('es-ES')}: <strong>${entry.score}/10</strong></li>`).join('');
-  container.innerHTML = `<div class="listening-panel"><h3>${result.expired ? 'Tiempo cumplido' : 'Práctica corregida'} · ${result.score}/10</h3><p>Comprueba las palabras exactas que se oyen y revisa las pistas. Si tu respuesta es equivalente pero no coincide con la esperada, consulta la transcripción: esta corrección automática solo reconoce las formas indicadas.</p><div class="listening-actions"><button class="btn btn-blue" type="button" onclick="startListeningFill()">Practicar otra vez</button></div><div class="listening-fill-list">${manifest.items.map((item,i) => { const correct=isListeningGapCorrect(item,result.answers[i]); return `<article class="listening-fill-row ${correct ? 'correct' : 'incorrect'}"><span class="number">${i+1}</span><div><strong>${escHtml(item.prompt)}</strong><small>Tu respuesta: ${escHtml(result.answers[i] || 'Sin responder')}</small><small>Respuesta esperada: <strong>${escHtml(item.answers[0])}</strong></small><small>${escHtml(item.why)}</small></div></article>`; }).join('')}</div><details><summary>Escuchar de nuevo y ver transcripción</summary><audio class="listening-audio" controls preload="none" src="${listeningAsset(manifest.audio)}"></audio><blockquote class="listening-fill-transcript" lang="en">${escHtml(manifest.transcript)}</blockquote></details><div class="listening-history"><strong>Intentos recientes</strong><ul>${history}</ul></div></div>`;
+  container.innerHTML = `<div class="listening-panel"><h3>${result.expired ? 'Tiempo cumplido' : 'Práctica corregida'} · ${result.score}/10</h3><p>Comprueba las palabras exactas que se oyen y revisa las pistas. Si tu respuesta es equivalente pero no coincide con la esperada, consulta la transcripción: esta corrección automática solo reconoce las formas indicadas.</p>${listeningNextStep()}<div class="listening-actions"><button class="btn btn-outline" type="button" onclick="startListeningFill()">Practicar otra vez</button></div><div class="listening-fill-list">${manifest.items.map((item,i) => { const correct=isListeningGapCorrect(item,result.answers[i]); return `<article class="listening-fill-row ${correct ? 'correct' : 'incorrect'}"><span class="number">${i+1}</span><div><strong>${escHtml(item.prompt)}</strong><small>Tu respuesta: ${escHtml(result.answers[i] || 'Sin responder')}</small><small>Respuesta esperada: <strong>${escHtml(item.answers[0])}</strong></small><small>${escHtml(item.why)}</small></div></article>`; }).join('')}</div><details><summary>Escuchar de nuevo y ver transcripción</summary><audio class="listening-audio" controls preload="none" src="${listeningAsset(manifest.audio)}"></audio><blockquote class="listening-fill-transcript" lang="en">${escHtml(manifest.transcript)}</blockquote></details><div class="listening-history"><strong>Intentos recientes</strong><ul>${history}</ul></div></div>`;
 }
 function loadListeningMatchManifest() {
   if (!listeningMatchManifestPromise) listeningMatchManifestPromise = fetch(listeningAsset('b2-multiple-matching.json')).then(response => {
@@ -5658,7 +5716,7 @@ function renderListeningMatchReview(manifest,result) {
   const container = document.getElementById('listeningContent');
   if (!container) return;
   const history = state.listeningMatchResults.slice(0,5).map(entry => `<li>${new Date(entry.endedAt).toLocaleDateString('es-ES')}: <strong>${entry.score}/5</strong></li>`).join('');
-  container.innerHTML = `<div class="listening-panel"><h3>${result.expired ? 'Tiempo cumplido' : 'Práctica corregida'} · ${result.score}/5</h3><p>Compara la idea principal con las pistas de cada hablante. Las tres opciones que no corresponden a ningún audio quedan sin usar.</p><div class="listening-actions"><button class="btn btn-blue" type="button" onclick="startListeningMatch()">Practicar otra vez</button></div><div class="listening-review">${manifest.speakers.map((speaker,i) => { const chosen=result.answers[i]; const correct=chosen === speaker.correct; return `<article class="${correct ? 'correct' : 'incorrect'}"><h4>Hablante ${i+1} · ${correct ? 'Correcta' : 'Revisar'}</h4><p>Tu elección: ${Number.isInteger(chosen) && chosen < 8 ? `${String.fromCharCode(65+chosen)}. ${escHtml(manifest.options[chosen])}` : 'Sin elegir'}</p><p>Respuesta correcta: <strong>${String.fromCharCode(65+speaker.correct)}. ${escHtml(manifest.options[speaker.correct])}</strong></p><p>${escHtml(speaker.why)}</p><details><summary>Escuchar de nuevo y ver transcripción</summary><audio class="listening-audio" controls preload="none" src="${listeningAsset(speaker.audio)}"></audio><blockquote lang="en">${escHtml(speaker.transcript)}</blockquote></details></article>`; }).join('')}</div><div class="listening-history"><strong>Intentos recientes</strong><ul>${history}</ul></div></div>`;
+  container.innerHTML = `<div class="listening-panel"><h3>${result.expired ? 'Tiempo cumplido' : 'Práctica corregida'} · ${result.score}/5</h3><p>Compara la idea principal con las pistas de cada hablante. Las tres opciones que no corresponden a ningún audio quedan sin usar.</p>${listeningNextStep()}<div class="listening-actions"><button class="btn btn-outline" type="button" onclick="startListeningMatch()">Practicar otra vez</button></div><div class="listening-review">${manifest.speakers.map((speaker,i) => { const chosen=result.answers[i]; const correct=chosen === speaker.correct; return `<article class="${correct ? 'correct' : 'incorrect'}"><h4>Hablante ${i+1} · ${correct ? 'Correcta' : 'Revisar'}</h4><p>Tu elección: ${Number.isInteger(chosen) && chosen < 8 ? `${String.fromCharCode(65+chosen)}. ${escHtml(manifest.options[chosen])}` : 'Sin elegir'}</p><p>Respuesta correcta: <strong>${String.fromCharCode(65+speaker.correct)}. ${escHtml(manifest.options[speaker.correct])}</strong></p><p>${escHtml(speaker.why)}</p><details><summary>Escuchar de nuevo y ver transcripción</summary><audio class="listening-audio" controls preload="none" src="${listeningAsset(speaker.audio)}"></audio><blockquote lang="en">${escHtml(speaker.transcript)}</blockquote></details></article>`; }).join('')}</div><div class="listening-history"><strong>Intentos recientes</strong><ul>${history}</ul></div></div>`;
 }
 function loadListeningInterviewManifest() {
   if (!listeningInterviewManifestPromise) listeningInterviewManifestPromise = fetch(listeningAsset('b2-interview.json')).then(response => {
@@ -5747,7 +5805,7 @@ function renderListeningInterviewReview(manifest,result) {
   const container = document.getElementById('listeningContent');
   if (!container) return;
   const history = state.listeningInterviewResults.slice(0,5).map(entry => `<li>${new Date(entry.endedAt).toLocaleDateString('es-ES')}: <strong>${entry.score}/7</strong></li>`).join('');
-  container.innerHTML = `<div class="listening-panel"><h3>${result.expired ? 'Tiempo cumplido' : 'Práctica corregida'} · ${result.score}/7</h3><p>Revisa las pistas en la entrevista. Las respuestas y la transcripción aparecen solo después de entregar.</p><div class="listening-actions"><button class="btn btn-blue" type="button" onclick="startListeningInterview()">Practicar otra vez</button></div><div class="listening-review">${manifest.questions.map((question,i) => { const chosen=result.answers[i]; const correct=chosen === question.correct; return `<article class="${correct ? 'correct' : 'incorrect'}"><h4>${i+1}. ${escHtml(question.prompt)} · ${correct ? 'Correcta' : 'Revisar'}</h4><p>Tu respuesta: ${Number.isInteger(chosen) && chosen < 3 ? `${String.fromCharCode(65+chosen)}. ${escHtml(question.options[chosen])}` : 'Sin responder'}</p><p>Respuesta correcta: <strong>${String.fromCharCode(65+question.correct)}. ${escHtml(question.options[question.correct])}</strong></p><p>${escHtml(question.why)}</p></article>`; }).join('')}</div><details class="listening-interview-transcript"><summary>Escuchar de nuevo y ver transcripción completa</summary><audio class="listening-audio" controls preload="none" src="${listeningAsset(manifest.audio)}"></audio>${manifest.turns.map(turn => `<p lang="en"><strong>${escHtml(turn.speaker)}:</strong> ${escHtml(turn.text)}</p>`).join('')}</details><div class="listening-history"><strong>Intentos recientes</strong><ul>${history}</ul></div></div>`;
+  container.innerHTML = `<div class="listening-panel"><h3>${result.expired ? 'Tiempo cumplido' : 'Práctica corregida'} · ${result.score}/7</h3><p>Revisa las pistas en la entrevista. Las respuestas y la transcripción aparecen solo después de entregar.</p>${listeningNextStep()}<div class="listening-actions"><button class="btn btn-outline" type="button" onclick="startListeningInterview()">Practicar otra vez</button></div><div class="listening-review">${manifest.questions.map((question,i) => { const chosen=result.answers[i]; const correct=chosen === question.correct; return `<article class="${correct ? 'correct' : 'incorrect'}"><h4>${i+1}. ${escHtml(question.prompt)} · ${correct ? 'Correcta' : 'Revisar'}</h4><p>Tu respuesta: ${Number.isInteger(chosen) && chosen < 3 ? `${String.fromCharCode(65+chosen)}. ${escHtml(question.options[chosen])}` : 'Sin responder'}</p><p>Respuesta correcta: <strong>${String.fromCharCode(65+question.correct)}. ${escHtml(question.options[question.correct])}</strong></p><p>${escHtml(question.why)}</p></article>`; }).join('')}</div><details class="listening-interview-transcript"><summary>Escuchar de nuevo y ver transcripción completa</summary><audio class="listening-audio" controls preload="none" src="${listeningAsset(manifest.audio)}"></audio>${manifest.turns.map(turn => `<p lang="en"><strong>${escHtml(turn.speaker)}:</strong> ${escHtml(turn.text)}</p>`).join('')}</details><div class="listening-history"><strong>Intentos recientes</strong><ul>${history}</ul></div></div>`;
 }
 const LISTENING_MOCK_SECONDS = 40 * 60;
 const LISTENING_MOCK_PARTS = [{key:'part1',name:'Extractos',total:8},{key:'part2',name:'Frases',total:10},{key:'part3',name:'Hablantes',total:5},{key:'part4',name:'Entrevista',total:7}];
@@ -5904,7 +5962,7 @@ function renderListeningMockReview(manifests,result) {
     return `<details class="listening-mock-review-part" ${section === 0 ? 'open' : ''}><summary>Parte ${section+1} · ${part.name} · ${result.scores[part.key]}/${part.total}</summary><div class="listening-review">${rows}</div></details>`;
   }).join('');
   const history = state.listeningMockResults.slice(0,5).map(entry => `<li>${new Date(entry.endedAt).toLocaleDateString('es-ES')}: <strong>${entry.score}/30</strong></li>`).join('');
-  container.innerHTML = `<div class="listening-panel"><h3>${result.expired ? 'Tiempo cumplido' : 'Recorrido corregido'} · ${result.score}/30</h3><p>Resultado de práctica sobre material original. Consulta cada parte y escucha de nuevo las pistas. La corrección de huecos reconoce las formas indicadas en la respuesta esperada.</p><div class="listening-meta">${LISTENING_MOCK_PARTS.map(part => `<span>${part.name}: ${result.scores[part.key]}/${part.total}</span>`).join('')}</div><div class="listening-actions"><button class="btn btn-blue" type="button" onclick="startListeningMock()">Empezar otro recorrido</button></div>${sections}<div class="listening-history"><strong>Intentos recientes</strong><ul>${history}</ul></div></div>`;
+  container.innerHTML = `<div class="listening-panel"><h3>${result.expired ? 'Tiempo cumplido' : 'Recorrido corregido'} · ${result.score}/30</h3><p>Resultado de práctica sobre material original. Consulta cada parte y escucha de nuevo las pistas. La corrección de huecos reconoce las formas indicadas en la respuesta esperada.</p><div class="listening-meta">${LISTENING_MOCK_PARTS.map(part => `<span>${part.name}: ${result.scores[part.key]}/${part.total}</span>`).join('')}</div>${listeningNextStep()}<div class="listening-actions"><button class="btn btn-outline" type="button" onclick="startListeningMock()">Empezar otro recorrido</button></div>${sections}<div class="listening-history"><strong>Intentos recientes</strong><ul>${history}</ul></div></div>`;
 }
 function listeningMockReviewRow(index,prompt,options,chosen,correct,why,transcript) {
   const passed = chosen === correct;
