@@ -1,6 +1,6 @@
 # Educame · qué conservar y qué hacer ahora
 
-**22/12/2026** · [Plan de Navidad](PLAN-NAVIDAD-2026.md) · Decisiones antes de las vacaciones y diez bloques que se pueden hacer sin el propietario.
+**22/12/2026** · [Plan de Navidad](PLAN-NAVIDAD-2026.md) · Decisiones antes de las vacaciones y 22 bloques que se pueden hacer sin el propietario.
 
 **19/12/2026** · [ESO Adultos · teoría y práctica](relevos/eso-teoria-2026-12-19.md). La base `46c2b90` se publicó con copia verificada. La siguiente revisión sustituye las plantillas de 160 lecciones y actualiza las explicaciones, los errores frecuentes y los apuntes de apoyo.
 

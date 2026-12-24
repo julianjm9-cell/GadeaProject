@@ -6,7 +6,7 @@ Preparado el 22/12/2026. Sirve para que las apps mejoren mientras Julian está d
 
 | # | Decisión | Por qué ahora | Recomendación |
 | --- | --- | --- | --- |
-| 1 | Sesión diaria · **en la nube desde el 24/12** | [Tarea en la nube](https://claude.ai/code/routines/trig_0184szHM192ZFpLvL4VwZoSk), cada día sobre las 10:00 hasta el 10/01/2027. No necesita el ordenador encendido. La tarea local `educame-plan-navidad` queda en pausa. | Todo va a la rama `claude/navidad-2026`. Julian decide a la vuelta qué pasa a `main`. |
+| 1 | Tres sesiones diarias · **en la nube desde el 24/12** | [Tarea en la nube](https://claude.ai/code/routines/trig_0184szHM192ZFpLvL4VwZoSk), cada día sobre las 10:00, 15:00 y 20:00 hasta el 10/01/2027. No necesita el ordenador encendido. La tarea local `educame-plan-navidad` queda en pausa. | Todo va a la rama `claude/navidad-2026`. Julian decide a la vuelta qué pasa a `main`. |
 | 2 | ¿Se acepta el aviso de Pillow en la revisión de GitHub? | `GHSA-rr9w-vmjp-9cg9`, publicado el 22/12, no tiene versión corregida y deja en rojo el trabajo `checks`. Con él en rojo no se despliega. | Aceptar solo ese aviso, con fecha de revisión. Afecta a `ImageMath`, que no aparece en nuestro código ni en las bibliotecas revisadas. |
 | 3 | ¿Se despliega lo que ya está en `main`? | educame.tech sirve `c7c88f6`. Las imágenes ligeras, el contraste y las tildes de ESO siguen sin publicar. | Sí, con GitHub en verde y él disponible ese día. |
 | 4 | ¿Repositorio público o privado? | `GadeaProject` es público: cualquiera puede leer el código y los documentos internos. | Privado. Revisar antes el acceso de Hostinger, porque el servidor descarga de ahí, y los minutos de GitHub Actions. |
@@ -16,8 +16,11 @@ Aplazado por Julian: correo saliente (SMTP). La medición de visitas necesita su
 
 ## Reglas para trabajar sin él
 
+- Hay tres sesiones al día, a las 10:00, 15:00 y 20:00. Antes de subir, traer los cambios de la rama por si otra sesión ha subido algo.
 - Un bloque por sesión, el primero en estado `pendiente` que no espere una decisión. Al acabar, actualizar su estado y el commit en esta tabla.
 - Antes de empezar y de subir: `git fetch origin`, `npm run bitacora` y `git status`. Si Codex está cambiando los mismos archivos, pasar al siguiente bloque.
+- Universidad +25 y Facturas OCR siguen en pausa: no trabajar en ellas.
+- No inventar trabajo para llenar sesiones. Si un bloque ya está bien, anotar cómo se comprobó y marcarlo `hecho`.
 - No desplegar, publicar ni programar piezas, borrar, crear cuentas, cambiar permisos ni tocar GADEOS. Solo datos ficticios.
 - Conservar el progreso guardado. ESO reconoce las respuestas por el texto de la pregunta: probarlo si se cambia un enunciado.
 - En la tabla, un bloque está `pendiente`, `a medias` (con lo que falta) o `hecho` (con fecha y commit).
@@ -38,6 +41,18 @@ Aplazado por Julian: correo saliente (SMTP). La medición de visitas necesita su
 | 8 | Páginas públicas · buscadores | `/e25` y `/diplomator` sin dirección canónica, imagen para compartir ni datos estructurados. La portada tiene dos títulos principales. | Etiquetas completas y comprobadas en local. | pendiente |
 | 9 | Presentaciones y peso de los juegos | Las páginas de Profesor, ESO e Inglés no se auditaron. Quedan imágenes de juegos de más de 300 KB. | Auditoría en móvil y escritorio sin errores e imágenes aligeradas sin cambio visible. | pendiente |
 | 10 | Campañas de marzo en borrador | Enero y febrero ya tienen piezas aprobadas. | Guiones, textos y piezas listos para que Julian los apruebe a la vuelta. Nada programado. | pendiente |
+| 11 | ESO · contenido de Matemáticas y Ciencias | Las explicaciones se reescribieron el 19/12 y falta una segunda lectura completa. | Cada cálculo rehecho aparte, cada dato contrastado y los errores corregidos sin perder progreso. Lista de cambios en un relevo. | pendiente |
+| 12 | ESO · contenido de Historia y Geografía | Igual que el bloque 11. | Fechas, datos y mapas contrastados con fuentes oficiales, que se citan en el relevo. | pendiente |
+| 13 | ESO · contenido de Lengua e Inglés | Igual que el bloque 11. Las tildes ya están corregidas en los temas. | Preguntas con una sola respuesta válida. Se mantienen los errores a propósito de los ejercicios de ortografía. | pendiente |
+| 14 | Inglés · movimiento reducido, etiquetas y teclado | `apps/cambridge/index.html` no contempla `prefers-reduced-motion` y tiene unos 6 campos sin etiqueta. | Un ejercicio y una misión completos solo con teclado, con foco visible y sin animaciones si la persona lo pide. | pendiente |
+| 15 | Diplomator · movimiento reducido, etiquetas y teclado | Tampoco contempla `prefers-reduced-motion`. | Una sesión completa solo con teclado, con foco visible, en español, inglés y francés. | pendiente |
+| 16 | Profesor · generador de actividades sin fricción | El [piloto](PILOTO-PROFESOR.md) mide si alguien prepara una actividad en 5 minutos. | Contar pasos y dudas del recorrido en la demo y corregir los tropiezos claros, sin cambiar reglas, planes ni permisos. | pendiente |
+| 17 | Profesor · solucionario y PDF | Falta un repaso visual de los PDF de cada tipo de actividad. | Un PDF de cada tipo sin cortes ni solapes, con solución correcta y contenido ficticio. | pendiente |
+| 18 | Profesor e Inglés · tildes en textos visibles | Quedan palabras sin tilde, unas 13 en Profesor y 10 en Inglés. Parte pueden ser claves internas. | Textos visibles corregidos sin tocar claves, identificadores ni datos guardados. | pendiente |
+| 19 | Mensajes de error y sin conexión | ESO muestra un aviso largo que ocupa la cabecera cuando no carga el progreso. No se ha comparado con las demás apps. | Profesor, ESO, Inglés y Diplomator explican qué pasó y qué hacer en una frase, con reintento, sin perder lo escrito. | pendiente |
+| 20 | Arranque de las apps en un móvil lento | ESO pesa 660 KB de página, Inglés 411 KB y Profesor 365 KB, antes de imágenes. No se ha medido el arranque en un móvil lento. | Medida antes y después con red y procesador limitados. Aplicar solo mejoras con una ganancia clara y sin reescribir la app. | pendiente |
+| 21 | Páginas públicas · texto honesto y claro | No se ha comprobado que cada promesa de las presentaciones coincida con la app. | Cada función anunciada comprobada en la app. Corregir lo que no se cumpla y anotar lo que deba decidir Julian. Sin cambiar precios ni condiciones. | pendiente |
+| 22 | Informe para la vuelta · siempre el último | Julian necesita decidir sin leer código. Elegirlo solo cuando no quede otro bloque «pendiente» o «a medias». | Una página `docs/INFORME-NAVIDAD-2026.md` con lo que cambió por app, qué probar en el móvil en 15 minutos, qué falta probar en Safari y qué debe decidir. | pendiente |
 
 ## Hecho antes de las vacaciones
 
