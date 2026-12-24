@@ -96,6 +96,28 @@ for(const [name,engine,launch] of [['Chromium',chromium,{headless:true,channel:'
  });
 }
 
+for(const [name,engine,launch] of [['Chromium',chromium,{headless:true,channel:'msedge'}],['WebKit',webkit,{headless:true}]]){
+ test(name+': un repaso conserva su destinatario y un fallo de una pregunta sustituida se distingue',{timeout:60000},async t=>{
+  const browser=await engine.launch(launch);
+  t.after(()=>browser.close());
+  const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});page.setDefaultTimeout(15000);await fixture(page);await ready(page);
+  await page.evaluate(()=>{
+   setExamLevel('B2 First');
+   state.b2Games={
+    mailroom:{completed:true,mistakes:1,errors:[{stage:2,answer:'Yours faithfully,'}],at:'2026-12-20T12:00:00Z'},
+    archive:{completed:true,mistakes:1,errors:[{stage:0,answer:'Until six'}],at:'2026-12-19T12:00:00Z'},
+   };
+   showTab('progreso');
+  });
+  const cards=page.locator('.english-error-answer');
+  assert.deepEqual(await cards.allTextContents(),['Tu respuesta: Yours faithfully,','Tu respuesta a una versión anterior de esta pregunta: Until six']);
+  await page.evaluate(()=>{showTab('juegos');replayEnglishMisses('mailroom');});
+  assert.match(await page.locator('.mission-envelope-head').textContent(),/A friend/);
+  await place(page,2);
+  assert.equal(await page.locator('.mission-board').getAttribute('data-status'),'solved');
+ });
+}
+
 test('a checked historic stage can still continue when the scene module fails to load',{timeout:30000},async t=>{
  const browser=await chromium.launch({headless:true,channel:'msedge'});
  t.after(()=>browser.close());
