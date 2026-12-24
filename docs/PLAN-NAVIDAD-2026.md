@@ -28,7 +28,7 @@ Aplazado por Julian: correo saliente (SMTP). La medición de visitas necesita su
 
 | # | Bloque | De dónde sale | Termina cuando | Estado |
 | --- | --- | --- | --- | --- |
-| 1 | ESO · letra pequeña y botones | 43 textos a 11 px, botón «Biblioteca» de 56×16 px y tarjeta «Empieza por aquí» que pisa las pestañas de Matemáticas en móvil. Revisar también el botón que aparece vacío junto al perfil al abrir la demo sin servidor. | Ningún texto de estudio por debajo de 12 px, botones de 44 px en móvil y sin solapes en Edge y WebKit. | pendiente |
+| 1 | ESO · letra pequeña y botones | 43 textos a 11 px, botón «Biblioteca» de 56×16 px y tarjeta «Empieza por aquí» que pisa las pestañas de Matemáticas en móvil. Revisar también el botón que aparece vacío junto al perfil al abrir la demo sin servidor. | Ningún texto de estudio por debajo de 12 px, botones de 44 px en móvil y sin solapes en Edge y WebKit. | hecho · falta Safari (24/12/2026, commit «Agranda la letra pequeña y los botones de ESO»). Texto de 12 px, controles de 44 px en móvil, «Empieza por aquí» en su sitio en las seis asignaturas y sin botón de avisos vacío. Comprobado en Chromium a 320, 390, 820 y 1280 px con `tests/eso-readability-browser.test.cjs`. Queda pasar esa prueba en WebKit. |
 | 2 | Inglés · letra pequeña en juegos | 46 textos a 10–11 px en la ruta de juegos. | Mismo criterio que el bloque 1. | pendiente |
 | 3 | Inglés · preguntas B2, C1 y C2 | Falta una revisión de contenido. | Cada pregunta con una sola respuesta válida, explicación y nivel adecuado. Lista de cambios en un relevo. | pendiente |
 | 4 | Inglés · volver y seguir | Pendiente en el [plan de Educame](PLAN-EDUCAME.md). | Tras una sesión de audio, al volver propone el siguiente paso. Con prueba de navegador. | pendiente |
