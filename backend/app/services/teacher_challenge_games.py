@@ -78,6 +78,15 @@ def prepare(kind, options, seed):
     return entries
 
 
+def same_answer(actual, expected):
+    # «50%» vale por «50 %» y «0.50» por «0,5». Misma regla que profesor-challenge-games.js.
+    written, right = (re.sub(r'\s*([%/])\s*', r'\1', text_key(item)) for item in (actual, expected))
+    if re.fullmatch(r'[+−-]?[0-9]+,[0-9]*[1-9]%?', right):
+        written = re.sub(r'^([+−-]?[0-9]+)\.([0-9]+%?)$', r'\1,\2', written)
+        written = re.sub(r'^([+−-]?[0-9]+,[0-9]*?[1-9])0+(%?)$', r'\1\2', written)
+    return written == right
+
+
 def grade(q, value, part=None):
     entries = q['_challenge']
     if not isinstance(value, list) or len(value) != len(entries):
@@ -92,7 +101,7 @@ def grade(q, value, part=None):
             return 'unanswered'
         if q['type'] == 'race':
             return 'correct' if actual == expected else 'incorrect'
-        return 'correct' if text_key(actual) in [text_key(answer) for answer in expected.split('~')] else 'incorrect'
+        return 'correct' if any(same_answer(actual, answer) for answer in expected.split('~')) else 'incorrect'
     if q['type'] == 'multiselect' and not any(item is True for item in value):
         return 'unanswered'
     results = [grade(q, value, index) for index in range(len(entries))]
@@ -112,5 +121,5 @@ def safe_items(q, value, parts, completed=False):
 def solutions(q):
     return [(entry.get('label') or ' · '.join(filter(None, (entry.get('row'), entry.get('column')))) or entry.get('clue', '')) + ': ' +
             (('Sí' if entry['answer'] else 'No') if q['type'] == 'multiselect' else
-             next(choice['label'] for choice in entry['choices'] if choice['token'] == entry['answer']) if q['type'] == 'race' else entry['answer'])
+             next(choice['label'] for choice in entry['choices'] if choice['token'] == entry['answer']) if q['type'] == 'race' else ' o '.join(answer.strip() for answer in entry['answer'].split('~')))
             for entry in q['_challenge']]

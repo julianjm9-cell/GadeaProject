@@ -52,8 +52,13 @@ test('todos los juegos destacados y los materiales públicos tienen respuestas v
           const api = context.window.profesorChallengeGames;
           api.validate(q);
           const prepared = api.prepare(q, q.id);
-          const values = prepared.map(item => item.answer);
-          if (api.grade(q.type, prepared, values) !== 'correct') issues.push(`${name}: solución rechazada`);
+          // «~» separa respuestas equivalentes: cada una debe valer por sí sola.
+          prepared.forEach((item, i) => {
+            for (const answer of ['table', 'cipher'].includes(q.type) ? item.answer.split('~') : [item.answer]) {
+              const values = prepared.map(() => ''); values[i] = answer;
+              if (api.grade(q.type, prepared, values, i) !== 'correct') issues.push(`${name}: solución rechazada`);
+            }
+          });
         } else if (['memory', 'dragdrop', 'crossword', 'bingo', 'pasapalabra'].includes(q.type)) {
           const widths = {memory:2, dragdrop:2, crossword:2, bingo:2, pasapalabra:3};
           const rows = (q.options || []).map(value => value.split('|').map(part => part.trim()));

@@ -1075,7 +1075,7 @@
           if(['mystery','intruder','bingo','multiselect','table','cipher','race'].includes(q.type)){
             pasapalabraSolutionModal.querySelector('.pasapalabra-solution-eyebrow').textContent=activityLabels[q.type].toUpperCase();
             pasapalabraSolutionModal.querySelector('h2').textContent='Solución del juego';
-            const rows=window.profesorChallengeGames.types.includes(q.type)?q.options.map(row=>{const parts=row.split('|').map(part=>part.trim());return q.type==='table'?[parts[0]+' · '+parts[1],parts[2]]:q.type==='multiselect'?[parts[0],parts[1]]:[parts[0],parts[1]+(q.type==='cipher'?' → '+parts[2]:'')];}):q.type==='bingo'?q.options.map(row=>row.split('|').map(part=>part.trim())):[[q.type==='mystery'?'Concepto oculto':'El intruso',q.answer]];
+            const rows=window.profesorChallengeGames.types.includes(q.type)?q.options.map(row=>{const parts=row.split('|').map(part=>part.trim());return q.type==='table'?[parts[0]+' · '+parts[1],parts[2].split('~').join(' o ')]:q.type==='multiselect'?[parts[0],parts[1]]:[parts[0],q.type==='cipher'?parts[1].split('~').join(' o ')+' → '+parts[2]:parts[1]];}):q.type==='bingo'?q.options.map(row=>row.split('|').map(part=>part.trim())):[[q.type==='mystery'?'Concepto oculto':'El intruso',q.answer]];
             pasapalabraSolutionModal.querySelector('.pasapalabra-solution-body').innerHTML='<ol class="puzzle-solution-list">'+rows.map(([label,answer])=>'<li><strong>'+rich(label)+'</strong> → '+rich(answer)+'</li>').join('')+'</ol>'+(q.explanation?'<p>'+rich(q.explanation)+'</p>':'');
             solutionTrigger=solution;pasapalabraSolutionModal.showModal();pasapalabraSolutionModal.querySelector('.pasapalabra-solution-close').focus();return;
           }

@@ -6,6 +6,12 @@
  const limits={multiselect:[3,6],table:[4,12],cipher:[3,10],race:[4,12]};
  const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const key=value=>String(value??'').trim().toLocaleLowerCase('es').replaceAll('ñ','\u0001').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('\u0001','ñ');
+ // «50%» vale por «50 %» y «0.50» por «0,5»: la forma de escribirlo no cambia el resultado.
+ const same=(actual,expected)=>{
+  const tidy=value=>key(value).replace(/\s*([%/])\s*/g,'$1');let written=tidy(actual);const right=tidy(expected);
+  if(/^[+−-]?\d+,\d*[1-9]%?$/.test(right))written=written.replace(/^([+−-]?\d+)\.(\d+%?)$/,'$1,$2').replace(/^([+−-]?\d+,\d*?[1-9])0+(%?)$/,'$1$2');
+  return written===right;
+ };
  const copy=value=>JSON.parse(JSON.stringify(value));
  const raceScenes={
   'mercado-monedas':['Puesto','Compra','Elige el importe o cambio correcto','🛍','🪙'],
@@ -56,7 +62,7 @@
    if(!items[part])return 'unanswered';const actual=value[part],expected=items[part].answer;
    if(kind==='multiselect')return typeof actual!=='boolean'?'unanswered':actual===expected?'correct':'incorrect';
    if(typeof actual!=='string'||!actual.trim())return 'unanswered';
-   return (kind==='race'?actual===expected:expected.split('~').some(answer=>key(answer)===key(actual)))?'correct':'incorrect';
+   return (kind==='race'?actual===expected:expected.split('~').some(answer=>same(actual,answer)))?'correct':'incorrect';
   }
   if(kind==='multiselect'&&!value.some(answer=>answer===true))return 'unanswered';
   const results=items.map((_,i)=>grade(kind,items,value,i));return results.includes('unanswered')?'unanswered':results.every(result=>result==='correct')?'correct':'incorrect';

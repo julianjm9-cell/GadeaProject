@@ -11,7 +11,7 @@ from test_access_control import client
 from test_profesor_material_sessions import prepare_teacher
 from app.main import app
 from app.api.profesor_material_sessions import prepare, grade, safe_question
-from app.services.teacher_challenge_games import FIELDS, validate, safe_items
+from app.services.teacher_challenge_games import FIELDS, validate, safe_items, solutions
 from app.services.teacher_generator import generator_context, generation_batches
 from app.services.teacher_generation_contract import GenerationDraft, wire_schema
 from app.services.profesor_entitlements import ADVANCED_TYPES
@@ -137,3 +137,21 @@ def test_printable_games_do_not_leak_solutions_and_assets_are_served(client):
     for route in ['/profesor/demo','/profesor/alumno']:
         html=web.get(route).text
         assert html.index('profesor-challenge-games.js') < html.index('profesor-live.js')
+
+
+def test_table_accepts_other_ways_of_writing_the_same_number():
+    q = prepare({'type':'table','prompt':'Completa.','answer':'Completado','explanation':'Regla.',
+                 'options':['1/2 | Decimal | 0,5','1/2 | Porcentaje | 50 %','1000/2 | Decimal | 1.000','1000/2 | Porcentaje | 2/4']},42)
+    for part, valid, invalid in [(0,['0.5','0,50','0.50'],['5','0,05','0,51']),(1,['50%','50  %'],['5 %','50']),
+                                 (2,['1.000'],['1','1,0']),(3,['2 / 4'],['1/2'])]:
+        for value, expected in [*((v,'correct') for v in valid),*((v,'incorrect') for v in invalid)]:
+            answers = ['']*4;answers[part] = value
+            assert grade(q,answers,part) == expected, value
+
+
+def test_equivalent_answers_are_accepted_and_readable_in_solutions():
+    q = {'id':'c','type':'cipher','prompt':'Resuelve.','answer':'SOL','explanation':'Regla.',
+         'options':['Palabra que designa seres. | sustantivo~nombre | S','Expresa una acción. | verbo | O','Expresa una cualidad. | adjetivo | L']}
+    prepared = prepare(q,42)
+    assert grade(prepared,['Nombre','',''],0) == 'correct'
+    assert solutions(prepared)[0] == 'Palabra que designa seres.: sustantivo o nombre'

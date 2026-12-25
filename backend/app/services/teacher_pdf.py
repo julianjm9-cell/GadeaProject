@@ -220,7 +220,7 @@ def render_teacher_pdf(material: dict, solutions: bool, image_loader: Callable[[
                 columns = list(dict.fromkeys(entry['column'] for entry in entries))
                 content = [[Paragraph(_text(label, 80), styles['TeacherBody']) for label in ['Concepto'] + columns]]
                 for name in row_names:
-                    content.append([Paragraph(_text(name, 80), styles['TeacherBody'])] + [Paragraph(_text(next(entry['answer'] for entry in entries if entry['row'] == name and entry['column'] == column) if solutions else '____________', 80), styles['TeacherBody']) for column in columns])
+                    content.append([Paragraph(_text(name, 80), styles['TeacherBody'])] + [Paragraph(_text(next(' o '.join(entry['answer'].split('~')) for entry in entries if entry['row'] == name and entry['column'] == column) if solutions else '____________', 80), styles['TeacherBody']) for column in columns])
                 table = Table(content, colWidths=[162*mm / (len(columns)+1)] * (len(columns)+1), repeatRows=1)
                 table.setStyle(TableStyle([('VALIGN',(0,0),(-1,-1),'TOP'),('GRID',(0,0),(-1,-1),.6,PALE),('BACKGROUND',(0,0),(-1,0),colors.HexColor('#eff7ff')),('TOPPADDING',(0,0),(-1,-1),9),('BOTTOMPADDING',(0,0),(-1,-1),9)]))
                 section.append(table)

@@ -60,7 +60,7 @@ const scenes=[
      await board.locator('[data-board-check]').click();
      assert.ok((await board.locator('[data-error-inline]').getAttribute('class')).includes('answer-right'),`${slug}: correct edit not green`);
     }else{
-     const first=await page.evaluate(slug=>publicAdvancedGames.find(entry=>entry.id.endsWith(':'+slug)).activity.questions[0].options[0].split('|')[1].trim(),slug);
+     const first=await page.evaluate(slug=>publicAdvancedGames.find(entry=>entry.id.endsWith(':'+slug)).activity.questions[0].options[0].split('|')[1].split('~')[0].trim(),slug);
      if(width===1366){
       await board.locator('[data-challenge-answer]').fill('respuesta equivocada');
       await board.locator('[data-challenge-check]').click();
