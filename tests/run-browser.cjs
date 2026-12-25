@@ -4,7 +4,7 @@ const { resolve, dirname, basename, join } = require('node:path');
 
 const suites = {
   estudio: ['safari-compatibility', 'cambridge-route-progress', 'cambridge-listening-audio', 'cambridge-listening-next', 'cambridge-studio',
-    'cambridge-missions', 'cambridge-readability', 'eso-game-save', 'eso-library-layout', 'eso-readability', 'eso-recovery', 'lighthouse', 'study-appearance', 'gadeos', 'profesor-pilot-mobile', 'profesor-advanced-solutions'],
+    'cambridge-missions', 'cambridge-readability', 'diplomator-task', 'eso-game-save', 'eso-library-layout', 'eso-readability', 'eso-recovery', 'lighthouse', 'study-appearance', 'gadeos', 'profesor-pilot-mobile', 'profesor-advanced-solutions'],
   gestion: ['educame-pending', 'educame-dashboard', 'educame-queue', 'educame-app-catalog', 'educame-dots', 'admin-private-apps', 'deployment-status',
     'chat-images', 'educame-content', 'educame-management', 'hazlotu-access', 'account-mail'],
   'ruta-webkit': ['cambridge-route-progress'],

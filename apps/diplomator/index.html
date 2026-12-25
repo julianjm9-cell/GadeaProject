@@ -97,12 +97,12 @@
 
   .lang-btn {
     font-family: 'IBM Plex Mono', monospace; font-size: 0.9rem; letter-spacing: 0;
-    border: none; background: transparent; color: #888;
+    border: none; background: transparent; color: var(--muted);
     width:34px; height:28px; padding:0; cursor: pointer; transition: all 0.15s; font-weight: 600; border-radius: 999px;
   }
   .lang-btn.active { background: var(--ink); color: white; box-shadow:0 5px 14px rgba(17,24,39,0.12); }
   .topic-header-btn {
-    font-family:'IBM Plex Mono',monospace; font-size:0.64rem; letter-spacing:0.08em; text-transform:uppercase;
+    font-family:'IBM Plex Mono',monospace; font-size:.75rem; letter-spacing:0.08em; text-transform:uppercase;
     border:1px solid #d8c38f; background:#fff8e8; color:#8a661e; padding:8px 12px;
     border-radius:999px; cursor:pointer; transition:all 0.16s; font-weight:600; white-space:nowrap;
   }
@@ -111,14 +111,14 @@
 
   .main-actions { justify-self:center; display:flex; gap:8px; padding:4px; border:1px solid var(--border); background:#f0f3f1; border-radius:12px; box-shadow:inset 0 1px 0 rgba(255,255,255,0.8); }
   .nav-pill {
-    font-family:'IBM Plex Mono',monospace; font-size:0.68rem; letter-spacing:0; text-transform:uppercase;
+    font-family:'IBM Plex Mono',monospace; font-size:.75rem; letter-spacing:0; text-transform:uppercase;
     border:1px solid transparent; background:transparent; color:var(--muted); padding:10px 16px;
     border-radius:9px; cursor:pointer; transition:all 0.16s; font-weight:500; white-space:nowrap;
   }
   .nav-pill:hover { color:var(--ink); background:rgba(255,255,255,0.7); }
   .nav-pill.active { background:var(--ink); color:white; box-shadow:0 8px 18px rgba(17,24,39,0.14); }
   .header-right { justify-self:end; display:flex; align-items:center; gap:12px; min-width:0; }
-  .header-meta { font-size:0.62rem; color:var(--muted); letter-spacing:0; text-transform:uppercase; line-height:1.55; text-align:right; white-space:nowrap; }
+  .header-meta { font-size:.75rem; color:var(--muted); letter-spacing:0; text-transform:uppercase; line-height:1.55; text-align:right; white-space:nowrap; }
   .profile-mini {
     width:42px; height:42px; border-radius:12px; border:1px solid #cfe0f7; background:var(--blue-light);
     color:var(--blue); display:grid; place-items:center; cursor:pointer; transition:all 0.16s;
@@ -192,14 +192,14 @@
   .teacher-panel-head div { flex:1; min-width:0; }
   .teacher-panel-head strong, .teacher-panel-head small { display:block; }
   .teacher-panel-head strong { font-size:.86rem; color:var(--ink); }
-  .teacher-panel-head small { margin-top:3px; color:var(--muted); font-size:.63rem; line-height:1.35; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .teacher-panel-head small { margin-top:3px; color:var(--muted); font-size:.75rem; line-height:1.35; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .teacher-close { width:36px; height:36px; border:1px solid var(--border); border-radius:8px; background:white; color:var(--ink); font-size:20px; cursor:pointer; }
   .teacher-log { min-height:180px; overflow:auto; padding:14px; background:#f7faff; }
-  .teacher-message { max-width:92%; margin-bottom:12px; padding:10px 12px; border:1px solid #d7e2f0; border-radius:9px; background:white; font-size:.73rem; line-height:1.6; overflow-wrap:anywhere; }
+  .teacher-message { max-width:92%; margin-bottom:12px; padding:10px 12px; border:1px solid #d7e2f0; border-radius:9px; background:white; font-size:.75rem; line-height:1.6; overflow-wrap:anywhere; }
   .teacher-message.user { margin-left:auto; border-color:#b9d0f4; background:#eaf3ff; }
-  .teacher-message-label { display:block; margin-bottom:5px; color:var(--blue); font-size:.58rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+  .teacher-message-label { display:block; margin-bottom:5px; color:var(--blue); font-size:.75rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
   .teacher-preview { color:#46536a; }
-  .teacher-open-answer { margin-top:9px; border:0; background:transparent; color:var(--blue); padding:0; font:700 .68rem 'IBM Plex Mono',monospace; cursor:pointer; }
+  .teacher-open-answer { margin-top:9px; border:0; background:transparent; color:var(--blue); padding:0; font:700 .75rem 'IBM Plex Mono',monospace; cursor:pointer; }
   .teacher-compose { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; padding:12px; border-top:1px solid #d5e1f1; background:white; }
   .teacher-compose textarea { min-height:64px; max-height:150px; resize:vertical; }
   .teacher-compose .btn { align-self:stretch; padding-inline:16px; }
@@ -231,12 +231,12 @@
   .session-empty { text-align: center; padding: 70px 40px; border: 1px solid var(--border); background:white; border-radius: 8px; box-shadow: 0 12px 36px rgba(17,24,39,0.06); }
   .session-empty .icon { font-size: 3rem; margin-bottom: 16px; opacity: 0.4; }
   .session-empty h2 { font-family: 'Playfair Display', serif; font-size: 1.8rem; margin-bottom: 8px; }
-  .session-empty p { font-size: 0.78rem; color: #888; margin-bottom: 28px; }
+  .session-empty p { font-size: 0.78rem; color: var(--muted); margin-bottom: 28px; }
   .session-draft { display:none; width:min(620px,100%); margin:0 auto 22px; padding:18px; border:1px solid #bfd0e9; background:var(--blue-light); border-radius:8px; text-align:left; }
   .session-draft.visible { display:block; }
-  .session-draft-label { color:var(--blue); font-size:0.6rem; font-weight:600; letter-spacing:0.14em; text-transform:uppercase; margin-bottom:7px; }
+  .session-draft-label { color:var(--blue); font-size:.75rem; font-weight:600; letter-spacing:0.14em; text-transform:uppercase; margin-bottom:7px; }
   .session-draft h3 { margin:0 0 7px; font-family:'Playfair Display',serif; font-size:1.25rem; }
-  .session-draft-meta { color:#667085; font-size:0.7rem; line-height:1.55; }
+  .session-draft-meta { color:#667085; font-size:.75rem; line-height:1.55; }
   .session-draft-actions { display:flex; gap:9px; margin-top:15px; flex-wrap:wrap; }
   .session-draft-actions .btn { flex:1 1 190px; }
 
@@ -251,7 +251,7 @@
   .btn:disabled { opacity:0.45; cursor:not-allowed; transform:none; }
   .btn-outline { background: transparent; color: var(--ink); }
   .btn-outline:hover { background: var(--ink); color: var(--paper); }
-  .btn-small { font-size: 0.65rem; padding: 6px 12px; border-width: 1.5px; }
+  .btn-small { font-size: .75rem; padding: 6px 12px; border-width: 1.5px; }
   .btn-accept { border-color: var(--sage); background: var(--sage); color: white; }
   .btn-accept:hover { background: #3a5431; border-color: #3a5431; }
   .btn-danger { border-color: var(--rust); background: transparent; color: var(--rust); }
@@ -267,9 +267,9 @@
     padding:16px 18px; border:1px solid var(--border); background:rgba(255,255,255,0.96);
     position:relative; z-index:1; box-shadow:0 10px 28px rgba(17,24,39,0.08); border-radius: 8px;
   }
-  .session-date { font-size:0.65rem; color:var(--gold); letter-spacing:0.15em; text-transform:uppercase; margin-bottom:6px; }
+  .session-date { font-size:.75rem; color:var(--gold-text); letter-spacing:0.15em; text-transform:uppercase; margin-bottom:6px; }
   .session-topic { font-family:'Playfair Display',serif; font-size:1.9rem; line-height:1.15; max-width:650px; }
-  .session-lang-badge { font-size:0.6rem; letter-spacing:0.12em; text-transform:uppercase; padding:3px 10px; border:1px solid var(--blue); color:var(--blue); margin-top:8px; display:inline-block; }
+  .session-lang-badge { font-size:.75rem; letter-spacing:0.12em; text-transform:uppercase; padding:3px 10px; border:1px solid var(--blue); color:var(--blue); margin-top:8px; display:inline-block; }
 
   .point-row { display:grid; grid-template-columns:minmax(0,1fr) 12px minmax(180px,var(--vocab-col-width,270px)); gap:0; margin-bottom:12px; animation:slideIn 0.3s ease; align-items:stretch; }
   @keyframes slideIn { from { opacity:0; transform:translateX(-6px); } to { opacity:1; transform:translateX(0); } }
@@ -279,19 +279,19 @@
   .point-card.manual { border-color:var(--gold); background:#fdf8ef; }
 
   .point-top { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:12px; margin-bottom:8px; min-height:32px; }
-  .point-num { font-size:0.62rem; color:var(--gold); font-weight:500; min-width:22px; flex-shrink:0; }
+  .point-num { font-size:.75rem; color:var(--gold-text); font-weight:500; min-width:22px; flex-shrink:0; }
   .point-body { min-width:0; }
   .point-title { font-family:'Playfair Display',serif; font-size:1rem; line-height:1.25; color:var(--ink); margin-bottom:7px; }
   .point-text { font-size: var(--point-size); line-height:1.75; color:var(--ink); }
   .point-connection { grid-column:1 / -1; margin:-2px 18px 12px 34px; padding:10px 13px; border-left:3px solid var(--gold); background:rgba(199,146,47,0.08); font-size:0.76rem; line-height:1.6; color:#4b463d; border-radius:0 6px 6px 0; }
-  .point-connection-label { display:block; margin-bottom:3px; font-size:0.55rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--gold); font-weight:600; }
-  .point-info { margin-top:10px; padding-top:8px; border-top:1px solid rgba(26,26,24,0.09); font-size:0.72rem; line-height:1.6; color:#555; }
+  .point-connection-label { display:block; margin-bottom:3px; font-size:.75rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--gold-text); font-weight:600; }
+  .point-info { margin-top:10px; padding-top:8px; border-top:1px solid rgba(26,26,24,0.09); font-size:.75rem; line-height:1.6; color:#555; }
   .point-info-item { margin-bottom:5px; }
-  .point-info-date { color:var(--gold); font-weight:500; }
+  .point-info-date { color:var(--gold-text); font-weight:500; }
   .point-actions { display:flex; gap:6px; flex-shrink:0; align-items:center; justify-content:flex-end; }
 
   .point-card { margin-right:10px; }
-  .vocab-card { border:1px solid var(--blue); background:var(--blue-light); padding:12px 14px; font-size:0.74rem; line-height:1.6; border-radius:6px; min-width:0; }
+  .vocab-card { border:1px solid var(--blue); background:var(--blue-light); padding:12px 14px; font-size:.75rem; line-height:1.6; border-radius:6px; min-width:0; }
   .vocab-resizer {
     width:12px;
     cursor:col-resize;
@@ -316,20 +316,20 @@
     width:4px;
     background:var(--gold);
   }
-  .vocab-label { font-size:0.58rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--blue); font-weight:500; margin-bottom:8px; }
+  .vocab-label { font-size:.75rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--blue); font-weight:500; margin-bottom:8px; }
   .vocab-item { padding:5px 0; border-bottom:1px solid rgba(42,74,122,0.12); }
   .vocab-item:last-child { border-bottom:none; }
   .vocab-word { font-weight:500; color:var(--blue); }
-  .vocab-def { font-size:0.68rem; color:#555; }
-  .vocab-loading { font-size:0.68rem; color:#aaa; font-style:italic; text-align:center; padding:8px; }
+  .vocab-def { font-size:.75rem; color:#555; }
+  .vocab-loading { font-size:.75rem; color:var(--muted); font-style:italic; text-align:center; padding:8px; }
 
-  .section-label { font-size:0.62rem; letter-spacing:0.18em; text-transform:uppercase; color:#999; margin-bottom:14px; display:flex; align-items:center; gap:10px; }
+  .section-label { font-size:.75rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--muted); margin-bottom:14px; display:flex; align-items:center; gap:10px; }
   .section-label::after { content:''; flex:1; height:1px; background:var(--border); }
   .points-section { margin-bottom:30px; }
   #tab-sesion { max-width:min(1640px, calc(100vw - 20px)); margin:0 auto; }
   .loading-bar { height:2px; background:linear-gradient(90deg,var(--gold),var(--rust),var(--gold)); background-size:200% 100%; animation:shimmer 1.5s infinite; margin:16px 0; }
   @keyframes shimmer { 0% { background-position:200% 0; } 100% { background-position:-200% 0; } }
-  .loading-text { font-size:0.7rem; color:#999; letter-spacing:0.1em; text-align:center; padding:8px; }
+  .loading-text { font-size:.75rem; color:var(--muted); letter-spacing:0.1em; text-align:center; padding:8px; }
 
   .add-point-row { display:flex; gap:10px; margin-top:14px; align-items:flex-start; }
   .add-point-row textarea { flex:1; font-family:'IBM Plex Mono',monospace; font-size:0.8rem; padding:10px 14px; border:1.5px solid var(--border); background:white; color:var(--ink); resize:vertical; min-height:56px; outline:none; transition:border-color 0.2s; }
@@ -349,22 +349,22 @@
 
   /* Year tabs */
   .year-tabs { display:flex; gap:0; border-bottom:2px solid var(--border); margin-bottom:0; }
-  .year-tab-btn { font-family:'IBM Plex Mono',monospace; font-size:0.72rem; letter-spacing:0.1em; text-transform:uppercase; background:white; border:1px solid var(--border); border-bottom:none; padding:10px 24px; cursor:pointer; color:#888; transition:all 0.15s; margin-right:4px; margin-bottom:-2px; }
+  .year-tab-btn { font-family:'IBM Plex Mono',monospace; font-size:.75rem; letter-spacing:0.1em; text-transform:uppercase; background:white; border:1px solid var(--border); border-bottom:none; padding:10px 24px; cursor:pointer; color:var(--muted); transition:all 0.15s; margin-right:4px; margin-bottom:-2px; }
   .year-tab-btn.active { color:var(--ink); background:var(--cream); border-color:var(--border); border-bottom:2px solid var(--cream); font-weight:500; }
   .topic-filter-row { display:flex; align-items:center; gap:10px; padding:14px 0 4px; flex-wrap:wrap; }
-  .topic-filter-row label { font-size:0.62rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--blue); font-weight:500; }
-  .topic-category-select { min-width:280px; flex:1; max-width:560px; border:1.5px solid var(--border); background:white; color:var(--ink); font-family:'IBM Plex Mono',monospace; font-size:0.72rem; padding:9px 12px; outline:none; }
+  .topic-filter-row label { font-size:.75rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--blue); font-weight:500; }
+  .topic-category-select { min-width:280px; flex:1; max-width:560px; border:1.5px solid var(--border); background:white; color:var(--ink); font-family:'IBM Plex Mono',monospace; font-size:.75rem; padding:9px 12px; outline:none; }
   .topic-category-select:focus { border-color:var(--gold); }
   .manual-topic-box { margin:0 0 16px; padding:12px; border:1px solid var(--border); background:white; border-radius:8px; }
   .manual-topic-grid { display:grid; grid-template-columns:minmax(180px,1fr) minmax(160px,0.75fr) minmax(160px,0.75fr) auto; gap:8px; align-items:end; }
-  .manual-topic-grid label { display:block; margin-bottom:5px; font-size:0.58rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--blue); font-weight:500; }
-  .manual-topic-grid input, .manual-topic-grid select { width:100%; font-family:'IBM Plex Mono',monospace; font-size:0.72rem; padding:9px 12px; border:1.5px solid var(--border); background:white; color:var(--ink); outline:none; }
+  .manual-topic-grid label { display:block; margin-bottom:5px; font-size:.75rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--blue); font-weight:500; }
+  .manual-topic-grid input, .manual-topic-grid select { width:100%; font-family:'IBM Plex Mono',monospace; font-size:.75rem; padding:9px 12px; border:1.5px solid var(--border); background:white; color:var(--ink); outline:none; }
   .manual-topic-grid input:focus, .manual-topic-grid select:focus { border-color:var(--gold); }
-  .manual-topic-status { margin-top:8px; font-size:0.66rem; color:var(--sage); min-height:1em; }
+  .manual-topic-status { margin-top:8px; font-size:.75rem; color:var(--sage); min-height:1em; }
 
   /* Category sub-tabs */
   .cat-tabs { display:flex; gap:4px; flex-wrap:wrap; padding:14px 0 10px; border-bottom:1px solid var(--border); margin-bottom:16px; }
-  .cat-tab-btn { font-family:'IBM Plex Mono',monospace; font-size:0.6rem; letter-spacing:0.1em; text-transform:uppercase; border:1.5px solid var(--border); background:white; color:#888; padding:4px 12px; cursor:pointer; transition:all 0.15s; }
+  .cat-tab-btn { font-family:'IBM Plex Mono',monospace; font-size:.75rem; letter-spacing:0.1em; text-transform:uppercase; border:1.5px solid var(--border); background:white; color:var(--muted); padding:4px 12px; cursor:pointer; transition:all 0.15s; }
   .cat-tab-btn.active { background:var(--ink); color:var(--paper); border-color:var(--ink); }
   .cat-tab-btn:hover:not(.active) { border-color:var(--gold); color:var(--ink); }
 
@@ -377,22 +377,22 @@
   }
   .topic-item:hover { border-color:var(--gold); background:#fdf8ef; }
   .topic-item.done { border-color:var(--sage); background:#f0f5ef; color:#3a5431; }
-  .topic-item.done::before { content:'OK'; font-size:0.6rem; color:var(--sage); flex-shrink:0; font-weight:700; }
+  .topic-item.done::before { content:'OK'; font-size:.75rem; color:var(--sage); flex-shrink:0; font-weight:700; }
   .topic-item:not(.done)::before { content:''; width:0.6rem; flex-shrink:0; }
-  .topic-num { font-size:0.55rem; color:#bbb; min-width:24px; flex-shrink:0; }
+  .topic-num { font-size:.75rem; color:var(--muted); min-width:24px; flex-shrink:0; }
   .topic-item.done .topic-num { color:var(--sage); }
 
-  .topic-count { font-size:0.65rem; color:#999; letter-spacing:0.08em; }
+  .topic-count { font-size:.75rem; color:var(--muted); letter-spacing:0.08em; }
 
   /* HISTORY */
   .history-entry { border:1px solid var(--border); margin-bottom:14px; background:white; border-radius:6px; overflow:hidden; }
   .history-entry-header { display:flex; align-items:baseline; gap:12px; padding:14px 18px; cursor:pointer; border-bottom:1px solid transparent; transition:background 0.15s; user-select:none; }
   .history-entry-header:hover { background:var(--cream); }
   .history-entry.open .history-entry-header { border-bottom-color:var(--border); }
-  .history-date { font-size:0.65rem; color:var(--gold); letter-spacing:0.12em; }
+  .history-date { font-size:.75rem; color:var(--gold-text); letter-spacing:0.12em; }
   .history-topic { font-family:'Playfair Display',serif; font-size:1rem; flex:1; }
-  .history-count { font-size:0.65rem; color:#aaa; }
-  .history-toggle { font-size:0.65rem; color:#aaa; }
+  .history-count { font-size:.75rem; color:var(--muted); }
+  .history-toggle { font-size:.75rem; color:var(--muted); }
   .history-body { display:none; padding:16px 18px; }
   .history-entry.open .history-body { display:block; }
 
@@ -413,14 +413,14 @@
   }
   .inline-point-info {
     width:100%; min-height:0; resize:none; overflow:hidden; border:1px solid transparent; background:rgba(255,255,255,0.45);
-    padding:7px 8px; border-radius:6px; outline:none; font-family:'IBM Plex Mono',monospace; font-size:0.68rem; color:#58656a;
+    padding:7px 8px; border-radius:6px; outline:none; font-family:'IBM Plex Mono',monospace; font-size:.75rem; color:#58656a;
   }
-  .inline-point-hint { font-size:0.58rem; letter-spacing:0.08em; text-transform:uppercase; color:#9a9388; }
-  .history-vocab-card { border:1px solid var(--blue); background:var(--blue-light); padding:10px 12px; font-size:0.72rem; line-height:1.5; }
+  .inline-point-hint { font-size:.75rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); }
+  .history-vocab-card { border:1px solid var(--blue); background:var(--blue-light); padding:10px 12px; font-size:.75rem; line-height:1.5; }
   .history-action-bar { display:flex; gap:8px; margin-top:14px; padding-top:14px; border-top:1px solid var(--border); flex-wrap:wrap; }
   textarea.inline-edit { width:100%; font-family:'IBM Plex Mono',monospace; font-size:0.78rem; padding:8px 10px; border:1.5px solid var(--gold); background:white; color:var(--ink); resize:vertical; min-height:60px; outline:none; }
 
-  .empty-msg { font-size:0.75rem; color:#bbb; text-align:center; padding:28px; letter-spacing:0.05em; }
+  .empty-msg { font-size:0.75rem; color:var(--muted); text-align:center; padding:28px; letter-spacing:0.05em; }
 
   /* CONFIG */
   .config-row { display:flex; align-items:center; gap:14px; margin-bottom:10px; font-size:0.78rem; }
@@ -474,7 +474,7 @@
   .profile-name-input:focus { border-color:var(--gold); box-shadow:0 0 0 3px rgba(199,146,47,0.12); }
   .profile-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:16px 0; }
   .profile-stat { border:1px solid var(--border); background:var(--paper); border-radius:8px; padding:12px; }
-  .profile-stat span { display:block; font-size:0.58rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--muted); margin-bottom:6px; }
+  .profile-stat span { display:block; font-size:.75rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--muted); margin-bottom:6px; }
   .profile-stat strong { display:block; font-size:0.86rem; color:var(--ink); overflow-wrap:anywhere; }
   .profile-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:14px; align-items:stretch; }
   .profile-actions .btn { width:100%; }
@@ -485,19 +485,19 @@
   .profile-history-panel.open { display:block; }
   .profile-history-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-bottom:12px; }
   .profile-history-stat { border:1px solid var(--border); background:white; border-radius:8px; padding:10px; }
-  .profile-history-stat span { display:block; font-size:0.56rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); margin-bottom:5px; }
+  .profile-history-stat span { display:block; font-size:.75rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); margin-bottom:5px; }
   .profile-history-stat strong { font-size:0.9rem; color:var(--ink); }
   .profile-history-list { display:grid; gap:8px; max-height:300px; overflow:auto; padding-right:4px; }
   .points-preferences { margin:16px 0; padding:18px; border:1px solid var(--border); border-radius:12px; background:var(--paper); display:grid; gap:9px; }
-  .points-preferences p,.points-preferences small { color:var(--muted); font-size:.72rem; line-height:1.5; margin:0; }
+  .points-preferences p,.points-preferences small { color:var(--muted); font-size:.75rem; line-height:1.5; margin:0; }
   .points-preferences label { color:var(--ink); font-size:.78rem; font-weight:700; margin-top:5px; }
   .points-preferences select,.points-preferences textarea { width:100%; border:1px solid var(--border); border-radius:8px; background:white; color:var(--ink); padding:10px; font:inherit; }
   .points-preferences-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:4px; }
   .points-versions { display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin:0 0 14px; padding:10px; border:1px solid var(--border); border-radius:10px; background:var(--paper); }
-  .points-versions span { font-size:.72rem; font-weight:700; color:var(--ink); margin-right:4px; }
-  .points-versions button { border:1px solid var(--border); border-radius:8px; padding:7px 9px; background:white; color:var(--ink); cursor:pointer; font-size:.7rem; }
+  .points-versions span { font-size:.75rem; font-weight:700; color:var(--ink); margin-right:4px; }
+  .points-versions button { border:1px solid var(--border); border-radius:8px; padding:7px 9px; background:white; color:var(--ink); cursor:pointer; font-size:.75rem; }
   .points-versions button.active { border-color:var(--blue); background:var(--blue); color:white; }
-  .points-versions small { flex-basis:100%; color:var(--muted); font-size:.66rem; line-height:1.4; }
+  .points-versions small { flex-basis:100%; color:var(--muted); font-size:.75rem; line-height:1.4; }
   #tab-perfil.active { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; align-content:start; }
   #tab-perfil>.section-label:first-child { grid-column:1/-1; }
   #tab-perfil>.profile-card { grid-column:1; grid-row:2; margin:0; }
@@ -505,16 +505,16 @@
   #tab-perfil>#accessKeyHelp,#tab-perfil>#licenseConfigRow { grid-column:1/-1; }
   @media(max-width:940px){#tab-perfil.active{grid-template-columns:1fr}#tab-perfil>.profile-card,#tab-perfil>.points-preferences{grid-column:1;grid-row:auto}}
   .profile-history-day { border:1px solid var(--border); background:white; border-radius:8px; padding:10px 12px; }
-  .profile-history-date { font-size:0.62rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--gold); margin-bottom:5px; }
+  .profile-history-date { font-size:.75rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--gold-text); margin-bottom:5px; }
   .profile-history-topic { font-family:'Playfair Display',serif; font-size:0.98rem; line-height:1.25; color:var(--ink); }
-  .profile-history-meta { font-size:0.66rem; color:var(--muted); margin-top:5px; }
+  .profile-history-meta { font-size:.75rem; color:var(--muted); margin-top:5px; }
   @media (max-width:760px) {
     .profile-card { grid-template-columns:1fr; }
     .profile-grid { grid-template-columns:1fr; }
     .profile-history-summary { grid-template-columns:1fr; }
   }
 
-  .notice { font-size:0.7rem; color:var(--rust); line-height:1.7; padding:12px 16px; border:1px solid #f0d0c0; background:#fff8f5; margin-bottom:16px; }
+  .notice { font-size:.75rem; color:var(--rust); line-height:1.7; padding:12px 16px; border:1px solid #f0d0c0; background:#fff8f5; margin-bottom:16px; }
   .correction-report { color:var(--ink); background:#fffdf8; border-color:#eadfcf; padding:0; overflow:hidden; }
   .correction-section { padding:14px 16px; border-bottom:1px solid #eadfcf; }
   .correction-section:last-child { border-bottom:none; }
@@ -522,9 +522,9 @@
   .correction-section ul { margin:0; padding-left:18px; }
   .correction-section li { margin:6px 0; color:#444; }
   .correction-section p { margin:6px 0; color:#444; line-height:1.7; }
-  .correction-quote { margin-top:8px; padding:10px 12px; border-left:3px solid var(--gold); background:white; font-family:'IBM Plex Mono',monospace; font-size:0.72rem; color:#333; line-height:1.65; }
-  .success-notice { font-size:0.7rem; color:var(--sage); line-height:1.6; padding:10px 14px; border:1px solid #c8e6c9; background:#f1f8f0; margin-bottom:16px; }
-  .db-notice { font-size:0.68rem; color:var(--blue); line-height:1.6; padding:10px 14px; border:1px solid #b0c4e8; background:var(--blue-light); margin-bottom:14px; }
+  .correction-quote { margin-top:8px; padding:10px 12px; border-left:3px solid var(--gold); background:white; font-family:'IBM Plex Mono',monospace; font-size:.75rem; color:#333; line-height:1.65; }
+  .success-notice { font-size:.75rem; color:var(--sage); line-height:1.6; padding:10px 14px; border:1px solid #c8e6c9; background:#f1f8f0; margin-bottom:16px; }
+  .db-notice { font-size:.75rem; color:var(--blue); line-height:1.6; padding:10px 14px; border:1px solid #b0c4e8; background:var(--blue-light); margin-bottom:14px; }
   #tab-recitar { max-width:min(1280px, calc(100vw - 32px)); margin:0 auto; }
   .recite-panel { border:1px solid var(--border); background:white; padding:24px; border-radius:8px; box-shadow:0 14px 36px rgba(17,24,39,0.07); }
   .recite-layout { display:grid; grid-template-columns:minmax(0,1fr); gap:18px; align-items:start; max-width:1180px; margin:0 auto; }
@@ -575,16 +575,16 @@
     border-radius:7px;
     padding:9px 11px;
     font-family:'IBM Plex Mono',monospace;
-    font-size:0.72rem;
+    font-size:.75rem;
     text-align:left;
     cursor:pointer;
   }
   .recite-topic-result:hover { border-color:var(--gold); background:#fbf3df; transform:translateY(-1px); }
   .recite-topic-result span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .recite-topic-result small { color:var(--muted); font-size:0.58rem; white-space:nowrap; }
-  .recite-topic-empty { border:1px dashed #ddcfb5; border-radius:7px; padding:10px 12px; color:var(--muted); font-size:0.7rem; background:#fffdf8; }
-  .recite-topic-hint { font-size:0.66rem; color:var(--muted); line-height:1.55; margin-top:7px; }
-  .recite-phase { font-size:0.68rem;color:var(--blue);letter-spacing:0;text-transform:uppercase; }
+  .recite-topic-result small { color:var(--muted); font-size:.75rem; white-space:nowrap; }
+  .recite-topic-empty { border:1px dashed #ddcfb5; border-radius:7px; padding:10px 12px; color:var(--muted); font-size:.75rem; background:#fffdf8; }
+  .recite-topic-hint { font-size:.75rem; color:var(--muted); line-height:1.55; margin-top:7px; }
+  .recite-phase { font-size:.75rem;color:var(--blue);letter-spacing:0;text-transform:uppercase; }
   .recite-stage { display:grid; grid-template-columns:150px minmax(0,1fr); gap:18px; align-items:center; padding:18px; border:1px solid #e0e8e3; background:#f8faf8; border-radius:8px; margin:14px 0; }
   .timer-display { font-family:'IBM Plex Mono',monospace; font-size:3.15rem; line-height:1; color:var(--ink); letter-spacing:0; }
   .timer-display.recording { color:var(--rust); }
@@ -595,25 +595,25 @@
   .recite-flow .btn.recording { background:var(--rust); border-color:var(--rust); color:white; }
   .recite-pause-btn { display:none; min-width:88px; }
   .recite-transcribe-box { border:1px solid #c8e6c9; background:#f1f8f0; border-radius:8px; padding:14px; margin:12px 0 14px; }
-  .recite-transcribe-title { font-size:0.66rem; letter-spacing:0; text-transform:uppercase; color:var(--sage); margin-bottom:8px; }
-  .recite-transcribe-hint { font-size:0.7rem; color:#4f665a; line-height:1.55; margin-top:8px; }
+  .recite-transcribe-title { font-size:.75rem; letter-spacing:0; text-transform:uppercase; color:var(--sage); margin-bottom:8px; }
+  .recite-transcribe-hint { font-size:.75rem; color:#4f665a; line-height:1.55; margin-top:8px; }
   .recite-card { border:1px solid var(--border); background:white; padding:14px; border-radius:8px; margin:14px 0; }
-  .recite-card-title { font-size:0.66rem; letter-spacing:0;text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
-  .recite-card-hint { font-size:0.68rem; color:var(--muted); line-height:1.55; margin-top:8px; }
+  .recite-card-title { font-size:.75rem; letter-spacing:0;text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
+  .recite-card-hint { font-size:.75rem; color:var(--muted); line-height:1.55; margin-top:8px; }
   .recite-field { margin-top:14px; }
-  .recite-field label { display:block; font-size:0.66rem; color:var(--muted); letter-spacing:0; text-transform:uppercase; margin-bottom:7px; }
+  .recite-field label { display:block; font-size:.75rem; color:var(--muted); letter-spacing:0; text-transform:uppercase; margin-bottom:7px; }
   .recite-field-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:7px; }
   .recite-field-head label { margin:0; }
   .recite-field-head .btn { min-height:34px; padding:7px 10px; }
-  .audio-state { display:flex; align-items:center; gap:8px; font-size:0.72rem; color:var(--muted); margin:8px 0 0; }
+  .audio-state { display:flex; align-items:center; gap:8px; font-size:.75rem; color:var(--muted); margin:8px 0 0; }
   .audio-dot { width:9px; height:9px; border-radius:50%; background:#bbb; box-shadow:0 0 0 3px rgba(0,0,0,0.04); }
   .audio-dot.recording { background:var(--rust); box-shadow:0 0 0 4px rgba(164,75,55,0.14); }
   .audio-dot.ready { background:var(--sage); box-shadow:0 0 0 4px rgba(93,122,78,0.14); }
-  .audio-meta { font-size:0.65rem; color:var(--muted); margin-top:6px; min-height:18px; }
+  .audio-meta { font-size:.75rem; color:var(--muted); margin-top:6px; min-height:18px; }
   .recite-notes { width:100%; min-height:130px; resize:vertical; margin-top:10px; }
   .recite-transcript { width:100%; min-height:150px; resize:vertical; margin-top:10px; }
   .edit-shell { border:1px solid var(--border); background:#fffdf8; padding:12px; border-radius:6px; }
-  .edit-label { font-size:0.58rem; letter-spacing:0.14em; text-transform:uppercase; color:#999; margin:9px 0 5px; }
+  .edit-label { font-size:.75rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:9px 0 5px; }
   .rich-editor { min-height:130px; padding:11px 13px; border:1.5px solid var(--gold); background:white; line-height:1.65; outline:none; border-radius:5px; }
   .rich-editor:focus { box-shadow:0 0 0 2px rgba(184,148,63,0.15); }
   .rich-content mark { padding:0 2px; }
@@ -651,7 +651,7 @@
   .chat-panel { border:1px solid var(--blue); background:var(--blue-light); padding:14px; border-radius:7px; }
   .chat-panel.compact { margin:18px 0; }
   .chat-panel.compact .chat-log { min-height:110px; max-height:210px; }
-  .chat-log { min-height:220px; max-height:360px; overflow:auto; background:white; border:1px solid rgba(42,74,122,0.25); padding:10px; font-size:0.72rem; line-height:1.55; margin:10px 0; }
+  .chat-log { min-height:220px; max-height:360px; overflow:auto; background:white; border:1px solid rgba(42,74,122,0.25); padding:10px; font-size:.75rem; line-height:1.55; margin:10px 0; }
   .chat-msg { margin-bottom:10px; }
   .chat-msg strong { color:var(--blue); }
   .chat-row { display:flex; gap:8px; align-items:flex-start; }
@@ -671,12 +671,12 @@
     border-radius:7px;
     padding:10px 12px;
     font-family:'IBM Plex Mono',monospace;
-    font-size:0.68rem;
+    font-size:.75rem;
     text-transform:uppercase;
     cursor:pointer;
     margin-bottom:8px;
   }
-  .session-chat-toggle::after { content:'Ocultar'; color:var(--muted); font-size:0.58rem; }
+  .session-chat-toggle::after { content:'Ocultar'; color:var(--muted); font-size:.75rem; }
   .session-side.collapsed .session-chat-toggle::after { content:'Mostrar'; }
   #sessionActive > .chat-panel.compact.collapsed .session-chat-toggle::after { content:'Mostrar'; }
   .session-side.collapsed .chat-panel { display:none; }
@@ -741,7 +741,7 @@
     padding:14px;
     margin-top:16px;
   }
-  .history-folder-title { font-size:0.62rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
+  .history-folder-title { font-size:.75rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
   .history-folder-status { font-size:0.76rem; color:var(--ink); line-height:1.55; overflow-wrap:anywhere; }
   .history-folder-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
   .recite-mode-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0 12px; }
@@ -798,17 +798,17 @@
     .brand-area { display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: center; gap: 8px; }
     .lang-switcher { justify-self: end; }
     .lang-btn { width: 32px; height: 30px; font-size: 0.86rem; }
-    .topic-header-btn { justify-self: end; padding: 8px 10px; font-size: 0.58rem; }
+    .topic-header-btn { justify-self: end; padding: 8px 10px; font-size: .75rem; }
     .main-actions { overflow-x: auto; justify-content: stretch; gap: 6px; padding: 4px; }
     .main-actions::-webkit-scrollbar { display: none; }
-    .nav-pill { flex: 1 0 0; padding: 9px 8px; font-size: 0.61rem; text-align: center; }
+    .nav-pill { flex: 1 0 0; padding: 9px 8px; font-size: .75rem; text-align: center; }
     .header-right { justify-content: space-between; gap: 8px; }
-    .header-meta { text-align: left; font-size: 0.56rem; line-height: 1.45; white-space: normal; }
+    .header-meta { text-align: left; font-size: .75rem; line-height: 1.45; white-space: normal; }
     .profile-mini { width: 38px; height: 38px; border-radius: 10px; flex: 0 0 auto; }
     main { padding: 18px 12px 30px; max-width: 100%; }
     .session-empty { padding: 38px 18px; }
     .session-empty h2 { font-size: 1.45rem; }
-    .session-empty p { font-size: 0.74rem; line-height: 1.55; }
+    .session-empty p { font-size: .75rem; line-height: 1.55; }
     .session-draft { padding:15px; }
     .session-draft-actions { flex-direction:column; }
     .session-draft-actions .btn { width:100%; flex:auto; }
@@ -843,7 +843,7 @@
     .year-tab-btn { margin: 0; border: 1px solid var(--border); border-radius: 8px; padding: 10px 8px; }
     .year-tab-btn.active { border-bottom: 1px solid var(--ink); background: var(--ink); color: white; }
     .topic-filter-row { display: grid; grid-template-columns: 1fr; gap: 6px; padding: 12px 0 2px; }
-    .topic-category-select { min-width: 0; max-width: none; width: 100%; font-size: 0.68rem; }
+    .topic-category-select { min-width: 0; max-width: none; width: 100%; font-size: .75rem; }
     .cat-tabs {
       flex-wrap: nowrap;
       overflow-x: auto;
@@ -878,7 +878,7 @@
     .recite-topic { font-size: 1.28rem; }
     .chat-row { flex-direction: column; }
     .chat-row textarea, .chat-row .btn { width: 100%; }
-    .chat-log { min-height: 150px; max-height: 260px; font-size: 0.7rem; }
+    .chat-log { min-height: 150px; max-height: 260px; font-size: .75rem; }
     .profile-card { padding: 16px; }
     .profile-actions .btn, .utility-links .btn { width: 100%; }
     .config-row { flex-direction: column; align-items: stretch; gap: 8px; }
@@ -891,7 +891,7 @@
     .brand-area { grid-template-columns: 1fr auto; }
     .topic-header-btn { grid-column: 1 / -1; justify-self: stretch; text-align: center; }
     .main-actions { border-radius: 10px; }
-    .nav-pill { font-size: 0.58rem; min-width: 0; white-space: normal; line-height: 1.2; }
+    .nav-pill { font-size: .75rem; min-width: 0; white-space: normal; line-height: 1.2; }
     main { padding: 14px 10px 26px; }
     .btn { width: 100%; padding: 11px 12px; }
     .btn-small { min-height: 40px; }
@@ -907,7 +907,7 @@
     .recite-stage { padding: 14px; }
   }
 </style>
-<style>.brand-area h1{font-family:Arial,sans-serif;text-transform:none;letter-spacing:-.04em;font-weight:800}.brand-word{color:#062653;gap:0}.brand-word .brand-initial{font-size:1em;font-style:normal;color:inherit}.brand-word:after{display:none}.diplomator-header-icon{box-shadow:none;border-radius:0}.profile-mini,.profile-avatar{background:#062653!important}.profile-mini img,.profile-avatar img{object-fit:contain;padding:4px}</style><link rel="icon" type="image/png" sizes="any" href="/assets/brand/diplomator-simple-v2.png?v=20260928-3"><link rel="shortcut icon" href="/assets/brand/diplomator-simple-v2.png?v=20260928-3"><link rel="apple-touch-icon" href="/assets/brand/diplomator-simple-v2.png?v=20260928-3"><link rel="stylesheet" href="assets/diplomator-refresh.css?v=20261002"><link rel="stylesheet" href="/assets/app-notifications.css?v=20261107-1"></head>
+<style>.brand-area h1{font-family:Arial,sans-serif;text-transform:none;letter-spacing:-.04em;font-weight:800}.brand-word{color:#062653;gap:0}.brand-word .brand-initial{font-size:1em;font-style:normal;color:inherit}.brand-word:after{display:none}.diplomator-header-icon{box-shadow:none;border-radius:0}.profile-mini,.profile-avatar{background:#062653!important}.profile-mini img,.profile-avatar img{object-fit:contain;padding:4px}</style><link rel="icon" type="image/png" sizes="any" href="/assets/brand/diplomator-simple-v2.png?v=20260928-3"><link rel="shortcut icon" href="/assets/brand/diplomator-simple-v2.png?v=20260928-3"><link rel="apple-touch-icon" href="/assets/brand/diplomator-simple-v2.png?v=20260928-3"><link rel="stylesheet" href="assets/diplomator-refresh.css?v=20261225"><link rel="stylesheet" href="/assets/app-notifications.css?v=20261107-1"></head>
 <body>
 <div class="selection-toolbar" id="selectionToolbar" aria-label="Formato de texto">
   <button type="button" title="Negrita" onmousedown="applySelectionFormat(event,'bold')">B</button>
@@ -923,8 +923,8 @@
     <div class="diplomator-header-icon" aria-hidden="true"><img src="assets/brand/diplomator-simple-v2.png" alt=""></div>
     <h1><span class="brand-word"><span class="brand-initial">D</span>iplomator</span></h1>
     <div class="lang-switcher">
-      <button class="lang-btn active" id="btnEN" onclick="setLang('en')" title="English C1">EN</button>
-      <button class="lang-btn" id="btnFR" onclick="setLang('fr')" title="Français C1">FR</button>
+      <button class="lang-btn active" id="btnEN" aria-pressed="true" onclick="setLang('en')" title="English C1">EN</button>
+      <button class="lang-btn" id="btnFR" aria-pressed="false" onclick="setLang('fr')" title="Français C1">FR</button>
     </div>
   </div>
   <div class="main-actions">
@@ -1193,7 +1193,7 @@
       <textarea id="profileContext" rows="3" placeholder="Ej: Nivel C1, preparando el examen oral de Diplomacia..."></textarea>
     </div>
     <div class="config-actions"><button class="btn btn-small btn-blue" onclick="saveConfig()">Guardar configuración</button><button class="btn btn-small btn-outline" onclick="resetPointsPrompt()">Restablecer prompt base</button></div>
-    <div id="configStatus" style="margin-top:10px;font-size:0.7rem;color:var(--sage);"></div>
+    <div id="configStatus" style="margin-top:10px;font-size:.75rem;color:var(--sage);"></div>
 
     <div class="section-label" style="margin-top:28px;">Datos</div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -1726,11 +1726,18 @@ function updateTopicCount() {
 }
 
 // -- LANGUAGE ------------------------------------------------------------
+function syncLangButtons() {
+  for (const [id, lang] of [['btnEN', 'en'], ['btnFR', 'fr']]) {
+    const button = document.getElementById(id);
+    button.classList.toggle('active', state.lang === lang);
+    button.setAttribute('aria-pressed', String(state.lang === lang));
+  }
+}
+
 function setLang(lang) {
   state.lang = lang;
   persist();
-  document.getElementById('btnEN').classList.toggle('active', lang === 'en');
-  document.getElementById('btnFR').classList.toggle('active', lang === 'fr');
+  syncLangButtons();
   renderTopicsTab();
   renderRecitePractice();
   renderSessionDraftPrompt();
@@ -2187,8 +2194,7 @@ async function init() {
   updateVocabColumnWidth(state.config.vocabColumnWidth, false);
   initWorkspaceResizer();
 
-  document.getElementById('btnEN').classList.toggle('active', state.lang === 'en');
-  document.getElementById('btnFR').classList.toggle('active', state.lang === 'fr');
+  syncLangButtons();
 
   renderDiplomatIcons();
   moveTranscribeButtonToHeader();
@@ -2287,7 +2293,7 @@ function renderPointVersions() {
   root.innerHTML = versions.length < 2 ? '' : `<span>Comparar versiones</span>${versions.map((v, i) => `<button type="button" class="${i === session.activeVersion ? 'active' : ''}" onclick="switchPointVersion(${i})" aria-pressed="${i === session.activeVersion}">${escHtml('Versión ' + (i + 1) + ' · ' + (displayModelName(v.model) || 'Modelo anterior'))}</button>`).join('')}<small>Instrucciones de esta versión: ${escHtml(versions[session.activeVersion]?.prompt || 'No registradas')}</small>`;
   const meta = document.getElementById('pointsGenerationMeta');
   if (meta) meta.textContent = active?.model
-    ? `${session.aiPoints.filter(p => p.accepted).length} de ${session.aiPoints.length} puntos guardados · ${displayModelName(active.model)}`
+    ? `${session.aiPoints.filter(p => p.accepted).length}/${session.aiPoints.length} ${localeText('savedPoints')} · ${displayModelName(active.model)}`
     : 'Genera apuntes para revisar y guardar las ideas que te resulten útiles.';
 }
 
@@ -2544,7 +2550,7 @@ async function generateCurrentSession() {
   const button = document.getElementById('generateNotesButton');
   if (button) {
     button.disabled = true;
-    button.textContent = 'Generando apuntes…';
+    button.textContent = localeText('generating');
   }
   try {
     await generateSession(session.topic);
@@ -2552,7 +2558,7 @@ async function generateCurrentSession() {
     pointsGenerationBusy = false;
     if (button) {
       button.disabled = false;
-      button.innerHTML = '✦&nbsp; Generar apuntes';
+      button.textContent = localeText('generate');
     }
   }
 }
@@ -3099,7 +3105,7 @@ function renderHistoryBody(i) {
     html += `
       <div class="history-point-row" id="hpr-${i}-${j}">
         <div class="history-point-card">
-          <span style="font-size:0.6rem;color:var(--gold);min-width:20px;flex-shrink:0;padding-top:2px;">${String(j+1).padStart(2,'0')}</span>
+          <span style="font-size:.75rem;color:var(--gold-text);min-width:20px;flex-shrink:0;padding-top:2px;">${String(j+1).padStart(2,'0')}</span>
           <div style="flex:1;min-width:0;">
             <div id="hptext-${i}-${j}" style="font-size:0.8rem;line-height:1.65;">${inlinePointEditorHtml('history', i, j, p)}</div>
             <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
@@ -3109,7 +3115,7 @@ function renderHistoryBody(i) {
           </div>
         </div>
         <div class="history-vocab-card">
-          <div class="vocab-label" style="margin-bottom:6px;font-size:0.58rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--blue);font-weight:500;">${escHtml(vocabLabel(langLabel))}</div>
+          <div class="vocab-label" style="margin-bottom:6px;font-size:.75rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--blue);font-weight:500;">${escHtml(vocabLabel(langLabel))}</div>
           ${vocabHtml}
         </div>
       </div>`;
@@ -4576,14 +4582,14 @@ const DIPLOMATOR_COPY = {
     dailyTitle:'Daily session', sessionIntro:'Choose a topic or start with a random one; nothing is generated until you ask.', draftIntro:'You have an unfinished session. Pick up where you left off or start a new one.', draftSaved:'Draft saved', lastActivity:'Last activity', savedPoints:'saved points', generated:'generated', start:'START DAILY SESSION →', continue:'Continue session', newSession:'Start a new one',
     addTopic:'Add manual topic', addTopicHelp:'Create a custom topic for your study.', topic:'TOPIC', category:'CATEGORY', newCategory:'NEW CATEGORY', optional:'(optional)', addTopicButton:'＋ Add topic', categories:'Categories', search:'Search all topics…', sort:'Sort by', sortNumber:'Number (ascending)', sortName:'Name (A–Z)', sortPending:'Pending first',
     selectTopic:'Select a topic…', noTopic:'No topic selected', oralTopicHelp:'Choose the topic you want to practise.', prep:'PREPARATION: 1 MINUTE', speaking:'SPEAKING: 5 MINUTES', practiceDone:'Practice finished', idle:'Audio not started', recordingAudio:'Recording audio', micActive:'Microphone active', recordingPaused:'Recording paused', micPaused:'Microphone paused', audioReady:'Audio ready to transcribe', activatingMic:'Activating microphone…', savingAudio:'Saving audio…', audioUnavailable:'Audio unavailable', stopRecording:'Stop recording', pause:'Pause', resume:'Resume', reset:'↻ RESET PRACTICE', prepare:'▷ PREPARE 1 MIN', record:'● RECORD 5 MIN', notes:'NOTES', transcript:'TRANSCRIPT', transcribe:'TRANSCRIBE', notesPlaceholder:'Ideas, dates, structure and useful vocabulary.', transcriptPlaceholder:'Your speech will appear here after transcription. You can also paste it manually.', afterRecording:'AFTER YOU FINISH RECORDING', afterRecordingHelp:'First, record your speech. When it is ready, you can transcribe the audio and review the text.', correct:'✓ CORRECT SPEECH', saveCorrection:'Save correction ▾',
-    chooseRandom:'◇ Another random topic', chooseTopic:'☷ Choose topic', generate:'✦ Generate notes', saveClose:'✓ Save and close', discard:'Discard session', notesTitle:'Notes', vocabTitle:'Vocabulary', save:'Save ▾', saveApp:'Save in app', savePdf:'Save as PDF', saveWord:'Save as Word', drive:'Upload to Drive', noNotes:'No notes yet', noNotesHelp:'Choose Generate notes to prepare this topic.', discarded:'Discarded', saved:'✓ Saved', savePoint:'＋ Save', restore:'Restore', discardPoint:'Discard', terms:'terms', add:'＋ Add', noVocabulary:'Vocabulary will appear after you generate notes. You can also add your own terms.', addTerm:'+ Add term', addOwnPoint:'Add your own point', savedEmpty:'Save generated points or add your own', pointTitlePlaceholder:'Point title'
+    chooseRandom:'◇ Another random topic', chooseTopic:'☷ Choose topic', generate:'✦ Generate notes', generating:'Generating notes…', saveClose:'✓ Save and close', discard:'Discard session', notesTitle:'Notes', vocabTitle:'Vocabulary', save:'Save ▾', saveApp:'Save in app', savePdf:'Save as PDF', saveWord:'Save as Word', drive:'Upload to Drive', noNotes:'No notes yet', noNotesHelp:'Choose Generate notes to prepare this topic.', discarded:'Discarded', saved:'✓ Saved', savePoint:'＋ Save', restore:'Restore', discardPoint:'Discard', terms:'terms', add:'＋ Add', noVocabulary:'Vocabulary will appear after you generate notes. You can also add your own terms.', addTerm:'+ Add term', addOwnPoint:'Add your own point', savedEmpty:'Save generated points or add your own', pointTitlePlaceholder:'Point title'
   },
   fr: {
     session:'Session du jour', oral:'Pratique orale', topics:'Thèmes', history:'Historique', credits:'CRÉDITS', completed:'Terminé', completedPlural:'terminés', pending:'À faire', topicsPlural:'thèmes', results:'résultats', resultsFor:'Résultats pour', topicDoneTitle:'Terminé — ouvrir pour réviser', topicOpenTitle:'Ouvrir ce thème',
     dailyTitle:'Session quotidienne', sessionIntro:'Choisis un thème ou commence par un thème aléatoire ; rien ne se génère tant que tu ne le demandes pas.', draftIntro:'Tu as une session en cours. Reprends-la ou commence une nouvelle session.', draftSaved:'Brouillon enregistré', lastActivity:'Dernière activité', savedPoints:'points enregistrés', generated:'générés', start:'COMMENCER LA SESSION →', continue:'Reprendre la session', newSession:'Nouvelle session',
     addTopic:'Ajouter un thème manuellement', addTopicHelp:'Crée un thème personnalisé pour tes études.', topic:'THÈME', category:'CATÉGORIE', newCategory:'NOUVELLE CATÉGORIE', optional:'(facultatif)', addTopicButton:'＋ Ajouter le thème', categories:'Catégories', search:'Rechercher dans tous les thèmes…', sort:'Trier par', sortNumber:'Numéro (croissant)', sortName:'Nom (A–Z)', sortPending:'À faire en premier',
     selectTopic:'Choisir un thème…', noTopic:'Aucun thème sélectionné', oralTopicHelp:'Choisis le thème sur lequel tu veux t’entraîner.', prep:'PRÉPARATION : 1 MINUTE', speaking:'EXPOSÉ : 5 MINUTES', practiceDone:'Pratique terminée', idle:'Audio non démarré', recordingAudio:'Enregistrement en cours', micActive:'Microphone actif', recordingPaused:'Enregistrement en pause', micPaused:'Microphone en pause', audioReady:'Audio prêt à transcrire', activatingMic:'Activation du microphone…', savingAudio:'Enregistrement de l’audio…', audioUnavailable:'Audio indisponible', stopRecording:'Arrêter l’enregistrement', pause:'Pause', resume:'Reprendre', reset:'↻ RÉINITIALISER', prepare:'▷ PRÉPARER 1 MIN', record:'● ENREGISTRER 5 MIN', notes:'NOTES', transcript:'TRANSCRIPTION', transcribe:'TRANSCRIRE', notesPlaceholder:'Idées, dates, structure et vocabulaire utile.', transcriptPlaceholder:'La transcription apparaîtra ici après l’enregistrement. Tu peux aussi coller ton texte.', afterRecording:'APRÈS L’ENREGISTREMENT', afterRecordingHelp:'Enregistre d’abord ton exposé. Tu pourras ensuite transcrire l’audio et relire le texte.', correct:'✓ CORRIGER L’EXPRESSION', saveCorrection:'Enregistrer la correction ▾',
-    chooseRandom:'◇ Autre thème aléatoire', chooseTopic:'☷ Choisir un thème', generate:'✦ Générer des notes', saveClose:'✓ Enregistrer et fermer', discard:'Abandonner la session', notesTitle:'Notes', vocabTitle:'Vocabulaire', save:'Enregistrer ▾', saveApp:'Enregistrer dans l’app', savePdf:'Enregistrer en PDF', saveWord:'Enregistrer en Word', drive:'Envoyer sur Drive', noNotes:'Pas encore de notes', noNotesHelp:'Choisis Générer des notes pour préparer ce thème.', discarded:'Écarté', saved:'✓ Enregistré', savePoint:'＋ Enregistrer', restore:'Restaurer', discardPoint:'Écarter', terms:'termes', add:'＋ Ajouter', noVocabulary:'Le vocabulaire apparaîtra après la génération des notes. Tu peux aussi ajouter tes propres termes.', addTerm:'+ Ajouter un terme', addOwnPoint:'Ajouter un point personnel', savedEmpty:'Enregistre des points générés ou ajoute les tiens', pointTitlePlaceholder:'Titre du point'
+    chooseRandom:'◇ Autre thème aléatoire', chooseTopic:'☷ Choisir un thème', generate:'✦ Générer des notes', generating:'Création des notes…', saveClose:'✓ Enregistrer et fermer', discard:'Abandonner la session', notesTitle:'Notes', vocabTitle:'Vocabulaire', save:'Enregistrer ▾', saveApp:'Enregistrer dans l’app', savePdf:'Enregistrer en PDF', saveWord:'Enregistrer en Word', drive:'Envoyer sur Drive', noNotes:'Pas encore de notes', noNotesHelp:'Choisis Générer des notes pour préparer ce thème.', discarded:'Écarté', saved:'✓ Enregistré', savePoint:'＋ Enregistrer', restore:'Restaurer', discardPoint:'Écarter', terms:'termes', add:'＋ Ajouter', noVocabulary:'Le vocabulaire apparaîtra après la génération des notes. Tu peux aussi ajouter tes propres termes.', addTerm:'+ Ajouter un terme', addOwnPoint:'Ajouter un point personnel', savedEmpty:'Enregistre des points générés ou ajoute les tiens', pointTitlePlaceholder:'Titre du point'
   }
 };
 const DIPLOMATOR_CATEGORY_NAMES = {
