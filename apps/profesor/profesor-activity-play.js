@@ -1136,7 +1136,7 @@
         const tick = setInterval(() => { if (checked && running) { elapsed += Date.now() - started; running = false; } const seconds = Math.floor((elapsed + (running ? Date.now() - started : 0)) / 1000); const output = $('timer-' + index); if (output) output.textContent = `${String(Math.floor(seconds / 60)).padStart(2,'0')}:${String(seconds % 60).padStart(2,'0')}`; }, 500);
         signal.addEventListener('abort', () => clearInterval(tick), { once: true });
       }
-      if (q.type === 'gaps') $('r-' + index).style.setProperty('--gap-width', `${Math.min(280, Math.max(85, q.answer.length * 10 + 35))}px`);
+      if (q.type === 'gaps') $('r-' + index).style.setProperty('--gap-width', `${Math.min(280, Math.max(140, q.answer.length * 10 + 35))}px`);
       if (q.type === 'problem') section.querySelectorAll('[data-problem-step]').forEach(input => input.oninput = () => { const inputs = [...section.querySelectorAll('[data-problem-step]')]; $('r-' + index).value = inputs[3].value.trim() ? inputs.map((control, n) => `${['Datos','Planteamiento','Cálculos','Respuesta'][n]}: ${control.value}`).join('\n') : ''; });
       if(q.type==='error'){
         errorBoards[index]=window.profesorErrorBoard($('error-'+index),{

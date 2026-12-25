@@ -1026,7 +1026,7 @@ function setupEditorNavigation(material){
  const show=index=>{current=index;dialog.dataset.editorStep=String(index);blocks.forEach((block,i)=>block.hidden=i!==index);nav.querySelector('#editorStepNumber').textContent=String(index+1);nav.querySelectorAll('[data-jump]').forEach((button,i)=>{button.setAttribute('aria-current',String(i===index));button.disabled=i>index&&i>0});previous.hidden=index===0;next.hidden=index===blocks.length-1;savedActions.forEach(button=>button.hidden=false);form.dispatchEvent(new Event('editor:step'));dialog.scrollTo({top:0,behavior:'instant'})};
  const validate=index=>{
   const invalid=[...blocks[index].querySelectorAll('[required]')].find(control=>!control.checkValidity());
-  if(invalid){show(index);showFormError(Object.assign(Error('Completa '+(invalid.labels?.[0]?.textContent||'este campo').toLocaleLowerCase()+'.'),{questionIndex:index,fieldId:invalid.id}));return false}
+  if(invalid){show(index);showFormError(Object.assign(Error(invalid.labels?.[0]?.textContent?.trim()?'Falta rellenar «'+invalid.labels[0].textContent.trim()+'».':'Falta rellenar este campo.'),{questionIndex:index,fieldId:invalid.id}));return false}
   const q=material.activity.questions[index];
   try{validateActivityQuestions([{...q,prompt:$('q-'+index).value,answer:$('a-'+index).value,text:q.type==='reading'?$('text-'+index).value:'',options:optionTypes.includes(q.type)?$('o-'+index).value.split('\n'):[]}]);return true}
   catch(error){show(index);error.message=error.message.replace('ejercicio 1','ejercicio '+(index+1));error.questionIndex=index;if(error.fieldId)error.fieldId=error.fieldId.replace(/-0$/,'-'+index);showFormError(error);return false}
@@ -1198,7 +1198,7 @@ init();
 <script src="./profesor-challenge-games.js?v=20261029-race-1"></script>
 <script src="./profesor-mini-games.js?v=20261110-play"></script>
 <script src="./profesor-sentence-board.js?v=20261020-stages-1"></script>
-<script src="./profesor-activity-play.js?v=20261110-play"></script>
+<script src="./profesor-activity-play.js?v=20261225-1"></script>
 <script src="./profesor-live-sync.js?v=20261018-1"></script>
 <script src="./profesor-live.js?v=20261213-session-close-1"></script>
 <link rel="stylesheet" href="./assets/profesor-activity-play.css?v=20261018-preview-1">
@@ -1551,6 +1551,7 @@ init();
 <link rel="stylesheet" href="./assets/profesor-special-pack-fourteen.css?v=20261103-1">
 <link rel="stylesheet" href="./assets/profesor-special-pack-fifteen.css?v=20261103-1">
 <link rel="stylesheet" href="./assets/profesor-game-ages.css?v=20261105-1">
+<link rel="stylesheet" href="./assets/profesor-phone.css?v=20261225-1">
 <script src="./profesor-state-history.js?v=20261016-daily-1"></script>
-<script src="./profesor-editor-recovery.js?v=20261018-3"></script></body>
+<script src="./profesor-editor-recovery.js?v=20261225-1"></script></body>
 </html>

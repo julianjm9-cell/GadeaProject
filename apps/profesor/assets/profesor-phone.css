@@ -1,0 +1,66 @@
+/* Recorrido del piloto en el móvil: Inicio, Juegos, Crear material, editor y partida.
+   Va el último y solo actúa en pantallas estrechas: letra de 12 px o más, controles de
+   44 px y campos de 16 px, porque Safari amplía la página al tocar un campo menor. */
+.editor-draft-notice{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:12px 16px;border:1px solid #e7c677;border-radius:14px;background:#fff8e6;color:#5b4108;font-size:14px;line-height:1.4}
+.editor-draft-notice p{margin:0;color:inherit;overflow-wrap:anywhere}
+.editor-draft-notice button{flex:none;min-height:44px}
+
+@media(max-width:760px){
+ /* Cabecera y menú */
+ .home-nav .home-primary-nav button{font-size:12px!important}
+ .home-nav .teacher-notifications-button{width:44px;height:44px;min-width:44px;min-height:44px}
+
+ /* Inicio */
+ .home-view .home-mobile-tabs{height:auto!important}
+ .home-view .home-mobile-tabs button{min-height:44px!important}
+ .home-view .home-student-card :is(.badge,.home-next-label,.home-next-label *,.home-student-note span){font-size:12px!important}
+ .home-view :is(.home-add-student,.home-edit-note,.home-student-color){width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
+
+ /* Juegos */
+ .material-page-head button{min-height:44px!important;font-size:12px!important}
+ .material-page-head :is(input,select){min-height:44px!important;font-size:16px!important}
+ .material-page-head select{padding-inline:10px 4px!important}
+ .material-hub-toolbar:not(.public-library-toolbar) #librarySubject{grid-column:1/-1}
+ .material-search{min-height:44px}
+ .material-scope-personal,.material-scope-catalog{flex:1 0 100%!important;max-width:none!important}
+ .material-scope-personal button{flex:1}
+ .material-scope-catalog{display:grid!important;grid-template-columns:repeat(4,auto);width:100%}
+ .material-scope-catalog button{padding-inline:4px!important}
+ .material-hub-card :is(.material-kind,.material-card-description,.badge,.material-course,small,.material-open,.material-open span){font-size:12px!important}
+ .material-hub-card :is(.material-open,.material-card-menu>summary){min-width:44px!important;min-height:44px!important}
+ .material-card-foot details button{min-height:44px!important;font-size:12px!important}
+ .material-hub-pager button{min-width:44px!important;min-height:44px!important}
+ .material-hub-pager span{font-size:12px!important}
+
+ /* Ventanas de crear, editar y jugar */
+ #dialog:not(.activity-play) .close{min-width:44px;min-height:44px}
+ #dialog.catalog-studio :is(label,.family-selected,.tile-unit,.advanced-plan-allowance){font-size:12px}
+ #dialog.catalog-studio :is(input:not([type=radio],[type=checkbox],[type=range]),select){min-height:44px}
+ #dialog.catalog-studio select{padding-inline:10px 4px}
+ #dialog :is(input:not([type=radio],[type=checkbox],[type=range]),select,textarea){font-size:max(16px,1em)}
+
+ /* Editor: la × no tapa los avisos ni los números de pregunta */
+ #dialog.material-editor-dialog :is(.exercise-jump,.exercise-jump *,.play-editor-hint,.form-field-error){font-size:12px!important}
+ #dialog.material-editor-dialog :is(#editorDraftStatus,.form-error-summary,.exercise-jump){padding-right:58px!important}
+ #dialog.material-editor-dialog .exercise-jump button{min-width:44px!important;min-height:44px!important}
+ #dialog.material-editor-dialog form details>summary{min-height:44px;padding-block:12px}
+ #dialog.material-editor-dialog .activity-edit-block details{padding-block:0}
+ #dialog.material-editor-dialog form>.actions{display:grid;grid-template-columns:1fr 1fr;padding-bottom:6px}
+ #dialog.material-editor-dialog form>.actions button{min-width:0;min-height:44px;padding-inline:6px}
+ #dialog.material-editor-dialog form>.actions [hidden]{display:none}
+
+ /* La vista previa de los juegos básicos se dibuja al ancho del móvil, no reducida desde 900 px. */
+ .material-editor-dialog #editorPreview .editor-preview-play:has(:is([data-type="gaps"],[data-type="multigaps"],[data-type="numeric"],[data-type="quiz"],[data-type="boolean"],[data-type="short"],[data-type="reading"],[data-type="problem"],[data-type="pairs"],[data-type="classify"],[data-type="order"])){width:340px}
+
+ /* Partida. Los juegos con escena ajustan su altura al milímetro y conservan sus medidas. */
+ .activity-play:not(:has(.play-question:not([hidden]):not(:is([data-type="gaps"],[data-type="multigaps"],[data-type="numeric"],[data-type="quiz"],[data-type="boolean"],[data-type="short"],[data-type="reading"],[data-type="problem"],[data-type="pairs"],[data-type="classify"],[data-type="order"])))) :is(.close,.play-footer button){min-width:44px;min-height:44px}
+ .activity-play :is([data-check-question],[data-finish]){min-height:44px}
+ .activity-play :is([data-type="gaps"],[data-type="multigaps"],[data-type="numeric"],[data-type="quiz"],[data-type="boolean"],[data-type="short"],[data-type="reading"],[data-type="problem"],[data-type="pairs"],[data-type="classify"],[data-type="order"])>.play-solution-link{min-height:44px}
+ .activity-play .play-gap-line+*{margin-top:10px}
+ .activity-play .play-gap-line input{min-height:44px}
+ .activity-play .practice-result small{font-size:12px}
+}
+@media(max-width:360px){
+ .home-nav .home-primary-nav button{min-width:0;white-space:normal;line-height:1.2}
+ .material-hub-toolbar select{grid-column:1/-1}
+}

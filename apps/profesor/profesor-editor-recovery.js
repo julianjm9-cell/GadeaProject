@@ -24,7 +24,7 @@
   const row={id:active.id,account:accountId,at:Date.now(),expiresAt:Date.now()+ttl,payload:readEditor(),version:++active.version};
   active.serverSaved=false;
   active.localSaved=putLocal(row);noticeCount=Math.max(1,noticeCount);
-  status(active.localSaved?'Cambios conservados en este dispositivo. Sincronizando borrador…':'Borrador pendiente. Mantén esta ventana abierta hasta confirmar el guardado.');
+  status(active.localSaved?(demo?'Borrador guardado en este dispositivo durante 7 días. Pulsa Guardar para añadirlo a tus materiales.':'Cambios conservados en este dispositivo. Sincronizando borrador…'):'Borrador pendiente. Mantén esta ventana abierta hasta confirmar el guardado.');
   return row;
  }
  function flush(){
@@ -69,7 +69,7 @@
   prompt.innerHTML='<h2>Conservar tu edición</h2><p>Los cambios todavía no están incorporados a la biblioteca. Puedes seguir editando o cerrar conservando el borrador.</p><p role="status" id="editorLeaveStatus"></p><div class="actions"><button type="button" data-leave="stay">Seguir editando</button><button type="button" class="primary" data-leave="keep">Cerrar y conservar borrador</button></div>';
   document.body.append(prompt);prompt.showModal();
   const keep=prompt.querySelector('[data-leave="keep"]'),message=prompt.querySelector('#editorLeaveStatus');
-  const update=()=>{keep.disabled=!editor.localSaved&&!editor.serverSaved;message.textContent=keep.disabled?'Esperando a conservar una copia. Mantén la edición abierta si no hay conexión.':editor.serverSaved?'Borrador conservado en tu cuenta durante siete días.':'Borrador conservado en este dispositivo; se sincronizará cuando haya conexión.'};
+  const update=()=>{keep.disabled=!editor.localSaved&&!editor.serverSaved;message.textContent=keep.disabled?'Esperando a conservar una copia. Mantén la edición abierta si no hay conexión.':editor.serverSaved?'Borrador conservado en tu cuenta durante siete días.':demo?'Borrador conservado en este dispositivo durante siete días.':'Borrador conservado en este dispositivo; se sincronizará cuando haya conexión.'};
   update();flush().then(update);
   prompt.querySelector('[data-leave="stay"]').onclick=()=>prompt.close();
   keep.onclick=()=>{prompt.close();nativeClose(...args)};
@@ -123,7 +123,17 @@
   });
  }
  document.addEventListener('click',event=>{if(event.target.closest('[data-action="recoverWork"]')){event.preventDefault();openRecovery().catch(e=>notify(e.message))}});
+ // Quien pierde la ventana a medias vuelve a Juegos: el borrador se ofrece ahí, también en la demo.
+ function showDraftNotice(){
+  document.querySelector('.editor-draft-notice')?.remove();
+  const summary=$('libraryResultSummary'),draft=ownRows().at(-1);
+  if(!summary||!draft||materialLibraryMode!=='mine')return;
+  summary.insertAdjacentHTML('beforebegin',`<div class="editor-draft-notice"><p>Tienes un borrador sin terminar: <strong>${esc(draft.payload.title)}</strong></p><button type="button" data-action="recoverWork">Recuperar</button></div>`);
+ }
+ $('dialog').addEventListener('close',()=>setTimeout(showDraftNotice,0));
  const originalRender=render;
- render=function(...args){const result=originalRender(...args);if(accountId&&checkedAccount!==accountId){checkedAccount=accountId;api('/api/profesor/editor-drafts').then(data=>{noticeCount=data.drafts.length+ownRows().length;if(noticeCount||pendingState())notify('Tienes borradores disponibles en Perfil → Recuperar trabajo.')}).catch(()=>{})}return result};
+ render=function(...args){const result=originalRender(...args);showDraftNotice();if(accountId&&checkedAccount!==accountId){checkedAccount=accountId;api('/api/profesor/editor-drafts').then(data=>{noticeCount=data.drafts.length+ownRows().length;if(noticeCount||pendingState())notify('Tienes borradores disponibles en Perfil → Recuperar trabajo.')}).catch(()=>{})}return result};
  const style=document.createElement('style');style.textContent='.editor-leave-dialog{width:min(520px,calc(100vw - 28px));padding:26px;border:1px solid #bdd5f2;border-radius:22px;background:var(--look-dialog,#f5faff);color:var(--look-ink,#17365b);box-shadow:0 20px 80px #102b4955}.editor-leave-dialog::backdrop{background:#112e5559;backdrop-filter:blur(3px)}.editor-leave-dialog h2{margin:0 0 14px}.editor-leave-dialog p{line-height:1.6}.editor-leave-dialog .actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:12px}.editor-leave-dialog button{border-radius:var(--look-button-radius,12px);background:var(--look-button,#fff);border:1px solid var(--look-button-edge,#b6ceeb);padding:12px 16px;color:var(--look-button-ink,#1856a0)}.editor-leave-dialog .primary{background:var(--look-primary,#0868e9);color:var(--look-primary-ink,#fff)}';document.head.append(style);
+ // La primera pintura ocurre antes de cargar este archivo.
+ if(ready)showDraftNotice();
 })();
