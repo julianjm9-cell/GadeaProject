@@ -599,6 +599,8 @@ def sitemap_xml(db: Session = Depends(get_db)):
         '  <url><loc>https://educame.tech/profesor/anuncios</loc></url>\n'
         '  <url><loc>https://educame.tech/profesor/anunciar</loc></url>\n'
         '  <url><loc>https://educame.tech/cambridge-info</loc></url>\n'
+        '  <url><loc>https://educame.tech/e25</loc></url>\n'
+        '  <url><loc>https://educame.tech/diplomator</loc></url>\n'
         '</urlset>\n'
     )
     from app.services.app_registry import registry
@@ -742,6 +744,8 @@ def eso_landing_asset(filename: str, request: Request):
         "hazlotu-profesor-02.webp", "hazlotu-profesor-07.webp",
     }:
         return raster_response(marketing_path(f"assets/landing/{filename}"), request, max_age=300)
+    if filename in {"compartir-inicio.jpg", "compartir-eso.jpg", "compartir-diplomator.jpg"}:
+        return marketing_file(f"assets/landing/{filename}", "image/jpeg")
     if filename not in {"cambridge-hero-v1.png", "eso-study-desk.png", "profesor-dashboard.png", "profesor-materiales.png", "profesor-clases-apoyo.png", "profesor-hero-app-v3.png", "profesor-hero-app-v4.png", "eso-dashboard.png", "eso-mobile.png", "profesor-mobile.png", "diplomator-dashboard.png", "diplomator-mobile.png", "facturas-dashboard.png", "facturas-mobile.png"}:
         raise HTTPException(status_code=404, detail="Asset no encontrado.")
     return raster_response(marketing_path(f"assets/landing/{filename}"), request, max_age=300)

@@ -438,7 +438,8 @@ def check_deployment(base: str = "http://127.0.0.1:8000", admin: str = "http://a
                 if path == "/api/profesor/ad-policy":
                     verify_ad_policy(data)
                 if path == "/sitemap.xml":
-                    for product, url in [("PROFESOR_PARTICULAR", b"/profesor/juegos-interactivos"), ("CAMBRIDGE", b"/cambridge-info")]:
+                    for product, url in [("PROFESOR_PARTICULAR", b"/profesor/juegos-interactivos"), ("CAMBRIDGE", b"/cambridge-info"),
+                                         ("ESO_ADULTOS", b"/e25"), ("DIPLOMATOR", b"/diplomator")]:
                         assert (url not in data) if availability[product].get("private") else (url in data), "El sitemap no respeta el acceso configurado"
                 if path == "/":
                     assert b'href="/profesor"' in data, "Falta Profesor Particular en la portada"
